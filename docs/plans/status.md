@@ -1,31 +1,32 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-25（M0 完成；下一项：PERF-01）
+> 最后更新：2026-12-25（M0 完成；PERF-01 完成；下一项：PERF-02）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
 
 ## 当前焦点
 
-- **M0 文档基线：完成**（2026-12-25）
-- **下一个可开始：PERF-01**（性能基线测量工具）——依赖已满足；先做它，其他任务等 M1 收口后再开始。
+- **M0 文档基线：完成**（2026-12-25）；commit `7d22680`
+- **M1 性能优化：进行中**。**PERF-01 基线已完成**（2026-12-25，见 [基线材料](../process/materials/2026-12-25-PERF-01-baseline.md)），结果：A 命中 p95 1028.29ms、B p95 900.78ms、C-battle p95 204.1ms、C-menu p95 33.4ms（headless/DPR2，优化前；不是验收通过）。
+- **下一个可开始：PERF-02**（去命中逐帧 filter + hitFlash 实时衰减）——依赖 PERF-01 已满足；其它任务仍按 M1 顺序，M1 收口前不开新角色/章节代码。
 - 当前阻塞：无。
 
 ## M0 文档（已完成）
 
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| DOC-01 | 文档索引/阅读路线/规范 | done | lead | 本次文档提交 | [docs/README.md](../README.md) |
-| DOC-02 | GDD + 角色/章节/存档设计 | done | lead | 本次文档提交 | [GDD.md](../GDD.md)、[characters.md](../design/characters.md)、[chapters.md](../design/chapters.md)、[progression-save.md](../design/progression-save.md) |
-| DOC-03 | 架构/schema/性能/测试文档 | done | lead | 本次文档提交 | [architecture.md](../tech/architecture.md)、[data-schema.md](../tech/data-schema.md)、[performance.md](../tech/performance.md)、[testing.md](../tech/testing.md) |
-| DOC-04 | 计划/状态/日志/ADR/模板/审计材料 | done | lead | 本次文档提交 | [v1.0-master-plan.md](v1.0-master-plan.md)、[development-log.md](../process/development-log.md)、[decisions.md](../process/decisions.md)、[materials/2026-12-25-v0.2-audit.md](../process/materials/2026-12-25-v0.2-audit.md) |
-| DOC-05 | 根 README 文档入口/旧路线图替换 | done | lead | 本次文档提交 | [README.md](../../README.md) |
+| DOC-01 | 文档索引/阅读路线/规范 | done | lead | 7d22680 | [docs/README.md](../README.md) |
+| DOC-02 | GDD + 角色/章节/存档设计 | done | lead | 7d22680 | [GDD.md](../GDD.md)、[characters.md](../design/characters.md)、[chapters.md](../design/chapters.md)、[progression-save.md](../design/progression-save.md) |
+| DOC-03 | 架构/schema/性能/测试文档 | done | lead | 7d22680 | [architecture.md](../tech/architecture.md)、[data-schema.md](../tech/data-schema.md)、[performance.md](../tech/performance.md)、[testing.md](../tech/testing.md) |
+| DOC-04 | 计划/状态/日志/ADR/模板/审计材料 | done | lead | 7d22680 | [v1.0-master-plan.md](v1.0-master-plan.md)、[development-log.md](../process/development-log.md)、[decisions.md](../process/decisions.md)、[materials/2026-12-25-v0.2-audit.md](../process/materials/2026-12-25-v0.2-audit.md) |
+| DOC-05 | 根 README 文档入口/旧路线图替换 | done | lead | 7d22680 | [README.md](../../README.md)、[AGENTS.md](../../AGENTS.md) |
 
 ## M1 性能优化（v0.2.1）
 
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| PERF-01 | 基线测量工具 + 基线/CPU profile | todo | 待认领 | — | — |
+| PERF-01 | 基线测量工具 + 基线/CPU profile | done | lead | 工作区未提交（base 7d22680） | `tests/perf.mjs`、`package.json` test:perf；[基线摘要](../process/materials/2026-12-25-PERF-01-baseline.md)、[JSON](../process/materials/2026-12-25-PERF-01-baseline.json)、[CPU profile](../process/materials/2026-12-25-PERF-01-baseline-A.cpuprofile)；[performance.md](../tech/performance.md) 3.4 |
 | PERF-02 | 去命中逐帧 filter + hitFlash 实时衰减 | todo | 待认领 | — | — |
 | PERF-03 | 粒子/环/裂缝贴图化与池化 | todo | 待认领 | — | — |
 | PERF-04 | 画质三档/DPR/帧预算/缓存 | todo | 待认领 | — | — |
@@ -121,3 +122,4 @@
 | 日期 | 更新者 | 变更 |
 | --- | --- | --- |
 | 2026-12-25 | lead | 创建看板；DOC-01~05 标 done；其余 todo；下一项 PERF-01 |
+| 2026-12-25 | lead | PERF-01 done：新增 perf 工具、3 次基线与 CPU profile，基线写入 performance 3.4 与 materials；下一项 PERF-02；新增 AGENTS.md 硬性要求（进度同步 + D 盘下载）；工作区未提交 |

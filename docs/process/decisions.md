@@ -62,6 +62,17 @@
 - 后果：共 15 关；范围大但每章可独立交付、测试、估算；Boss/敌人形态与章节主题详见设计文档。
 - 回滚 / 关联：CH1-01~CH5-05、DATA-03；若后续要加关，只需在全局 `Z.STAGES` 尾部追加并经 ADR 记录。
 
+## ADR-0006 · 进度记录作为硬性交付物；所有下载/缓存/临时文件只放 D 盘
+
+- 日期：2026-12-25 · 状态：Accepted
+- 背景：用户要求“每完成一步/一次开发必须同步更新计划进度，方便伙伴接手”，并明确“所有下载内容（依赖等）不能放 C 盘，统一在 D 盘”。
+- 选项：仅在聊天里汇报；仅在某个文档里写“建议更新”；把进度同步写成仓库级硬性要求（AGENTS.md + DoD + 流程 + 状态/日志/材料/ADR 五件套），并加项目脚本级 D 盘落地（用户 npm cache 已在 `D:\nodejs\node_cache`、Chrome profile 用仓库 `.tmp/perf`）。
+- 决定：
+  - 新增根 `AGENTS.md` 作为所有协作者（含 AI）的强制入口；`docs/process/README.md` 第 0 节、`docs/tech/testing.md` DoD 同步。任何任务完成/暂停/阻塞必须更新 `docs/plans/status.md`、`docs/process/development-log.md`、`docs/process/materials/` 及受影响设计/技术文档；**没更新 = 未完成，不得标 done**。
+  - 所有下载/依赖/缓存/项目临时文件只放 D 盘；`tests/perf.mjs` 使用仓库内 `.tmp/perf` 作 `userDataDir` 并在运行后清理（`.gitignore` 含 `.tmp/`）。不得使用 C 盘 `%TEMP%`；本机 npm cache 已确认在 D。若工具默认写 C，先改配置/路径再继续。
+- 后果：协作者无需聊天记录即可从 status+最新日志+材料恢复上下文；每次任务有固定收尾成本。刚发现误写 C 的探测临时文件已删除并记日志。
+- 回滚 / 关联：`AGENTS.md`、[process/README.md](README.md)、[testing.md](../tech/testing.md)、[status.md](../plans/status.md)、[development-log.md](development-log.md)、[PERF-01 基线材料](materials/2026-12-25-PERF-01-baseline.md)。
+
 ---
 
 ## 后续候选（不进本期范围，别插队）

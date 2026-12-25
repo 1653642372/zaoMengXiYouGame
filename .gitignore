@@ -1,4 +1,5 @@
 node_modules/
 tests/screenshots/
 tests/artifacts/
+.tmp/
 .DS_Store

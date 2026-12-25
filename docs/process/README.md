@@ -5,6 +5,13 @@
 
 目标：任何一位协作者只读仓库，就能知道**接下来做什么、怎么做、做完怎么证明、怎么交接**。不依赖聊天记录。
 
+## 0. 硬性要求（与 [AGENTS.md](../../AGENTS.md) 同步，不可省略）
+
+- **每一步都要留痕**：任何任务/子目标/里程碑完成、暂停或阻塞后，必须更新 `docs/plans/status.md` → 在 `docs/process/development-log.md` 最上方追加日志 → 把证据存入 `docs/process/materials/` → 同步受影响的 `docs/design/*`、`docs/tech/*`、master-plan「当前状态」与 ADR。**未完成这些更新 = 任务未完成，不得标 done / 不得宣称完成。**
+- **下一位协作者只读 status + 最新日志 + 材料就能接手**；未提交的工作区要在 status/日志里写明「未提交」。
+- **下载/依赖/缓存只放 D 盘**：本机 npm cache 已是 `D:\nodejs\node_cache`；临时文件放仓库内 `.tmp/`（D 盘、gitignore），不要用 C 盘 `%TEMP%`。不放 C 盘任何下载物。
+- 不删旧测试换通过、不引外部依赖/构建步骤、不改既有数值手感；性能改动必须有同机 A/B 原始数据。详见 AGENTS.md 第 2–5 节。
+
 ## 1. 角色（可由同一人兼任）
 
 | 角色 | 职责 |

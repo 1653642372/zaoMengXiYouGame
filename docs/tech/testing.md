@@ -18,11 +18,11 @@
 | 章节（新；可按规模并入） | `tests/chapters.mjs` | 每关波次、Boss 阶段/招式/破绽、解锁、记录；可参数化跑全部关 | M4–M8 每章 |
 | 性能（新，独立） | `tests/perf.mjs` | rAF 帧间隔/长帧/长任务/CPU profile（见 performance.md） | M1 起每次性能相关变更、每章收口、M9；**不默认进 test:all** |
 
-- 既有 16/6/1 的数量是当前 `README.md` 记录的结果（本次文档阶段没有重跑；`node_modules` 未安装、Node 22 可用）。M1 开始会先 `npm install` 再跑并重新记录。
+- 2026-12-25（PERF-01 阶段）：已 `npm install`（D 盘项目内 `node_modules`，npm cache `D:\nodejs\node_cache`）并复跑旧测试：**桌面 16/16、移动 6/6、输入闭环 1/1**（46.8s、甲、0 承伤，Windows 本机 headless）；`tests/perf.mjs` 的 3 次基线见 [performance.md](performance.md) 3.4。README 里原先的 macOS 结果是 V0.2 历史记录，未删除。
 - 测试文件都是 `node --experimental-...` 的脚本？不：当前是不带 loader 的 `node tests/*.mjs`，沿用 `helpers.mjs` 启动 puppeteer-core；新文件也用 `.mjs` 和同一 helper（可扩展，不引新依赖）。
 - **新测试不是替换旧测试**。旧断言因数据化必须换 API 时，要保证等价或更强（例如把 `director.phase==='wave1'` 迁到 `director.phase==='wave' && waveIndex===0`，不是删掉）。
 
-### 1.1 计划新增的 npm scripts（M1/M2 随对应任务落地）
+### 1.1 计划新增的 npm scripts（M1/M2 随对应任务落地；截至 2026-12-25 仅 `test:perf` 已落地）
 
 ```json
 "test": "node tests/smoke.mjs",
@@ -35,7 +35,7 @@
 "test:all": "npm test && npm run test:mobile && npm run test:playthrough && npm run test:content && npm run test:progression && npm run test:heroes"
 ```
 
-（最终脚本随 M2/M3 落地调整；`test:chapters` 可另加或按 `--stage` 参数并入 `test:playthrough`。`test:perf` 不放入 `test:all`：硬件相关、耗时长，需单独记录环境。）
+**已落地**：`test:perf`（PERF-01，2026-12-25）。其余 content/progression/heroes 及 `test:all` 扩展待 M2/M3；最终脚本随任务落地调整。`test:chapters` 可另加或按 `--stage` 参数并入 `test:playthrough`。`test:perf` 不放入 `test:all`：硬件相关、耗时长，需单独记录环境。
 
 ### 1.2 测试运行环境
 
@@ -171,3 +171,4 @@
 ## 8. 变更记录
 
 - 2026-12-25：创建测试策略与验收矩阵；列明新增测试/命令/里程碑门槛/手工清单/DoD。
+- 2026-12-25：`tests/perf.mjs` + `test:perf` 落地（PERF-01）；旧 smoke/mobile/playthrough 在 Windows 本机复跑 16/6/1 全过；补充基线引用。

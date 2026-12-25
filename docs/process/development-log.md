@@ -17,6 +17,18 @@
 
 ---
 
+### 2026-12-25 · PERF-01 · 性能基线工具落地，首次测得命中场景 p95≈1.03s（优化前）
+
+- 做了什么：新增 `tests/perf.mjs`（puppeteer-core；固定 Math.random 种子 20261225；场景 A 命中密集 / B Boss 高压 / C-menu / C-battle；rAF 帧间隔 p50/p95/p99、>50ms 帧数、longtask、CDP 指标、WebGL renderer、命中数；`--profile` 额外一次 A 场景 CPU profile）。在 `package.json` 加 `test:perf`；`.gitignore` 加 `.tmp/`；`npm install` 仅装 `node_modules`（D 盘，puppeteer-core 26.3.0；npm cache 确认在 `D:\nodejs\node_cache`）。**没有改 `js/`/`css/`/`index.html` 游戏代码**。
+- 新增硬性要求：根 `AGENTS.md`（进度同步五件套 + D 盘下载/缓存/临时文件 + DoD）；`docs/process/README.md` 第 0 节、`docs/README.md`、根 README 入口同步；ADR-0006。
+- 基线命令：`npm run test:perf -- --runs=3 --out=docs/process/materials/2026-12-25-PERF-01-baseline.json --profile --profile-out=docs/process/materials/2026-12-25-PERF-01-baseline-A.cpuprofile`（本机 Win10 / i7-7700HQ / Chrome 157 headless / 1280×720 / DPR2 / WebGL ANGLE Intel HD 630；base commit `7d22680` + 工作区）。
+- 结果（3 次中位）：**A 命中 p50 858.45ms / p95 1028.29ms / p99 1072.38ms，>50ms 帧 12，longtask 3**；**B Boss p95 900.78ms**；**C-battle p95 204.1ms（p50 50ms，约 20fps，无命中无输入）**；**C-menu p95 33.4ms**。A 的 CPU profile：90.79% `(idle)`，CDP TaskDuration 仅 0.57–0.83s/10s（Script 0.32–0.44s）；`stroke/strokeText/fill` ≈203ms、`Renderer._drawParticles` 15.89ms、`createRadialGradient` 12.88ms。**结论：JS 主线程不是瓶颈，但不能由 CPU profile 证明 filter 是根因；C-battle 已仅 20fps，说明战斗基础每帧成本也要在 M1 处理。**
+- 验证：`node --check tests/perf.mjs`；`npm run test:all` 全过——桌面 16/16、移动 6/6、输入闭环通关 1/1（46.8s、甲、0 承伤，Windows 本机复跑）。`npm run test:perf` 的页面错误列表为空。性能工具没有加进 `test:all`（硬件相关，按计划单独记录）。
+- 材料：[2026-12-25-PERF-01-baseline.md](../process/materials/2026-12-25-PERF-01-baseline.md)、[baseline.json](../process/materials/2026-12-25-PERF-01-baseline.json)、[baseline-A.cpuprofile](../process/materials/2026-12-25-PERF-01-baseline-A.cpuprofile)；[performance.md](../tech/performance.md) 3.2/3.4 已回填；status PERF-01 done。
+- D 盘合规：Chrome `userDataDir` 移到仓库 `.tmp/perf`（D 盘、运行后清理）；先前短时探测误写到 `%TEMP%` 的 `zmxy-perf-probe.*` 已删除并确认无残留；没有把依赖/缓存下载到 C 盘。
+- 未完成 / 风险：所有优化未开始（PERF-02~06 todo）；A/B 窗口内命中数很低（2–4 / 1 次）是低帧率导致；后续复测要同时看 hits 不能只看 p95；真实 GPU/headed/其他设备未测；目标门槛尚未验证。
+- 下一步：**PERF-02**（去三处命中逐帧 `ctx.filter` + hitFlash/hurtFlash 在 hitstop 内按视觉时间衰减）并同场景 A/B 复测；然后 PERF-03/04/05/06。
+
 ### 2026-12-25 · DOC-01~05 · M0 文档基线完成（未改运行时代码）
 
 - 做了什么：把 V1.0「三界问心」的设计、技术方案、计划、协作流程与初始材料落盘；建立文档索引、状态板与 5 条初始 ADR。

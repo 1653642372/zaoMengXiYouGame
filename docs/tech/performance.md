@@ -1,8 +1,8 @@
 # 性能：命中卡顿调查、测量协议与优化验收
 
-> 状态：已批准 · 规划中（尚未实现 · **尚无实测数据**）
+> 状态：已批准 · 执行中（**PERF-01 基线已测；PERF-02~06 待做**）
 > 最后更新：2026-12-25
-> 关联任务：PERF-01 ~ PERF-06、PERF-10
+> 关联任务：PERF-01 ~ PERF-06、PERF-10 · 基线材料：[2026-12-25-PERF-01-baseline.md](../process/materials/2026-12-25-PERF-01-baseline.md)
 > 相关：[architecture.md](architecture.md)、[testing.md](testing.md)、[../process/templates/measurement.md](../process/templates/measurement.md)
 
 ## 1. 问题与范围
@@ -14,7 +14,7 @@
 2. `tests/perf.mjs` 的测量协议与目标；
 3. M1 的优化任务（PERF-02 ~ 06）与内容性能红线。
 
-> 当前没有基准数据；下表与第 2 节的所有数字在 PERF-01 之后才可填写。不得在开发日志/README 里写“优化了 xx%”而没有原始记录。
+> **2026-12-25：PERF-01 基线已测，尚未做优化。** 本机（Windows 10、i7-7700HQ、Chrome 157、headless、1280×720、DPR 2）中位结果：A 命中 p95 **1028.29ms**、B Boss **900.78ms**、C-battle **204.1ms**、C-menu **33.4ms**。完整数据、逐次帧间隔和 CPU profile 摘要见 [2026-12-25-PERF-01-baseline.md](../process/materials/2026-12-25-PERF-01-baseline.md) 与同名 `.json`/`.cpuprofile`。这些是**优化前**数字，不是验收通过；不得在开发日志/README 里写“优化了 xx%”而没有原始记录。
 
 ## 2. 已核对的嫌疑点（V0.2 代码）
 
@@ -35,58 +35,67 @@
 
 ### 3.1 工具与命令
 
-- 新增 `tests/perf.mjs`（复用仓库已有 devDependency `puppeteer-core`，不新增依赖）；建议 `npm run test:perf`。
+- `tests/perf.mjs` 已落地（复用仓库已有 devDependency `puppeteer-core`，不新增依赖）；`package.json` 已加 `npm run test:perf`。
 - 首次 `npm install`；Chrome/Edge 路径用 `CHROME_PATH` 或 helpers 的自动查找。
 - 建议命令：`npm run test:perf -- --runs=3 --headed`（headed 可走真实 GPU；CI 可 headless，但必须在记录里注明）。输出 `docs/process/materials/YYYY-MM-DD-perf-<scenario>.json`（原始）与同名 md 摘要（用模板 [../process/templates/measurement.md](../process/templates/measurement.md)）。
+- **下载/缓存放 D 盘**：本机 npm cache 在 `D:\nodejs\node_cache`；`tests/perf.mjs` 的 Chrome `userDataDir` 在仓库 `.tmp/perf`（D 盘，运行后清理），不得把 profile/临时文件写到 C 盘临时目录（见 [AGENTS.md](../../AGENTS.md)）。
 - 固定随机种子（在页面 init 前注入 seeded PRNG）；每次测量前 `reload` 新建页面；不并行跑其他重负载。
 
 ### 3.2 固定场景
 
 | 场景 | 设置 | 目的 |
 | --- | --- | --- |
-| A 命中密集 | 开始 `0-1` 后把 2 只小妖放在玩家近前，设高血量/不攻击（仅测试夹具）、玩家不受伤；用 `input.setVirtual('attack', true)` 驱动四段连击循环 10s，期间持续命中（也测到第 4 段重击与顿帧） | M1 的核心对照 |
-| B Boss 高压 | 以后（M4+）可在 Boss 二/三阶段脚本触发；M1 可先用 `_spawnBoss` 等价夹具制造重击/死亡 burst | 防内容回归 |
-| C 基准 | 菜单空闲 5s / 战斗空闲 5s | 对比背景/HUD 的基础成本，不要求优化后一定更快，但不能更慢 |
+| A 命中密集 | 开始 `0-1` 后把 2 只石甲猴设为 `hp=maxHp=1e7`、`defense=0`、固定在玩家前方 x=600/640、`state=idle`、`cooldown=999`（仅测试夹具）；玩家固定在 x=520、满血、`invuln=999`；每 50ms 通过 `input.setVirtual('attack')` 按一下，驱动四段连击 10s，持续命中并覆盖第 4 段重击/顿帧 | M1 的核心对照 |
+| B Boss 高压 | 进入战斗后清掉当前波，`director.phase='boss'` 并调用 `_spawnBoss()` 生成赤魇妖王；`maxHp=1e7/hp=2.5e6`（25%，首次命中触发三阶段），玩家无敌并跟随 Boss 身边，每 50ms 一次攻击输入 10s | 防内容回归（Boss 高负载） |
+| C-menu / C-battle | 菜单空闲 5s；进入战斗并等第一波生成后空闲 5s（不进输入，无夹具） | 对比背景/HUD/战斗基础每帧成本，不要求一定更快，但不能更慢 |
 
 - 测试夹具只能改测试状态（生命、位置、cd）与输入；**不得修改渲染/计时逻辑**。好坏成绩以同场景、同机、同浏览器版本的 A/B 对比为准。
-- 至少测 3 次：报告每项的 p50/p95/p99 帧间隔、最大帧间隔、>50ms 的帧数、`longtask` 次数、脚本/渲染耗时（CDP Performance metrics 或等价）。记录 Chrome 版本、OS、CPU/GPU、是否 headed、DPR、视口。
-- 用 Chrome Performance/CPU profile 至少一次，定位 `_drawParticles`/filter/滤镜/GC 占比；把 profile 摘要（top 5 函数/类）放进材料，原始 `.cpuprofile` 可存 `materials/`（大小可控再存）。
+- 至少测 3 次：报告每项的 p50/p95/p99 帧间隔、最大帧间隔、>50ms 的帧数、`longtask` 次数、脚本/渲染耗时（CDP Performance metrics 或等价）。记录 Chrome 版本、OS、CPU/GPU、是否 headed、DPR、视口。`tests/perf.mjs` 还会记录命中数、帧数、CDP TaskDuration/ScriptDuration、WebGL renderer、种子。
+- 用 Chrome Performance/CPU profile 至少一次，定位 `_drawParticles`/filter/滤镜/GC 占比；把 profile 摘要（top 5 函数/类）放进材料，原始 `.cpuprofile` 可存 `materials/`（大小可控再存）。**profile 不能证明的事不要写成结论**：基线 A 的 profile 中 90.79% 是 `(idle)`、CDP TaskDuration 仅 0.57–0.83s/10s，说明主要不是 JS 主线程饱和；下一步仍须用消融实验/Chrome trace（cc/gpu）验证滤镜/粒子在 GPU/raster 侧的成本。
 - 测量前先做一次预热（1–2s）；记录测量窗口（建议 10s 有效）。不要用单次 `requestAnimationFrame` 的瞬时值下结论。
 - 对比 A/B 的 `hitstopScale=0` 与 `=1` 的差异（了解卡顿有多少是刻意顿帧 vs 渲染慢）；**默认仍为 1**。
 
 ### 3.3 验收线（参考机）
 
-在记录的环境（≥ 常见 4 核桌面 CPU、集成显卡、Chrome 最新稳定版、1280×720、DPR 2、画质=均衡）上：
+在记录的环境（≥ 常见 4 核桌面 CPU、集成显卡、Chrome 最新稳定版、1280×720、DPR 2、画质=均衡=内部分辨率上限 1.5×）上：
 
 1. 场景 A 的帧间隔 **p95 ≤ 20ms**（≈50fps 以上）；窗口内 **无 >50ms 的帧**（`long task>50ms` 为 0）。
-2. 与优化前基线相比，p95 至少改善 **25%**，且 `>50ms` 长帧数显著下降（至少减半到 0）。
+2. 与优化前基线相比，p95 至少改善 **25%**，且 `>50ms` 长帧数显著下降（至少减半到 0）。基线是在 V0.2 默认（当时无 `quality` 设置，DPR 上限 2，canvas 2560×1440）上测的：达标判定以**默认 `quality=balanced`** 的 p95/长帧为准；另用 `quality=high`（与基线同 DPR2）复测，确认改善不是只来自降低分辨率。PERF-04 需要为 `tests/perf.mjs` 增加 `--quality` 参数并在材料记录。
 3. 既有功能回归：`npm test`、`npm run test:mobile`、`npm run test:playthrough` 全过；玄猿伤害/冷却/顿帧/粒子数量级/音效触发不变（来回对比）。
 4. 热路径 grep：`js/` 中命中绘制路径不再出现逐帧 `ctx.filter`；粒子绘制循环没有 `shadowBlur`/逐粒子 `createRadialGradient`（静态缓存的一次性初始化除外，且有注释）。
 5. 视觉/手感自查：命中闪白、重击顿帧、镜头震动（若开启）仍清晰；不出现明显的粒子缺失/刀光丢失。截图/录屏或手工对照记录进材料。
 
 若参考机达不到目标：必须记录原因、CPU profile、下一步，不得悄悄把验收改成“看起来不卡”。可以考虑启用画质=流畅的降级建议，但**默认画质仍应满足目标**。
 
-### 3.4 测量记录表（PERF-01 填写）
+### 3.4 测量记录表（2026-12-25 基线已填）
 
 | 日期 | commit | 环境（OS/CPU/GPU/Chrome/headed/DPR） | 场景 | p50 ms | p95 ms | p99 ms | >50ms 帧数 / longtask | 备注 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 待 PERF-01 | — | — | A 命中 | — | — | — | — | **尚未测量** |
-| 待 PERF-01 | — | — | A 命中 hitstopScale=0 | — | — | — | — | 仅对照 |
-| 待 PERF-06 | — | — | A 优化后 | — | — | — | — |  |
+| 2026-12-25 | 7d22680 + PERF-01 工作区 | Win10 x64 / i7-7700HQ / Intel HD 630 ANGLE / Chrome 157 headless / DPR2 | A 命中 | 858.45 | 1028.29 | 1072.38 | 12 / 3（3 次中位） | **优化前基线**；[材料](../process/materials/2026-12-25-PERF-01-baseline.md) |
+| 2026-12-25 | 同上 | 同上 | B Boss 高压 | 200.1 | 900.78 | 1036.62 | 26 / 3 | 同上 |
+| 2026-12-25 | 同上 | 同上 | C-menu | 16.9 | 33.4 | 33.59 | 0 / 0 | 同上 |
+| 2026-12-25 | 同上 | 同上 | C-battle | 50 | 204.1 | 780.07 | 19 / 0 | 同上；无玩家输入/无夹具也已 ~20fps（敌人 AI 正常） |
+| 待 PERF-06 | — | — | A 优化后（默认 balanced / 同 DPR high） | — | — | — | — | 等待 PERF-02~05 |
+
+基线原始文件：[2026-12-25-PERF-01-baseline.json](../process/materials/2026-12-25-PERF-01-baseline.json)、[2026-12-25-PERF-01-baseline-A.cpuprofile](../process/materials/2026-12-25-PERF-01-baseline-A.cpuprofile)。
+
+**基线发现（详见材料）**：命中场景 A 中位 p50 **858ms**/p95 **1028ms**（约 1.2fps），B 场景 p95 **901ms**；战斗空闲 C-battle 也已 p50 50ms（20fps），菜单 C-menu p50 16.9ms；A 的 CPU profile 90.79% `(idle)`、TaskDuration 仅 0.57–0.83s/10s，`stroke`/`strokeText`/`fill` 合计约 203ms，`Renderer._drawParticles` 15.89ms、`createRadialGradient` 12.88ms——**不是 JS 主线程饱和**，成本更可能在 Canvas raster/GPU/compositor 侧；但 profile 不能证明具体是 `ctx.filter`。因此 M1 同时要处理“战斗基础每帧成本”（C-battle 20fps）与命中后的额外成本，PERF-02 先做受控消融复测。
 
 ## 4. M1 优化任务
 
-### PERF-01 基线
+### PERF-01 基线（已完成，2026-12-25）
 
 - 写 `tests/perf.mjs` + seeded fixtures + 输出 JSON；跑 3 次基线并归档；在 `development-log.md` 写第一条性能记录；把结果写回本文件第 3.4 节；给出 CPU profile top 列表。**先测再改。**
-- 若 profile 显示首要耗时不是第 2 节所列，调整后续顺序并在日志中记录（不要为了照表执行而忽略实测）。
+- 结果：A 命中 p95 **1028.29ms**、B **900.78ms**、C-battle **204.1ms**、C-menu **33.4ms**；A profile 90.79% `(idle)`、TaskDuration 仅 0.57–0.83s/10s。完整数字/主线程证据见 [PERF-01 基线材料](../process/materials/2026-12-25-PERF-01-baseline.md) 与 [JSON](../process/materials/2026-12-25-PERF-01-baseline.json)。
+- 若 profile 显示首要耗时不是第 2 节所列，调整后续顺序并在日志中记录（不要为了照表执行而忽略实测）。PERF-01 的 profile 已说明**不能只归因于 JS 主线程**；C-battle 也慢，所以不要只修命中路径。
 
 ### PERF-02 命中闪白去滤镜（P0）
 
 - 删除 `enemyart.js`、`bossart.js`、`actors.js` 的逐帧 `ctx.filter='brightness(...)'`。
 - 新的命中反馈建议：在角色普通绘制完成后，用 `globalCompositeOperation='lighter'` 叠加一个**预缓存**的暖白高光贴图（小尺寸 canvas，按角色体型缩放，alpha 跟着 `hitFlash` 衰减）；受击（玩家）可叠暖红高光。要让闪白仍然可读、持续约原来 0.13s 的观感。
 - `hitFlash`/`hurtFlash` 的衰减统一放到非冻结的视觉时间（见第 2 节第 2 条），确保 hitstop 内也会淡出且只递减一次；顿帧时长/伤害/击退保持不变。
-- 验收：同场景 A 复测明显改善；命中闪白肉眼可见；smoke 的伤害/硬直/冷却断言全过。
+- 验收：同场景 A/B 复测明显改善；命中闪白肉眼可见；smoke 的伤害/硬直/冷却断言全过。
+- **受控实验顺序**：先只做 PERF-02（去 filter + hitFlash 衰减）并复用同一脚本复测 A/B/C；若 A/B 改善很小而 C-battle 仍 50ms，记录并继续 PERF-03/04；每一步保留 `--out` 原始 JSON（不要覆盖 2026-12-25 的基线文件）。必要时临时做一次开关消融（如只在夹具中旁路 filter 绘制）验证 GPU/raster 归属，再把结论写进日志/材料。
 
 ### PERF-03 粒子/刀光/环/裂缝贴图化（P0）
 
@@ -149,4 +158,5 @@
 
 ## 8. 变更记录
 
-- 2026-12-25：创建性能文档，记录静态审计证据、测量协议与 M1 任务/目标；基线尚未测量。
+- 2026-12-25：创建性能文档，记录静态审计证据、测量协议与 M1 任务/目标（当时基线尚未测量）。
+- 2026-12-25：PERF-01 完成——`tests/perf.mjs` 落地；3 次基线 + CPU profile 归档；A 命中 p95 1028.29ms、B 900.78ms、C-battle 204.1ms；基线发现主线程约 90% idle、C-battle 本身就约 20fps；3.2/3.4 与验收说明更新。**尚未做任何优化。**

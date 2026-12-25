@@ -5,6 +5,8 @@
 V0.2 是从头建立的新项目；旧原型 `yunhai_fuyao_demo.html` 未改动。本版本聚焦一套完整、可玩、可验证的战斗闭环，运行时不依赖任何第三方库、在线 API 或外部美术/音频文件。
 
 > **开发文档**：下一阶段 V1.0「三界问心」的设计、性能优化计划、任务拆解与协作规范见 [docs/README.md](docs/README.md)。V0.2 的现状与测试记录以下文为准。
+>
+> **协作者硬性要求**：开工前必读 [AGENTS.md](AGENTS.md) —— 每完成一步必须同步更新进度看板/开发日志/材料/相关文档；下载、依赖、缓存只放 D 盘。
 
 ![造梦西游主菜单](docs/screenshots/01-main-menu.png)
 
@@ -33,6 +35,8 @@ npm run test:all     # 桌面冒烟 + 移动端 + 输入闭环自动通关
 ```
 
 如果找不到浏览器，可指定：`CHROME_PATH="/path/to/chrome" npm run test:all`。
+
+性能基线单独运行：`npm run test:perf -- --runs=3`（工具见 [tests/perf.mjs](tests/perf.mjs)，结果写入 [docs/process/materials/](docs/process/materials/)，协议与目标见 [docs/tech/performance.md](docs/tech/performance.md)；硬件相关，不放进 `test:all`）。依赖与临时 profile 放 D 盘，见 [AGENTS.md](AGENTS.md)。
 
 ## 操作方式
 
