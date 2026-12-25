@@ -1,0 +1,278 @@
+# 数据 Schema 与校验规则
+
+> 状态：已批准 · 规划中（尚未实现）
+> 最后更新：2026-12-25
+> 关联任务：DATA-01 ~ DATA-03、SAVE-01、CHAR-01、CH1-01 ~ CH5-01
+> 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)
+
+本文件是数据的**唯一字段口径**。实现时以这些字段名为准；需要改字段先改这里 + `architecture.md`，在 [../process/decisions.md](../process/decisions.md) 记录，再改代码与测试。
+
+## 1. 约定
+
+- 时间：秒（小数）；距离：1280×720 逻辑像素；角度：弧度；伤害/气血：整数；坐标原点左上、y 向下；角色 y=脚底。
+- 所有 id 用稳定 ASCII；面向玩家的 `name` 才是中文。改 id 视为破坏性 schema 变更（需迁移旧进度）。
+- 表里没有的 id 视为非法：进度里出现就被清洗掉，数据引用出现就由 `Z.validateContent()` 报错。
+- 「初版」数值可调；调整后同步设计文档与数据。测试断言尽量针对行为/关系，必须锁死的数值（如玄猿四段）在 [../design/characters.md](../design/characters.md) 明示。
+
+### 1.1 全局 id 表
+
+| 类别 | id | 名称 |
+| --- | --- | --- |
+| Hero | `xuanyuan` / `wukong` / `bailong` | 玄猿 / 孙悟空 / 小白龙 |
+| Chapter | `prologue` / `huaguoshan` / `xianyue` / `tianting` / `lingshan` / `yuxugong` | 序章 / 花果山 / 斜月三星洞 / 天庭 / 灵山 / 玉虚宫 |
+| Stage | `0-1`；`1-1, 1-2`；`2-1..2-3`；`3-1..3-3`；`4-1..4-3`；`5-1..5-3` | 共 15 关，详见 chapters |
+| 序章敌人 | `scout` / `archer` / `brute` / `chiyan` | 赤尾妖卒 / 赤羽妖 / 青藤力士 / 赤魇妖王 |
+| 花果山 | `shijiahou` / `lingtaojing` / `juling` | 石甲猴 / 灵桃精 / 巨灵神（Boss） |
+| 斜月三星洞 | `sanxing_daotong` / `guanxing_linghe` / `zhendong_shishi` / `nezha` | 三星道童 / 观星灵鹤 / 镇洞石狮（精英）/ 哪吒（Boss） |
+| 天庭 | `nantian_bing` / `yujian_xianguan` / `jinjia_tianjiang` / `wanglingguan` | 南天兵 / 御剑仙官 / 金甲天将（精英）/ 王灵官（Boss） |
+| 灵山 | `hufa_shami` / `jinchiniao` / `fuhu_luohan` / `xianglong` | 护法沙弥 / 金翅鸟 / 伏虎罗汉（精英）/ 降龙罗汉（Boss） |
+| 玉虚宫 | `yuxu_daotong` / `baihe_tongzi` / `zhengong_qilin` / `guangchengzi` | 玉虚道童 / 白鹤童子 / 镇宫麒麟（精英）/ 广成子（Boss） |
+
+> 旧代码里 Boss 类型曾写作 `boss`；M2 迁移为 `chiyan`，同步更新序章数据与测试，不留旧别名。
+
+## 2. Hero 定义（`Z.HEROES[id]`）
+
+```js
+{
+  id: 'wukong',
+  name: '孙悟空', title: '齐天大圣', role: '近战爆发 · 机动',
+  difficulty: 3,                       // 1..5，仅展示
+  stats: {
+    maxHp: 230, maxMp: 100, mpStart: 64, mpRegen: 2.4,
+    speed: 330, jumpVel: -960
+  },
+  attacks: [ AttackDef, AttackDef, AttackDef, AttackDef ],
+  skill: {
+    name: '千钧一棒', cost: 30, cooldown: 6.0,
+    duration: 0.60, cancelAt: 0.60, hitStart: 0.17, hitEnd: 0.30,
+    damage: 52, poise: 42, reach: 240, back: 10, height: 190,
+    knockX: 500, lift: 560, hitstop: 0.095, heavy: true, lunge: 360,
+    slash: 'wukongSkill'
+  },
+  dodge: { name: '筋斗步', duration: 0.27, invulnEnd: 0.22, cooldown: 0.75, speed: 820 },
+  passive: { id: 'doushi', name: '斗势', text: '…面向玩家的规则说明…' }
+}
+```
+
+| 字段 | 类型 | 约束/说明 |
+| --- | --- | --- |
+| `id` | string | 上表三值之一；与 `Z.HERO_HOOKS`/`Z.HERO_ART` 注册 key 相同 |
+| `name` / `title` / `role` | string | UI 展示；不可空 |
+| `difficulty` | int 1–5 | 卡片/提示展示，不参与战斗 |
+| `stats.maxHp,maxMp,mpStart,mpRegen,speed,jumpVel` | number | `maxHp>0`、`maxMp>0`、`0≤mpStart≤maxMp`、`mpRegen≥0`、`speed>0`、`jumpVel<0` |
+| `attacks` | AttackDef[4] | 四段；`attacks[i].damage` 为原始伤害（对 1 防会 −1） |
+| `skill` | AttackDef + `cost`, `cooldown` | 可额外 `applyStatus`（如 `'wet'`） |
+| `dodge` | object | `duration>invulnEnd>0`、`cooldown≥0`、`speed>0`、`name` 非空 |
+| `passive` | `{id,name,text}` | `text` 给玩家看的规则；具体行为由 hook 实现（见 architecture 5.3） |
+
+### 2.1 AttackDef（普攻/技能共用字段）
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `name` | string | 招式名 |
+| `duration` | number>0 | 总时长；到点结束 |
+| `cancelAt` | 0≤x≤duration | 可被输入取消接入下一动作的时间点 |
+| `hitStart` / `hitEnd` | 0≤hitStart<hitEnd≤duration | 判定开启区间；区间内可命中每个目标一次（`attackHitIds` / `skillHitIds`） |
+| `damage` | int>0 | 原始伤害 |
+| `poise` | number≥0 | 命中对目标破绽/破势条的累计量（精英/Boss） |
+| `reach` / `back` | number>0 / ≥0 | 判定框前后 extends；缺省 `back=12` |
+| `height` | number>0 | 判定框顶部到脚底的高度；底边 `y+18` 沿用现有 |
+| `knockX` / `lift` | number≥0 | 水平击退 / 向上挑飞初速 |
+| `hitstop` | number≥0 | 命中基准顿帧（受 `hitstopScale` 缩放） |
+| `heavy` | boolean | 用于反馈/震屏/受击硬直时长等 |
+| `lunge` | number | 起手初速度（前冲，按朝向） |
+| `slash` | string | 视觉 slash 类型（由美术/绘制注册表解释） |
+| `applyStatus` | string? | 仅小白龙技能用：`'wet'`；由 hero hook 在命中后施加 |
+| 其它字段 | — | 允许实现加视觉字段，但不得和上表语义冲突 |
+
+**玄猿/孙悟空/小白龙的完整 AttackDef 数值**见 `design/characters.md`；不要在这里重复抄数字，数据文件是最终值。
+
+## 3. Chapter / Stage（`Z.CHAPTERS`，派生 `Z.STAGES`）
+
+```js
+{
+  id: 'huaguoshan', order: 1, name: '花果山', subtitle: '齐天旧梦',
+  themeId: 'huaguoshan',
+  intro: { poem: '桃熟千年，水帘未卷，旧梦却先醒了。', copy: '花果山桃林深处…' },
+  stages: [ /* StageDef[] */ ]
+}
+```
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | string | 章节 id 表中的一个；与 `themeId` 同名时最简 |
+| `order` | int | 仅用于排序：`prologue=0`、`huaguoshan=1`…`yuxugong=5`；必须连续唯一 |
+| `name` / `subtitle` | string | 章节名/副题（如「齐天旧梦」） |
+| `themeId` | string | `Z.THEMES` key；必须存在 |
+| `intro.poem` / `intro.copy` | string | 大地图/简报用；也可每关覆盖（字段为可选） |
+| `stages` | StageDef[] | 按章节内顺序；`Z.STAGES` 按 chapter.order→stage 数组顺序展开 |
+
+### 3.1 StageDef
+
+```js
+{
+  id: '1-1', chapterId: 'huaguoshan', index: 1,
+  name: '水帘洞外', kind: 'mob', parTime: 100,
+  intro: { poem: '…', copy: '…', objective: '清理三波妖物' },   // 可省略字段→用章节/默认
+  waves: [
+    { banner: { title: '第一波 · 石甲猴', sub: '…' },
+      enemies: [{ type: 'shijiahou', x: 820 }, { type: 'shijiahou', x: 960 }],
+      clearHeal: { hp: 16, mp: 16 } },
+    { /* 2nd */ }, { /* 3rd: 无 clearHeal = 默认 16/16，最终波干净后直接结算 */ }
+  ]
+}
+```
+
+| 字段 | 类型 | 约束/说明 |
+| --- | --- | --- |
+| `id` | string | 全局唯一：`0-1/1-1/1-2/2-1…5-3`；进度/记录 key |
+| `chapterId` | string | 必须等于父章 `id` |
+| `index` | int≥1 | 章节内顺序（1-based）；按数组顺序校验 |
+| `name` | string | 关卡名（大地图/简报/HUD） |
+| `kind` | `'trial'｜'mob'｜'elite'｜'boss'` | `trial` 仅用于序章 `0-1`；影响 UI 标签与 `parTime` 默认值 |
+| `parTime` | number>0 | 评分用；初版 160/100/130/160 |
+| `intro` | object? | `poem/copy/objective` 等 UI 文案；缺省回退章节/模板 |
+| `waves` | WaveDef[] 非空 | 新关：mob/elite 3 波、boss 1 波；序章 3 波 |
+| `banner` | `{title, sub, style?}`? | 波前横幅；`style ∈ gold/jade/danger`（沿用现有） |
+| `waves[].enemies` | `{type,x}[]` 非空 | `type` 必须是 `Z.ENEMY_DEFS` 的 id；`x` 是出生横坐标；同一波全员同时生成（沿用 V0.2 的节奏） |
+| `waves[].clearHeal` | `{hp,mp}`? | 该波清空后回复（新关卡默认 `{hp:16,mp:16}`；最终波不触发治疗直接清场）；序章保留 18/18、22/24 |
+| `waves[].boss` | — | 不单独设字段；Boss 就是 `enemies` 中的 `boss:true` 类型（如 `juling`） |
+
+- 每关至少 1 波；新关卡波与波之间沿用约 1.18s 的 `intermission`；首波生成延迟约 0.68s。
+- 序章 `0-1`：`kind:'trial'`、3 波；第 2 波（实际第二阵）用 `clearHeal {22,24}`，第 1 波 `{18,18}`；Boss 是该关第 3 波，Boss 死亡仍按现有 1.38s 后 finish。
+- 波次数据（含坐标）是难调的核心；坐标确定后不要用 `Math.random` 决定出生点。
+
+## 4. Enemy 定义（`Z.ENEMY_DEFS[id]`）
+
+沿用 V0.2 `DEFS` 的字段并增加 `classId/artId`：
+
+```js
+{
+  id: 'shijiahou', name: '石甲猴',
+  hp: 92, attack: 13, defense: 2, speed: 150, w: 52, h: 100,
+  poiseMax: 0, armor: false, elite: false, boss: false,
+  dropChance: 0.34, idleMin: 0.28, idleMax: 0.52,
+  removalTime: 1.12, deathDuration: 0.9,
+  classId: 'shijiahou', artId: 'shijiahou'
+}
+```
+
+| 字段 | 类型/约束 | 说明 |
+| --- | --- | --- |
+| `id` | string | 1.1 表；唯一；数据引用 key |
+| `name` | string | UI/横幅 |
+| `hp` / `attack` / `defense` | int/number | 初值见 chapters；`defense` 在伤害公式内减；`attack` 是基础攻击力（招式数值可覆盖） |
+| `speed` | number | 移动/追击速度（潮湿乘 0.8） |
+| `w` / `h` | number | 受击框尺寸（`Enemy.box` 沿用） |
+| `poiseMax` | number≥0 | >0 才有破绽/破势条；新精英 105/120/140/160；Boss 110/130/145/155/170 |
+| `armor` / `elite` / `boss` | boolean | 精英/Boss 受击不进入 hurt（沿用现有）；Boss 必为 armor+elite？按现有 boss 处理：boss 自己走 `broken` |
+| `dropChance` | 0..1 | 死亡掉灵露概率（Boss 0，精英 .82–.86 初版） |
+| `idleMin/idleMax` | number | AI 待机时间范围（沿用现有字段） |
+| `removalTime` / `deathDuration` | number | 死亡后移除时长/消散动画时长（沿用现有字段） |
+| `classId` | string | `Z.CONTENT.enemyClasses` 的 key（行为类） |
+| `artId` | string | `Z.CONTENT.enemyArt` / `bossArt` 的 key |
+| Boss 追加 | — | `phaseThresholds: number[]`（降序，如 `[0.65,0.30]`；2 阶段 `[0.5]`）、`phaseNames: string[]`（长度=阈值数+1，第 0 项=第一阶段名） |
+
+- **Boss 元数据**（数值见 [../design/chapters.md](../design/chapters.md)）：
+
+| id | hp | attack | defense | speed | w×h | poiseMax | phaseThresholds | phaseNames |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `chiyan` | 1080 | 20 | 4 | 142 | 118×198 | 125 | `[0.60, 0.30]` | `['赤魇','焚渊','烬灭']`（沿用现有名称/行为） |
+| `juling` | 900 | 18 | 3 | 126 | 118×190 | 110 | `[0.50]` | `['开山','法天象地']` |
+| `nezha` | 1350 | 20 | 4 | 150 | 112×176 | 130 | `[0.65, 0.30]` | `['莲花化身','三头六臂','业火红莲']` |
+| `wanglingguan` | 1500 | 22 | 5 | 155 | 110×184 | 145 | `[0.60, 0.30]` | `['金鞭镇门','三目神光','火轮雷罚']` |
+| `xianglong` | 1600 | 24 | 5 | 148 | 116×186 | 155 | `[0.60, 0.30]` | `['伏魔锡杖','金龙听法','金钵镇世']` |
+| `guangchengzi` | 1750 | 26 | 6 | 160 | 108×178 | 170 | `[0.60, 0.30]` | `['番天印','阴阳镜','三宝齐鸣']` |
+
+- 普通小怪/精英的初版数值表、招式/预警细节在 [../design/chapters.md](../design/chapters.md)（不要在此重复）。“招式数值”可放类内配置或 def，但必须与文档对应；`Z.validateContent()` 校验上表这些元字段（hp/attack/defense/poiseMax/阶段阈值单调递减等）。
+- `chiyan` 的数据来源是 V0.2 的 `BossEnemy` 数值与 `phaseNames`；不改阶段阈值/阶段效果。
+- 精英 `elite:true, armor:true, poiseMax>0`；普通小怪 `elite:false` 且 `poiseMax:0`（可击退/硬直）。
+
+## 5. Theme 定义（`Z.THEMES[id]`）
+
+```js
+{
+  id: 'huaguoshan', chapterId: 'huaguoshan',
+  palette: { skyTop:'#…', skyBottom:'#…', ground:'#…', accent:'#…', ink:'#…' }, // 语义见下
+  ambient: { kind: 'petal', count: 18 },      // 可多个/组合，字段随 Backdrop 实现
+  music: { tempo: 96, scale: [...], melody: [...], bass: [...] }, // 复用现有音序器格式
+  // build/draw 函数可另由章内容包注册（Z.registerThemeDrawer）或写在此对象；
+  // 不允许内联 <img>/音频路径。
+}
+```
+
+| 字段 | 说明 |
+| --- | --- |
+| `id` | 6 章主题 id（可等于 chapterId）；唯一 |
+| `palette` | 至少包含 sky/ground/accent 等语义色（具体 key 由 Backdrop 实现固定，写在主题文档/代码注释中）；只使用 CSS 颜色字符串 |
+| `ambient` | 描述环境粒子/装饰的类型/数量（cap 建议 ≤ 24；性能预算）；不直接影响玩法 |
+| `music` | 现有 5 声音阶音序器的参数；可选时回退现有 `menu/battle/boss` 的 pattern |
+| 绘制函数 | 程序的 build/ambient/foreground 可在此对象或单独注册函数；必须按 [performance.md](performance.md) 的缓存规则，不逐帧建大画布 |
+
+- 五章主题设计方向见 [../design/chapters.md](../design/chapters.md)（每个章节头部的“主题”），具体色值、粒子名在 M4–M8 对应任务卡中定稿并写回。
+- 主题校验：6 个主题存在；每章 `themeId` 有效；不存在外部资源 URL。
+
+## 6. 设置（`zmxy.settings.v1`，沿用旧键并追加）
+
+```json
+{ "sound": true, "shake": true, "quality": "balanced", "hitstopScale": 1 }
+```
+
+| 字段 | 值域 | 默认 | 备注 |
+| --- | --- | --- | --- |
+| `sound` | boolean | true | V0.2 字段 |
+| `shake` | boolean | 非 `prefers-reduced-motion` | V0.2 字段 |
+| `quality` | `'high'｜'balanced'｜'low'` | `'balanced'` | 渲染分辨率/粒子系数（见 performance） |
+| `hitstopScale` | `1｜0.5｜0` | `1` | 1=标准、0.5=减弱、0=关闭；乘到每个 hitstop 时长上 |
+
+- 读取时缺字段补默认、非法值回默认；写入失败按现有逻辑提示；清进度不动设置。
+- 若实现改用其他存储结构，必须兼容旧键读取，并在本文档记录迁移。
+
+## 7. 进度（`zmxy.progress.v2`）
+
+```json
+{
+  "version": 2,
+  "lastHeroId": "xuanyuan",
+  "lastStageId": "0-1",
+  "stages": {
+    "0-1": { "clears": 1, "bestGrade": "甲", "bestTime": 49.2, "bestCombo": 30 }
+  }
+}
+```
+
+| 字段 | 类型 | 约束 |
+| --- | --- | --- |
+| `version` | int | 必须 = 2；非 2 的未知/未来版本不读不覆盖（见 progression-save 5.2） |
+| `lastHeroId` | string | 三 hero id 之一；非法回落 `xuanyuan` |
+| `lastStageId` | string | 合法 stage id；非法/未知回落 `0-1` |
+| `stages` | object | key 必须为合法 stage id；值见下表；未知 key 读入时丢弃 |
+| `stages[id].clears` | int≥0 | 通关次数；只在胜利时 +1 |
+| `stages[id].bestGrade` | `'甲'｜'乙'｜'丙'｜''` | 仅保留最高：甲>乙>丙>'' |
+| `stages[id].bestTime` | number>0 或 null | 最小时间；首次写入 |
+| `stages[id].bestCombo` | int≥0 | 最大连击 |
+
+- 解锁**不存储**，由 `Z.STAGES` 顺序 + 前一关 `clears>0` 推导；`0-1` 恒解锁。
+- 旧 `zmxy.records.v1` 的形状：`{clears, bestCombo, bestTime, bestGrade}`；迁移规则见 [../design/progression-save.md](../design/progression-save.md) 5.1。
+- 所有值写入前过清洗器；`lastStageId` 即使指向未解锁关也只用于“回到上次”，UI 负责回退到可玩关。`version !== 2` 的原始字符串不覆盖（可选备份到 `zmxy.progress.v2.backup`）。
+
+## 8. 校验清单（`Z.validateContent()` 的 acceptance）
+
+- [ ] `Z.HEROES` 恰有 3 个 id：`xuanyuan/wukong/bailong`；每个有 4 个 attackDef、skill、dodge、passive、stats；`duration/hit/cancel` 区间合法。
+- [ ] `Z.CHAPTERS` 6 章，`order` 0..5；共 15 个 stage，id 全表唯一；每章 stage id 符合 `0-1/1-x/…` 编号表。
+- [ ] 每章 `themeId` 在 `Z.THEMES`；6 个主题；每关 `waves` 非空、每波 `enemies` 非空、每个 `type` 有 def。
+- [ ] 每个 enemy def 的 `classId` 有注册类，`artId` 有注册美术；Boss def 有阶段阈值/名称、poise>0、armor/boss 标记；普通小怪可被硬直（除非设计是精英）。
+- [ ] 关卡顺序首项 `0-1`；新关 `kind`/波数符合设计（mob/elite=3、boss=1、trial=3）；`parTime>0`。
+- [ ] 15 关链可推导解锁；`0-1` 无前置；其他每关都有前一关。
+- [ ] 保存/迁移 fuzz 测试（progression）通过：旧档、损坏、未知版本、未知 id、类型错误。
+- [ ] 注册表一旦有 errors：`main.boot()` 显示 `bootNotice` 且不创建 Game（不能半启动）。
+
+## 9. 示例（最小可行数据依赖）
+
+- `Z.CHAPTERS` 的序章：`themeId: 'prologue'`（旧落霞谷创作者），顺序 0；`0-1` 为 `kind:'trial'`、三波；`chiyan` def 按上表。
+- `Z.CHAPTERS[1].stages[0]` = `1-1`（mob），波次见 chapters 4.2；`stages[1]` = `1-2`（boss），单波 `[{type:'juling', x:1118}]`；`parTime` 160。
+- 典型 data-schema 断言：`Z.STAGES.length===15`、`Z.STAGES[1].id==='1-1'`、`Z.STAGE_BY_ID['1-2'].waves[0].enemies[0].type==='juling'`、`Z.ENEMY_DEFS.nezha.phaseThresholds` 为 `[0.65,0.30]`。
+
+## 10. 变更记录
+
+- 2026-12-25：初版（角色/章节/敌人/主题/设置/进度字段与校验清单）；由 [process/decisions.md](../process/decisions.md) ADR-0002/0004/0005 支持。
