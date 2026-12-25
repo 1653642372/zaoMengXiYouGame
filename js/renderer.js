@@ -1,0 +1,427 @@
+/* 造梦西游 V0.2 — 场景合成、预警、弹道、特效渲染与 HUD 驱动 */
+(function () {
+  'use strict';
+  var Z = window.ZMXY;
+  var TAU = Math.PI * 2;
+
+  function Renderer(canvas, game) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d', { alpha: false });
+    this.game = game;
+    this.dpr = 0;
+    this.bgCanvas = null;
+    this.bgCtx = null;
+    this.backdrop = new Z.Backdrop();
+    this.hud = new Z.Hud();
+    this.resize();
+  }
+
+  Renderer.prototype.resize = function () {
+    var dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+    if (dpr === this.dpr && this.bgCanvas) return;
+    this.dpr = dpr;
+    this.canvas.width = Math.round(Z.W * dpr);
+    this.canvas.height = Math.round(Z.H * dpr);
+    this.bgCanvas = document.createElement('canvas');
+    this.bgCanvas.width = Math.round(Z.W * dpr);
+    this.bgCanvas.height = Math.round(Z.H * dpr);
+    this.bgCtx = this.bgCanvas.getContext('2d');
+    this.bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.backdrop.build(this.bgCtx);
+    this.ctx.imageSmoothingEnabled = true;
+  };
+
+  Renderer.prototype.draw = function (dtRaw) {
+    var g = this.ctx, game = this.game;
+    var dt = Math.max(0, Math.min(dtRaw || 0, .05));
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+    g.filter = 'none';
+    g.shadowBlur = 0;
+    g.shadowColor = 'transparent';
+    g.lineCap = 'butt';
+    g.lineJoin = 'miter';
+    g.setLineDash([]);
+    g.drawImage(this.bgCanvas, 0, 0, Z.W, Z.H);
+    this.backdrop.drawAmbient(g, game.ambientTime, game.state);
+
+    if (game.state === 'menu' || game.state === 'intro') {
+      this._drawShowcase(g, game);
+    } else {
+      g.save();
+      if (game.state === 'playing' && game.settings.shake && game.shake > .1) {
+        var t = game.ambientTime;
+        var amp = Math.min(game.shake, 24);
+        g.translate((Math.sin(t * 171) * .62 + Math.sin(t * 97 + 1.4) * .38) * amp, (Math.cos(t * 143) * .65 + Math.sin(t * 113 + .4) * .35) * amp * .64);
+      }
+      this._drawCracks(g, game);
+      this._drawRings(g, game);
+      this._drawTelegraphs(g, game);
+      this._drawAfterimages(g, game);
+      this._drawPickups(g, game);
+      this._drawProjectiles(g, game);
+      for (var i = 0; i < game.enemies.length; i++) Z.Actors.drawEnemy(g, game.enemies[i], game.worldTime);
+      Z.Actors.drawPlayer(g, game.player);
+      this._drawSlashes(g, game);
+      this._drawParticles(g, game);
+      this._drawFloaters(g, game);
+      g.restore();
+    }
+
+    this.backdrop.drawForeground(g, game.ambientTime);
+
+    if (game.state === 'playing' || game.state === 'paused' || game.state === 'victory' || game.state === 'defeat') {
+      this._drawDangerVignette(g, game);
+      this.hud.draw(g, game, dt);
+    }
+  };
+
+  Renderer.prototype._drawShowcase = function (g, game) {
+    var p = game.player;
+    var cx = p.x;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    var gr = g.createRadialGradient(cx, Z.GROUND - 40, 20, cx, Z.GROUND - 40, 300);
+    gr.addColorStop(0, 'rgba(255, 191, 122, .15)'); gr.addColorStop(.5, 'rgba(255, 137, 88, .055)'); gr.addColorStop(1, 'rgba(255, 110, 70, 0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, Z.GROUND - 40, 300, 0, TAU); g.fill();
+    g.restore();
+    Z.Actors.drawPlayer(g, p);
+  };
+
+  Renderer.prototype._drawCracks = function (g, game) {
+    var arr = game.fx.cracks;
+    for (var i = 0; i < arr.length; i++) {
+      var c = arr[i], k = c.life / c.max;
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, k * 1.15);
+      g.translate(c.x, c.y); g.lineCap = 'round'; g.lineJoin = 'round';
+      g.shadowColor = c.color; g.shadowBlur = 11 * k;
+      for (var j = 0; j < c.lines.length; j++) {
+        var l = c.lines[j];
+        g.strokeStyle = c.color; g.lineWidth = l.w * (0.45 + k * .55);
+        g.beginPath(); g.moveTo(l.x1, l.y1); g.lineTo(l.x2, l.y2); g.lineTo(l.x3, l.y3); g.stroke();
+        g.strokeStyle = 'rgba(255, 244, 214, .62)'; g.lineWidth = Math.max(1, l.w * .25 * k);
+        g.beginPath(); g.moveTo(l.x1, l.y1); g.lineTo(l.x2, l.y2); g.stroke();
+      }
+      g.restore();
+    }
+  };
+
+  Renderer.prototype._drawRings = function (g, game) {
+    var arr = game.fx.rings;
+    for (var i = 0; i < arr.length; i++) {
+      var r = arr[i], p = 1 - r.life / r.max;
+      var rad = Z.lerp(r.r0, r.r1, Z.easeOut(p));
+      var alpha = Math.pow(Math.max(0, 1 - p), .62);
+      g.save(); g.translate(r.x, r.y); g.scale(1, r.aspect);
+      if (r.add) g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = alpha;
+      if (r.fill) {
+        g.globalAlpha = alpha * .13;
+        g.fillStyle = r.color;
+        g.beginPath(); g.arc(0, 0, Math.max(1, rad), 0, TAU); g.fill();
+      }
+      g.globalAlpha = alpha;
+      g.strokeStyle = r.color; g.lineWidth = r.width * (.45 + .55 * (1 - p)); g.lineCap = 'round';
+      g.shadowColor = r.color; g.shadowBlur = 12 * alpha;
+      g.beginPath(); g.arc(0, 0, Math.max(1, rad), 0, TAU); g.stroke();
+      g.globalAlpha = alpha * .6; g.strokeStyle = '#fff3d6'; g.lineWidth = Math.max(1, r.width * .24);
+      g.beginPath(); g.arc(0, 0, Math.max(1, rad), -2.5 + p * 2, -.7 + p * 2); g.stroke();
+      g.restore();
+    }
+  };
+
+  Renderer.prototype._drawWedge = function (g, e, radius, halfAngle, tilt, progress, color, maxAlpha, cy, time) {
+    var alpha = .035 + progress * maxAlpha;
+    var pulse = progress > .78 ? .55 + .45 * Math.sin(time * 38) : 1;
+    g.save(); g.translate(e.x + e.face * 18, cy); g.scale(e.face, 1);
+    g.globalCompositeOperation = 'lighter';
+    var gr = g.createRadialGradient(0, 0, 10, 0, 0, radius);
+    gr.addColorStop(0, 'rgba(255, 121, 78, ' + (alpha * .12) + ')');
+    gr.addColorStop(.72, 'rgba(255, 124, 78, ' + alpha + ')');
+    gr.addColorStop(1, 'rgba(255, 172, 104, ' + (alpha * 1.15 * pulse) + ')');
+    g.fillStyle = gr;
+    g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, radius, -halfAngle - tilt, halfAngle - tilt); g.closePath(); g.fill();
+    g.globalAlpha = .42 + progress * .38;
+    g.strokeStyle = color; g.lineWidth = 2.2; g.setLineDash([10, 9]); g.lineDashOffset = -time * 48;
+    g.beginPath(); g.arc(0, 0, radius, -halfAngle - tilt, halfAngle - tilt); g.stroke();
+    g.setLineDash([]);
+    g.strokeStyle = 'rgba(255, 230, 182, ' + (.22 + progress * .38) + ')'; g.lineWidth = 1.3;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(-halfAngle - tilt) * radius, Math.sin(-halfAngle - tilt) * radius);
+    g.moveTo(0, 0); g.lineTo(Math.cos(halfAngle - tilt) * radius, Math.sin(halfAngle - tilt) * radius); g.stroke();
+    g.restore();
+  };
+
+  Renderer.prototype._drawGroundWarning = function (g, x, radius, progress, color, time, strong, aspect) {
+    g.save(); g.translate(x, Z.GROUND + 4); g.scale(1, aspect || .28);
+    var alpha = .06 + progress * (strong ? .21 : .14);
+    var pulse = progress > .7 ? .6 + .4 * Math.sin(time * 28) : 1;
+    g.globalCompositeOperation = 'lighter';
+    var gr = g.createRadialGradient(0, 0, radius * .15, 0, 0, radius);
+    gr.addColorStop(0, 'rgba(255, 127, 78, ' + (alpha * .22) + ')');
+    gr.addColorStop(.72, 'rgba(255, 128, 78, ' + alpha + ')');
+    gr.addColorStop(1, 'rgba(255, 194, 118, ' + (alpha * 1.15 * pulse) + ')');
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, radius, 0, TAU); g.fill();
+    g.globalAlpha = .5 + .32 * progress;
+    g.strokeStyle = color; g.lineWidth = 8; g.setLineDash([22, 15]); g.lineDashOffset = -time * 44;
+    g.beginPath(); g.arc(0, 0, radius, 0, TAU); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = 'rgba(255, 239, 203, ' + (.22 + progress * .36) + ')'; g.lineWidth = 2.6;
+    g.beginPath(); g.arc(0, 0, radius * (.25 + .70 * progress), 0, TAU); g.stroke();
+    g.restore();
+  };
+
+  Renderer.prototype._warnIcon = function (g, e, time) {
+    if (e.state !== 'windup' && e.state !== 'slamCrouch' && e.state !== 'swipeWind' && e.state !== 'comboWind' && e.state !== 'orbsWind') return;
+    if (e.boss) return; /* Boss 以大型预警为主，避免头顶堆叠 */
+    var x = e.x, y = e.y - (e.type === 'archer' ? 0 : 0) - e.h - 35 + Math.sin(time * 10 + e.seed) * 3;
+    var r = 11 + Math.sin(time * 17) * 1.5;
+    g.save(); g.translate(x, y); g.rotate(Math.PI / 4);
+    g.fillStyle = 'rgba(34, 18, 20, .82)'; g.strokeStyle = 'rgba(255, 170, 102, .92)'; g.lineWidth = 2.2;
+    Z.roundRect(g, -r, -r, r * 2, r * 2, 3); g.fill(); g.stroke();
+    g.rotate(-Math.PI / 4);
+    g.fillStyle = '#ffe1ae'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '800 15px ' + Z.FONT_UI; g.fillText('!', 0, 1);
+    g.restore();
+  };
+
+  Renderer.prototype._drawTelegraphs = function (g, game) {
+    var time = game.worldTime;
+    var arr = game.enemies;
+    for (var i = 0; i < arr.length; i++) {
+      var e = arr[i];
+      if (e.state === 'dead') continue;
+      if (e.boss) {
+        if (Z.Actors.drawBossTelegraph) Z.Actors.drawBossTelegraph(g, e, time);
+        continue;
+      }
+      if (e.type === 'scout') {
+        if (e.state === 'windup') {
+          var p = Z.clamp(e.stateTime / .42, 0, 1);
+          this._drawWedge(g, e, 135, .67, .03, p, '#ff9b64', .24, e.y - 54, time);
+          this._warnIcon(g, e, time);
+        }
+      } else if (e.type === 'brute') {
+        if (e.state === 'windup') {
+          var bp = Z.clamp(e.stateTime / .74, 0, 1);
+          var bx = e.x + e.face * 26;
+          this._drawGroundWarning(g, bx, 158, bp, '#bce2ba', time, true, .27);
+          this._warnIcon(g, e, time);
+        }
+      } else if (e.type === 'archer') {
+        if (e.state === 'windup') {
+          var ap = Z.clamp(e.stateTime / .55, 0, 1);
+          var pl = game.player;
+          var ox = e.x + e.face * 34, oy = e.y - 70;
+          var tx = pl.x + pl.vx * .22, ty = pl.y - pl.h * .55;
+          var dx = tx - ox, dy = ty - oy, len = Math.max(1, Math.hypot(dx, dy));
+          var nx = dx / len, ny = dy / len;
+          var reach = 740;
+          g.save();
+          g.globalCompositeOperation = 'lighter';
+          var lg = g.createLinearGradient(ox, oy, ox + nx * reach, oy + ny * reach);
+          lg.addColorStop(0, 'rgba(255, 211, 148, ' + (.3 + ap * .5) + ')');
+          lg.addColorStop(.55, 'rgba(255, 132, 86, ' + (.12 + ap * .24) + ')');
+          lg.addColorStop(1, 'rgba(255, 120, 85, 0)');
+          g.strokeStyle = lg; g.lineWidth = 2 + ap * 2.2; g.setLineDash([11, 13]); g.lineDashOffset = -time * 64;
+          g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + nx * reach, oy + ny * reach); g.stroke();
+          g.setLineDash([]);
+          g.fillStyle = 'rgba(255, 220, 168, ' + (.35 + ap * .5) + ')';
+          g.save(); g.translate(ox + nx * 380, oy + ny * 380); g.rotate(Math.atan2(ny, nx));
+          g.beginPath(); g.moveTo(10, 0); g.lineTo(-7, -6); g.lineTo(-3, 0); g.lineTo(-7, 6); g.closePath(); g.fill(); g.restore();
+          g.strokeStyle = 'rgba(255, 218, 154, ' + (.45 + .3 * ap) + ')'; g.lineWidth = 2.2;
+          g.beginPath(); g.arc(ox, oy, 16 + ap * 16, 0, TAU); g.stroke();
+          g.beginPath(); g.arc(ox, oy, 8 + ap * 6, 0, TAU); g.stroke();
+          g.restore();
+          this._warnIcon(g, e, time);
+        }
+      }
+    }
+  };
+
+  Renderer.prototype._drawAfterimages = function (g, game) {
+    var arr = game.fx.afterimages;
+    for (var i = 0; i < arr.length; i++) {
+      var a = arr[i];
+      if (a.kind === 'player') Z.Actors.drawPlayer(g, a.snap, { ghost: true, alpha: .34 * (a.life / a.max) });
+    }
+  };
+
+  Renderer.prototype._drawPickups = function (g, game) {
+    var arr = game.pickups;
+    for (var i = 0; i < arr.length; i++) {
+      var q = arr[i];
+      var bob = Math.sin(q.age * 4 + q.spin) * 4;
+      var alpha = Z.clamp(q.life / 1.4, 0, 1);
+      g.save(); g.translate(q.x, q.y + bob); g.globalAlpha = alpha;
+      g.globalCompositeOperation = 'lighter';
+      var gr = g.createRadialGradient(0, 0, 2, 0, 0, 36);
+      gr.addColorStop(0, 'rgba(196, 246, 181, .72)'); gr.addColorStop(.38, 'rgba(107, 214, 173, .27)'); gr.addColorStop(1, 'rgba(87, 180, 152, 0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 36, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(195, 245, 197, .46)'; g.lineWidth = 1.6; g.setLineDash([4, 5]); g.lineDashOffset = -q.spin * 9;
+      g.beginPath(); g.ellipse(0, 0, 19, 8, -.35, 0, TAU); g.stroke(); g.setLineDash([]);
+      g.globalCompositeOperation = 'source-over';
+      g.fillStyle = '#1a322f'; g.strokeStyle = '#0e1b1e'; g.lineWidth = 2;
+      g.beginPath(); g.arc(0, 0, 11, 0, TAU); g.fill(); g.stroke();
+      g.save(); g.rotate(q.spin * .45);
+      g.fillStyle = '#a9efc1'; g.beginPath(); g.moveTo(-8, 0); g.quadraticCurveTo(-1, -8, 10, 0); g.quadraticCurveTo(1, 8, -8, 0); g.closePath(); g.fill();
+      g.strokeStyle = '#376b5e'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-6, 0); g.lineTo(9, 0); g.stroke();
+      g.restore();
+      g.fillStyle = 'rgba(255, 249, 209, .86)'; g.beginPath(); g.arc(-3, -4, 2.4, 0, TAU); g.fill();
+      g.restore();
+    }
+  };
+
+  Renderer.prototype._drawProjectiles = function (g, game) {
+    var arr = game.projectiles;
+    for (var i = 0; i < arr.length; i++) {
+      var q = arr[i];
+      if (q.kind === 'fireOrb') {
+        g.save(); g.translate(q.x, q.y);
+        /* 尾焰 */
+        g.save(); g.rotate(q.rot); g.globalCompositeOperation = 'lighter';
+        var tg = g.createLinearGradient(-86, 0, 10, 0);
+        tg.addColorStop(0, 'rgba(255, 100, 62, 0)'); tg.addColorStop(.55, 'rgba(255, 143, 80, .25)'); tg.addColorStop(1, 'rgba(255, 211, 142, .6)');
+        g.fillStyle = tg; g.beginPath(); g.moveTo(-92, 0); g.quadraticCurveTo(-32, -24, 10, -12); g.lineTo(10, 12); g.quadraticCurveTo(-30, 22, -92, 0); g.closePath(); g.fill();
+        g.restore();
+        /* 外焰 */
+        g.globalCompositeOperation = 'lighter';
+        for (var k = 0; k < 5; k++) {
+          var a = q.age * (7 + k * .3) + k * 1.3;
+          g.save(); g.rotate(a); g.globalAlpha = .55 + .25 * Math.sin(q.age * 19 + k);
+          g.fillStyle = k % 2 ? '#ff8e53' : '#ffc36f';
+          g.beginPath(); g.moveTo(10, -8); g.quadraticCurveTo(38 + 6 * Math.sin(q.age * 12 + k), -13, 44, 0); g.quadraticCurveTo(32, 12, 10, 8); g.closePath(); g.fill();
+          g.restore();
+        }
+        g.globalCompositeOperation = 'lighter';
+        var glow = g.createRadialGradient(0, 0, 3, 0, 0, q.phase >= 3 ? 62 : 52);
+        glow.addColorStop(0, 'rgba(255, 231, 172, .68)'); glow.addColorStop(.35, 'rgba(255, 140, 79, .28)'); glow.addColorStop(1, 'rgba(255, 90, 60, 0)');
+        g.fillStyle = glow; g.beginPath(); g.arc(0, 0, q.phase >= 3 ? 62 : 52, 0, TAU); g.fill();
+        g.globalCompositeOperation = 'source-over';
+        var core = g.createRadialGradient(-5, -6, 1, 0, 0, 19);
+        core.addColorStop(0, '#fff7da'); core.addColorStop(.35, '#ffd07a'); core.addColorStop(.78, '#ef6b48'); core.addColorStop(1, '#9d2d39');
+        g.fillStyle = core; g.strokeStyle = '#431a25'; g.lineWidth = 2.2;
+        g.beginPath(); g.arc(0, 0, q.phase >= 3 ? 19 : 16.5, 0, TAU); g.fill(); g.stroke();
+        g.fillStyle = 'rgba(255, 246, 215, .86)'; g.beginPath(); g.arc(-5, -6, 4.2, 0, TAU); g.fill();
+        g.restore();
+      } else {
+        /* 翎火 */
+        g.save(); g.translate(q.x, q.y); g.rotate(q.rot);
+        g.globalCompositeOperation = 'lighter';
+        var fg = g.createLinearGradient(-76, 0, 18, 0);
+        fg.addColorStop(0, 'rgba(255, 120, 80, 0)'); fg.addColorStop(.58, 'rgba(255, 150, 91, .25)'); fg.addColorStop(1, 'rgba(255, 223, 159, .52)');
+        g.fillStyle = fg; g.beginPath(); g.moveTo(-88, 0); g.quadraticCurveTo(-34, -8, 8, -8); g.lineTo(21, 0); g.lineTo(8, 8); g.quadraticCurveTo(-34, 8, -88, 0); g.closePath(); g.fill();
+        var fl = g.createRadialGradient(0, 0, 2, 0, 0, 34);
+        fl.addColorStop(0, 'rgba(255, 228, 170, .5)'); fl.addColorStop(1, 'rgba(255, 122, 80, 0)');
+        g.fillStyle = fl; g.beginPath(); g.arc(0, 0, 34, 0, TAU); g.fill();
+        g.globalCompositeOperation = 'source-over';
+        var fg2 = g.createLinearGradient(-22, 0, 24, 0);
+        fg2.addColorStop(0, '#a44338'); fg2.addColorStop(.45, '#ffc17a'); fg2.addColorStop(1, '#fff2d0');
+        g.fillStyle = fg2; g.strokeStyle = '#361b23'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(-24, 0); g.quadraticCurveTo(-6, -10, 16, -6); g.lineTo(26, 0); g.lineTo(16, 6); g.quadraticCurveTo(-6, 9, -24, 0); g.closePath(); g.fill(); g.stroke();
+        g.strokeStyle = 'rgba(255, 240, 200, .68)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-15, 0); g.lineTo(19, 0); g.stroke();
+        g.strokeStyle = 'rgba(80, 32, 33, .55)'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(-6, -1); g.lineTo(9, -5); g.moveTo(-4, 2); g.lineTo(11, 4); g.stroke();
+        g.restore();
+      }
+    }
+  };
+
+  Renderer.prototype._drawSlashes = function (g, game) {
+    var arr = game.fx.slashes;
+    for (var i = 0; i < arr.length; i++) {
+      var s = arr[i], p = 1 - s.life / s.max;
+      if (s.kind === 'arc' || s.kind === 'sparkArc') {
+        g.save(); g.translate(s.x, s.y); g.scale(s.face, 1);
+        var tip = Z.lerp(s.startAngle, s.endAngle, Z.easeOut(p));
+        var alpha = Math.pow(Math.max(0, 1 - p), .62);
+        var anti = tip < s.startAngle;
+        g.lineCap = 'round';
+        if (s.glow) g.globalCompositeOperation = 'lighter';
+        g.globalAlpha = alpha * .3; g.strokeStyle = s.color; g.lineWidth = s.width * 1.8;
+        g.beginPath(); g.arc(0, 0, s.radius, s.startAngle, tip, anti); g.stroke();
+        g.globalAlpha = alpha * .85; g.strokeStyle = s.color; g.lineWidth = s.width;
+        g.beginPath(); g.arc(0, 0, s.radius, s.startAngle, tip, anti); g.stroke();
+        g.globalAlpha = Math.min(1, alpha + .1); g.strokeStyle = s.core; g.lineWidth = Math.max(2, s.width * .25);
+        g.beginPath(); g.arc(0, 0, s.radius, s.startAngle, tip, anti); g.stroke();
+        g.restore();
+      }
+    }
+  };
+
+  Renderer.prototype._drawParticles = function (g, game) {
+    var arr = game.fx.particles;
+    for (var i = 0; i < arr.length; i++) {
+      var p = arr[i];
+      var life = Math.max(0, p.life / p.max);
+      var a = p.alpha * (p.shape === 'smoke' ? Math.min(1, life * 1.5) : life);
+      if (a <= .01) continue;
+      g.save();
+      g.globalAlpha = a;
+      if (p.add) g.globalCompositeOperation = 'lighter';
+      if (p.glow) { g.shadowColor = p.color; g.shadowBlur = 8; }
+      g.translate(p.x, p.y);
+      if (p.shape === 'streak' || p.shape === 'spark') {
+        g.rotate(p.rot);
+        g.strokeStyle = p.color; g.lineCap = 'round';
+        g.lineWidth = Math.max(1, p.size * (p.shape === 'streak' ? .62 : .46));
+        var len = p.size * (p.shape === 'streak' ? 3.2 : 1.8) * (.55 + life * .6);
+        g.beginPath(); g.moveTo(-len * .5, 0); g.lineTo(len * .5, 0); g.stroke();
+        g.globalAlpha = a * .8; g.strokeStyle = '#fff6dc'; g.lineWidth = Math.max(.8, p.size * .2);
+        g.beginPath(); g.moveTo(-len * .22, 0); g.lineTo(len * .25, 0); g.stroke();
+      } else if (p.shape === 'smoke') {
+        var sm = g.createRadialGradient(0, 0, 1, 0, 0, p.size);
+        sm.addColorStop(0, p.color); sm.addColorStop(.6, p.color); sm.addColorStop(1, 'rgba(0,0,0,0)');
+        g.globalAlpha = a * .55; g.fillStyle = sm; g.beginPath(); g.arc(0, 0, p.size, 0, TAU); g.fill();
+      } else if (p.shape === 'shard') {
+        g.rotate(p.rot); g.fillStyle = p.color; g.strokeStyle = 'rgba(20, 17, 24, .55)'; g.lineWidth = 1.2;
+        g.beginPath(); g.moveTo(-p.size, -p.size * .45); g.lineTo(p.size * .8, -p.size * .2); g.lineTo(p.size * .5, p.size * .6); g.lineTo(-p.size * .7, p.size * .35); g.closePath(); g.fill(); g.stroke();
+      } else if (p.shape === 'leaf' || p.shape === 'feather') {
+        g.rotate(p.rot); g.fillStyle = p.color;
+        g.beginPath(); g.moveTo(-p.size * 1.8, 0); g.quadraticCurveTo(0, -p.size * .85, p.size * 1.9, 0); g.quadraticCurveTo(0, p.size * .75, -p.size * 1.8, 0); g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(255, 235, 200, .45)'; g.lineWidth = .8; g.beginPath(); g.moveTo(-p.size * 1.5, 0); g.lineTo(p.size * 1.6, 0); g.stroke();
+      } else if (p.shape === 'ember') {
+        var er = p.size * (.5 + life * .55);
+        var eg = g.createRadialGradient(0, 0, 0, 0, 0, er * 2.1);
+        eg.addColorStop(0, '#fff6d5'); eg.addColorStop(.35, p.color); eg.addColorStop(1, 'rgba(255, 100, 60, 0)');
+        g.fillStyle = eg; g.beginPath(); g.arc(0, 0, er * 2.1, 0, TAU); g.fill();
+        g.globalAlpha = a; g.fillStyle = p.color; g.beginPath(); g.arc(0, 0, er * .42, 0, TAU); g.fill();
+      } else {
+        g.rotate(p.rot);
+        g.fillStyle = p.color; g.beginPath(); g.ellipse(0, 0, p.size * .65, p.size * .5, 0, 0, TAU); g.fill();
+      }
+      g.restore();
+    }
+  };
+
+  Renderer.prototype._drawFloaters = function (g, game) {
+    var arr = game.fx.floaters;
+    for (var i = 0; i < arr.length; i++) {
+      var f = arr[i], p = 1 - f.life / f.max;
+      var alpha = Z.clamp(f.life / f.max / .38, 0, 1);
+      var pop = p < .16 ? 1 + (1 - p / .16) * .1 : 1;
+      g.save(); g.translate(f.x, f.y); g.scale(pop, pop); g.globalAlpha = alpha;
+      g.font = (f.weight || 800) + ' ' + f.size + 'px ' + Z.FONT_DISPLAY;
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      g.strokeStyle = 'rgba(25, 15, 17, .82)'; g.lineWidth = f.heavy ? 6 : 4.5;
+      g.strokeText(f.text, 0, 0);
+      g.fillStyle = f.color; g.fillText(f.text, 0, 0);
+      if (f.heavy) { g.strokeStyle = 'rgba(255, 245, 214, .6)'; g.lineWidth = 1; g.strokeText(f.text, 0, 0); }
+      g.restore();
+    }
+  };
+
+  Renderer.prototype._drawDangerVignette = function (g, game) {
+    var p = game.player;
+    var low = p.action !== 'dead' && p.hp / p.maxHp < .28;
+    var a = Z.clamp(game.hurtVignette * .50 + (low ? .085 + .045 * Math.sin(game.ambientTime * 5.2) : 0), 0, .65);
+    if (a <= .01) return;
+    g.save();
+    var gr = g.createRadialGradient(640, 360, 250, 640, 360, 790);
+    gr.addColorStop(0, 'rgba(120, 18, 26, 0)');
+    gr.addColorStop(.68, 'rgba(137, 22, 28, ' + (a * .3) + ')');
+    gr.addColorStop(1, 'rgba(149, 20, 28, ' + a + ')');
+    g.fillStyle = gr; g.fillRect(0, 0, Z.W, Z.H);
+    g.restore();
+  };
+
+  Z.Renderer = Renderer;
+})();

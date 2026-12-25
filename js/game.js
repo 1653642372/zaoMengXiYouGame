@@ -1,0 +1,631 @@
+/* 造梦西游 V0.2 — 战斗流程、碰撞判定、波次编排、Boss 转阶段与结算 */
+(function () {
+  'use strict';
+  var Z = window.ZMXY;
+
+  function newStats() {
+    return { kills: 0, hits: 0, damageDealt: 0, damageTaken: 0, maxCombo: 0, perfectDodges: 0, pickups: 0, skillsUsed: 0 };
+  }
+
+  function Game(opts) {
+    this.input = opts.input;
+    this.audio = opts.audio;
+    this.storage = opts.storage;
+    this.settings = this.storage.getSettings();
+    this.onStateChange = null;
+    this.touchMode = false;
+
+    this.fx = new Z.Effects(this);
+    this.player = new Z.Player(this);
+    this.state = 'menu';
+    this.result = null;
+    this.accumulator = 0;
+    this.ambientTime = 0;
+    this.worldTime = 0;
+    this.battleTime = 0;
+    this.nextId = 1;
+    this.enemies = [];
+    this.projectiles = [];
+    this.pickups = [];
+    this.stats = newStats();
+    this.combo = 0;
+    this.maxCombo = 0;
+    this.comboTimer = 0;
+    this.comboPulse = 0;
+    this.hitstop = 0;
+    this.shake = 0;
+    this.hurtVignette = 0;
+    this.banner = { text: '', sub: '', style: 'gold', time: 0, max: 0 };
+    this.hint = { text: '', time: 0, max: 0 };
+    this.toastInfo = { text: '', style: 'warn', time: 0, max: 0 };
+    this.director = { phase: 'idle', wave: 0, spawned: false, delay: 0, clearDelay: 0, bossId: null, bossDefeatedHandled: false };
+
+    this.player.reset(350);
+    this.audio.setEnabled(this.settings.sound);
+    this.audio.setMusicMode('menu');
+    this.input.setEnabled(false);
+  }
+
+  Game.prototype.nextEntityId = function () { return ++this.nextId; };
+
+  Game.prototype._announce = function () {
+    if (typeof this.onStateChange === 'function') this.onStateChange(this.state, this.result);
+  };
+
+  Game.prototype.setTouchMode = function (on) {
+    this.touchMode = !!on;
+    if (this.state === 'playing' && this.hint.time > 6.2) {
+      this.hint.text = this.touchMode
+        ? '点按【击】可连四段 · 【术】流火棍 · 【闪】踏云步无敌'
+        : 'J 连按四段普攻 · K 流火棍 · Shift 踏云步（无敌帧）';
+    }
+  };
+
+  Game.prototype.setSetting = function (key, value) {
+    if (key !== 'sound' && key !== 'shake') return false;
+    this.settings[key] = !!value;
+    if (key === 'sound') this.audio.setEnabled(!!value);
+    return this.storage.updateSettings(this.settings);
+  };
+
+  Game.prototype._clearBattle = function () {
+    this.enemies = [];
+    this.projectiles = [];
+    this.pickups = [];
+    this.fx.reset();
+    this.nextId = 1;
+    this.accumulator = 0;
+    this.worldTime = 0;
+    this.battleTime = 0;
+    this.stats = newStats();
+    this.combo = 0; this.maxCombo = 0; this.comboTimer = 0; this.comboPulse = 0;
+    this.hitstop = 0; this.shake = 0; this.hurtVignette = 0;
+    this.banner = { text: '', sub: '', style: 'gold', time: 0, max: 0 };
+    this.hint = { text: '', time: 0, max: 0 };
+    this.toastInfo = { text: '', style: 'warn', time: 0, max: 0 };
+    this.director = { phase: 'idle', wave: 0, spawned: false, delay: 0, clearDelay: 0, bossId: null, bossDefeatedHandled: false };
+    this.result = null;
+  };
+
+  Game.prototype._resetIdleScene = function () {
+    this._clearBattle();
+    this.player.reset(350);
+    this.audio.setMusicMode('menu');
+    this.audio.setMusicPaused(false);
+  };
+
+  Game.prototype.toMenu = function () {
+    this.state = 'menu';
+    this.input.setEnabled(false);
+    this._resetIdleScene();
+    this._announce();
+  };
+
+  Game.prototype.enterIntro = function () {
+    this.state = 'intro';
+    this.input.setEnabled(false);
+    this.player.reset(350);
+    this._clearBattle();
+    this.audio.setMusicMode('menu');
+    this.audio.setMusicPaused(false);
+    this._announce();
+  };
+
+  Game.prototype._startBattle = function () {
+    this.input.setEnabled(false);
+    this._clearBattle();
+    this.player.reset(250);
+    this.player.face = 1;
+    this.director = { phase: 'wave1', wave: 1, spawned: false, delay: 0.68, clearDelay: 0, bossId: null, bossDefeatedHandled: false };
+    this.hint = {
+      text: this.touchMode ? '点按【击】可连四段 · 【术】流火棍 · 【闪】踏云步无敌' : 'J 连按四段普攻 · K 流火棍 · Shift 踏云步（无敌帧）',
+      time: 9.0, max: 9.0
+    };
+    this.audio.setMusicMode('battle');
+    this.audio.setMusicPaused(false);
+    this.input.clear();
+    this.input.setEnabled(true);
+  };
+
+  Game.prototype.beginBattle = function () {
+    if (this.state !== 'intro' && this.state !== 'menu' && this.state !== 'defeat' && this.state !== 'victory') return;
+    this.state = 'playing';
+    this._startBattle();
+    this._announce();
+  };
+
+  Game.prototype.restartBattle = function () {
+    if (this.state !== 'paused' && this.state !== 'victory' && this.state !== 'defeat') return;
+    this.state = 'playing';
+    this._startBattle();
+    this._announce();
+  };
+
+  Game.prototype.pause = function () {
+    if (this.state !== 'playing') return;
+    this.state = 'paused';
+    this.input.setEnabled(false);
+    this.audio.setMusicPaused(true);
+    this._announce();
+  };
+
+  Game.prototype.resume = function () {
+    if (this.state !== 'paused') return;
+    this.state = 'playing';
+    this.accumulator = 0;
+    this.input.clear();
+    this.input.setEnabled(true);
+    this.audio.setMusicPaused(false);
+    this._announce();
+  };
+
+  Game.prototype.toast = function (text, style) {
+    this.toastInfo = { text: text, style: style || 'warn', time: 1.65, max: 1.65 };
+  };
+
+  Game.prototype.showBanner = function (text, sub, style, duration) {
+    var dur = duration || 2.1;
+    this.banner = { text: text, sub: sub || '', style: style || 'gold', time: dur, max: dur };
+  };
+
+  Game.prototype.showHint = function (text, duration) {
+    var dur = duration || 2.6;
+    this.hint = { text: text, time: dur, max: dur };
+  };
+
+  Game.prototype.update = function (dtRaw) {
+    if (this.state === 'paused') return;
+    var dt = Math.max(0, Math.min(dtRaw || 0, 0.08));
+    if (this.state === 'playing') {
+      this.ambientTime += dt;
+      this.accumulator += dt;
+      var steps = 0;
+      while (this.accumulator >= Z.STEP && steps < 4 && this.state === 'playing') {
+        this.accumulator -= Z.STEP;
+        this.step(Z.STEP);
+        steps++;
+      }
+      if (steps >= 4) this.accumulator = Math.min(this.accumulator, Z.STEP);
+    } else {
+      this.ambientTime += dt;
+      this.player.animTime += dt;
+    }
+  };
+
+  Game.prototype.step = function (dt) {
+    if (this.state !== 'playing') return;
+    this.worldTime += dt;
+    this.battleTime += dt;
+    this.stats.elapsed = this.battleTime;
+
+    this.player.storeActions(this.input.consumeCombatActions());
+
+    /* 界面提示与震屏即便在顿帧中也照常衰减。 */
+    if (this.banner.time > 0) this.banner.time = Math.max(0, this.banner.time - dt);
+    if (this.hint.time > 0) this.hint.time = Math.max(0, this.hint.time - dt);
+    if (this.toastInfo.time > 0) this.toastInfo.time = Math.max(0, this.toastInfo.time - dt);
+    this.shake = Math.max(0, this.shake - dt * 36);
+    this.hurtVignette = Math.max(0, this.hurtVignette - dt * 1.5);
+
+    if (this.hitstop > 0) {
+      this.hitstop = Math.max(0, this.hitstop - dt);
+      return;
+    }
+
+    if (this.combo > 0) {
+      this.comboTimer -= dt;
+      if (this.comboTimer <= 0) {
+        this.combo = 0;
+        this.comboTimer = 0;
+        this.comboPulse = 0;
+      }
+    }
+    this.comboPulse = Math.max(0, this.comboPulse - dt * 5.2);
+
+    this.player.update(dt);
+    this._updateProjectiles(dt);
+    this._updatePickups(dt);
+
+    for (var i = 0; i < this.enemies.length; i++) {
+      if (this.state !== 'playing') break;
+      this.enemies[i].update(dt, this);
+    }
+    if (this.enemies.length) {
+      this.enemies = this.enemies.filter(function (e) { return !e.remove; });
+    }
+    this._separateEnemies();
+    this.fx.update(dt);
+    if (this.state !== 'playing') return;
+    this._updateDirector(dt);
+    if (this.state !== 'playing') return;
+
+    if (!this.player.isAlive() && this.player.deadTime >= 1.05) {
+      this.finish(false);
+      return;
+    }
+    if (this.director.phase === 'clear') {
+      this.director.clearDelay -= dt;
+      if (this.director.clearDelay <= 0) this.finish(true);
+    }
+  };
+
+  Game.prototype.findAssistTarget = function (x, y, range) {
+    var best = null, bestD = range;
+    for (var i = 0; i < this.enemies.length; i++) {
+      var e = this.enemies[i];
+      if (!e.isAlive() || e.invuln > 0) continue;
+      var dx = Math.abs(e.x - x);
+      var cy = e.y - e.h * 0.52;
+      if (dx < bestD && Math.abs(cy - (y - 60)) < 170) {
+        best = e; bestD = dx;
+      }
+    }
+    return best;
+  };
+
+  Game.prototype.playerMeleeHit = function (player, def, hitIds, opts) {
+    opts = opts || {};
+    var reach = def.reach || 120;
+    var back = def.back === undefined ? 12 : def.back;
+    var x1, x2;
+    if (player.face > 0) { x1 = player.x - back; x2 = player.x + reach; }
+    else { x1 = player.x - reach; x2 = player.x + back; }
+    var box = { x1: x1, x2: x2, y1: player.y - (def.height || 150), y2: player.y + 18 };
+    var hit = {
+      damage: def.damage, poise: def.poise || 0, knockX: def.knockX || 0, lift: def.lift || 0,
+      hitstop: def.hitstop || 0.035, heavy: !!def.heavy, isSkill: !!opts.skill, name: def.name || ''
+    };
+    for (var i = 0; i < this.enemies.length; i++) {
+      var e = this.enemies[i];
+      if (!e.isAlive() || hitIds.has(e.id) || e.invuln > 0) continue;
+      if (!Z.overlap(box, e.box)) continue;
+      hitIds.add(e.id);
+      var dir = Z.sign(e.x - player.x) || player.face;
+      e.takeHit(hit, dir, this);
+    }
+  };
+
+  Game.prototype.onSkillStart = function (player) {
+    this.stats.skillsUsed++;
+    var fx = this.fx;
+    fx.addRing({ x: player.x + player.face * 12, y: player.y - 76, r0: 8, r1: 106, life: 0.26, color: '#ffc372', width: 5, aspect: 0.72, fill: false, add: true });
+    fx.burst(player.x + player.face * 18, player.y - 70, { count: 16, colors: ['#fff0c2', '#ffb05e', '#ef5e3f'], speed: 330, minSpeed: 50, angle: player.face > 0 ? 0 : Math.PI, spread: 1.4, life: [0.25, 0.52], size: 6, gravity: -30, drag: 2, shape: 'ember', glow: true });
+    this.audio.play('skill');
+  };
+
+  Game.prototype.registerHit = function (enemy, dmg, hit, meta) {
+    this.stats.damageDealt += dmg;
+    this.stats.hits++;
+    this.combo++;
+    this.comboTimer = 2.35;
+    this.comboPulse = 1;
+    if (this.combo > this.maxCombo) this.maxCombo = this.combo;
+    if (this.combo > this.stats.maxCombo) this.stats.maxCombo = this.combo;
+    this.player.mp = Math.min(this.player.maxMp, this.player.mp + 1.2);
+
+    var dir = Z.sign(enemy.x - this.player.x) || this.player.face;
+    var hx = enemy.x + Z.rand(-10, 10), hy = enemy.centerY + Z.rand(-12, 10);
+    this.fx.floater(hx, hy - 26, String(dmg), {
+      color: meta.bonus ? '#ffd47e' : (hit.heavy ? '#ffeba9' : '#fff5df'),
+      size: meta.bonus ? 35 : (hit.heavy ? 29 : 24), heavy: !!hit.heavy, life: 0.82
+    });
+    if (meta.bonus) {
+      this.fx.floater(enemy.x, hy - 60, '破绽', { color: '#ffd47e', size: 17, life: 0.72, vy: -55 });
+    }
+    this.fx.hitSpark(hx, hy, dir, { heavy: !!hit.heavy, slash: !!hit.isSkill || !!hit.heavy, colors: hit.isSkill ? ['#fff1c4', '#ffbb62', '#ff6e46', '#ffe0a0'] : null });
+    this.hitstop = Math.max(this.hitstop, meta.died ? Math.max(hit.hitstop || 0.035, 0.075) : (hit.hitstop || 0.035));
+    this.shake = Math.max(this.shake, hit.heavy ? 9 : 4);
+    this.audio.play('hit', { heavy: !!hit.heavy });
+
+    if (meta.died) {
+      this.stats.kills++;
+      this.fx.deathBurst(enemy.x, enemy.centerY, enemy.boss ? '#ffb25e' : enemy.type === 'brute' ? '#b9d79f' : '#ff8e68', enemy.boss ? 64 : 24);
+      this.audio.play('enemyDown');
+      if (enemy.boss) {
+        this.projectiles = [];
+        this.hitstop = Math.max(this.hitstop, 0.20);
+        this.shake = Math.max(this.shake, 22);
+        this.showBanner('妖王伏诛', '赤霞散尽，古道重开', 'gold', 2.2);
+      } else if (Z.chance(enemy.dropChance)) {
+        this._spawnPickup(enemy.x, enemy.y - 45);
+      }
+    }
+  };
+
+  Game.prototype.onPlayerHit = function (dmg, opts, dir) {
+    this.stats.damageTaken += dmg;
+    this.combo = 0; this.comboTimer = 0; this.comboPulse = 0;
+    this.hurtVignette = 1;
+    this.hitstop = Math.max(this.hitstop, 0.055);
+    this.shake = Math.max(this.shake, 12);
+    var p = this.player;
+    this.fx.hitSpark(p.x, p.y - p.h * 0.55, dir, { heavy: true, colors: ['#ffd4c0', '#ff7d70', '#ffbd8a', '#fff1dd'] });
+    this.fx.floater(p.x, p.y - p.h - 8, '-' + dmg, { color: '#ff9b88', size: 29, heavy: true, life: 0.85 });
+    this.audio.play('hurt');
+  };
+
+  Game.prototype.onDodgeSuccess = function (player) {
+    this.stats.perfectDodges++;
+    this.fx.floater(player.x, player.y - player.h - 15, '踏云 · 闪避', { color: '#b6f5ed', size: 21, life: 0.7, vy: -65 });
+    this.fx.addRing({ x: player.x, y: player.y - 62, r0: 8, r1: 64, life: 0.24, color: '#baf5ed', width: 3, aspect: 0.68, fill: false, add: true });
+    this.fx.burst(player.x, player.y - 62, { count: 10, colors: ['#c8fbf3', '#72ded2', '#e1fff9'], speed: 220, minSpeed: 40, life: [0.22, 0.45], size: 4.5, gravity: -80, drag: 2.2, shape: 'spark', glow: true });
+    this.audio.play('dodgePerfect');
+  };
+
+  Game.prototype.tryHitPlayer = function (box, damage, opts) {
+    if (this.state !== 'playing' || !this.player.isAlive()) return false;
+    var p = this.player;
+    if (!Z.overlap(box, p.getHurtBox())) return false;
+    var res = p.takeHit(damage, opts && opts.sourceX !== undefined ? opts.sourceX : p.x, opts || {}, this);
+    return res === 'hit' || res === 'killed';
+  };
+
+  Game.prototype.onBossPhase = function (boss, phase) {
+    this.showBanner(
+      phase === 2 ? '二阶段 · 焚渊' : '三阶段 · 烬灭',
+      phase === 2 ? '焚珠腾空，妖王的攻势更急了。留意落点，善用踏云步。' : '烬火尽出！三连斩与跃斩会更加频繁，稳住连击节奏。',
+      'danger', 2.35
+    );
+    this.audio.play('phase');
+    this.shake = Math.max(this.shake, 15);
+  };
+
+  Game.prototype.onBossBroken = function (boss) {
+    this.fx.floater(boss.x, boss.y - boss.h - 26, '破绽！', { color: '#ffe19a', size: 35, heavy: true, life: 1.05, vy: -55 });
+    this.showHint('破绽已现！妖王跪地期间受到的伤害提升 25%', 2.7);
+    this.audio.play('broken');
+    this.hitstop = Math.max(this.hitstop, 0.045);
+  };
+
+  Game.prototype.onPoiseBreak = function (enemy) {
+    this.fx.floater(enemy.x, enemy.y - enemy.h - 18, '破势！', { color: '#c7f0cf', size: 26, heavy: true, life: 0.95 });
+    this.fx.addRing({ x: enemy.x, y: enemy.y - enemy.h * 0.45, r0: 10, r1: 108, life: 0.34, color: '#d9f3c8', width: 5, aspect: 0.75, fill: false });
+    this.audio.play('broken');
+    this.hitstop = Math.max(this.hitstop, 0.035);
+  };
+
+  Game.prototype._spawnWave = function (wave) {
+    var positions;
+    if (wave === 1) {
+      positions = [['scout', 905], ['scout', 1080]];
+      this.showBanner('第一阵 · 妖卒拦路', '破军四式，连按成势', 'gold', 2.15);
+    } else {
+      positions = [['scout', 840], ['brute', 1030], ['archer', 1142]];
+      this.showBanner('第二阵 · 藤甲与赤羽', '力士的震地范围很广 · 跃起或闪身避开', 'gold', 2.35);
+    }
+    for (var i = 0; i < positions.length; i++) {
+      var e = Z.spawnEnemy(this, positions[i][0], positions[i][1]);
+      this.enemies.push(e);
+      this.fx.burst(e.x, e.y - 46, { count: 10, colors: ['#d2b59a', '#ffd394', '#8b7a70'], speed: 160, minSpeed: 25, life: [0.3, 0.6], size: 14, gravity: -30, drag: 2, shape: 'smoke', alpha: 0.32, jitter: 22 });
+      this.fx.addRing({ x: e.x, y: Z.GROUND, r0: 14, r1: 78, life: 0.34, color: '#d3ad83', width: 4, aspect: 0.31, fill: false });
+    }
+    this.audio.play('banner');
+  };
+
+  Game.prototype._spawnBoss = function () {
+    var boss = Z.spawnEnemy(this, 'boss', 1118);
+    this.enemies.push(boss);
+    this.director.bossId = boss.id;
+    this.director.bossDefeatedHandled = false;
+    this.showBanner('妖王降世', '赤魇 · 镇守落霞谷', 'danger', 2.35);
+    this.audio.setMusicMode('boss');
+    this.audio.play('banner');
+    this.fx.dust(boss.x, Z.GROUND, 1, 18, '#bfa189');
+    this.shake = Math.max(this.shake, 10);
+  };
+
+  Game.prototype._anyAlive = function () {
+    for (var i = 0; i < this.enemies.length; i++) if (this.enemies[i].state !== 'dead') return true;
+    return false;
+  };
+
+  Game.prototype.getBoss = function () {
+    for (var i = 0; i < this.enemies.length; i++) if (this.enemies[i].boss) return this.enemies[i];
+    return null;
+  };
+
+  Game.prototype._updateDirector = function (dt) {
+    var d = this.director;
+    if (d.phase === 'wave1' || d.phase === 'wave2') {
+      if (!d.spawned) {
+        d.delay -= dt;
+        if (d.delay <= 0) { d.spawned = true; this._spawnWave(d.wave); }
+      } else if (!this._anyAlive()) {
+        var was = d.wave;
+        d.phase = was === 1 ? 'wave1_cleared' : 'wave2_cleared';
+        d.delay = 1.18;
+        var hpHeal = was === 1 ? 18 : 22, mpHeal = was === 1 ? 18 : 24;
+        this.player.heal(hpHeal, mpHeal);
+        this.showBanner('一阵已破', '灵息流转 · 气血 +' + hpHeal + ' · 灵力 +' + mpHeal, 'jade', 1.9);
+        this.audio.play('pickup');
+      }
+    } else if (d.phase === 'wave1_cleared' || d.phase === 'wave2_cleared') {
+      d.delay -= dt;
+      if (d.delay <= 0) {
+        if (d.phase === 'wave1_cleared') {
+          d.phase = 'wave2'; d.wave = 2;
+        } else {
+          d.phase = 'boss'; d.wave = 3;
+        }
+        d.spawned = false; d.delay = 0.48;
+      }
+    } else if (d.phase === 'boss') {
+      if (!d.spawned) {
+        d.delay -= dt;
+        if (d.delay <= 0) { d.spawned = true; this._spawnBoss(); }
+      } else {
+        var boss = this.getBoss();
+        if ((!boss || boss.state === 'dead') && !d.bossDefeatedHandled) {
+          d.bossDefeatedHandled = true;
+          d.phase = 'clear';
+          d.clearDelay = 1.38;
+        }
+      }
+    }
+  };
+
+  Game.prototype._spawnPickup = function (x, y) {
+    this.pickups.push({
+      id: this.nextEntityId(), x: Z.clamp(x, 90, 1180), y: y || Z.GROUND - 60,
+      vx: Z.rand(-55, 55), vy: -270, life: 14, age: 0, radius: 18, spin: Z.rand(0, 6), dead: false
+    });
+  };
+
+  Game.prototype._updatePickups = function (dt) {
+    var p = this.player;
+    for (var i = this.pickups.length - 1; i >= 0; i--) {
+      var q = this.pickups[i];
+      q.life -= dt; q.age += dt; q.spin += dt * 2.2;
+      var tx = p.x, ty = p.y - 55;
+      var dx = tx - q.x, dy = ty - q.y, dist = Math.hypot(dx, dy);
+      if (dist < 230 && p.isAlive()) {
+        var pull = 920 * dt;
+        q.vx += dx / Math.max(1, dist) * pull;
+        q.vy += dy / Math.max(1, dist) * pull;
+      }
+      q.vy += 1220 * dt;
+      q.x += q.vx * dt; q.y += q.vy * dt;
+      q.x = Z.clamp(q.x, 70, 1210);
+      if (q.y > Z.GROUND - 24) {
+        q.y = Z.GROUND - 24;
+        q.vy = q.vy < -150 ? -q.vy * 0.36 : 0;
+        q.vx *= Math.exp(-5 * dt);
+      }
+      if (p.isAlive() && dist < 54) {
+        p.heal(14, 10);
+        this.stats.pickups++;
+        this.fx.floater(p.x, p.y - p.h - 8, '灵露 +14 气血 / +10 灵力', { color: '#b7edb5', size: 19, life: 0.88, vy: -58 });
+        this.fx.addRing({ x: p.x, y: p.y - 56, r0: 12, r1: 76, life: 0.3, color: '#b4edb3', width: 4, aspect: 0.7, fill: false });
+        this.fx.burst(p.x, p.y - 58, { count: 13, colors: ['#d9ffc5', '#88d7b5', '#fff2c2'], speed: 190, minSpeed: 30, life: [0.25, 0.55], size: 5, gravity: -100, drag: 2, shape: 'spark', glow: true });
+        this.audio.play('pickup');
+        this.pickups.splice(i, 1);
+        continue;
+      }
+      if (q.life <= 0) this.pickups.splice(i, 1);
+    }
+  };
+
+  Game.prototype.spawnEnemyProjectile = function (kind, x, y, vx, vy, damage, opts) {
+    opts = opts || {};
+    var life = opts.life || 4;
+    this.projectiles.push({
+      id: this.nextEntityId(), team: 'enemy', kind: kind, x: x, y: y,
+      px: x, py: y, vx: vx, vy: vy, radius: opts.radius || 14,
+      life: life, maxLife: life, damage: damage,
+      knockX: opts.knockX === undefined ? 190 : opts.knockX,
+      lift: opts.lift === undefined ? 120 : opts.lift,
+      sourceX: opts.sourceX === undefined ? x : opts.sourceX,
+      phase: opts.phase || 1, age: 0, trail: 0, rot: Math.atan2(vy, vx), dead: false
+    });
+  };
+
+  Game.prototype._updateProjectiles = function (dt) {
+    var p = this.player;
+    for (var i = this.projectiles.length - 1; i >= 0; i--) {
+      var q = this.projectiles[i];
+      q.px = q.x; q.py = q.y;
+      q.age += dt; q.life -= dt;
+      q.x += q.vx * dt; q.y += q.vy * dt;
+      q.trail -= dt;
+      if (q.trail <= 0) {
+        q.trail = q.kind === 'fireOrb' ? 0.055 : 0.045;
+        if (q.kind === 'fireOrb') {
+          this.fx.burst(q.x - q.vx * 0.015, q.y - q.vy * 0.015, { count: 2, colors: ['#ffd180', '#ff8653', '#f65e4d'], speed: 50, minSpeed: 5, life: [0.22, 0.5], size: 7, gravity: -20, drag: 2.2, shape: 'ember', glow: true, jitter: 3 });
+        } else {
+          this.fx.burst(q.x - q.vx * 0.012, q.y - q.vy * 0.012, { count: 1, colors: ['#ffcc83', '#ff8b59'], speed: 30, minSpeed: 5, life: [0.18, 0.34], size: 4, gravity: 0, drag: 2, shape: 'ember', glow: true, jitter: 2 });
+        }
+      }
+      var out = q.x < -60 || q.x > Z.W + 60 || q.y < -70 || q.life <= 0;
+      var groundHit = q.y > Z.GROUND - 10;
+      if (groundHit) {
+        this.fx.burst(q.x, Z.GROUND - 8, { count: 10, colors: q.kind === 'fireOrb' ? ['#ffd082', '#ff8553', '#f25e4d'] : ['#ffd59c', '#ff925e'], angle: -Math.PI / 2, spread: 1.25, speed: 230, minSpeed: 35, life: [0.25, 0.55], size: 6, gravity: 500, drag: 2, shape: 'ember', glow: true });
+        this.fx.addRing({ x: q.x, y: Z.GROUND, r0: 8, r1: q.kind === 'fireOrb' ? 74 : 42, life: 0.26, color: q.kind === 'fireOrb' ? '#ff9d59' : '#ffd091', width: 4, aspect: 0.28, fill: true });
+        out = true;
+      }
+      if (!out && p.isAlive() && Z.circleRect(q.x, q.y, q.radius, p.getHurtBox())) {
+        var res = p.takeHit(q.damage, q.sourceX, { knockX: q.knockX, lift: q.lift, source: 'projectile' }, this);
+        if (res === 'hit' || res === 'killed') {
+          this.fx.burst(q.x, q.y, { count: 16, colors: q.kind === 'fireOrb' ? ['#ffdc99', '#ff9152', '#f25c48'] : ['#ffe5b0', '#ffad6f', '#ff7a55'], speed: 300, minSpeed: 40, life: [0.25, 0.55], size: 6, gravity: 230, drag: 2, shape: 'ember', glow: true });
+          out = true;
+        }
+      }
+      if (out) this.projectiles.splice(i, 1);
+    }
+  };
+
+  Game.prototype._separateEnemies = function () {
+    var arr = this.enemies;
+    for (var i = 0; i < arr.length; i++) {
+      var a = arr[i];
+      if (a.state === 'dead') continue;
+      for (var j = i + 1; j < arr.length; j++) {
+        var b = arr[j];
+        if (b.state === 'dead') continue;
+        var dx = b.x - a.x;
+        var minDist = (a.w + b.w) * 0.36;
+        if (Math.abs(dx) < minDist && Math.abs(a.y - b.y) < 100) {
+          var push = (minDist - Math.abs(dx)) * 0.22;
+          var s = dx >= 0 ? 1 : -1;
+          if (a.boss) { b.x += s * push * 1.4; }
+          else if (b.boss) { a.x -= s * push * 1.4; }
+          else { a.x -= s * push; b.x += s * push; }
+          a.x = Z.clamp(a.x, Z.LEFT + a.w * 0.36, Z.RIGHT - a.w * 0.36);
+          b.x = Z.clamp(b.x, Z.LEFT + b.w * 0.36, Z.RIGHT - b.w * 0.36);
+        }
+      }
+    }
+  };
+
+  Game.prototype.finish = function (win) {
+    if (this.state !== 'playing') return;
+    this.state = win ? 'victory' : 'defeat';
+    this.input.setEnabled(false);
+    this.audio.setMusicPaused(false);
+    this.audio.setMusicMode('menu');
+    this.audio.play(win ? 'victory' : 'defeat');
+
+    var base = {
+      win: win,
+      elapsed: Math.round(this.battleTime * 10) / 10,
+      kills: this.stats.kills,
+      maxCombo: this.maxCombo,
+      damageTaken: Math.round(this.stats.damageTaken),
+      perfectDodges: this.stats.perfectDodges,
+      killsTotal: this.stats.kills,
+      hits: this.stats.hits,
+      hpRemaining: Math.max(0, Math.round(this.player.hp)),
+      mpRemaining: Math.round(this.player.mp),
+      pickups: this.stats.pickups,
+      phase: this.director.phase
+    };
+    if (win) {
+      var score = 100 - Math.floor(base.damageTaken / 4.5) - Math.max(0, Math.floor((base.elapsed - 160) / 6)) + Math.min(10, Math.floor(base.maxCombo / 3));
+      base.grade = score >= 88 ? '甲' : score >= 68 ? '乙' : '丙';
+      var info = this.storage.submitWin(base);
+      base.newRecord = info.firstClear || info.newCombo || info.newTime;
+      base.newBestCombo = info.newCombo;
+      base.newBestTime = info.newTime;
+      base.firstClear = info.firstClear;
+      base.records = info.records;
+    } else {
+      base.grade = '';
+      base.newRecord = false;
+      base.records = this.storage.getRecords();
+    }
+    this.result = base;
+    this._announce();
+  };
+
+  Game.prototype.getScreenshotSafeState = function () {
+    return {
+      state: this.state, wave: this.director.phase, combo: this.combo, maxCombo: this.maxCombo,
+      enemies: this.enemies.map(function (e) { return { type: e.type, hp: e.hp, maxHp: e.maxHp, state: e.state, x: Math.round(e.x), phase: e.phase || 0 }; }),
+      player: { x: Math.round(this.player.x), y: Math.round(this.player.y), hp: this.player.hp, mp: Math.round(this.player.mp), action: this.player.action, attackStage: this.player.attackStage, dodgeCooldown: this.player.dodgeCooldown, skillCooldown: this.player.skillCooldown, onGround: this.player.onGround },
+      elapsed: Math.round(this.battleTime * 10) / 10,
+      stats: this.stats
+    };
+  };
+
+  Game.newStats = newStats;
+  Z.Game = Game;
+})();

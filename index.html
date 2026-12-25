@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="造梦西游 V0.2：原创西游题材横版动作 RPG 网页游戏。扮演玄猿，踏入落霞谷，挑战赤魇妖王。">
+  <title>造梦西游 · 玄猿出山</title>
+  <link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+  <div id="app">
+    <main id="stageShell">
+      <div id="stage">
+        <canvas id="game" width="1280" height="720" role="img" aria-label="造梦西游战斗画面：玄猿在落霞谷迎战群妖">你的浏览器需要支持 Canvas 2D 才能运行本游戏。</canvas>
+
+        <button id="pauseBtn" class="pause-btn" type="button" aria-label="暂停游戏" title="暂停（Esc / P）">
+          <i></i><i></i>
+        </button>
+
+        <div id="overlay" class="overlay">
+          <section id="screen-menu" class="screen menu-screen" data-screen="menu" aria-label="游戏主菜单">
+            <div class="menu-art-space" aria-hidden="true"></div>
+            <div class="menu-panel">
+              <div class="panel-ornament panel-ornament-top" aria-hidden="true"></div>
+
+              <div class="eyebrow">
+                <span class="seal-mini" aria-hidden="true">猿</span>
+                <span>原创西游题材 · 横版动作 RPG</span>
+              </div>
+
+              <h1 class="logo" aria-label="造梦西游">
+                <span class="logo-zao">造梦</span><span class="logo-xi">西游</span>
+              </h1>
+
+              <div class="title-rule" aria-hidden="true">
+                <span></span><b>玄猿 · 落霞谷篇</b><span></span>
+              </div>
+
+              <p class="lede">暮色燃尽群山，妖雾封锁古道。巡山行者玄猿提棍入谷，要在这赤霞落尽之前，问一问妖王的斤两。</p>
+
+              <div class="menu-actions">
+                <button id="btnStart" class="btn btn-primary btn-wide" type="button">
+                  <span class="btn-index">壹</span>
+                  <span class="btn-label"><strong>踏入落霞谷</strong><small>开始本次试炼</small></span>
+                  <span class="btn-arrow" aria-hidden="true">→</span>
+                </button>
+                <div class="menu-secondary">
+                  <button id="btnGuide" class="btn btn-ghost" type="button">战斗指南</button>
+                  <button id="btnSettings" class="btn btn-ghost" type="button">设置</button>
+                </div>
+              </div>
+
+              <div id="menuRecord" class="record-line">
+                <span class="record-dot" aria-hidden="true"></span>
+                <span>尚无通关记录，落霞谷正等第一位行者。</span>
+              </div>
+
+              <div class="menu-foot">
+                <span>DEMO V0.2 <i>·</i> 战斗升级</span>
+                <span>键鼠 / 触屏 <i>·</i> 无需联网</span>
+              </div>
+              <div class="panel-ornament panel-ornament-bottom" aria-hidden="true"></div>
+            </div>
+          </section>
+
+          <section id="screen-intro" class="screen modal-screen" data-screen="intro" aria-label="落霞谷试炼简报" hidden>
+            <div class="paper-card intro-card">
+              <button id="btnIntroBackX" class="icon-close" type="button" aria-label="返回主菜单">×</button>
+              <div class="card-kicker">第一卷 · 第一战</div>
+              <h2 class="card-title">落霞谷</h2>
+              <p class="poem">“赤霞落尽处，妖雾锁山门。”</p>
+              <p class="card-copy">妖王赤魇盘踞谷中，三阵妖物守着入谷古道。破开前阵，逼出妖王，在暮色完全沉没之前了结此战。</p>
+
+              <div class="brief-grid">
+                <div class="brief-item">
+                  <span class="brief-no">01</span>
+                  <small>试炼目标</small>
+                  <strong>破三阵 · 讨妖王</strong>
+                </div>
+                <div class="brief-item">
+                  <span class="brief-no">02</span>
+                  <small>本战首领</small>
+                  <strong>赤魇妖王</strong>
+                </div>
+                <div class="brief-item">
+                  <span class="brief-no">03</span>
+                  <small>玄猿底牌</small>
+                  <strong>四连棍 · 无敌闪</strong>
+                </div>
+              </div>
+
+              <div class="quick-keys" aria-label="基础按键提示">
+                <span><kbd>A</kbd><kbd>D</kbd> 移动</span>
+                <span><kbd>W</kbd> / <kbd>空格</kbd> 跳跃</span>
+                <span><kbd>J</kbd> 四连击</span>
+                <span><kbd>K</kbd> 流火棍</span>
+                <span><kbd>Shift</kbd> 踏云步</span>
+              </div>
+
+              <div class="card-actions">
+                <button id="btnEnter" class="btn btn-primary btn-wide" type="button">
+                  <span class="btn-label"><strong>迎战 · 踏入山谷</strong><small>按 Enter 亦可开始</small></span>
+                  <span class="btn-arrow" aria-hidden="true">→</span>
+                </button>
+                <button id="btnIntroBack" class="btn btn-ghost" type="button">返回山门</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="screen-guide" class="screen modal-screen" data-screen="guide" aria-label="战斗指南" hidden>
+            <div class="paper-card guide-card">
+              <button id="btnGuideBackX" class="icon-close" type="button" aria-label="关闭战斗指南">×</button>
+              <div class="card-kicker">行者手札</div>
+              <h2 class="card-title card-title-small">战斗指南</h2>
+              <p class="card-copy card-copy-tight">看清妖物的起手，再用身法穿过杀招。连击、技能和闪避互不抢占节奏，按得顺，棍就快。</p>
+
+              <div class="guide-grid">
+                <div class="guide-row">
+                  <div class="guide-keys"><kbd>A</kbd><kbd>D</kbd><span class="key-or">/</span><kbd>←</kbd><kbd>→</kbd></div>
+                  <div><strong>游身</strong><p>左右移动，面向敌人时出手。空中也可微调落点。</p></div>
+                </div>
+                <div class="guide-row">
+                  <div class="guide-keys"><kbd>W</kbd><span class="key-or">/</span><kbd>空格</kbd></div>
+                  <div><strong>腾跃</strong><p>支持土狼时间与按键缓冲；松开跳跃键可提前收势。</p></div>
+                </div>
+                <div class="guide-row">
+                  <div class="guide-keys"><kbd>J</kbd><span class="key-or">/</span><kbd>X</kbd></div>
+                  <div><strong>破军四式</strong><p>连按衔接：横云扫 → 挑月 → 破云 → 镇岳。命中回复少量灵力。</p></div>
+                </div>
+                <div class="guide-row">
+                  <div class="guide-keys"><kbd>K</kbd><span class="key-or">/</span><kbd>C</kbd></div>
+                  <div><strong>流火棍</strong><p>消耗 28 灵力，向前突进挑飞群妖；冷却 5 秒。命中可打断妖物起手。</p></div>
+                </div>
+                <div class="guide-row">
+                  <div class="guide-keys"><kbd>Shift</kbd><span class="key-or">/</span><kbd>L</kbd></div>
+                  <div><strong>踏云步</strong><p>踏出残影，前 0.22 秒无敌。可以打断自己的普攻后摇；冷却 0.75 秒。</p></div>
+                </div>
+                <div class="guide-row">
+                  <div class="guide-keys"><kbd>Esc</kbd><span class="key-or">/</span><kbd>P</kbd></div>
+                  <div><strong>暂歇</strong><p>暂停战局，可继续、重新开始、调整设置或返回主菜单。</p></div>
+                </div>
+              </div>
+
+              <div class="combo-strip" aria-label="破军四式">
+                <div><b>壹</b><span>横云扫</span><small>起手 · 击退</small></div>
+                <i>→</i>
+                <div><b>贰</b><span>挑月</span><small>挑飞 · 追击</small></div>
+                <i>→</i>
+                <div><b>叁</b><span>破云</span><small>突进 · 重击退</small></div>
+                <i>→</i>
+                <div class="combo-finish"><b>肆</b><span>镇岳</span><small>震地 · 终结</small></div>
+              </div>
+
+              <p class="guide-note"><strong>破绽：</strong>赤魇妖王与青藤力士的头顶有韧性条，连续命中会打空它。妖王跪地时伤害提升 25%。<br><strong>触屏：</strong>使用画面下方的【左】【右】【跃】【击】【术】【闪】；【击】同样支持连按四段。</p>
+              <div class="card-actions card-actions-end">
+                <button id="btnGuideBack" class="btn btn-primary" type="button">记住了 · 返回</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="screen-settings" class="screen modal-screen" data-screen="settings" aria-label="游戏设置" hidden>
+            <div class="paper-card settings-card">
+              <button id="btnSettingsBackX" class="icon-close" type="button" aria-label="关闭设置">×</button>
+              <div class="card-kicker">行者行囊</div>
+              <h2 class="card-title card-title-small">设置</h2>
+              <p class="card-copy card-copy-tight">所有改动即时生效，并只保存在这台设备的浏览器里。</p>
+
+              <div class="setting-list">
+                <label class="setting-row">
+                  <span><strong>音效与配乐</strong><small>由浏览器实时合成的国风配乐与打击音效</small></span>
+                  <input id="optSound" class="switch-input" type="checkbox">
+                  <span class="switch-ui" aria-hidden="true"></span>
+                </label>
+                <label class="setting-row">
+                  <span><strong>镜头震动</strong><small>重击、受击和妖王落地时的画面反馈</small></span>
+                  <input id="optShake" class="switch-input" type="checkbox">
+                  <span class="switch-ui" aria-hidden="true"></span>
+                </label>
+              </div>
+
+              <div class="setting-save">
+                <span class="save-dot" aria-hidden="true"></span>
+                <span id="settingsSaveStatus">本地存档可用</span>
+              </div>
+
+              <div class="danger-zone">
+                <div><strong>本地战绩</strong><small>最高连击、最快通关与通关次数</small></div>
+                <button id="btnClearRecord" class="btn btn-small btn-quiet" type="button">清除最佳战绩</button>
+              </div>
+
+              <div class="card-actions card-actions-end">
+                <button id="btnSettingsBack" class="btn btn-primary" type="button">完成 · 返回</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="screen-pause" class="screen modal-screen" data-screen="pause" aria-label="战局暂停" hidden>
+            <div class="paper-card pause-card">
+              <div class="card-kicker">卷帘小憩</div>
+              <h2 class="card-title card-title-small">战局暂停</h2>
+              <p id="pauseSummary" class="card-copy card-copy-tight">落霞谷 · 妖雾暂歇。</p>
+              <div class="pause-actions">
+                <button id="btnResume" class="btn btn-primary btn-wide" type="button">
+                  <span class="btn-label"><strong>继续战斗</strong><small>Esc / P 返回战局</small></span>
+                  <span class="btn-arrow" aria-hidden="true">→</span>
+                </button>
+                <div class="pause-grid">
+                  <button id="btnPauseRestart" class="btn btn-ghost" type="button">重新开始</button>
+                  <button id="btnPauseSettings" class="btn btn-ghost" type="button">设置</button>
+                </div>
+                <button id="btnPauseMenu" class="btn btn-text" type="button">收棍 · 返回山门</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="screen-result" class="screen modal-screen" data-screen="result" aria-label="战斗结算" hidden>
+            <div class="paper-card result-card">
+              <div id="resultRibbon" class="result-ribbon">试炼完成</div>
+              <div class="card-kicker" id="resultKicker">落霞谷 · 战报</div>
+              <div class="result-heading">
+                <div>
+                  <h2 class="card-title" id="resultTitle">妖王伏诛</h2>
+                  <p id="resultSub" class="poem poem-tight">赤霞散尽，古道重归清明。</p>
+                </div>
+                <div id="resultSeal" class="grade-seal" aria-label="本次评价"><span>甲</span><small>上评</small></div>
+              </div>
+
+              <div id="resultStats" class="result-stats"></div>
+              <div id="resultRecord" class="result-record" hidden></div>
+              <p id="resultTip" class="result-tip"></p>
+
+              <div class="card-actions result-actions">
+                <button id="btnRetry" class="btn btn-primary btn-wide" type="button">
+                  <span class="btn-label"><strong>再战落霞谷</strong><small>从第一阵重新出发</small></span>
+                  <span class="btn-arrow" aria-hidden="true">→</span>
+                </button>
+                <button id="btnResultMenu" class="btn btn-ghost" type="button">返回山门</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div id="bootNotice" class="boot-notice" role="alert" hidden></div>
+      </div>
+
+      <div id="touchDock" class="touch-dock" aria-label="触屏操作区">
+        <div id="portraitHud" class="portrait-hud" aria-hidden="true">
+          <div class="portrait-head"><strong id="portraitStage">落霞谷</strong><span id="portraitCombo"></span></div>
+          <div class="portrait-bar portrait-hp"><i id="portraitHpBar"></i></div>
+          <div class="portrait-meta"><span id="portraitHp">气血 240 / 240</span><span id="portraitMp">灵力 64 / 100</span></div>
+          <div class="portrait-bar portrait-mp"><i id="portraitMpBar"></i></div>
+          <p class="portrait-tip" id="portraitTip">轻点【击】连按四段 ·【术】流火棍 ·【闪】踏云步可穿过伤害</p>
+        </div>
+        <div class="touch-move">
+          <button class="touch-btn touch-dir" type="button" data-action="left" aria-label="向左移动">◀<small>左</small></button>
+          <button class="touch-btn touch-dir" type="button" data-action="right" aria-label="向右移动">▶<small>右</small></button>
+        </div>
+        <div class="touch-actions">
+          <button class="touch-btn touch-jump" type="button" data-action="jump" aria-label="跳跃">跃<small>跳</small></button>
+          <button class="touch-btn touch-attack" type="button" data-action="attack" aria-label="普通攻击，四段连击">击<small>连按</small></button>
+          <button class="touch-btn touch-skill" type="button" data-action="skill" aria-label="释放技能：流火棍">术<small>流火</small></button>
+          <button class="touch-btn touch-dodge" type="button" data-action="dodge" aria-label="闪避：踏云步">闪<small>踏云</small></button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <noscript>
+    <div class="noscript">《造梦西游》需要启用 JavaScript 才能运行。请在浏览器设置中开启后刷新页面。</div>
+  </noscript>
+
+  <script src="js/core.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/enemies.js"></script>
+  <script src="js/backdrop.js"></script>
+  <script src="js/actors.js"></script>
+  <script src="js/enemyart.js"></script>
+  <script src="js/bossart.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "zaomeng-xiyou-v02",
+  "version": "0.2.0",
+  "private": true,
+  "description": "造梦西游 V0.2 — 原创西游题材横版 2D 动作 RPG Demo（原生 Canvas 2D，无运行时依赖）",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node tests/smoke.mjs",
+    "test:mobile": "node tests/mobile.mjs",
+    "test:playthrough": "node tests/playthrough.mjs",
+    "test:all": "npm test && npm run test:mobile && npm run test:playthrough"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}
