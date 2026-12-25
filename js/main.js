@@ -26,6 +26,7 @@
       var input = new Z.Input();
       var game = new Z.Game({ input: input, audio: audio, storage: storage });
       var renderer = new Z.Renderer(canvas, game);
+      game.onQualityChange = function () { renderer.resize(); };
       var ui = new Z.UI(game, storage, audio);
 
       /* 暴露给本地调试与自动化冒烟测试；不参与游戏逻辑。 */

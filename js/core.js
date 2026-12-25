@@ -14,6 +14,12 @@
   Z.FONT_UI = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
   Z.FONT_DISPLAY = '"Kaiti SC", "STKaiti", "KaiTi", "FangSong", "Songti SC", "Noto Serif CJK SC", serif';
   Z.FONT_SERIF = '"Songti SC", "STSong", "SimSun", "Noto Serif CJK SC", serif';
+  /* PERF-04：画质档位；粒子系数只影响视觉效果，不影响伤害/判定。 */
+  Z.QUALITY = {
+    high: { label: '高清', dprCap: 2, particleScale: 1 },
+    balanced: { label: '均衡', dprCap: 1.5, particleScale: .8 },
+    low: { label: '流畅', dprCap: 1, particleScale: .5 }
+  };
 
   Z.clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   Z.lerp = function (a, b, t) { return a + (b - a) * t; };
@@ -103,7 +109,7 @@
     }
     var reduced = false;
     try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (err2) { reduced = false; }
-    this.defaultSettings = { sound: true, shake: !reduced };
+    this.defaultSettings = { sound: true, shake: !reduced, quality: 'balanced' };
     this._settings = this._loadSettings();
     this._records = this._loadRecords();
   };
@@ -124,15 +130,17 @@
     var raw = this._read(this.settingsKey) || {};
     return {
       sound: typeof raw.sound === 'boolean' ? raw.sound : this.defaultSettings.sound,
-      shake: typeof raw.shake === 'boolean' ? raw.shake : this.defaultSettings.shake
+      shake: typeof raw.shake === 'boolean' ? raw.shake : this.defaultSettings.shake,
+      quality: Z.QUALITY[raw.quality] ? raw.quality : this.defaultSettings.quality
     };
   };
   Z.Storage.prototype.getSettings = function () {
-    return { sound: this._settings.sound, shake: this._settings.shake };
+    return { sound: this._settings.sound, shake: this._settings.shake, quality: this._settings.quality };
   };
   Z.Storage.prototype.updateSettings = function (patch) {
     if (patch && typeof patch.sound === 'boolean') this._settings.sound = patch.sound;
     if (patch && typeof patch.shake === 'boolean') this._settings.shake = patch.shake;
+    if (patch && typeof patch.quality === 'string' && Z.QUALITY[patch.quality]) this._settings.quality = patch.quality;
     var ok = this._write(this.settingsKey, this._settings);
     return ok;
   };

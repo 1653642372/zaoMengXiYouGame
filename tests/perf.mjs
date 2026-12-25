@@ -6,6 +6,7 @@
  *   npm run test:perf -- --runs=3 --out=docs/process/materials/2026-12-25-PERF-01-baseline.json
  *   npm run test:perf -- --profile --profile-out=docs/process/materials/2026-12-25-PERF-01-baseline-A.cpuprofile
  *   npm run test:perf -- --headed --scenarios=A,B
+ *   npm run test:perf -- --runs=3 --quality=high        # 指定画质档（不传则用游戏默认 balanced）
  *
  * 场景：
  *   A         命中密集：两只高血量石甲猴被夹具固定在玩家面前，持续四段连击
@@ -292,7 +293,8 @@ async function collectRun(page, client, durationMs, withProfile) {
       startedAt: p.started, endedAt: performance.now(), frameCount: p.frames.length,
       frameDeltas: deltas, longTasks: p.longTasks, longTaskSupported: p.longTaskSupported,
       hitsStart: p.hitsStart, hitsEnd: g.stats.hits, hits: g.stats.hits - p.hitsStart,
-      gameState: g.state, battleTime: Math.round(g.battleTime * 1000) / 1000
+      gameState: g.state, battleTime: Math.round(g.battleTime * 1000) / 1000,
+      quality: g.settings.quality
     };
   });
   let profile = null;
@@ -402,6 +404,8 @@ async function main() {
   const seed = (num(args.seed, DEFAULT_SEED) >>> 0);
   const headed = !!args.headed;
   const wantProfile = !!args.profile;
+  const quality = args.quality ? String(args.quality) : null;
+  if (quality && ['high', 'balanced', 'low'].indexOf(quality) === -1) throw new Error('未知画质：' + quality + '（可用：high, balanced, low）');
   const outPath = args.out ? resolvePath(String(args.out)) : null;
   const profileOut = args['profile-out'] ? resolvePath(String(args['profile-out']))
     : (wantProfile && outPath ? outPath.replace(/\.json$/i, '') + '-A.cpuprofile' : null);
@@ -435,7 +439,7 @@ async function main() {
       git: gitInfo(),
       page: null
     },
-    config: { scenarios: scenarioList, runs, measureMs, idleMs, warmupMs, seed, profile: wantProfile },
+    config: { scenarios: scenarioList, runs, measureMs, idleMs, warmupMs, seed, profile: wantProfile, quality: quality || 'default(balanced)' },
     scenarios: {}, profile: null, errors: []
   };
 
@@ -449,6 +453,7 @@ async function main() {
       const { page, client, errors, info } = opened;
       try {
         if (!result.environment.page) result.environment.page = info;
+        if (quality) await page.evaluate((q) => window.ZMXY_APP.game.setSetting('quality', q), quality);
         await prepareScenario(page, scenario);
         await sleep(warmupMs);
         const measured = await collectRun(page, client, durationMs, false);
@@ -456,6 +461,7 @@ async function main() {
           index: i + 1, measuredMs: round(measured.raw.endedAt - measured.raw.startedAt),
           hits: measured.raw.hits, hitsStart: measured.raw.hitsStart, hitsEnd: measured.raw.hitsEnd,
           gameState: measured.raw.gameState, battleTime: measured.raw.battleTime,
+          quality: measured.raw.quality,
           frameDeltas: measured.raw.frameDeltas.map((d) => round(d, 3)),
           longTasks: measured.raw.longTasks.map((t) => ({ duration: round(t.duration), startTime: round(t.startTime, 1) })),
           summary: summarize(measured.raw), cdp: measured.cdp.delta
@@ -480,6 +486,7 @@ async function main() {
     const opened = await openPerfPage(browser, seed);
     const { page, client, errors, info } = opened;
     try {
+      if (quality) await page.evaluate((q) => window.ZMXY_APP.game.setSetting('quality', q), quality);
       await prepareScenario(page, 'A');
       await sleep(warmupMs);
       const measured = await collectRun(page, client, measureMs, true);

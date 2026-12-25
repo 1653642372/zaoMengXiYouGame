@@ -9,7 +9,7 @@
 
 | 层 | 文件（现状/目标） | 跑什么 | 何时跑 |
 | --- | --- | --- | --- |
-| 桌面冒烟（现 16 项） | `tests/smoke.mjs` | 界面/设置/战绩、输入、四段连击、技能冷却、无敌帧、波次/Boss 三阶段、结算、暂停/失败重试 | 每个提交/每个任务 DoD |
+| 桌面冒烟（现 18 项） | `tests/smoke.mjs` | 界面/设置/战绩、输入、四段连击、技能冷却、无敌帧、波次/Boss 三阶段、结算、暂停/失败重试、PERF-02 闪白/衰减、PERF-04 画质档/DPR | 每个提交/每个任务 DoD |
 | 移动端（现 6 项） | `tests/mobile.mjs` | 竖/横屏布局、弹层遮挡、真实触摸按住/连点/跳跃/技能/闪避、暂停继续 | UI/触控改动及里程碑收口 |
 | 输入闭环通关（现 1 项） | `tests/playthrough.mjs` | 只通过 `input.setVirtual` 的机器人打通指定关 | 战斗/Boss/数值改动；里程碑与发布 |
 | 数据完整性（新） | `tests/content.mjs` | `Z.validateContent()`、id 唯一、引用闭合、15 关/3 角色/5 新 Boss 数量、阶段阈值等 | M2 起每次数据/内容改动 |
@@ -19,6 +19,7 @@
 | 性能（新，独立） | `tests/perf.mjs` | rAF 帧间隔/长帧/长任务/CPU profile（见 performance.md） | M1 起每次性能相关变更、每章收口、M9；**不默认进 test:all** |
 
 - 2026-12-25（PERF-01 阶段）：已 `npm install`（D 盘项目内 `node_modules`，npm cache `D:\nodejs\node_cache`）并复跑旧测试：**桌面 16/16、移动 6/6、输入闭环 1/1**（46.8s、甲、0 承伤，Windows 本机 headless）；`tests/perf.mjs` 的 3 次基线见 [performance.md](performance.md) 3.4。README 里原先的 macOS 结果是 V0.2 历史记录，未删除。
+- 2026-12-25（PERF-02~04 后）：最终复跑 **桌面 18/18、移动 6/6、输入闭环 1/1**（49.8s、甲、最高连击 34、承伤 10）。注意 `test:perf` 是测量工具，不放进 `test:all`；其数据/验收见 performance.md 3.4。
 - 测试文件都是 `node --experimental-...` 的脚本？不：当前是不带 loader 的 `node tests/*.mjs`，沿用 `helpers.mjs` 启动 puppeteer-core；新文件也用 `.mjs` 和同一 helper（可扩展，不引新依赖）。
 - **新测试不是替换旧测试**。旧断言因数据化必须换 API 时，要保证等价或更强（例如把 `director.phase==='wave1'` 迁到 `director.phase==='wave' && waveIndex===0`，不是删掉）。
 
@@ -172,3 +173,4 @@
 
 - 2026-12-25：创建测试策略与验收矩阵；列明新增测试/命令/里程碑门槛/手工清单/DoD。
 - 2026-12-25：`tests/perf.mjs` + `test:perf` 落地（PERF-01）；旧 smoke/mobile/playthrough 在 Windows 本机复跑 16/6/1 全过；补充基线引用。
+- 2026-12-25：PERF-02 闪白/衰减、PERF-04 画质/DPR 回归组加入 smoke（16→18 项）；PERF-02~04 最终复跑 18/6/1 全过。

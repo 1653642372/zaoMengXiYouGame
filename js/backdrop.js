@@ -453,9 +453,10 @@
       var fx = ff.x + Math.sin(t * ff.speed + ff.phase) * 30 + Math.sin(t * .27 + ff.phase) * 16;
       var fy = ff.y + Math.cos(t * ff.speed * 1.3 + ff.phase) * 16;
       var fa = 0.24 + 0.4 * (0.5 + 0.5 * Math.sin(t * 2.2 + ff.phase * 2));
-      var fg = g.createRadialGradient(fx, fy, 0, fx, fy, 12);
-      fg.addColorStop(0, 'rgba(255, 228, 155, ' + fa + ')'); fg.addColorStop(1, 'rgba(255, 196, 100, 0)');
-      g.fillStyle = fg; g.beginPath(); g.arc(fx, fy, 12, 0, Math.PI * 2); g.fill();
+      /* PERF-04：用预缓存光晕贴图 + globalAlpha 代替每只萤火每帧新建渐变。 */
+      g.globalAlpha = fa;
+      g.drawImage(Z.FxSprites.get('glow', '#ffe49b'), fx - 12, fy - 12, 24, 24);
+      g.globalAlpha = 1;
       g.fillStyle = 'rgba(255, 241, 196, .8)'; g.beginPath(); g.arc(fx, fy, ff.r * .45, 0, Math.PI * 2); g.fill();
     }
     g.restore();
@@ -473,10 +474,13 @@
       g.lineWidth = 2 + (i % 3);
       g.beginPath(); g.moveTo(x, H); g.quadraticCurveTo(x - 6, H - h * .55, x + (i % 2 ? 8 : -8), H - h); g.stroke();
     }
-    var corner = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .36, W / 2, H / 2, Math.max(W, H) * .64);
-    corner.addColorStop(0, 'rgba(3, 6, 12, 0)');
-    corner.addColorStop(0.78, 'rgba(3, 6, 12, .15)');
-    corner.addColorStop(1, 'rgba(3, 6, 12, .55)');
+    if (!this._cornerGradient) {
+      this._cornerGradient = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .36, W / 2, H / 2, Math.max(W, H) * .64);
+      this._cornerGradient.addColorStop(0, 'rgba(3, 6, 12, 0)');
+      this._cornerGradient.addColorStop(0.78, 'rgba(3, 6, 12, .15)');
+      this._cornerGradient.addColorStop(1, 'rgba(3, 6, 12, .55)');
+    }
+    var corner = this._cornerGradient;
     g.fillStyle = corner; g.fillRect(0, 0, W, H);
     g.restore();
   };

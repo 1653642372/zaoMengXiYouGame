@@ -17,7 +17,8 @@
   }
 
   Renderer.prototype.resize = function () {
-    var dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+    var quality = Z.QUALITY[this.game.settings.quality] || Z.QUALITY.balanced;
+    var dpr = Math.max(1, Math.min(quality.dprCap, window.devicePixelRatio || 1));
     if (dpr === this.dpr && this.bgCanvas) return;
     this.dpr = dpr;
     this.canvas.width = Math.round(Z.W * dpr);
@@ -95,10 +96,15 @@
       var c = arr[i], k = c.life / c.max;
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, k * 1.15);
       g.translate(c.x, c.y); g.lineCap = 'round'; g.lineJoin = 'round';
-      g.shadowColor = c.color; g.shadowBlur = 11 * k;
       for (var j = 0; j < c.lines.length; j++) {
         var l = c.lines[j];
-        g.strokeStyle = c.color; g.lineWidth = l.w * (0.45 + k * .55);
+        var lw = l.w * (0.45 + k * .55);
+        /* PERF-03：用一层低 alpha 宽线模拟原来的 shadowBlur 光晕（不逐帧做模糊）。 */
+        g.globalAlpha = Math.min(1, k * 1.15) * .20;
+        g.strokeStyle = c.color; g.lineWidth = lw * 2.4;
+        g.beginPath(); g.moveTo(l.x1, l.y1); g.lineTo(l.x2, l.y2); g.lineTo(l.x3, l.y3); g.stroke();
+        g.globalAlpha = Math.min(1, k * 1.15);
+        g.strokeStyle = c.color; g.lineWidth = lw;
         g.beginPath(); g.moveTo(l.x1, l.y1); g.lineTo(l.x2, l.y2); g.lineTo(l.x3, l.y3); g.stroke();
         g.strokeStyle = 'rgba(255, 244, 214, .62)'; g.lineWidth = Math.max(1, l.w * .25 * k);
         g.beginPath(); g.moveTo(l.x1, l.y1); g.lineTo(l.x2, l.y2); g.stroke();
@@ -121,9 +127,12 @@
         g.fillStyle = r.color;
         g.beginPath(); g.arc(0, 0, Math.max(1, rad), 0, TAU); g.fill();
       }
+      /* PERF-03：先用更宽的半透明线模拟光晕，替代逐帧 shadowBlur。 */
+      g.globalAlpha = alpha * .22;
+      g.strokeStyle = r.color; g.lineWidth = r.width * (1.4 + .8 * (1 - p)); g.lineCap = 'round';
+      g.beginPath(); g.arc(0, 0, Math.max(1, rad), 0, TAU); g.stroke();
       g.globalAlpha = alpha;
       g.strokeStyle = r.color; g.lineWidth = r.width * (.45 + .55 * (1 - p)); g.lineCap = 'round';
-      g.shadowColor = r.color; g.shadowBlur = 12 * alpha;
       g.beginPath(); g.arc(0, 0, Math.max(1, rad), 0, TAU); g.stroke();
       g.globalAlpha = alpha * .6; g.strokeStyle = '#fff3d6'; g.lineWidth = Math.max(1, r.width * .24);
       g.beginPath(); g.arc(0, 0, Math.max(1, rad), -2.5 + p * 2, -.7 + p * 2); g.stroke();
@@ -349,6 +358,7 @@
 
   Renderer.prototype._drawParticles = function (g, game) {
     var arr = game.fx.particles;
+    var sprites = Z.FxSprites;
     for (var i = 0; i < arr.length; i++) {
       var p = arr[i];
       var life = Math.max(0, p.life / p.max);
@@ -357,36 +367,36 @@
       g.save();
       g.globalAlpha = a;
       if (p.add) g.globalCompositeOperation = 'lighter';
-      if (p.glow) { g.shadowColor = p.color; g.shadowBlur = 8; }
       g.translate(p.x, p.y);
       if (p.shape === 'streak' || p.shape === 'spark') {
         g.rotate(p.rot);
-        g.strokeStyle = p.color; g.lineCap = 'round';
-        g.lineWidth = Math.max(1, p.size * (p.shape === 'streak' ? .62 : .46));
         var len = p.size * (p.shape === 'streak' ? 3.2 : 1.8) * (.55 + life * .6);
-        g.beginPath(); g.moveTo(-len * .5, 0); g.lineTo(len * .5, 0); g.stroke();
-        g.globalAlpha = a * .8; g.strokeStyle = '#fff6dc'; g.lineWidth = Math.max(.8, p.size * .2);
-        g.beginPath(); g.moveTo(-len * .22, 0); g.lineTo(len * .25, 0); g.stroke();
+        var thick = Math.max(1, p.size * (p.shape === 'streak' ? .62 : .46));
+        var drawLen = Math.max(4, len * 1.18);
+        g.drawImage(sprites.get('streak', p.color), -drawLen * .5, -Math.max(3, thick * 1.9), drawLen, Math.max(6, thick * 3.8));
       } else if (p.shape === 'smoke') {
-        var sm = g.createRadialGradient(0, 0, 1, 0, 0, p.size);
-        sm.addColorStop(0, p.color); sm.addColorStop(.6, p.color); sm.addColorStop(1, 'rgba(0,0,0,0)');
-        g.globalAlpha = a * .55; g.fillStyle = sm; g.beginPath(); g.arc(0, 0, p.size, 0, TAU); g.fill();
-      } else if (p.shape === 'shard') {
-        g.rotate(p.rot); g.fillStyle = p.color; g.strokeStyle = 'rgba(20, 17, 24, .55)'; g.lineWidth = 1.2;
-        g.beginPath(); g.moveTo(-p.size, -p.size * .45); g.lineTo(p.size * .8, -p.size * .2); g.lineTo(p.size * .5, p.size * .6); g.lineTo(-p.size * .7, p.size * .35); g.closePath(); g.fill(); g.stroke();
-      } else if (p.shape === 'leaf' || p.shape === 'feather') {
-        g.rotate(p.rot); g.fillStyle = p.color;
-        g.beginPath(); g.moveTo(-p.size * 1.8, 0); g.quadraticCurveTo(0, -p.size * .85, p.size * 1.9, 0); g.quadraticCurveTo(0, p.size * .75, -p.size * 1.8, 0); g.closePath(); g.fill();
-        g.strokeStyle = 'rgba(255, 235, 200, .45)'; g.lineWidth = .8; g.beginPath(); g.moveTo(-p.size * 1.5, 0); g.lineTo(p.size * 1.6, 0); g.stroke();
+        g.globalAlpha = a * .55;
+        g.drawImage(sprites.get('smoke', p.color), -p.size, -p.size, p.size * 2, p.size * 2);
       } else if (p.shape === 'ember') {
         var er = p.size * (.5 + life * .55);
-        var eg = g.createRadialGradient(0, 0, 0, 0, 0, er * 2.1);
-        eg.addColorStop(0, '#fff6d5'); eg.addColorStop(.35, p.color); eg.addColorStop(1, 'rgba(255, 100, 60, 0)');
-        g.fillStyle = eg; g.beginPath(); g.arc(0, 0, er * 2.1, 0, TAU); g.fill();
-        g.globalAlpha = a; g.fillStyle = p.color; g.beginPath(); g.arc(0, 0, er * .42, 0, TAU); g.fill();
+        g.drawImage(sprites.get('ember', p.color), -er * 2.1, -er * 2.1, er * 4.2, er * 4.2);
       } else {
+        if (p.glow) {
+          g.globalAlpha = a * .55;
+          g.drawImage(sprites.get('glow', p.color), -p.size * 2.2, -p.size * 2.2, p.size * 4.4, p.size * 4.4);
+          g.globalAlpha = a;
+        }
         g.rotate(p.rot);
-        g.fillStyle = p.color; g.beginPath(); g.ellipse(0, 0, p.size * .65, p.size * .5, 0, 0, TAU); g.fill();
+        if (p.shape === 'shard') {
+          g.fillStyle = p.color; g.strokeStyle = 'rgba(20, 17, 24, .55)'; g.lineWidth = 1.2;
+          g.beginPath(); g.moveTo(-p.size, -p.size * .45); g.lineTo(p.size * .8, -p.size * .2); g.lineTo(p.size * .5, p.size * .6); g.lineTo(-p.size * .7, p.size * .35); g.closePath(); g.fill(); g.stroke();
+        } else if (p.shape === 'leaf' || p.shape === 'feather') {
+          g.fillStyle = p.color;
+          g.beginPath(); g.moveTo(-p.size * 1.8, 0); g.quadraticCurveTo(0, -p.size * .85, p.size * 1.9, 0); g.quadraticCurveTo(0, p.size * .75, -p.size * 1.8, 0); g.closePath(); g.fill();
+          g.strokeStyle = 'rgba(255, 235, 200, .45)'; g.lineWidth = .8; g.beginPath(); g.moveTo(-p.size * 1.5, 0); g.lineTo(p.size * 1.6, 0); g.stroke();
+        } else {
+          g.fillStyle = p.color; g.beginPath(); g.ellipse(0, 0, p.size * .65, p.size * .5, 0, 0, TAU); g.fill();
+        }
       }
       g.restore();
     }

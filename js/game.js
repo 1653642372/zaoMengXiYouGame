@@ -13,9 +13,11 @@
     this.storage = opts.storage;
     this.settings = this.storage.getSettings();
     this.onStateChange = null;
+    this.onQualityChange = null;
     this.touchMode = false;
 
     this.fx = new Z.Effects(this);
+    this.fx.setQuality((Z.QUALITY[this.settings.quality] || Z.QUALITY.balanced).particleScale);
     this.player = new Z.Player(this);
     this.state = 'menu';
     this.result = null;
@@ -62,6 +64,13 @@
   };
 
   Game.prototype.setSetting = function (key, value) {
+    if (key === 'quality') {
+      if (!Z.QUALITY[value]) return false;
+      this.settings.quality = value;
+      this.fx.setQuality(Z.QUALITY[value].particleScale);
+      if (typeof this.onQualityChange === 'function') this.onQualityChange(value);
+      return this.storage.updateSettings(this.settings);
+    }
     if (key !== 'sound' && key !== 'shake') return false;
     this.settings[key] = !!value;
     if (key === 'sound') this.audio.setEnabled(!!value);
@@ -179,13 +188,15 @@
     if (this.state === 'playing') {
       this.ambientTime += dt;
       this.accumulator += dt;
+      /* PERF-04：慢帧时最多追 2 步（正常帧率仍最多 4 步），避免在一帧里把逻辑雪球越滚越大。 */
+      var maxSteps = dtRaw > 0.05 ? 2 : 4;
       var steps = 0;
-      while (this.accumulator >= Z.STEP && steps < 4 && this.state === 'playing') {
+      while (this.accumulator >= Z.STEP && steps < maxSteps && this.state === 'playing') {
         this.accumulator -= Z.STEP;
         this.step(Z.STEP);
         steps++;
       }
-      if (steps >= 4) this.accumulator = Math.min(this.accumulator, Z.STEP);
+      if (steps >= maxSteps) this.accumulator = Math.min(this.accumulator, Z.STEP);
     } else {
       this.ambientTime += dt;
       this.player.animTime += dt;
@@ -206,6 +217,7 @@
     if (this.toastInfo.time > 0) this.toastInfo.time = Math.max(0, this.toastInfo.time - dt);
     this.shake = Math.max(0, this.shake - dt * 36);
     this.hurtVignette = Math.max(0, this.hurtVignette - dt * 1.5);
+    this._decayFlashTimers(dt);
 
     if (this.hitstop > 0) {
       this.hitstop = Math.max(0, this.hitstop - dt);
@@ -246,6 +258,16 @@
     if (this.director.phase === 'clear') {
       this.director.clearDelay -= dt;
       if (this.director.clearDelay <= 0) this.finish(true);
+    }
+  };
+
+  /* PERF-02：命中/受击闪白是视觉状态，用真实步进时间在 hitstop 的提前 return 前衰减，
+     避免顿帧期间 hitFlash 一直停在高位；全局只此一处递减，Enemy._tick / Player.update 不再重复递减。 */
+  Game.prototype._decayFlashTimers = function (dt) {
+    if (this.player.hurtFlash > 0) this.player.hurtFlash = Math.max(0, this.player.hurtFlash - dt);
+    for (var i = 0; i < this.enemies.length; i++) {
+      var e = this.enemies[i];
+      if (e.hitFlash > 0) e.hitFlash = Math.max(0, e.hitFlash - dt);
     }
   };
 

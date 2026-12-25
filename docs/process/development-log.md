@@ -17,6 +17,33 @@
 
 ---
 
+### 2026-12-25 · PERF-04 · 画质档/DPR/帧预算/缓存；功能与回归完成，性能验收目标未达（review）
+
+- 做了什么：新增 `Z.QUALITY`（high: DPR 上限 2/粒子 1；balanced 默认: 1.5/.8；low: 1/.5）；`Storage` 设置加入 quality（旧设置缺省回 balanced）；`Game.setSetting('quality')` 即时应用粒子系数、触发 `renderer.resize()` 并持久化；`Renderer.resize` 按 DPR 上限；设置页新增画质下拉（index/ui/css）；新增慢帧 catch-up 保护（`dtRaw>0.05` 时最多追 2 步，正常仍 4 步）；`backdrop` 的萤火改缓存 glow 贴图、角落暗角渐变复用；`tests/perf.mjs` 加 `--quality=high|balanced|low` 并记录 quality；`tests/smoke.mjs` 设置组加 quality 持久化断言 + 新组验证 DPR/canvas 尺寸（16→18 项）。
+- 改动文件：`js/core.js`、`js/game.js`、`js/renderer.js`、`js/main.js`、`js/ui.js`、`js/backdrop.js`、`js/fx.js`（PERF-03 的 setQuality 钩子接入）、`index.html`、`css/game.css`、`tests/perf.mjs`、`tests/smoke.mjs`、docs。
+- 验证：最终 `npm run test:all` → **桌面 18/18、移动 6/6、输入闭环 1/1**（49.8s、甲、最高连击 34、承伤 10）。`tests/perf.mjs` 页面错误列表为空；`node --check` 通过。
+- 数据：默认 balanced 的 A 3 次（10s）：p50 33.4ms、p95 50.1ms、p99 56.43ms、longtask 0、命中 48；C-battle 3 次：p50 33.4ms、p95 50.1ms。对比基线 A p50 858.45/p95 1028.29（−96%/−95%）；`quality=high` 与 balanced 的 A 中位 p95 同为 50.1ms（降低 DPR 无额外可辨改善）。材料：[PERF-04 材料](../process/materials/2026-12-25-PERF-04-quality.md)、[A JSON](../process/materials/2026-12-25-PERF-04-A-balanced.json)、[C-battle JSON](../process/materials/2026-12-25-PERF-04-C-battle.json)。
+- 未完成/风险：**p95 仍 50.1ms > 20ms 目标；C-battle 基础战斗仍 ~30fps**；质量档差异不显著说明瓶颈不在像素填充/粒子数量；PERF-02~04 在 status 均留 `review`，不宣称 M1 完成。下一步继续查 HUD/角色/背景每帧 draw call（可能需要 GPU trace）并做 PERF-05/06。
+- 下一步：PERF-05 `hitstopScale`（标准/减弱/关闭） + 残余基础战斗优化；PERF-06 统一验收。工作区未提交（待提交后再更新提交哈希）。
+
+### 2026-12-25 · PERF-03 · 粒子/环/裂缝贴图化与池化；A 命中 p95 1028→50.1ms（仍 >20ms，review）
+
+- 做了什么：`Z.FxSprites` 预缓存 64×64 / 64×16 粒子与光晕贴图（按 shape|color）；`_drawParticles` 全部改 drawImage，去掉逐粒子 shadowBlur、smoke/ember 逐帧 gradient；`_drawRings`/`_drawCracks` 去 shadowBlur 改宽线光晕；粒子对象池 `particlePool`、`particleCap`，过期粒子回收；`Effects.setQuality(scale)` 钩子（缓冲/上限/数量）；shard/leaf/feather 保留轻量矢量，带 glow 时用缓存光晕。先做消融：`hitSpark` 空实现使 A p50 533→133ms，全部特效不画回到 50ms（证明 hitSpark 的粒子/环/斩光是主因）。
+- 改动文件：`js/fx.js`、`js/renderer.js`（以及后续 PERF-04 的 quality 接入；本次未改规则/伤害/判定）。
+- 验证：同一 `npm run test:all` 最终 18/18、6/6、1/1；A `--quality=high`（DPR2，与旧基线同设置）用 `tests/perf.mjs` 复测：见下。
+- 数据：A 3 次（10s）p50 **33.4ms**、p95 **50.1ms**、p99 **50.1ms**、>50ms 帧占比中位 **5.4%**（基线 100%）、longtask **0**（基线 3）、命中 **48**（基线 4）。相对基线 p50 −96.1%、p95 −95.1%；相对 PERF-02 p95 1070.75→50.1。材料：[PERF-03 材料](../process/materials/2026-12-25-PERF-03-effects.md)、[A JSON](../process/materials/2026-12-25-PERF-03-A-high.json)。
+- 未完成/风险：p95 50.1ms 仍高于 20ms；C-battle 基础战斗 ~30fps 仍在（PERF-04 显示 DPR 降档无显著帮助）；PERF-03 在 status 留 `review`。视觉未逐像素对照，粒子贴图形状/亮度可能有轻微差异。
+- 下一步：PERF-04 画质/DPR/帧预算/缓存；之后继续基础战斗成本优化 + PERF-05/06。
+
+### 2026-12-25 · PERF-02 · 去掉命中逐帧 ctx.filter + hitFlash 顿帧内衰减；代码/回归完成，单独未达目标（review）
+
+- 做了什么：新增 `Z.Flash` 缓存 128×128 高光贴图（hit 暖白/金、hurt 暖红）；`enemyart.js:41`、`bossart.js:502`、`actors.js:579` 的 `g.filter='brightness(...)'` 全删，改绘制后 `Z.Flash.hit/hurt`（`lighter` 叠加）；`Game.step` 新增 `_decayFlashTimers(dt)` 在 `hitstop>0` 提前 return 之前统一递减 `enemy.hitFlash` / `player.hurtFlash`，`Enemy._tick` 与 `Player.update` 移除重复递减；新增 smoke 回归组（拦截 Canvas filter 非 none 赋值 + 验证 hitstop 内衰减/总衰减/hitstop 步数）。
+- 改动文件：`js/fx.js`、`js/enemyart.js`、`js/bossart.js`、`js/actors.js`、`js/game.js`、`js/enemies.js`、`js/player.js`、`tests/smoke.mjs`（当时 smoke 16→17；后续 PERF-04 再加 1 组 → 18）。
+- 验证：`npm test` 当时 17/17；后续最终 `npm run test:all` 18/6/1 全过。视觉截图：`docs/process/materials/2026-12-25-PERF-02-hitflash.png`（玩家与敌人都能看到高光）。
+- 数据：A 3 次（10s，DPR2）中位 p50 **583.3ms**、p95 **1070.75ms**、p99 1080.95ms、longtask 2、命中 4；相对基线 p50 −32% 但 p95 +4%，**没有达到明显改善验收**。CPU profile 83.65% idle；消融：命中特效 `hitSpark` 是主因（p50 533→133 当它置空），非 filter。材料：[PERF-02 材料](../process/materials/2026-12-25-PERF-02-filter-removal.md)、[A JSON](../process/materials/2026-12-25-PERF-02-A.json)、[cpuprofile](../process/materials/2026-12-25-PERF-02-A.cpuprofile)。
+- 未完成/风险：单独没解决卡顿；PERF-02 在 status 留 `review`（实现/回归/测试通过，性能验收未过）；后续 PERF-03 已把 p95 降到 50.1ms。最终残余仍未达 20ms。
+- 下一步：PERF-03（已做）/ PERF-04；再 PERF-05/06。
+
 ### 2026-12-25 · PERF-01 · 性能基线工具落地，首次测得命中场景 p95≈1.03s（优化前）
 
 - 提交 / 推送：`87b1af9 perf(PERF-01): 新增性能基线工具与进度同步硬性要求` → `origin/main`（GitHub 已推送成功，2026-12-25；本地 DNS 对 github.com 的解析不可达，使用 GitHub IP 20.205.243.166 + 仓库 `.tmp` 的临时 CONNECT 隧道完成测试/推送，结束后隧道与临时文件已清理）

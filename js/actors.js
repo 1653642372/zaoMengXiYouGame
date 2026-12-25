@@ -576,7 +576,7 @@
     if (p.invuln > 0 && p.action !== 'dodge' && p.action !== 'hurt' && p.action !== 'dead') {
       if (Math.floor(p.animTime * 24) % 2 === 0) g.globalAlpha *= .68;
     }
-    if (p.hurtFlash > 0 && p.action !== 'dead') g.filter = 'brightness(' + (1.7 + p.hurtFlash * 10) + ')';
+    /* PERF-02：受击闪白不再用逐帧 ctx.filter，改为绘制后的缓存高光叠加（见 Z.Flash）。 */
     if (p.action === 'dead') {
       var collapse = easeOut(clamp((p.deadTime - .1) / .42, 0, 1));
       var fade = clamp(1 - (p.deadTime - .84) / .42, 0, 1);
@@ -592,6 +592,7 @@
     drawPlayerLocal(g, p, pose, false);
     if (!(p.action === 'dead' && p.deadTime > .35)) drawPlayerSlashFx(g, p);
     g.restore();
+    Z.Flash.hurt(g, p);
   };
 
   Actors._helpers = { rr: rr, ellipse: ellipse, circle: circle, poly: poly, path: path, shadow: shadow, arcSlash: arcSlash, lerp: lerp, clamp: clamp, easeOut: easeOut, easeInOut: easeInOut };

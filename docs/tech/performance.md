@@ -1,6 +1,6 @@
 # 性能：命中卡顿调查、测量协议与优化验收
 
-> 状态：已批准 · 执行中（**PERF-01 基线已测；PERF-02~06 待做**）
+> 状态：已批准 · M1 执行中（PERF-01 基线完成；**PERF-02~04 实现/回归完成但 p95 目标未达 → 均留 status=review**；PERF-05/06 待做）
 > 最后更新：2026-12-25
 > 关联任务：PERF-01 ~ PERF-06、PERF-10 · 基线材料：[2026-12-25-PERF-01-baseline.md](../process/materials/2026-12-25-PERF-01-baseline.md)
 > 相关：[architecture.md](architecture.md)、[testing.md](testing.md)、[../process/templates/measurement.md](../process/templates/measurement.md)
@@ -15,6 +15,8 @@
 3. M1 的优化任务（PERF-02 ~ 06）与内容性能红线。
 
 > **2026-12-25：PERF-01 基线已测，尚未做优化。** 本机（Windows 10、i7-7700HQ、Chrome 157、headless、1280×720、DPR 2）中位结果：A 命中 p95 **1028.29ms**、B Boss **900.78ms**、C-battle **204.1ms**、C-menu **33.4ms**。完整数据、逐次帧间隔和 CPU profile 摘要见 [2026-12-25-PERF-01-baseline.md](../process/materials/2026-12-25-PERF-01-baseline.md) 与同名 `.json`/`.cpuprofile`。这些是**优化前**数字，不是验收通过；不得在开发日志/README 里写“优化了 xx%”而没有原始记录。
+>
+> **2026-12-25 后续实测：** PERF-02 去掉逐帧 `ctx.filter` 后 A 仍 p95 **1070.75ms**（单独未达标）；PERF-03 去掉粒子/环 `shadowBlur` 并改缓存贴图后（quality=high，DPR2）A 中位 p50 **33.4ms**、p95 **50.1ms**、longtask 0、命中数 4→48；PERF-04 默认 `balanced` 结果同为 p50 33.4 / p95 50.1。**大幅改善但未达 p95≤20ms 目标**，PERF-02~04 在 status 均保留 `review`。详见 [PERF-02 材料](../process/materials/2026-12-25-PERF-02-filter-removal.md)、[PERF-03 材料](../process/materials/2026-12-25-PERF-03-effects.md)、[PERF-04 材料](../process/materials/2026-12-25-PERF-04-quality.md)。
 
 ## 2. 已核对的嫌疑点（V0.2 代码）
 
@@ -75,11 +77,17 @@
 | 2026-12-25 | 同上 | 同上 | B Boss 高压 | 200.1 | 900.78 | 1036.62 | 26 / 3 | 同上 |
 | 2026-12-25 | 同上 | 同上 | C-menu | 16.9 | 33.4 | 33.59 | 0 / 0 | 同上 |
 | 2026-12-25 | 同上 | 同上 | C-battle | 50 | 204.1 | 780.07 | 19 / 0 | 同上；无玩家输入/无夹具也已 ~20fps（敌人 AI 正常） |
-| 待 PERF-06 | — | — | A 优化后（默认 balanced / 同 DPR high） | — | — | — | — | 等待 PERF-02~05 |
+| 2026-12-25 | 404cd9f + 工作区 | 同上（quality 未引入，DPR2） | A 命中 · PERF-02 去 filter | 583.3 | 1070.75 | 1080.95 | 16 / 2 | 单独**未显著改善**；[材料](../process/materials/2026-12-25-PERF-02-filter-removal.md) |
+| 2026-12-25 | 同上 | 同上（quality=high，DPR2） | A 命中 · PERF-03 粒子贴图化 | 33.4 | 50.1 | 50.1 | 15 / 0 | p50 −96%、p95 −95%；仍 >20ms；[材料](../process/materials/2026-12-25-PERF-03-effects.md) |
+| 2026-12-25 | 同上 | 同上（默认 balanced，DPR 上限 1.5） | A 命中 · PERF-04 | 33.4 | 50.1 | 56.43 | 19 / 0 | **验收目标未达 → review**；[材料](../process/materials/2026-12-25-PERF-04-quality.md) |
+| 2026-12-25 | 同上 | 同上（默认 balanced） | C-battle · PERF-04 | 33.4 | 50.1 | 50.1 | 9 / 0 | 基线 p95 204.1 → 50.1 但仍 >20ms；[JSON](../process/materials/2026-12-25-PERF-04-C-battle.json) |
+| 待 PERF-06 | — | — | 优化后验收复测 | — | — | — | — | 等待 PERF-05/06；残余：C-battle ~30fps |
 
 基线原始文件：[2026-12-25-PERF-01-baseline.json](../process/materials/2026-12-25-PERF-01-baseline.json)、[2026-12-25-PERF-01-baseline-A.cpuprofile](../process/materials/2026-12-25-PERF-01-baseline-A.cpuprofile)。
 
 **基线发现（详见材料）**：命中场景 A 中位 p50 **858ms**/p95 **1028ms**（约 1.2fps），B 场景 p95 **901ms**；战斗空闲 C-battle 也已 p50 50ms（20fps），菜单 C-menu p50 16.9ms；A 的 CPU profile 90.79% `(idle)`、TaskDuration 仅 0.57–0.83s/10s，`stroke`/`strokeText`/`fill` 合计约 203ms，`Renderer._drawParticles` 15.89ms、`createRadialGradient` 12.88ms——**不是 JS 主线程饱和**，成本更可能在 Canvas raster/GPU/compositor 侧；但 profile 不能证明具体是 `ctx.filter`。因此 M1 同时要处理“战斗基础每帧成本”（C-battle 20fps）与命中后的额外成本，PERF-02 先做受控消融复测。
+
+**PERF-02~04 的结论**：消融实验（A 场景，3s 诊断）显示把 `fx.hitSpark` 临时置空可使 p50 533→133ms、全部特效不画回到 50ms；去掉 filter 本身对 p95 无改善。PERF-03 按此把粒子/环/裂缝的逐帧模糊/渐变换成缓存贴图后，A p95 1028→50.1ms、longtask 3→0；PERF-04 的画质/DPR 切换正确但不改变本轮 p95（high 与 balanced 均 50.1ms）。**结论：命中暴跌的主要成本在 hitSpark 的绘制路径；残余 30fps 基础战斗成本未解决，未达到验收线。** 详见三个材料与 [development-log.md](../process/development-log.md)。
 
 ## 4. M1 优化任务
 
@@ -89,22 +97,24 @@
 - 结果：A 命中 p95 **1028.29ms**、B **900.78ms**、C-battle **204.1ms**、C-menu **33.4ms**；A profile 90.79% `(idle)`、TaskDuration 仅 0.57–0.83s/10s。完整数字/主线程证据见 [PERF-01 基线材料](../process/materials/2026-12-25-PERF-01-baseline.md) 与 [JSON](../process/materials/2026-12-25-PERF-01-baseline.json)。
 - 若 profile 显示首要耗时不是第 2 节所列，调整后续顺序并在日志中记录（不要为了照表执行而忽略实测）。PERF-01 的 profile 已说明**不能只归因于 JS 主线程**；C-battle 也慢，所以不要只修命中路径。
 
-### PERF-02 命中闪白去滤镜（P0）
+### PERF-02 命中闪白去滤镜（P0 · 已实现 2026-12-25；单独未达性能验收）
 
 - 删除 `enemyart.js`、`bossart.js`、`actors.js` 的逐帧 `ctx.filter='brightness(...)'`。
 - 新的命中反馈建议：在角色普通绘制完成后，用 `globalCompositeOperation='lighter'` 叠加一个**预缓存**的暖白高光贴图（小尺寸 canvas，按角色体型缩放，alpha 跟着 `hitFlash` 衰减）；受击（玩家）可叠暖红高光。要让闪白仍然可读、持续约原来 0.13s 的观感。
 - `hitFlash`/`hurtFlash` 的衰减统一放到非冻结的视觉时间（见第 2 节第 2 条），确保 hitstop 内也会淡出且只递减一次；顿帧时长/伤害/击退保持不变。
 - 验收：同场景 A/B 复测明显改善；命中闪白肉眼可见；smoke 的伤害/硬直/冷却断言全过。
 - **受控实验顺序**：先只做 PERF-02（去 filter + hitFlash 衰减）并复用同一脚本复测 A/B/C；若 A/B 改善很小而 C-battle 仍 50ms，记录并继续 PERF-03/04；每一步保留 `--out` 原始 JSON（不要覆盖 2026-12-25 的基线文件）。必要时临时做一次开关消融（如只在夹具中旁路 filter 绘制）验证 GPU/raster 归属，再把结论写进日志/材料。
+- **实现结果**：`Z.Flash` 预缓存高光贴图替代 3 处 filter；hitFlash/hurtFlash 在 `Game.step` 的 hitstop 之前统一按 dt 衰减；新增 smoke 回归组。A 3 次中位 p50 583.3ms、p95 1070.75ms（对比基线 p50 −32%、p95 无改善）；消融显示 `hitSpark` 粒子路径才是主因。详见 [PERF-02 材料](../process/materials/2026-12-25-PERF-02-filter-removal.md)。
 
-### PERF-03 粒子/刀光/环/裂缝贴图化（P0）
+### PERF-03 粒子/刀光/环/裂缝贴图化（P0 · 已实现 2026-12-25；A p95 仍 50.1ms）
 
 - 建立 `Z.FxSprites`（或等价）预缓存：按 `shape × color × size bucket` 生成小 canvas（比如 64×64）的径向/烟雾贴图；`_drawParticles` 只做 `drawImage` + transform/alpha，不再逐粒子 `save/restore`、`shadowBlur`、`createRadialGradient`。
 - `_drawRings`/`_drawCracks` 的 `shadowBlur` 改为缓存光晕 sprite 或两三层 alpha 描边；不要每帧建大渐变。
 - 粒子对象池/回收入口（数组复用、快速移除、优先级预算）；按 `quality` 的粒子系数缩放数量；设定每场景活跃粒子上限并记录（初版 520→按画质 0.5–1.0×；不改变技能判定）。
 - 验收：profile 中粒子/阴影相关耗时显著下降；A 场景达标；视觉对照无缺失。
+- **实现结果**：`Z.FxSprites` 缓存粒子贴图；`_drawParticles` 去 shadowBlur/逐帧渐变；环/裂缝改宽线光晕；粒子池 + 上限 + `setQuality` 钩子。A（quality=high、DPR2 同基线设置）3 次中位 p50 **33.4ms**、p95 **50.1ms**、p99 50.1ms、longtask 0、命中 4→48；p95 仍 >20ms。详见 [PERF-03 材料](../process/materials/2026-12-25-PERF-03-effects.md)。
 
-### PERF-04 画质档、DPR、帧预算与缓存（P1）
+### PERF-04 画质档、DPR、帧预算与缓存（P1 · 功能已实现；目标未达，status=review）
 
 - 设置增加 `quality`（见 [../design/progression-save.md](../design/progression-save.md) 4.2 / [data-schema.md](data-schema.md) 6）：
 
@@ -119,6 +129,7 @@
 - 减少明显每帧分配：拾取物/弹道/萤火等渐变改缓存 sprite 或按需惰性初始化；`_drawFloaters` 多次 strokeText 可按 profile 决定是否缓存文字贴图；不强制所有都做，必须有 profile 依据。
 - 主循环：避免慢帧下追帧滚雪球（上限/丢弃策略），正常 60fps 行为不变；`hitstop` 时仍正常绘制。把测量结果写入文档。
 - 验收：参考机达标；三档切换和持久化生效；`file://` 与手机尺寸正常。
+- **实现结果（2026-12-25）**：`Z.QUALITY`/`quality` 设置 + 设置页下拉 + 三档 DPR 上限/粒子系数；`setSetting('quality')` 即时生效并持久化；主循环慢帧最多追 2 步；萤火/角落暗角缓存；`tests/perf.mjs --quality` 参数；smoke 新增质量/Dpr 测试（现 18 项）。默认 `balanced` 的 A 3 次中位 p50 33.4ms、p95 50.1ms；C-battle p50 33.4ms、p95 50.1ms。**未达 p95≤20ms → status 留 review**，残余基础战斗 ~30fps。详见 [PERF-04 材料](../process/materials/2026-12-25-PERF-04-quality.md)。
 
 ### PERF-05 顿帧强度选项（P1）
 
@@ -160,3 +171,4 @@
 
 - 2026-12-25：创建性能文档，记录静态审计证据、测量协议与 M1 任务/目标（当时基线尚未测量）。
 - 2026-12-25：PERF-01 完成——`tests/perf.mjs` 落地；3 次基线 + CPU profile 归档；A 命中 p95 1028.29ms、B 900.78ms、C-battle 204.1ms；基线发现主线程约 90% idle、C-battle 本身就约 20fps；3.2/3.4 与验收说明更新。**尚未做任何优化。**
+- 2026-12-25：PERF-02 去逐帧 filter + hitFlash 顿帧内衰减（A p95 1070.75ms，单独无改善 → 消融指向 hitSpark）；PERF-03 粒子/环/裂缝缓存贴图化（A high p95 50.1ms、longtask 0、命中 4→48）；PERF-04 `quality` 三档/DPR/萤火与暗角缓存/慢帧追步上限 + 18 项 smoke（功能通过，默认 balanced p95 50.1ms 仍未达 20ms，**status=review**）。新增 `--quality` perf 参数与三份材料；下一步 PERF-05。

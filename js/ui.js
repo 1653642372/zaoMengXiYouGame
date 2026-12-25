@@ -18,7 +18,7 @@
 
     this.el = {};
     var ids = ['stage', 'overlay', 'pauseBtn', 'btnStart', 'btnGuide', 'btnSettings', 'btnIntroBackX', 'btnIntroBack', 'btnEnter',
-      'btnGuideBackX', 'btnGuideBack', 'btnSettingsBackX', 'btnSettingsBack', 'optSound', 'optShake', 'settingsSaveStatus',
+      'btnGuideBackX', 'btnGuideBack', 'btnSettingsBackX', 'btnSettingsBack', 'optSound', 'optShake', 'optQuality', 'settingsSaveStatus',
       'btnClearRecord', 'menuRecord', 'btnResume', 'btnPauseRestart', 'btnPauseSettings', 'btnPauseMenu', 'pauseSummary',
       'resultRibbon', 'resultKicker', 'resultTitle', 'resultSub', 'resultSeal', 'resultStats', 'resultRecord', 'resultTip',
       'btnRetry', 'btnResultMenu', 'touchDock', 'screen-menu', 'screen-intro', 'screen-guide', 'screen-settings', 'screen-pause', 'screen-result',
@@ -73,6 +73,10 @@
     });
     this.el.optShake.addEventListener('change', function () {
       self.saveOk = self.game.setSetting('shake', self.el.optShake.checked);
+      self.refreshSettingsUI();
+    });
+    this.el.optQuality.addEventListener('change', function () {
+      self.saveOk = self.game.setSetting('quality', self.el.optQuality.value);
       self.refreshSettingsUI();
     });
     this.el.btnClearRecord.addEventListener('click', function () {
@@ -147,6 +151,7 @@
     var s = this.game.settings;
     this.el.optSound.checked = !!s.sound;
     this.el.optShake.checked = !!s.shake;
+    if (this.el.optQuality) this.el.optQuality.value = s.quality;
     if (this.saveDot) this.saveDot.classList.toggle('is-offline', !this.storage.available || !this.saveOk);
     if (!this.storage.available) {
       this.el.settingsSaveStatus.textContent = '浏览器禁用了本地存储 · 本次改动仅在当前会话生效';

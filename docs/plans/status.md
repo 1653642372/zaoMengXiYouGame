@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-25（M0 完成；PERF-01 完成；下一项：PERF-02）
+> 最后更新：2026-12-25（PERF-02~04 实现完成但性能验收目标未达→review；下一项：PERF-05 + 继续优化残余 30fps）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -8,8 +8,8 @@
 ## 当前焦点
 
 - **M0 文档基线：完成**（2026-12-25）；commit `7d22680`
-- **M1 性能优化：进行中**。**PERF-01 基线已完成**（2026-12-25，见 [基线材料](../process/materials/2026-12-25-PERF-01-baseline.md)），结果：A 命中 p95 1028.29ms、B p95 900.78ms、C-battle p95 204.1ms、C-menu p95 33.4ms（headless/DPR2，优化前；不是验收通过）。
-- **下一个可开始：PERF-02**（去命中逐帧 filter + hitFlash 实时衰减）——依赖 PERF-01 已满足；其它任务仍按 M1 顺序，M1 收口前不开新角色/章节代码。
+- **M1 性能优化：进行中**。**PERF-01 基线完成**（A p95 1028.29ms）；**PERF-02 去 filter + 顿帧内衰减实现完成**（A p95 1070.75ms，单独无改善）；**PERF-03 粒子/环/裂缝贴图化实现完成**（A p95 50.1ms，longtask 0，命中 4→48）；**PERF-04 画质/DPR/缓存实现完成**（默认 balanced 仍 p95 50.1ms；C-battle p50 33.4ms）。**PERF-02~04 的实现/回归都通过，但整体性能验收目标 p95≤20ms 未达 → 三项都留 `review`，M1 未完成。**
+- **下一个可开始：PERF-05**（顿帧强度设置 `hitstopScale`，依赖 PERF-01 已满足）；**残余 30fps 基础战斗**仍需继续优化（下一步优先级，PERF-06 前必须写清），M1 收口前不开新角色/章节代码。
 - 当前阻塞：无。
 
 ## M0 文档（已完成）
@@ -27,9 +27,9 @@
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
 | PERF-01 | 基线测量工具 + 基线/CPU profile | done | lead | 87b1af9（已推送 origin/main） | `tests/perf.mjs`、`package.json` test:perf；[基线摘要](../process/materials/2026-12-25-PERF-01-baseline.md)、[JSON](../process/materials/2026-12-25-PERF-01-baseline.json)、[CPU profile](../process/materials/2026-12-25-PERF-01-baseline-A.cpuprofile)；[performance.md](../tech/performance.md) 3.4 |
-| PERF-02 | 去命中逐帧 filter + hitFlash 实时衰减 | todo | 待认领 | — | — |
-| PERF-03 | 粒子/环/裂缝贴图化与池化 | todo | 待认领 | — | — |
-| PERF-04 | 画质三档/DPR/帧预算/缓存 | todo | 待认领 | — | — |
+| PERF-02 | 去命中逐帧 filter + hitFlash 实时衰减 | review | lead | 工作区未提交（基于 404cd9f） | [材料](../process/materials/2026-12-25-PERF-02-filter-removal.md)、[A JSON](../process/materials/2026-12-25-PERF-02-A.json)、[cpuprofile](../process/materials/2026-12-25-PERF-02-A.cpuprofile)、[截图](../process/materials/2026-12-25-PERF-02-hitflash.png)、smoke 组通过；实现完成但**单独未达目标**（p95 1070.75ms）→ 待整体验收 |
+| PERF-03 | 粒子/环/裂缝贴图化与池化 | review | lead | 工作区未提交（基于 404cd9f） | [材料](../process/materials/2026-12-25-PERF-03-effects.md)、[A JSON](../process/materials/2026-12-25-PERF-03-A-high.json)；high/DPR2：p50 33.4ms、p95 50.1ms、longtask 0、命中 48；**仍超 20ms** → 待整体验收 |
+| PERF-04 | 画质三档/DPR/帧预算/缓存 | review | lead | 工作区未提交（基于 404cd9f） | [材料](../process/materials/2026-12-25-PERF-04-quality.md)、[A JSON](../process/materials/2026-12-25-PERF-04-A-balanced.json)、[C-battle JSON](../process/materials/2026-12-25-PERF-04-C-battle.json)；功能/测试过关但 balanced p95 50.1ms 未达 ≤20ms，残余 C-battle 30fps |
 | PERF-05 | 顿帧强度设置（hitstopScale） | todo | 待认领 | — | — |
 | PERF-06 | 复测/回归/记录 | todo | 待认领 | — | — |
 
@@ -124,3 +124,4 @@
 | 2026-12-25 | lead | 创建看板；DOC-01~05 标 done；其余 todo；下一项 PERF-01 |
 | 2026-12-25 | lead | PERF-01 done：新增 perf 工具、3 次基线与 CPU profile，基线写入 performance 3.4 与 materials；下一项 PERF-02；新增 AGENTS.md 硬性要求（进度同步 + D 盘下载）；工作区未提交 |
 | 2026-12-25 | lead | 已提交并推送 GitHub：`87b1af9 perf(PERF-01): 新增性能基线工具与进度同步硬性要求` → `origin/main`（github.com 有本地 DNS 污染，用 20.205.243.166 + 临时 CONNECT 隧道完成、已清理） |
+| 2026-12-25 | lead | PERF-02~04 实现/回归完成，但整体 p95 未达 20ms（最终默认 balanced A p95 50.1ms；C-battle 30fps 残余）→ 三项均留 review；PERF-02 去 filter+闪白衰减（单独无改善）；PERF-03 粒子贴图化（A p95 1028→50.1ms、longtask 0、命中4→48）；PERF-04 画质/DPR/缓存功能+测试通过；smoke 16→18；下一步 PERF-05 + 残余优化；工作区未提交 |

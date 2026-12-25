@@ -341,7 +341,7 @@
   Player.prototype.update = function (dt) {
     this.animTime += dt;
     this.invuln = Math.max(0, this.invuln - dt);
-    this.hurtFlash = Math.max(0, this.hurtFlash - dt);
+    /* hurtFlash 由 Game.step 的视觉计时统一递减（包括顿帧期间，见 PERF-02）。 */
     this.dodgeCooldown = Math.max(0, this.dodgeCooldown - dt);
     this.skillCooldown = Math.max(0, this.skillCooldown - dt);
     this.comboGrace = Math.max(0, this.comboGrace - dt);

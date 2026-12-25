@@ -38,7 +38,7 @@
   function enemyBegin(g, e) {
     g.save();
     g.translate(e.x, e.y);
-    if (e.hitFlash > 0 && e.state !== 'dead') g.filter = 'brightness(' + (1.7 + Math.min(1, e.hitFlash / .13) * 2.8) + ')';
+    /* PERF-02：命中闪白不再用逐帧 ctx.filter，改为绘制后的缓存高光叠加（见 Z.Flash）。 */
     if (e.state === 'dead') {
       var c = easeOut(clamp((e.stateTime - .05) / .3, 0, 1));
       var fade = clamp(1 - (e.stateTime - e.deathDuration * .55) / (e.deathDuration * .45), 0, 1);
@@ -544,6 +544,7 @@
     else if (e.type === 'archer') drawArcherLocal(g, e);
     else if (e.type === 'brute') drawBruteLocal(g, e);
     g.restore();
+    Z.Flash.hit(g, e);
     if (e.type === 'scout') {
       g.save();
       /* 预警/挥刀弧线需要按实体朝向和位置还原 */

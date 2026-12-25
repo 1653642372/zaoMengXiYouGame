@@ -499,7 +499,7 @@
       g.translate(-8, 3);
       g.rotate(-c * 1.18);
     } else {
-      if (e.hitFlash > 0) g.filter = 'brightness(' + (1.55 + Math.min(1, e.hitFlash / .13) * 2.2) + ')';
+      /* PERF-02：命中闪白不再用逐帧 ctx.filter，改为绘制后的缓存高光叠加（见 Z.Flash）。 */
       if (e.invuln > 0 && (e.state === 'roar' || e.state === 'intro')) {
         g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255, 204, 125, ' + (.24 + .2 * Math.sin(t * 12)) + ')'; g.lineWidth = 3;
         g.beginPath(); g.arc(0, -108, 103 + 5 * Math.sin(t * 8), 0, TAU); g.stroke(); g.restore();
@@ -508,6 +508,7 @@
     g.scale(e.face, 1);
     drawBossLocal(g, e, t);
     g.restore();
+    Z.Flash.hit(g, e);
   };
 
   /* 预警几何统一画在这里，Boss 的大型预警也由本文件负责 */

@@ -1,0 +1,496 @@
+{
+  "tool": "tests/perf.mjs",
+  "format": 1,
+  "generatedAt": "2026-12-25T07:04:31.549Z",
+  "note": "Baseline fixture measurement; game logic untouched. Compare same machine/browser/args only.",
+  "environment": {
+    "os": "win32 10.0.19045 x64",
+    "cpu": "Intel(R) Core(TM) i7-7700HQ CPU @ 2.80GHz",
+    "cpuCount": 8,
+    "totalMemoryGB": 7.9,
+    "node": "v22.20.0",
+    "chrome": "Chrome/157.0.8103.51",
+    "puppeteer": "26.3.0",
+    "mode": "headless",
+    "flags": [
+      "--hide-scrollbars",
+      "--autoplay-policy=no-user-gesture-required",
+      "--mute-audio",
+      "--no-first-run",
+      "--disable-background-networking",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows"
+    ],
+    "viewport": {
+      "width": 1280,
+      "height": 720,
+      "deviceScaleFactor": 2,
+      "isMobile": false,
+      "hasTouch": false
+    },
+    "git": {
+      "commit": "404cd9fb30c7d4d3166bd858848e86e76f986e16",
+      "dirty": true
+    },
+    "page": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+      "hardwareConcurrency": 8,
+      "deviceMemory": 8,
+      "dpr": 2,
+      "viewport": {
+        "w": 1280,
+        "h": 720
+      },
+      "canvas": {
+        "w": 2560,
+        "h": 1440
+      },
+      "visibility": "visible",
+      "hasFocus": true,
+      "webgl": "ANGLE (Intel, Intel(R) HD Graphics 630 (0x0000591B) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  },
+  "config": {
+    "scenarios": [
+      "A"
+    ],
+    "runs": 3,
+    "measureMs": 10000,
+    "idleMs": 5000,
+    "warmupMs": 1500,
+    "seed": 20261225,
+    "profile": true
+  },
+  "scenarios": {
+    "A": {
+      "durationMs": 10000,
+      "runs": [
+        {
+          "index": 1,
+          "measuredMs": 10011,
+          "hits": 4,
+          "hitsStart": 4,
+          "hitsEnd": 8,
+          "gameState": "playing",
+          "battleTime": 2.283,
+          "frameDeltas": [
+            316.9,
+            583.3,
+            549.9,
+            416.8,
+            349.7,
+            350.3,
+            799.8,
+            750.3,
+            749.7,
+            583.3,
+            550,
+            400.2,
+            833.3,
+            716.6,
+            766.8,
+            833.4
+          ],
+          "longTasks": [
+            {
+              "duration": 61,
+              "startTime": 7314.6
+            },
+            {
+              "duration": 223,
+              "startTime": 10550.4
+            }
+          ],
+          "summary": {
+            "frameCount": 17,
+            "intervalSamples": 16,
+            "p50": 583.3,
+            "p95": 833.32,
+            "p99": 833.39,
+            "meanMs": 596.89,
+            "maxMs": 833.4,
+            "fpsMean": 1.7,
+            "over16_7ms": 16,
+            "over25ms": 16,
+            "over33ms": 16,
+            "over50ms": 16,
+            "longTasks": 2,
+            "longTaskTotalMs": 284,
+            "longTaskMaxMs": 223,
+            "longTaskSupported": true
+          },
+          "cdp": {
+            "TaskDuration": 0.9795,
+            "ScriptDuration": 0.6395,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0,
+            "LayoutCount": 0,
+            "RecalcStyleCount": 0,
+            "JSHeapUsedSize": 45664,
+            "Nodes": 2
+          }
+        },
+        {
+          "index": 2,
+          "measuredMs": 10009.7,
+          "hits": 4,
+          "hitsStart": 4,
+          "hitsEnd": 8,
+          "gameState": "playing",
+          "battleTime": 2.317,
+          "frameDeltas": [
+            400.1,
+            350.1,
+            366.5,
+            266.6,
+            200.5,
+            532.8,
+            683.6,
+            616.7,
+            633.2,
+            533.3,
+            483.5,
+            966.5,
+            1083.5,
+            1066.5,
+            866.8,
+            683.3
+          ],
+          "longTasks": [
+            {
+              "duration": 51,
+              "startTime": 12212.4
+            }
+          ],
+          "summary": {
+            "frameCount": 17,
+            "intervalSamples": 16,
+            "p50": 575,
+            "p95": 1070.75,
+            "p99": 1080.95,
+            "meanMs": 608.34,
+            "maxMs": 1083.5,
+            "fpsMean": 1.6,
+            "over16_7ms": 16,
+            "over25ms": 16,
+            "over33ms": 16,
+            "over50ms": 16,
+            "longTasks": 1,
+            "longTaskTotalMs": 51,
+            "longTaskMaxMs": 51,
+            "longTaskSupported": true
+          },
+          "cdp": {
+            "TaskDuration": 0.7508,
+            "ScriptDuration": 0.4267,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0,
+            "LayoutCount": 0,
+            "RecalcStyleCount": 0,
+            "JSHeapUsedSize": -26856,
+            "Nodes": 2
+          }
+        },
+        {
+          "index": 3,
+          "measuredMs": 10310.5,
+          "hits": 4,
+          "hitsStart": 4,
+          "hitsEnd": 8,
+          "gameState": "playing",
+          "battleTime": 2.25,
+          "frameDeltas": [
+            666.6,
+            600,
+            400,
+            333.5,
+            283.2,
+            633.5,
+            749.9,
+            683.4,
+            616.6,
+            666.7,
+            533.2,
+            1016.8,
+            1199.8,
+            1100.1
+          ],
+          "longTasks": [
+            {
+              "duration": 99,
+              "startTime": 4450.3
+            },
+            {
+              "duration": 60,
+              "startTime": 5020.3
+            },
+            {
+              "duration": 233,
+              "startTime": 5352.4
+            },
+            {
+              "duration": 267,
+              "startTime": 5761.7
+            },
+            {
+              "duration": 60,
+              "startTime": 6037.8
+            },
+            {
+              "duration": 89,
+              "startTime": 6699.1
+            },
+            {
+              "duration": 61,
+              "startTime": 7378.6
+            },
+            {
+              "duration": 68,
+              "startTime": 8711.7
+            },
+            {
+              "duration": 74,
+              "startTime": 9916.5
+            },
+            {
+              "duration": 136,
+              "startTime": 12162.3
+            },
+            {
+              "duration": 71,
+              "startTime": 13278.9
+            }
+          ],
+          "summary": {
+            "frameCount": 15,
+            "intervalSamples": 14,
+            "p50": 650.05,
+            "p95": 1135,
+            "p99": 1186.84,
+            "meanMs": 677.38,
+            "maxMs": 1199.8,
+            "fpsMean": 1.5,
+            "over16_7ms": 14,
+            "over25ms": 14,
+            "over33ms": 14,
+            "over50ms": 14,
+            "longTasks": 11,
+            "longTaskTotalMs": 1218,
+            "longTaskMaxMs": 267,
+            "longTaskSupported": true
+          },
+          "cdp": {
+            "TaskDuration": 1.823,
+            "ScriptDuration": 0.909,
+            "LayoutDuration": 0,
+            "RecalcStyleDuration": 0,
+            "LayoutCount": 0,
+            "RecalcStyleCount": 0,
+            "JSHeapUsedSize": -290368,
+            "Nodes": 2
+          }
+        }
+      ],
+      "aggregate": {
+        "p50": {
+          "median": 583.3,
+          "min": 575,
+          "max": 650.05
+        },
+        "p95": {
+          "median": 1070.75,
+          "min": 833.32,
+          "max": 1135
+        },
+        "p99": {
+          "median": 1080.95,
+          "min": 833.39,
+          "max": 1186.84
+        },
+        "meanMs": {
+          "median": 608.34,
+          "min": 596.89,
+          "max": 677.38
+        },
+        "maxMs": {
+          "median": 1083.5,
+          "min": 833.4,
+          "max": 1199.8
+        },
+        "fpsMean": {
+          "median": 1.6,
+          "min": 1.5,
+          "max": 1.7
+        },
+        "over25ms": {
+          "median": 16,
+          "min": 14,
+          "max": 16
+        },
+        "over33ms": {
+          "median": 16,
+          "min": 14,
+          "max": 16
+        },
+        "over50ms": {
+          "median": 16,
+          "min": 14,
+          "max": 16
+        },
+        "longTasks": {
+          "median": 2,
+          "min": 1,
+          "max": 11
+        },
+        "longTaskTotalMs": {
+          "median": 284,
+          "min": 51,
+          "max": 1218
+        },
+        "hitsMedian": 4
+      }
+    }
+  },
+  "profile": {
+    "scenario": "A",
+    "measuredMs": 10465.1,
+    "summary": {
+      "frameCount": 17,
+      "intervalSamples": 16,
+      "p50": 558.35,
+      "p95": 1083.22,
+      "p99": 1123.13,
+      "meanMs": 614.59,
+      "maxMs": 1133.1,
+      "fpsMean": 1.6,
+      "over16_7ms": 15,
+      "over25ms": 15,
+      "over33ms": 15,
+      "over50ms": 15,
+      "longTasks": 10,
+      "longTaskTotalMs": 944,
+      "longTaskMaxMs": 178,
+      "longTaskSupported": true
+    },
+    "cdp": {
+      "TaskDuration": 1.9203,
+      "ScriptDuration": 0.9818,
+      "LayoutDuration": 0,
+      "RecalcStyleDuration": 0,
+      "LayoutCount": 0,
+      "RecalcStyleCount": 0,
+      "JSHeapUsedSize": 133756,
+      "Nodes": 3
+    },
+    "profileSummary": {
+      "totalMs": 10440.8,
+      "sampledMs": 10435.61,
+      "samples": 3729,
+      "top": [
+        {
+          "fn": "(idle)",
+          "selfMs": 8728.87,
+          "pct": 83.65
+        },
+        {
+          "fn": "(program)",
+          "selfMs": 823.3,
+          "pct": 7.89
+        },
+        {
+          "fn": "fill",
+          "selfMs": 138.13,
+          "pct": 1.32
+        },
+        {
+          "fn": "strokeText",
+          "selfMs": 132.8,
+          "pct": 1.27
+        },
+        {
+          "fn": "stroke",
+          "selfMs": 95.56,
+          "pct": 0.92
+        },
+        {
+          "fn": "Renderer._drawFloaters@js/renderer.js:395",
+          "selfMs": 48.7,
+          "pct": 0.47
+        },
+        {
+          "fn": "fillText",
+          "selfMs": 40.63,
+          "pct": 0.39
+        },
+        {
+          "fn": "diamond@js/hud.js:30",
+          "selfMs": 39.51,
+          "pct": 0.38
+        },
+        {
+          "fn": "(garbage collector)",
+          "selfMs": 28.89,
+          "pct": 0.28
+        },
+        {
+          "fn": "Renderer.draw@js/renderer.js:34",
+          "selfMs": 28.12,
+          "pct": 0.27
+        },
+        {
+          "fn": "Renderer._drawParticles@js/renderer.js:350",
+          "selfMs": 23.55,
+          "pct": 0.23
+        },
+        {
+          "fn": "save",
+          "selfMs": 19.5,
+          "pct": 0.19
+        },
+        {
+          "fn": "font@js/hud.js:13",
+          "selfMs": 19.43,
+          "pct": 0.19
+        },
+        {
+          "fn": "Effects.update@js/fx.js:150",
+          "selfMs": 15.91,
+          "pct": 0.15
+        },
+        {
+          "fn": "createGain",
+          "selfMs": 13.58,
+          "pct": 0.13
+        },
+        {
+          "fn": "Hud._combo@js/hud.js:185",
+          "selfMs": 12.69,
+          "pct": 0.12
+        },
+        {
+          "fn": "Hud.draw@js/hud.js:377",
+          "selfMs": 12.47,
+          "pct": 0.12
+        },
+        {
+          "fn": "drawSlot@js/hud.js:252",
+          "selfMs": 11.49,
+          "pct": 0.11
+        },
+        {
+          "fn": "createOscillator",
+          "selfMs": 10.67,
+          "pct": 0.1
+        },
+        {
+          "fn": "ellipse",
+          "selfMs": 10.31,
+          "pct": 0.1
+        }
+      ]
+    },
+    "profileOut": "docs\\process\\materials\\2026-12-25-PERF-02-A.cpuprofile"
+  },
+  "errors": []
+}

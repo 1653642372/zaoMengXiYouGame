@@ -64,7 +64,7 @@
 
     _tick(dt) {
       this.stateTime += dt;
-      this.hitFlash = Math.max(0, this.hitFlash - dt);
+      /* hitFlash 由 Game.step 的视觉计时统一递减（包括顿帧期间，见 PERF-02）。 */
       this.invuln = Math.max(0, this.invuln - dt);
       this.cooldown = Math.max(0, this.cooldown - dt);
       if (this.poiseMax > 0 && this.poise > 0 && this.state !== 'broken' && this.state !== 'stagger') {

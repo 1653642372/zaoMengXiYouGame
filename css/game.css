@@ -611,6 +611,19 @@ kbd {
 .setting-row > span:first-child { display: flex; flex-direction: column; gap: 4px; }
 .setting-row strong { color: #36251a; font-family: var(--font-serif); font-size: 15px; }
 .setting-row small { color: #836851; font-family: var(--font-serif); font-size: 12px; line-height: 1.5; }
+.setting-row-select { cursor: default; }
+.setting-select {
+  flex: 0 0 auto;
+  min-width: 88px;
+  padding: 7px 9px;
+  border: 1px solid rgba(80, 54, 34, .4);
+  border-radius: 8px;
+  background: rgba(255, 248, 231, .72);
+  color: #3c291a;
+  font-family: var(--font-serif);
+  font-size: 14px;
+}
+.setting-select:focus-visible { outline: 2px solid #8f3c2e; outline-offset: 2px; }
 .switch-input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .switch-ui {
   position: relative;

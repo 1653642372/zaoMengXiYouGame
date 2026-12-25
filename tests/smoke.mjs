@@ -65,6 +65,11 @@ async function main() {
     check(await page1.evaluate(() => ZMXY_APP.ui.current === 'settings'), '设置未打开');
     await page1.click('#screen-settings .setting-row:nth-child(1)'); await sleep(60);
     await page1.click('#screen-settings .setting-row:nth-child(2)'); await sleep(60);
+    let q = await page1.evaluate(() => ({ q: ZMXY_APP.game.settings.quality, fx: ZMXY_APP.game.fx.quality, sel: document.getElementById('optQuality').value }));
+    check(q.q === 'balanced' && q.sel === 'balanced' && Math.abs(q.fx - .8) < 1e-6, '默认画质应为均衡（粒子系数 .8）', q);
+    await page1.select('#optQuality', 'low'); await sleep(80);
+    q = await page1.evaluate(() => ({ q: ZMXY_APP.game.settings.quality, stored: ZMXY_APP.storage.getSettings().quality, fx: ZMXY_APP.game.fx.quality, sel: document.getElementById('optQuality').value }));
+    check(q.q === 'low' && q.stored === 'low' && Math.abs(q.fx - .5) < 1e-6 && q.sel === 'low', '画质切换到流畅未生效/未保存', q);
     let s = await page1.evaluate(() => ({ s: ZMXY_APP.game.settings, stored: ZMXY_APP.storage.getSettings(), audioEnabled: ZMXY_APP.audio.enabled, save: document.getElementById('settingsSaveStatus').textContent }));
     check(s.s.sound === false && s.stored.sound === false && s.audioEnabled === false, '关闭音效未生效/未写入存档', s);
     check(s.s.shake === false && s.stored.shake === false, '关闭镜头震动未生效/未写入存档', s);
@@ -74,9 +79,13 @@ async function main() {
     await page1.click('#btnSettingsBack'); await sleep(120);
     check(await page1.evaluate(() => ZMXY_APP.ui.current === 'menu'), '设置返回未回到主菜单');
     await page1.reload({ waitUntil: 'load' }); await waitForApp(page1); await sleep(120);
-    s = await page1.evaluate(() => ({ s: ZMXY_APP.game.settings, stored: ZMXY_APP.storage.getSettings(), opt1: document.getElementById('optSound').checked, opt2: document.getElementById('optShake').checked, ui: ZMXY_APP.ui.current }));
+    s = await page1.evaluate(() => ({ s: ZMXY_APP.game.settings, stored: ZMXY_APP.storage.getSettings(), opt1: document.getElementById('optSound').checked, opt2: document.getElementById('optShake').checked, optQ: document.getElementById('optQuality').value, ui: ZMXY_APP.ui.current }));
     check(s.s.sound === true && s.s.shake === true && s.stored.sound === true && s.stored.shake === true, '刷新后设置未保留', s);
+    check(s.s.quality === 'low' && s.stored.quality === 'low' && s.optQ === 'low', '刷新后画质设置未保留', s);
     check(s.opt1 === true && s.opt2 === true && s.ui === 'menu', '刷新后设置控件或界面状态错误', s);
+    await page1.click('#btnSettings'); await sleep(80);
+    await page1.select('#optQuality', 'balanced'); await sleep(60);
+    await page1.click('#btnSettingsBack'); await sleep(60);
   });
 
   await reporter.group('本地战绩：两段确认清除，菜单同步刷新', async () => {
@@ -405,6 +414,80 @@ async function main() {
   });
   assertNoErrors(errors4, '页面4');
   await page4.close();
+
+  /* ============================================================
+     5. PERF-02：命中闪白不使用逐帧 ctx.filter；hitFlash/hurtFlash 在 hitstop 内按视觉时间衰减
+     ============================================================ */
+  const opened5 = await openGame(browser, { width: 1440, height: 900, deviceScaleFactor: 1 }, { clearStorage: true });
+  const page5 = opened5.page, errors5 = opened5.errors;
+
+  await reporter.group('PERF-02：命中闪白去滤镜，hitFlash 在顿帧内按视觉时间衰减', async () => {
+    await page5.click('#btnStart'); await waitState(page5, 'intro');
+    await page5.click('#btnEnter'); await waitState(page5, 'playing');
+    await page5.evaluate(harnessSource);
+    await page5.evaluate(() => window.__T.freeze());
+    const r = await page5.evaluate(() => {
+      const A = ZMXY_APP, g = A.game, Z = ZMXY, T = window.__T, p = g.player;
+      for (let i = 0; i < 60 && g.enemies.length < 2; i++) T.step(1);
+      const e = g.enemies[0];
+      if (!e) return { enemyCount: g.enemies.length };
+      e.x = p.x + 80; e.y = Z.GROUND; e.vx = 0; e.vy = 0; e.onGround = true;
+      e.state = 'idle'; e.idleDuration = 999; e.cooldown = 999; e.hp = e.maxHp = 9999;
+      p.x = 250; p.y = Z.GROUND; p.vx = 0; p.vy = 0; p.onGround = true; p.invuln = 1;
+      e.hitFlash = 0.13; p.hurtFlash = 0.22;
+      let filterSets = 0, filterSpy = false;
+      const proto = CanvasRenderingContext2D.prototype;
+      const desc = Object.getOwnPropertyDescriptor(proto, 'filter');
+      if (desc && desc.set && desc.configurable) {
+        filterSpy = true;
+        Object.defineProperty(proto, 'filter', { configurable: true, enumerable: desc.enumerable, get: desc.get, set: function (v) { if (v && v !== 'none') filterSets++; desc.set.call(this, v); } });
+      }
+      let drawError = null;
+      try { A.renderer.draw(0); } catch (err) { drawError = String(err && err.message || err); }
+      if (filterSpy) Object.defineProperty(proto, 'filter', desc);
+      g.hitstop = 0.05; e.hitFlash = 0.13; p.hurtFlash = 0.22;
+      const before = { hit: e.hitFlash, hurt: p.hurtFlash, hitstop: g.hitstop };
+      T.step(1);
+      const mid = { hit: e.hitFlash, hurt: p.hurtFlash, hitstop: g.hitstop };
+      T.step(3);
+      return {
+        enemyCount: g.enemies.length, filterSpy, filterSets, drawError,
+        flashApi: typeof Z.Flash === 'object' && typeof Z.Flash.hit === 'function',
+        before, mid, after: { hit: e.hitFlash, hurt: p.hurtFlash, hitstop: g.hitstop }
+      };
+    });
+    check(r.enemyCount >= 2, 'PERF-02 测试未能生成敌人', r);
+    check(r.flashApi === true, 'Z.Flash 高光绘制未加载', r);
+    check(r.drawError === null, '含命中闪白的 renderer.draw 报错', r);
+    check(r.filterSpy === true ? r.filterSets === 0 : true, '命中绘制仍设置了非 none 的 ctx.filter', r);
+    check(r.mid.hitstop > 0 && r.mid.hit < r.before.hit - 0.01, 'hitFlash 未在 hitstop 期间衰减', r);
+    check(r.mid.hurt < r.before.hurt - 0.01, 'hurtFlash 未在 hitstop 期间衰减', r);
+    check(r.after.hit < r.before.hit - 0.04 && r.after.hurt < r.before.hurt - 0.04, 'hitstop 结束后闪白衰减总量不足（疑似重复/漏减）', r);
+    check(r.after.hitstop === 0, 'hitstop 未在预期步数内结束', r);
+  });
+
+  await reporter.group('PERF-04：画质档切换即时改变渲染分辨率并保存', async () => {
+    await page5.setViewport({ width: 1280, height: 720, deviceScaleFactor: 2, isMobile: false, hasTouch: false });
+    await sleep(80);
+    const r = await page5.evaluate(() => {
+      const A = ZMXY_APP, g = A.game, canvas = document.getElementById('game');
+      const snap = () => ({ w: canvas.width, h: canvas.height, q: g.settings.quality, fx: g.fx.quality });
+      A.renderer.resize();
+      const out = { dpr: window.devicePixelRatio, balanced: snap() };
+      g.setSetting('quality', 'high'); out.high = snap();
+      g.setSetting('quality', 'low'); out.low = snap();
+      g.setSetting('quality', 'balanced'); out.back = snap();
+      out.stored = A.storage.getSettings().quality;
+      return out;
+    });
+    check(r.dpr === 2, '设备 DPR 未达到测试前提 2', r);
+    check(r.balanced.w === 1920 && r.balanced.h === 1080 && Math.abs(r.balanced.fx - .8) < 1e-6, '均衡画质应为 DPR 上限 1.5 / 粒子 .8', r.balanced);
+    check(r.high.w === 2560 && r.high.h === 1440 && r.high.fx === 1, '高清画质应为 DPR 上限 2 / 粒子 1', r.high);
+    check(r.low.w === 1280 && r.low.h === 720 && Math.abs(r.low.fx - .5) < 1e-6, '流畅画质应为 DPR 上限 1 / 粒子 .5', r.low);
+    check(r.back.w === 1920 && r.back.q === 'balanced' && r.stored === 'balanced', '画质切换回均衡未即时生效/未保存', r);
+  });
+  assertNoErrors(errors5, '页面5');
+  await page5.close();
 
   console.log('\n桌面端冒烟测试通过：' + reporter.passed.length + ' 项，0 失败。');
 }
