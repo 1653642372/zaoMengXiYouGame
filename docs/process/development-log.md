@@ -17,6 +17,10 @@
 
 ---
 
+### 2026-12-25 · PERF-02~04 · 提交与推送
+
+- 已提交 `86c579a perf(PERF-02~04): 去除命中滤镜与粒子阴影并接入画质档缓存` 并推送 `origin/main`（GitHub 仍通过 20.205.243.166 的临时 CONNECT 隧道推送，隧道/临时文件已清理；本次记录哈希的文档提交随之推送）。实现、验证、测量与 review 结论详见下方三条与对应材料。
+
 ### 2026-12-25 · PERF-04 · 画质档/DPR/帧预算/缓存；功能与回归完成，性能验收目标未达（review）
 
 - 做了什么：新增 `Z.QUALITY`（high: DPR 上限 2/粒子 1；balanced 默认: 1.5/.8；low: 1/.5）；`Storage` 设置加入 quality（旧设置缺省回 balanced）；`Game.setSetting('quality')` 即时应用粒子系数、触发 `renderer.resize()` 并持久化；`Renderer.resize` 按 DPR 上限；设置页新增画质下拉（index/ui/css）；新增慢帧 catch-up 保护（`dtRaw>0.05` 时最多追 2 步，正常仍 4 步）；`backdrop` 的萤火改缓存 glow 贴图、角落暗角渐变复用；`tests/perf.mjs` 加 `--quality=high|balanced|low` 并记录 quality；`tests/smoke.mjs` 设置组加 quality 持久化断言 + 新组验证 DPR/canvas 尺寸（16→18 项）。
@@ -24,7 +28,7 @@
 - 验证：最终 `npm run test:all` → **桌面 18/18、移动 6/6、输入闭环 1/1**（49.8s、甲、最高连击 34、承伤 10）。`tests/perf.mjs` 页面错误列表为空；`node --check` 通过。
 - 数据：默认 balanced 的 A 3 次（10s）：p50 33.4ms、p95 50.1ms、p99 56.43ms、longtask 0、命中 48；C-battle 3 次：p50 33.4ms、p95 50.1ms。对比基线 A p50 858.45/p95 1028.29（−96%/−95%）；`quality=high` 与 balanced 的 A 中位 p95 同为 50.1ms（降低 DPR 无额外可辨改善）。材料：[PERF-04 材料](../process/materials/2026-12-25-PERF-04-quality.md)、[A JSON](../process/materials/2026-12-25-PERF-04-A-balanced.json)、[C-battle JSON](../process/materials/2026-12-25-PERF-04-C-battle.json)。
 - 未完成/风险：**p95 仍 50.1ms > 20ms 目标；C-battle 基础战斗仍 ~30fps**；质量档差异不显著说明瓶颈不在像素填充/粒子数量；PERF-02~04 在 status 均留 `review`，不宣称 M1 完成。下一步继续查 HUD/角色/背景每帧 draw call（可能需要 GPU trace）并做 PERF-05/06。
-- 下一步：PERF-05 `hitstopScale`（标准/减弱/关闭） + 残余基础战斗优化；PERF-06 统一验收。工作区未提交（待提交后再更新提交哈希）。
+- 下一步：PERF-05 `hitstopScale`（标准/减弱/关闭） + 残余基础战斗优化；PERF-06 统一验收。已提交 86c579a 并推送 origin/main。
 
 ### 2026-12-25 · PERF-03 · 粒子/环/裂缝贴图化与池化；A 命中 p95 1028→50.1ms（仍 >20ms，review）
 

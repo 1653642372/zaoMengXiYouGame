@@ -27,9 +27,9 @@
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
 | PERF-01 | 基线测量工具 + 基线/CPU profile | done | lead | 87b1af9（已推送 origin/main） | `tests/perf.mjs`、`package.json` test:perf；[基线摘要](../process/materials/2026-12-25-PERF-01-baseline.md)、[JSON](../process/materials/2026-12-25-PERF-01-baseline.json)、[CPU profile](../process/materials/2026-12-25-PERF-01-baseline-A.cpuprofile)；[performance.md](../tech/performance.md) 3.4 |
-| PERF-02 | 去命中逐帧 filter + hitFlash 实时衰减 | review | lead | 工作区未提交（基于 404cd9f） | [材料](../process/materials/2026-12-25-PERF-02-filter-removal.md)、[A JSON](../process/materials/2026-12-25-PERF-02-A.json)、[cpuprofile](../process/materials/2026-12-25-PERF-02-A.cpuprofile)、[截图](../process/materials/2026-12-25-PERF-02-hitflash.png)、smoke 组通过；实现完成但**单独未达目标**（p95 1070.75ms）→ 待整体验收 |
-| PERF-03 | 粒子/环/裂缝贴图化与池化 | review | lead | 工作区未提交（基于 404cd9f） | [材料](../process/materials/2026-12-25-PERF-03-effects.md)、[A JSON](../process/materials/2026-12-25-PERF-03-A-high.json)；high/DPR2：p50 33.4ms、p95 50.1ms、longtask 0、命中 48；**仍超 20ms** → 待整体验收 |
-| PERF-04 | 画质三档/DPR/帧预算/缓存 | review | lead | 工作区未提交（基于 404cd9f） | [材料](../process/materials/2026-12-25-PERF-04-quality.md)、[A JSON](../process/materials/2026-12-25-PERF-04-A-balanced.json)、[C-battle JSON](../process/materials/2026-12-25-PERF-04-C-battle.json)；功能/测试过关但 balanced p95 50.1ms 未达 ≤20ms，残余 C-battle 30fps |
+| PERF-02 | 去命中逐帧 filter + hitFlash 实时衰减 | review | lead | 86c579a（已推送 origin/main） | [材料](../process/materials/2026-12-25-PERF-02-filter-removal.md)、[A JSON](../process/materials/2026-12-25-PERF-02-A.json)、[cpuprofile](../process/materials/2026-12-25-PERF-02-A.cpuprofile)、[截图](../process/materials/2026-12-25-PERF-02-hitflash.png)、smoke 组通过；实现完成但**单独未达目标**（p95 1070.75ms）→ 待整体验收 |
+| PERF-03 | 粒子/环/裂缝贴图化与池化 | review | lead | 86c579a（已推送 origin/main） | [材料](../process/materials/2026-12-25-PERF-03-effects.md)、[A JSON](../process/materials/2026-12-25-PERF-03-A-high.json)；high/DPR2：p50 33.4ms、p95 50.1ms、longtask 0、命中 48；**仍超 20ms** → 待整体验收 |
+| PERF-04 | 画质三档/DPR/帧预算/缓存 | review | lead | 86c579a（已推送 origin/main） | [材料](../process/materials/2026-12-25-PERF-04-quality.md)、[A JSON](../process/materials/2026-12-25-PERF-04-A-balanced.json)、[C-battle JSON](../process/materials/2026-12-25-PERF-04-C-battle.json)；功能/测试过关但 balanced p95 50.1ms 未达 ≤20ms，残余 C-battle 30fps |
 | PERF-05 | 顿帧强度设置（hitstopScale） | todo | 待认领 | — | — |
 | PERF-06 | 复测/回归/记录 | todo | 待认领 | — | — |
 
@@ -125,3 +125,4 @@
 | 2026-12-25 | lead | PERF-01 done：新增 perf 工具、3 次基线与 CPU profile，基线写入 performance 3.4 与 materials；下一项 PERF-02；新增 AGENTS.md 硬性要求（进度同步 + D 盘下载）；工作区未提交 |
 | 2026-12-25 | lead | 已提交并推送 GitHub：`87b1af9 perf(PERF-01): 新增性能基线工具与进度同步硬性要求` → `origin/main`（github.com 有本地 DNS 污染，用 20.205.243.166 + 临时 CONNECT 隧道完成、已清理） |
 | 2026-12-25 | lead | PERF-02~04 实现/回归完成，但整体 p95 未达 20ms（最终默认 balanced A p95 50.1ms；C-battle 30fps 残余）→ 三项均留 review；PERF-02 去 filter+闪白衰减（单独无改善）；PERF-03 粒子贴图化（A p95 1028→50.1ms、longtask 0、命中4→48）；PERF-04 画质/DPR/缓存功能+测试通过；smoke 16→18；下一步 PERF-05 + 残余优化；工作区未提交 |
+| 2026-12-25 | lead | 已提交并推送 GitHub：`86c579a perf(PERF-02~04): 去除命中滤镜与粒子阴影并接入画质档缓存` → `origin/main`（同前用 20.205.243.166 临时 CONNECT 隧道、已清理）；本行及提交哈希随附文档提交。 |
