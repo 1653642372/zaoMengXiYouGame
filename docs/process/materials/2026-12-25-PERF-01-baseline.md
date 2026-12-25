@@ -1,6 +1,7 @@
 # 2026-12-25 · PERF-01 · 命中卡顿性能基线（优化前）
 
 > 任务：PERF-01（测量工具与基线） · 状态：已完成
+> 后续：本材料形成后的 PERF-01 提交为 `87b1af9`，已推送 `origin/main`（GitHub）；基线采集时 JSON 里的 `git.dirty=true` 是当时尚未提交的事实记录。
 > 原始数据：[2026-12-25-PERF-01-baseline.json](2026-12-25-PERF-01-baseline.json)
 > CPU profile：[2026-12-25-PERF-01-baseline-A.cpuprofile](2026-12-25-PERF-01-baseline-A.cpuprofile)
 > 工具：[tests/perf.mjs](../../../tests/perf.mjs)（`npm run test:perf`）；基线策略见 [performance.md](../../tech/performance.md)

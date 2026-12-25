@@ -26,7 +26,7 @@
 
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| PERF-01 | 基线测量工具 + 基线/CPU profile | done | lead | 工作区未提交（base 7d22680） | `tests/perf.mjs`、`package.json` test:perf；[基线摘要](../process/materials/2026-12-25-PERF-01-baseline.md)、[JSON](../process/materials/2026-12-25-PERF-01-baseline.json)、[CPU profile](../process/materials/2026-12-25-PERF-01-baseline-A.cpuprofile)；[performance.md](../tech/performance.md) 3.4 |
+| PERF-01 | 基线测量工具 + 基线/CPU profile | done | lead | 87b1af9（已推送 origin/main） | `tests/perf.mjs`、`package.json` test:perf；[基线摘要](../process/materials/2026-12-25-PERF-01-baseline.md)、[JSON](../process/materials/2026-12-25-PERF-01-baseline.json)、[CPU profile](../process/materials/2026-12-25-PERF-01-baseline-A.cpuprofile)；[performance.md](../tech/performance.md) 3.4 |
 | PERF-02 | 去命中逐帧 filter + hitFlash 实时衰减 | todo | 待认领 | — | — |
 | PERF-03 | 粒子/环/裂缝贴图化与池化 | todo | 待认领 | — | — |
 | PERF-04 | 画质三档/DPR/帧预算/缓存 | todo | 待认领 | — | — |
@@ -123,3 +123,4 @@
 | --- | --- | --- |
 | 2026-12-25 | lead | 创建看板；DOC-01~05 标 done；其余 todo；下一项 PERF-01 |
 | 2026-12-25 | lead | PERF-01 done：新增 perf 工具、3 次基线与 CPU profile，基线写入 performance 3.4 与 materials；下一项 PERF-02；新增 AGENTS.md 硬性要求（进度同步 + D 盘下载）；工作区未提交 |
+| 2026-12-25 | lead | 已提交并推送 GitHub：`87b1af9 perf(PERF-01): 新增性能基线工具与进度同步硬性要求` → `origin/main`（github.com 有本地 DNS 污染，用 20.205.243.166 + 临时 CONNECT 隧道完成、已清理） |

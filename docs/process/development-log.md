@@ -19,6 +19,8 @@
 
 ### 2026-12-25 · PERF-01 · 性能基线工具落地，首次测得命中场景 p95≈1.03s（优化前）
 
+- 提交 / 推送：`87b1af9 perf(PERF-01): 新增性能基线工具与进度同步硬性要求` → `origin/main`（GitHub 已推送成功，2026-12-25；本地 DNS 对 github.com 的解析不可达，使用 GitHub IP 20.205.243.166 + 仓库 `.tmp` 的临时 CONNECT 隧道完成测试/推送，结束后隧道与临时文件已清理）
+
 - 做了什么：新增 `tests/perf.mjs`（puppeteer-core；固定 Math.random 种子 20261225；场景 A 命中密集 / B Boss 高压 / C-menu / C-battle；rAF 帧间隔 p50/p95/p99、>50ms 帧数、longtask、CDP 指标、WebGL renderer、命中数；`--profile` 额外一次 A 场景 CPU profile）。在 `package.json` 加 `test:perf`；`.gitignore` 加 `.tmp/`；`npm install` 仅装 `node_modules`（D 盘，puppeteer-core 26.3.0；npm cache 确认在 `D:\nodejs\node_cache`）。**没有改 `js/`/`css/`/`index.html` 游戏代码**。
 - 新增硬性要求：根 `AGENTS.md`（进度同步五件套 + D 盘下载/缓存/临时文件 + DoD）；`docs/process/README.md` 第 0 节、`docs/README.md`、根 README 入口同步；ADR-0006。
 - 基线命令：`npm run test:perf -- --runs=3 --out=docs/process/materials/2026-12-25-PERF-01-baseline.json --profile --profile-out=docs/process/materials/2026-12-25-PERF-01-baseline-A.cpuprofile`（本机 Win10 / i7-7700HQ / Chrome 157 headless / 1280×720 / DPR2 / WebGL ANGLE Intel HD 630；base commit `7d22680` + 工作区）。
