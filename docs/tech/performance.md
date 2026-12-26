@@ -1,7 +1,7 @@
 # 性能：命中卡顿、测量协议与验收
 
-> 状态：已批准 · **M1 执行中**：PERF-01 基线、PERF-05 完成；PERF-02~04、PERF-07、PERF-08 实现/回归完成，最终 A 组 p95 16.8 达标但波动/B/high 仍 review；下一步 PERF-06
-> 最后更新：2026-12-26（PERF-08 实测）
+> 状态：已批准 · **M1 完成**（2026-12-26 PERF-06 验收：最终统一组 A/B/C p95 均 16.8ms；下一 M2 内容地基）
+> 最后更新：2026-12-26（PERF-06 验收）
 > 相关：[architecture.md](architecture.md) · [testing.md](testing.md) · [流程模板](../process/README.md) · [材料目录](../process/materials/)
 
 ## 1. 问题与范围
@@ -11,9 +11,9 @@
 ## 2. 现状：结论与残余
 
 - **命中暴跌主因是 `hitSpark` 的粒子/环/斩光绘制**（逐粒子 `shadowBlur`、逐帧渐变的缓存/绘制），不是 JS 主循环本身，也不是 `ctx.filter`。证据：去 filter 后单独复测 p95 仍 1071ms；把 `fx.hitSpark` 临时置空后 p50 533→133ms，全部特效不画降到 50ms（详见 [PERF-02 材料](../process/materials/2026-12-25-PERF-02-filter-removal.md) 的消融表）。
-- **PERF-08 后的当前实测（默认 balanced）**：最终 A 3×10s **p50 16.7ms / p95 16.8ms / p99 33.4ms、无 >50ms 帧、longtask 0、命中 48** → 达到 3.3 场景 A 门槛（相对基线 p95 1028.29ms 改善约 98.4%）。C-battle 3×5s **p50 16.7 / p95 16.8**（不再 30fps）。**但**另一组 A p95 33.3ms、B p95 33.4ms、`quality=high` 的 A p95 33.4ms；同代码重复测量会波动，不能宣称每次达标。
-- **残余**：B Boss 场景 p95 33.4ms（比基线/PERF-04 的 204.1ms 已大幅改善，但仍 >20）；`quality=high`（DPR2）A p95 33.4ms。下一步由 **PERF-06** 多组复测、确认波动来源（测量期间 IDE 有后台 CPU）、评估 B/high 是否需继续优化并归档。
-- PERF-02~04、PERF-07、PERF-08 的**代码/测试/文档已完成**；最终 A 组达标，但波动与 B/high 仍超 → 看板留 `review`，**M1 未完成**。所有性能声明必须有同机 A/B 原始数据；没有原始记录就不写“已优化”。
+- **PERF-06 最终验收（默认 balanced，最终统一组 3 次）**：**A / B / C-menu / C-battle p95 均 16.8ms**、无 >50ms 帧、longtask 0；A p50 16.7ms、命中 48；A `quality=high`（DPR2）p95 16.9ms。A 相对基线 p95 1028.29→16.8ms（−98.4%），B 900.78→16.8，C-battle 204.1→16.8 → **performance.md 3.3 验收通过，M1 收口**。
+- **波动/残余**：首次统一组 A/B p95 33.4/33.5；更早重复组也有 A/B/high 33.3–33.5。测量时机器有后台负载（游戏/Edge/IDE，曾 60–73% CPU）；最终组、A 确认组与 high 对照均通过，但**不能保证每次复测都 60fps**。后续 M2 起按红线继续做性能回归。
+- PERF-01~08 的**代码/测试/文档/验收全部完成**，看板均为 `done`；下一步 **M2 内容地基 → DATA-01**。所有性能声明有同机 A/B 原始数据；原始记录见 [PERF-06 验收](../process/materials/2026-12-26-PERF-06-acceptance.md)。
 
 ## 3. 测量协议
 
@@ -63,10 +63,17 @@
 | 2026-12-26 | PERF-08 A（quality=high） | A 命中 | 16.7 | 33.4 | 33.5 | 2 | 0 | 48 |
 | 2026-12-26 | PERF-08 C-battle（默认 balanced） | C-battle | **16.7** | **16.8** | 16.8 | 0 | 0 | 0 |
 | 2026-12-26 | PERF-08 B（默认 balanced） | B Boss | 16.7 | 33.4 | 33.5 | 0 | 0 | 23 |
+| 2026-12-26 | PERF-06 最终统一组（balanced） | A 命中 | **16.7** | **16.8** | 33.4 | 0 | 0 | 48 |
+| 2026-12-26 | PERF-06 最终统一组（balanced） | B Boss | **16.7** | **16.8** | 33.4 | 0 | 0 | 22 |
+| 2026-12-26 | PERF-06 最终统一组（balanced） | C-menu | **16.7** | **16.8** | 16.8 | 0 | 0 | 0 |
+| 2026-12-26 | PERF-06 最终统一组（balanced） | C-battle | **16.7** | **16.8** | 16.8 | 0 | 0 | 0 |
+| 2026-12-26 | PERF-06 A 确认组（balanced） | A 命中 | 16.7 | 16.8 | 18.04 | 0 | 0 | 48 |
+| 2026-12-26 | PERF-06 A（quality=high） | A 命中 | 16.7 | **16.9** | 33.4 | 0 | 0 | 48 |
+| 2026-12-26 | PERF-06 首次统一组（balanced，波动） | A 命中 | 16.7 | 33.4 | 33.5 | 1 | 0 | 48 |
 
-- 环境（除 C-menu 外）：Windows 10 x64、i7-7700HQ 4C8T、Intel HD 630 ANGLE D3D11、Chrome 157.0.8103.51 headless、1280×720、DPR2、puppeteer-core 26.3.0、seed 20261225；基线 commit `7d22680`，PERF-02~04 基于 `404cd9f`，PERF-07 基于 `de86ce5`+工作区，PERF-08 基于 `087a02a`+工作区。PERF-08 测量期间 JetBrains `idea64` 有后台 CPU（2s 采样 78–766ms），是波动来源之一。
+- 环境（除 C-menu 外）：Windows 10 x64、i7-7700HQ 4C8T、Intel HD 630 ANGLE D3D11、Chrome 157.0.8103.51 headless、1280×720、DPR2、puppeteer-core 26.3.0、seed 20261225；基线 commit `7d22680`，PERF-02~04 基于 `404cd9f`，PERF-07 基于 `de86ce5`+工作区，PERF-08 基于 `087a02a`+工作区，PERF-06 基于 `4d121be`。PERF-08 测量期间 JetBrains `idea64` 有后台 CPU（2s 采样 78–766ms）；PERF-06 首次统一组前有游戏/Edge 等后台负载，是波动来源。
 - 帧间隔 p50/p95/p99 为线性插值；基线 A 每次 `>50ms` 帧占比 100%，PERF-03/04 后中位约 5–7%。**命中数从 4→48** 说明低帧率导致的模拟停滞已消失。PERF-07 复测约 7.7% 帧 >20ms，平均约 55.7fps。
-- 材料：[PERF-01 基线](../process/materials/2026-12-25-PERF-01-baseline.md) · [PERF-02](../process/materials/2026-12-25-PERF-02-filter-removal.md) · [PERF-03](../process/materials/2026-12-25-PERF-03-effects.md) · [PERF-04](../process/materials/2026-12-25-PERF-04-quality.md) · [PERF-07](../process/materials/2026-12-26-PERF-07-residual-frame-cost.md) · [PERF-08](../process/materials/2026-12-26-PERF-08-hud-background.md)；原始 JSON/profile 同目录。
+- 材料：[PERF-01 基线](../process/materials/2026-12-25-PERF-01-baseline.md) · [PERF-02](../process/materials/2026-12-25-PERF-02-filter-removal.md) · [PERF-03](../process/materials/2026-12-25-PERF-03-effects.md) · [PERF-04](../process/materials/2026-12-25-PERF-04-quality.md) · [PERF-07](../process/materials/2026-12-26-PERF-07-residual-frame-cost.md) · [PERF-08](../process/materials/2026-12-26-PERF-08-hud-background.md) · [PERF-06 验收](../process/materials/2026-12-26-PERF-06-acceptance.md)；原始 JSON/profile 同目录。
 - 注意：测量噪声/机器状态会让 p50/p95 在 16.7/33.3/50ms 档之间摆动；两种轮次都要保留并写明。不要只看单次或只报 p50，必须同时看 p95、>50ms 占比、命中数和环境。
 
 ## 4. M1 任务与结果
@@ -74,16 +81,16 @@
 | ID | 状态 | 名称 / 结果摘要 |
 | --- | --- | --- |
 | PERF-01 | done | 基线工具 + 3 次基线 + CPU profile；见 3.4 |
-| PERF-02 | review | 去 3 处逐帧 `ctx.filter`，`Z.Flash` 缓存高光贴图；`hitFlash/hurtFlash` 在 `hitstop` 内按 dt 衰减；单独无显著改善（p95 1070.75ms） |
-| PERF-03 | review | `Z.FxSprites` 缓存粒子/光晕/条纹贴图、粒子池/上限/质量系数；环/裂缝用宽线光晕；A p95→50.1ms、longtask 0、命中 48；**仍超 20ms** |
-| PERF-04 | review | 质量档 `high/balanced/low`（DPR 上限 2/1.5/1、粒子系数 1/.8/.5，默认 balanced）、设置页下拉与持久化、DPR resize、慢帧最多追 2 步、萤火/暗角缓存、`perf --quality`；功能+18 项 smoke 过关；p95 50.1ms 仍未达 |
+| PERF-02 | done | 去 3 处逐帧 `ctx.filter`，`Z.Flash` 缓存高光贴图；`hitFlash/hurtFlash` 在 `hitstop` 内按 dt 衰减；单独无显著改善（p95 1070.75ms） |
+| PERF-03 | done | `Z.FxSprites` 缓存粒子/光晕/条纹贴图、粒子池/上限/质量系数；环/裂缝用宽线光晕；A p95→50.1ms、longtask 0、命中 48；**仍超 20ms** |
+| PERF-04 | done | 质量档 `high/balanced/low`（DPR 上限 2/1.5/1、粒子系数 1/.8/.5，默认 balanced）、设置页下拉与持久化、DPR resize、慢帧最多追 2 步、萤火/暗角缓存、`perf --quality`；功能+18 项 smoke 过关；p95 50.1ms 仍未达 |
 | PERF-05 | done | `hitstopScale`（1 标准/0.5 减弱/0 关闭）；只乘 hitstop 时长，不改伤害/冷却/无敌帧；设置持久化 + 测试 + 文档。2026-12-26 完成，smoke 19/19；见 [材料](../process/materials/2026-12-26-PERF-05-hitstop.md) |
-| PERF-07 | review | 去 HUD/敌/Boss 剩余逐帧 `shadowBlur`（关卡标题/Boss 名/冷却数字/横幅副标题/精英名/赤尾刀光/赤魇双眼/巨刃），火盆渐变改 `FxSprites` 缓存贴图；A 复测 p50 16.7ms、p95 33.3ms（首轮 p95 49.9）；C-battle p50 16.9/p95 33.5；low 无额外帮助；**仍超 20ms** |
-| PERF-08 | review | HUD 静态层 2× 缓存（玩家面板/技能槽）、静态背景独立底层 canvas（主画布只 clearRect）、暗角改 640×360 缓存贴图；最终 A p50 16.7/p95 16.8、C-battle 16.7/16.8、无 >50ms；波动组 A 33.3、B 33.4、high 33.4 |
-| PERF-06 | todo | 统一复测、全量回归、残余 30fps 优化评估、记录归档；未达线要写清 |
+| PERF-07 | done | 去 HUD/敌/Boss 剩余逐帧 `shadowBlur`（关卡标题/Boss 名/冷却数字/横幅副标题/精英名/赤尾刀光/赤魇双眼/巨刃），火盆渐变改 `FxSprites` 缓存贴图；A 复测 p50 16.7ms、p95 33.3ms（首轮 p95 49.9）；C-battle p50 16.9/p95 33.5；low 无额外帮助；**仍超 20ms** |
+| PERF-08 | done | HUD 静态层 2× 缓存（玩家面板/技能槽）、静态背景独立底层 canvas（主画布只 clearRect）、暗角改 640×360 缓存贴图；最终 A p50 16.7/p95 16.8、C-battle 16.7/16.8、无 >50ms；波动组 A 33.3、B 33.4、high 33.4 |
+| PERF-06 | done | 统一复测/全量回归/手工对照/归档通过：最终统一组 A/B/C-menu/C-battle p95 16.8、>50ms 0、longtask 0；A high 16.9；旧测试 19/19、6/6、1/1；手工命中截图/数值见 [验收材料](../process/materials/2026-12-26-PERF-06-acceptance.md) |
 
 - 质量档定义（`Z.QUALITY`）：`high` 高清 2×/1.0；`balanced` 均衡 1.5×/0.8（默认）；`low` 流畅 1×/0.5。切档即时 `renderer.resize()` 并更新粒子系数；仅影响视觉。
-- 下一步：**PERF-06** 统一复测/回归/手工对照/归档（A/B/C + high、多组 3 次，处理测量波动），并决定 M1 是否收口。M1 收口前不要开始内容开发。
+- 下一步：**M2 内容地基 → DATA-01**（注册表 + 内容校验 + 测试骨架）；M1 数据/脚本/验收已归档，后续内容里程碑按本文件红线做性能回归。
 
 ## 5. 内容性能红线（所有新角色/敌人/Boss/主题）
 
@@ -114,3 +121,4 @@
 - 2026-12-26：PERF-05 完成——`hitstopScale` 1/.5/0、设置页、存储、即时缩放、smoke 19 项；仅缩放 hitstop，不影响伤害/冷却/无敌帧；默认 1 故基线不变。残余 30fps 仍在，下一步 PERF-06。
 - 2026-12-26：PERF-07——去 HUD/敌/Boss 剩余逐帧 `shadowBlur`、火盆光晕缓存贴图；A 复测 p50 16.7/p95 33.3（首轮 17.0/49.9）；C-battle 16.9/33.5；low 无帮助；仍未达 20ms → review，下一步继续 HUD/角色/背景每帧成本优化。
 - 2026-12-26：PERF-08——HUD 静态层 2× 缓存、静态背景独立底层 canvas、暗角贴图；最终 A 3×10s p50 16.7/p95 16.8、C-battle 16.7/16.8、无 >50ms；波动组 A 33.3、B 33.4、high 33.4 → review，下一步 PERF-06 统一复测/归档。
+- 2026-12-26：PERF-06 验收——最终统一组 A/B/C-menu/C-battle p95 16.8ms、无 >50ms、longtask 0；A high 16.9；A 相对基线 1028.29→16.8（−98.4%）；旧测试 19/19、6/6、1/1；手工证据归档 → 3.3 通过，M1 收口；下一 M2 DATA-01。

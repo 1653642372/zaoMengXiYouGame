@@ -1,0 +1,19 @@
+{
+  "hitstop": 0.018333333333333337,
+  "maxFlash": 0.11333333333333334,
+  "particles": 40,
+  "shake": 3.4,
+  "hits": 2,
+  "flashCalls": 10,
+  "audio": [
+    "swing",
+    "hit",
+    "hit"
+  ],
+  "hp": 240,
+  "mp": 100,
+  "enemyHp": [
+    9999980,
+    9999980
+  ]
+}

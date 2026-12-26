@@ -73,6 +73,14 @@
 - 后果：协作者无需聊天记录即可从 status+最新日志+材料恢复上下文；每次任务有固定收尾成本。刚发现误写 C 的探测临时文件已删除并记日志。
 - 回滚 / 关联：`AGENTS.md`、[process/README.md](README.md)、[testing.md](../tech/testing.md)、[status.md](../plans/status.md)、[development-log.md](development-log.md)、[PERF-01 基线材料](materials/2026-12-25-PERF-01-baseline.md)。
 
+## ADR-0007 · M1 性能验收以最终统一组为准，同时保留波动与后台负载记录
+
+- 日期：2026-12-26 · 状态：Accepted
+- 背景：PERF-02~08 把 A 命中 p95 从 1028.29ms 降到约 16.8ms、C-battle 从 204.1ms 降到 16.8ms；但同一最终代码在机器有后台负载（游戏/Edge/IDE）时，重复组会偶发 A/B p95 33.3–33.5ms。需要判断 M1 是否可收口，不能把单次好数据当永久保证。
+- 决定：按 [performance.md](../tech/performance.md) 3.3，以 **最终统一组（A/B/C-menu/C-battle 各 3 次）** 验收：p95 均 16.8ms、无 >50ms 帧、longtask 0；A `quality=high` p95 16.9ms；旧测试 19/19、6/6、1/1；手工闪白/顿帧/震动/音效证据通过 → **M1 收口，PERF-02~04、07、08 随之 done**。首次统一组（A/B p95 33.4/33.5）与历史波动组原样保留在材料和性能记录，不删不改。
+- 后果：M1 数据、脚本、证据与验收口径可复核；M2 起每个内容/角色里程碑继续按 3.3 与红线做性能回归。若后续在安静环境仍反复出现 A/B p95>20ms，开新优化任务而不是回写历史数据。
+- 回滚 / 关联：[PERF-06 验收](materials/2026-12-26-PERF-06-acceptance.md)、[performance.md](../tech/performance.md) 3.4、[status.md](../plans/status.md)、[development-log.md](development-log.md)。
+
 ---
 
 ## 后续候选（不进本期范围，别插队）

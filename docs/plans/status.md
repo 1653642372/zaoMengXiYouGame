@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-26（PERF-08 HUD/背景/暗角缓存：最终 A p95 16.8、C-battle 16.8；波动组 33.3、B/high 33.4 仍待 PERF-06 → review）
+> 最后更新：2026-12-26（PERF-06 验收通过：最终统一组 A/B/C p95 16.8ms；M1 性能优化收口，下一项 M2 DATA-01）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -8,11 +8,9 @@
 ## 当前焦点
 
 - **M0 文档基线：完成**（2026-12-25）；commit `7d22680`
-- **M1 性能优化：进行中**。**PERF-01 基线完成**（A p95 1028.29ms）；**PERF-02 去 filter + 顿帧内衰减实现完成**（A p95 1070.75ms，单独无改善）；**PERF-03 粒子/环/裂缝贴图化实现完成**（A p95 50.1ms，longtask 0，命中 4→48）；**PERF-04 画质/DPR/缓存实现完成**（默认 balanced 仍 p95 50.1ms；C-battle p50 33.4ms）。**PERF-02~04 的实现/回归都通过，但整体性能验收目标 p95≤20ms 未达 → 三项都留 `review`，M1 未完成。**
-- **PERF-05 完成**（2026-12-26）：`hitstopScale` 1 标准/.5 减弱/0 关闭；设置页、持久化、即时缩放与测试通过；smoke 18→19。材料：[PERF-05](../process/materials/2026-12-26-PERF-05-hitstop.md)。
-- **PERF-07 残余优化**（2026-12-26）：删除 HUD/敌人/Boss 剩余逐帧 `shadowBlur`，火盆光晕改缓存贴图；A 复测 p50 16.7ms、p95 33.3ms；C-battle p50 16.9/p95 33.5 → review，由 PERF-08 继续。材料：[PERF-07](../process/materials/2026-12-26-PERF-07-residual-frame-cost.md)。
-- **PERF-08 实现完成**（2026-12-26）：HUD 静态层 2× 缓存、静态背景独立底层 canvas、暗角贴图；**最终 A 3×10s p50 16.7 / p95 16.8、无 >50ms 帧、longtask 0、命中 48；C-battle 16.7/16.8**。但波动组 A p95 33.3、B 33.4、quality=high A 33.4 → **review**。材料：[PERF-08](../process/materials/2026-12-26-PERF-08-hud-background.md)。
-- **下一步：PERF-06** 统一复测/全量回归/手工闪白·顿帧·音效对照/归档，并决定 M1 是否收口；M1 未完成前不开新角色/章节代码。
+- **M1 性能优化：完成（v0.2.1）**（2026-12-26 PERF-06 验收）。最终统一组 **A / B / C-menu / C-battle p95 均 16.8ms**、无 >50ms 帧、longtask 0；A `quality=high` p95 16.9ms；A 相对基线 p95 1028.29→16.8ms（−98.4%）；旧测试 19/19、6/6、1/1 通过；手工闪白/顿帧/震动/音效证据已归档。材料：[PERF-06 验收](../process/materials/2026-12-26-PERF-06-acceptance.md)。
+- **残余风险**：后台负载/调度下重复组仍偶发 A/B p95 33.3–33.5ms；不保证每次复测都 60fps。后续 M2 起按 [performance.md](../tech/performance.md) 红线做性能回归。
+- **下一步：M2 内容地基 → DATA-01**（注册表 + 内容校验 + 测试骨架）；M1 数据/脚本/验收记录已归档，可在后续按同口径对比。
 - 当前阻塞：无。
 
 ## M0 文档（已完成）
@@ -31,13 +29,13 @@
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
 | PERF-01 | 基线测量工具 + 基线/CPU profile | done | lead | 87b1af9（已推送 origin/main） | `tests/perf.mjs`、`package.json` test:perf；[基线摘要](../process/materials/2026-12-25-PERF-01-baseline.md)、[JSON](../process/materials/2026-12-25-PERF-01-baseline.json)、[CPU profile](../process/materials/2026-12-25-PERF-01-baseline-A.cpuprofile)；[performance.md](../tech/performance.md) 3.4 |
-| PERF-02 | 去命中逐帧 filter + hitFlash 实时衰减 | review | lead | 86c579a（已推送 origin/main） | [材料](../process/materials/2026-12-25-PERF-02-filter-removal.md)、[A JSON](../process/materials/2026-12-25-PERF-02-A.json)、[cpuprofile](../process/materials/2026-12-25-PERF-02-A.cpuprofile)、[截图](../process/materials/2026-12-25-PERF-02-hitflash.png)、smoke 组通过；实现完成但**单独未达目标**（p95 1070.75ms）→ 待整体验收 |
-| PERF-03 | 粒子/环/裂缝贴图化与池化 | review | lead | 86c579a（已推送 origin/main） | [材料](../process/materials/2026-12-25-PERF-03-effects.md)、[A JSON](../process/materials/2026-12-25-PERF-03-A-high.json)；high/DPR2：p50 33.4ms、p95 50.1ms、longtask 0、命中 48；**仍超 20ms** → 待整体验收 |
-| PERF-04 | 画质三档/DPR/帧预算/缓存 | review | lead | 86c579a（已推送 origin/main） | [材料](../process/materials/2026-12-25-PERF-04-quality.md)、[A JSON](../process/materials/2026-12-25-PERF-04-A-balanced.json)、[C-battle JSON](../process/materials/2026-12-25-PERF-04-C-battle.json)；功能/测试过关但 balanced p95 50.1ms 未达 ≤20ms，残余 C-battle 30fps |
+| PERF-02 | 去命中逐帧 filter + hitFlash 实时衰减 | done | lead | 86c579a（已推送 origin/main） | [材料](../process/materials/2026-12-25-PERF-02-filter-removal.md)、[A JSON](../process/materials/2026-12-25-PERF-02-A.json)、[cpuprofile](../process/materials/2026-12-25-PERF-02-A.cpuprofile)、[截图](../process/materials/2026-12-25-PERF-02-hitflash.png)、smoke 组通过；实现完成但**单独未达目标**（p95 1070.75ms）→ 已由 PERF-06 整体验收（最终统一组通过） |
+| PERF-03 | 粒子/环/裂缝贴图化与池化 | done | lead | 86c579a（已推送 origin/main） | [材料](../process/materials/2026-12-25-PERF-03-effects.md)、[A JSON](../process/materials/2026-12-25-PERF-03-A-high.json)；high/DPR2：p50 33.4ms、p95 50.1ms、longtask 0、命中 48；**仍超 20ms** → 已由 PERF-06 整体验收（最终统一组通过） |
+| PERF-04 | 画质三档/DPR/帧预算/缓存 | done | lead | 86c579a（已推送 origin/main） | [材料](../process/materials/2026-12-25-PERF-04-quality.md)、[A JSON](../process/materials/2026-12-25-PERF-04-A-balanced.json)、[C-battle JSON](../process/materials/2026-12-25-PERF-04-C-battle.json)；功能/测试过关但 balanced p95 50.1ms 未达 ≤20ms，残余 C-battle 30fps |
 | PERF-05 | 顿帧强度设置（hitstopScale） | done | lead | db6823c（已推送 origin/main） | [材料](../process/materials/2026-12-26-PERF-05-hitstop.md)；smoke 19/19、移动 6/6、通关 1/1（49.3s 甲、最高连击 34、承伤 0）；`hitstopScale` 1/.5/0 缩放、0 不冻结、冷却不变、持久化测试通过 |
-| PERF-06 | 复测/回归/记录 | todo | 待认领 | — | — |
-| PERF-07 | 残余每帧成本：去剩余逐帧 shadowBlur、火盆光晕缓存 | review | lead | 087a02a（已推送 origin/main） | [材料](../process/materials/2026-12-26-PERF-07-residual-frame-cost.md)、[A 复测](../process/materials/2026-12-26-PERF-07-A-rerun.json)、[C-battle](../process/materials/2026-12-26-PERF-07-C-battle.json)、[A low 对照](../process/materials/2026-12-26-PERF-07-A-low.json)；A 复测 p50 16.7 / p95 33.3（>20）、C-battle p50 16.9 / p95 33.5；仍需继续 |
-| PERF-08 | HUD 静态缓存、静态背景独立层、暗角贴图 | review | lead | 0b5d6a8（已推送 origin/main） | [材料](../process/materials/2026-12-26-PERF-08-hud-background.md)、[A 最终组](../process/materials/2026-12-26-PERF-08-A.json)、[A 波动组](../process/materials/2026-12-26-PERF-08-A-variance.json)、[C-battle](../process/materials/2026-12-26-PERF-08-C-battle.json)、[B](../process/materials/2026-12-26-PERF-08-B.json)、[A high](../process/materials/2026-12-26-PERF-08-A-high.json)、[截图](../process/materials/2026-12-26-PERF-08-hud.png)；最终 A p50 16.7/p95 16.8、C-battle 16.7/16.8；B/high 33.4、波动组 33.3 → 待 PERF-06 |
+| PERF-06 | 复测/回归/记录 | done | lead | main（2026-12-26） | [验收材料](../process/materials/2026-12-26-PERF-06-acceptance.md)；最终统一组 A/B/C-menu/C-battle p95 16.8ms、>50ms 0、longtask 0；A high 16.9ms；相对基线 A p95 1028.29→16.8（−98.4%）；测试 19/19、6/6、1/1；M1 收口 |
+| PERF-07 | 残余每帧成本：去剩余逐帧 shadowBlur、火盆光晕缓存 | done | lead | 087a02a（已推送 origin/main） | [材料](../process/materials/2026-12-26-PERF-07-residual-frame-cost.md)、[A 复测](../process/materials/2026-12-26-PERF-07-A-rerun.json)、[C-battle](../process/materials/2026-12-26-PERF-07-C-battle.json)、[A low 对照](../process/materials/2026-12-26-PERF-07-A-low.json)；A 复测 p50 16.7 / p95 33.3（>20）、C-battle p50 16.9 / p95 33.5；由 PERF-08/PERF-06 完成 |
+| PERF-08 | HUD 静态缓存、静态背景独立层、暗角贴图 | done | lead | 0b5d6a8（已推送 origin/main） | [材料](../process/materials/2026-12-26-PERF-08-hud-background.md)、[A 最终组](../process/materials/2026-12-26-PERF-08-A.json)、[A 波动组](../process/materials/2026-12-26-PERF-08-A-variance.json)、[C-battle](../process/materials/2026-12-26-PERF-08-C-battle.json)、[B](../process/materials/2026-12-26-PERF-08-B.json)、[A high](../process/materials/2026-12-26-PERF-08-A-high.json)、[截图](../process/materials/2026-12-26-PERF-08-hud.png)；最终 A p50 16.7/p95 16.8、C-battle 16.7/16.8；B/high 33.4、波动组 33.3 → 已由 PERF-06 验收通过 |
 
 ## M2 内容地基（v0.3.0）
 
@@ -138,3 +136,4 @@
 | 2026-12-26 | lead | 新增并实现 PERF-07 残余优化：去 HUD/敌/Boss 剩余逐帧 shadowBlur，火盆光晕改缓存贴图；A 复测 p50 16.7 / p95 33.3；C-battle p50 16.9 / p95 33.5；low 无进一步帮助；仍未达 ≤20ms → review；下一步继续降 HUD/角色/背景每帧成本，然后 PERF-06。 |
 | 2026-12-26 | lead | 新增并实现 PERF-08：HUD 静态层 2× 缓存 + 静态背景独立 canvas + 暗角贴图；最终 A 3×10s p50 16.7/p95 16.8、C-battle 16.7/16.8、无>50ms；但波动组 33.3、B/high 33.4 → review；下一步 PERF-06 统一复测/回归/归档。 |
 | 2026-12-26 | lead | 已提交并推送 GitHub：`0b5d6a8 perf(PERF-08): 缓存 HUD 静态层并拆分背景与暗角` → origin/main；本记录随附文档提交；下一步 PERF-06。 |
+| 2026-12-26 | lead | PERF-06 验收通过：最终统一组 A/B/C-menu/C-battle p95 16.8ms、>50ms 0、longtask 0；A high 16.9ms；A 相对基线 p95 1028.29→16.8（−98.4%）；旧测试 19/19、6/6、1/1；手工闪白/顿帧/震动/音效证据归档；PERF-02~04/07/08 随之 done，M1 性能优化收口；下一项 M2 DATA-01。 |

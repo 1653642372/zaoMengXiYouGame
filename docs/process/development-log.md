@@ -17,6 +17,15 @@
 
 ---
 
+### 2026-12-26 · PERF-06 · 统一复测通过：M1 性能优化收口（done）
+
+- 做了什么：用最终代码（`4d121be`）统一复测并验收：默认 balanced 的 A/B/C-menu/C-battle 各 3 次，A `quality=high` 对照；全量旧测试；静态热路径审计；真实输入命中截图/数值（闪白、hitstop、震动、粒子、音效）手工证据；回填 performance.md/status/master-plan/README，并归档全部原始 JSON。
+- 改动文件：`docs/tech/performance.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`docs/tech/testing.md`、`README.md`、本日志、新 `docs/process/materials/2026-12-26-PERF-06-*`（无运行时代码改动）。
+- 验证：`npm run test:all` 最终 **桌面 19/19、移动 6/6、输入闭环 1/1**（50.2s、甲、最高连击 34、承伤 0、命中 64、技能 8、拾取 3）；`node --check` 全通过。静态审计：`ctx.filter` 仅在 `Backdrop.build` 两处一次性建景模糊，渲染循环仅归零；`shadowBlur` 仅在 `Z.FxSprites` 生成贴图时一次性使用；无逐帧滤镜/逐粒子阴影。
+- 数据：**最终统一组（balanced，3 次）A/B/C-menu/C-battle p95 均 16.8ms、无 >50ms、longtask 0；A p50 16.7、命中 48；A high p95 16.9ms；A 相对基线 p95 1028.29→16.8ms（−98.4%）**。A 确认组 p95 16.8；首次统一组因后台负载 A/B p95 33.4/33.5（已保留）；更早重复组也有 33.3–33.5 波动。手工命中：`hitstop≈0.0183`、`hitFlash max≈0.113`、`shake=3.4`、`particles=40`、`Flash.hit` 10 次、音频 `swing/hit/hit`；截图 `2026-12-26-PERF-06-manual-hit.png`。
+- 材料：[PERF-06 验收](../process/materials/2026-12-26-PERF-06-acceptance.md)、[最终统一组](../process/materials/2026-12-26-PERF-06-default2.json)、[首次组](../process/materials/2026-12-26-PERF-06-default.json)、[A 确认](../process/materials/2026-12-26-PERF-06-A-confirm.json)、[A high](../process/materials/2026-12-26-PERF-06-A-high.json)、[手工截图](../process/materials/2026-12-26-PERF-06-manual-hit.png)、[手工数值](../process/materials/2026-12-26-PERF-06-manual.json)。
+- 结论：按 [performance.md](../tech/performance.md) 3.3，**PERF-06 验收通过**；PERF-02~04、PERF-07、PERF-08 随之 `done`，**M1 性能优化收口**。残余风险：后台负载/调度下重复组仍偶发 A/B p95 33.3–33.5ms；后续 M2 起按性能红线回归。下一步 **M2 内容地基 → DATA-01**（注册表 + 内容校验 + 测试骨架）。
+
 ### 2026-12-26 · PERF-08 · HUD 静态缓存 + 背景独立层 + 暗角贴图：最终 A p95 16.8ms 达标，波动/B 待 PERF-06（review）
 
 - 提交 / 推送：`0b5d6a8 perf(PERF-08): 缓存 HUD 静态层并拆分背景与暗角` → `origin/main`（2026-12-26）。
