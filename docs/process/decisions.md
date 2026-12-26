@@ -81,6 +81,17 @@
 - 后果：M1 数据、脚本、证据与验收口径可复核；M2 起每个内容/角色里程碑继续按 3.3 与红线做性能回归。若后续在安静环境仍反复出现 A/B p95>20ms，开新优化任务而不是回写历史数据。
 - 回滚 / 关联：[PERF-06 验收](materials/2026-12-26-PERF-06-acceptance.md)、[performance.md](../tech/performance.md) 3.4、[status.md](../plans/status.md)、[development-log.md](development-log.md)。
 
+## ADR-0008 · 内容校验分阶段：默认校验已注册内容，full 模式验收完整 V1.0 阵容
+
+- 日期：2026-12-26 · 状态：Accepted
+- 背景：M2 只搬玄猿与序章，最终 schema 要求 3 英雄/6 章/15 关/6 主题/6 Boss；若 `main.boot()` 的校验一开始就要求全量，迁移期间游戏无法启动；若完全放弃全量校验，最终发布又可能漏内容。`Z.validateContent()` 需要同时服务迁移期与最终验收。
+- 决定：
+  - 默认 `Z.validateContent()` 校验**已注册**内容的字段/范围/唯一性/引用闭合；未注册的最终阵容以 `warnings` 提示。`main.boot()` 使用默认模式。
+  - `Z.validateContent({ full: true })` 额外要求完整 3 英雄/6 章/15 关/6 主题/6 Boss、英雄美术与章节/关卡顺序；最终发布测试/验收用 full 模式。
+  - 注册表提供 `Z.CONTENT_TARGETS` 最终 id 表与 `Z.resetContent()`（测试/热重载）；重复 key 与非法字段进入具体路径错误，如 `stages.0-1.waves[0].enemies[0].type`。
+- 后果：DATA-02/03/04 可逐项迁移并保持旧测试全绿；每加一类内容都会自动接受校验；QLT-01/M9 必须补 full 模式测试。`main.boot()` 失败时显示 `bootNotice` 并 `console.error`，不创建 Game。
+- 回滚 / 关联：[architecture.md](../tech/architecture.md) 第 4/8 节、[data-schema.md](../tech/data-schema.md) 第 8 节、[DATA-01 材料](materials/2026-12-26-DATA-01-registry.md)、[tests/content.mjs](../../tests/content.mjs)。
+
 ---
 
 ## 后续候选（不进本期范围，别插队）

@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-26（PERF-06 验收通过：最终统一组 A/B/C p95 16.8ms；M1 性能优化收口，下一项 M2 DATA-01）
+> 最后更新：2026-12-26（M2 内容地基进行中：DATA-01 注册表/校验完成；下一项 DATA-02 玄猿数据化）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -10,7 +10,8 @@
 - **M0 文档基线：完成**（2026-12-25）；commit `7d22680`
 - **M1 性能优化：完成（v0.2.1）**（2026-12-26 PERF-06 验收）。最终统一组 **A / B / C-menu / C-battle p95 均 16.8ms**、无 >50ms 帧、longtask 0；A `quality=high` p95 16.9ms；A 相对基线 p95 1028.29→16.8ms（−98.4%）；旧测试 19/19、6/6、1/1 通过；手工闪白/顿帧/震动/音效证据已归档。材料：[PERF-06 验收](../process/materials/2026-12-26-PERF-06-acceptance.md)。
 - **残余风险**：后台负载/调度下重复组仍偶发 A/B p95 33.3–33.5ms；不保证每次复测都 60fps。后续 M2 起按 [performance.md](../tech/performance.md) 红线做性能回归。
-- **下一步：M2 内容地基 → DATA-01**（注册表 + 内容校验 + 测试骨架）；M1 数据/脚本/验收记录已归档，可在后续按同口径对比。
+- **M2 内容地基：进行中**。**DATA-01 完成**（2026-12-26）：`js/content/registry.js` 注册表/派生索引、分阶段 `Z.validateContent()`、`Z.resetContent()`、`main.boot()` 校验失败 bootNotice、`tests/content.mjs` 5 组。材料：[DATA-01](../process/materials/2026-12-26-DATA-01-registry.md)。
+- **下一步：DATA-02 玄猿数据化**（`heroes.js` 含 Attacks/Skill/Dodge/Stats；`Player` 读 def；旧静态属性过渡；数值/时序与 V0.2 完全一致，旧测试过）。
 - 当前阻塞：无。
 
 ## M0 文档（已完成）
@@ -41,7 +42,7 @@
 
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| DATA-01 | 注册表 + 内容校验 + 测试骨架 | todo | 待认领 | — | — |
+| DATA-01 | 注册表 + 内容校验 + 测试骨架 | done | lead | main（2026-12-26） | [材料](../process/materials/2026-12-26-DATA-01-registry.md)；`npm run test:content` 5/5；旧回归 19/19、6/6、1/1（49.0s）；boot 失败提示已测 |
 | DATA-02 | 玄猿配置数据化（行为不变） | todo | 待认领 | — | — |
 | DATA-03 | 章节/关卡/波次数据 + 导演改造 + 序章适配 | todo | 待认领 | — | — |
 | DATA-04 | BossEnemyBase + chiyan 拆分迁移 | todo | 待认领 | — | — |
@@ -138,3 +139,4 @@
 | 2026-12-26 | lead | 已提交并推送 GitHub：`0b5d6a8 perf(PERF-08): 缓存 HUD 静态层并拆分背景与暗角` → origin/main；本记录随附文档提交；下一步 PERF-06。 |
 | 2026-12-26 | lead | PERF-06 验收通过：最终统一组 A/B/C-menu/C-battle p95 16.8ms、>50ms 0、longtask 0；A high 16.9ms；A 相对基线 p95 1028.29→16.8（−98.4%）；旧测试 19/19、6/6、1/1；手工闪白/顿帧/震动/音效证据归档；PERF-02~04/07/08 随之 done，M1 性能优化收口；下一项 M2 DATA-01。 |
 | 2026-12-26 | lead | 已提交并推送 GitHub：`1b6a41d docs(PERF-06): 完成 M1 统一验收并归档证据` → origin/main；本记录随附文档提交；下一项 M2 DATA-01。 |
+| 2026-12-26 | lead | DATA-01 done：新增 `js/content/registry.js` 注册表/派生索引/分阶段 `Z.validateContent({full})`/`resetContent`；`main.boot()` 接校验失败 bootNotice；新增 `tests/content.mjs` 5 组 + `test:content` 脚本；旧回归 19/19、6/6、1/1（49.0s）；下一步 DATA-02。 |

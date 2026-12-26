@@ -1,7 +1,7 @@
 # 数据 Schema 与校验规则
 
-> 状态：已批准 · 规划中（尚未实现）
-> 最后更新：2026-12-25
+> 状态：已批准 · 实施中（**DATA-01 注册表/分阶段校验已实现**；M2 数据迁移中）
+> 最后更新：2026-12-26
 > 关联任务：DATA-01 ~ DATA-03、SAVE-01、CHAR-01、CH1-01 ~ CH5-01
 > 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)
 
@@ -258,6 +258,7 @@
 
 ## 8. 校验清单（`Z.validateContent()` 的 acceptance）
 
+- **分阶段口径（DATA-01）**：默认 `Z.validateContent()` 校验当前已注册条目的字段/范围/唯一性/引用闭合；尚未注册的最终阵容只进入 `warnings`，供 M2 逐项迁移时 boot 仍可启动。`Z.validateContent({ full: true })` 才要求下面完整 3 英雄 / 6 章 / 15 关 / 6 主题 / 6 Boss、英雄美术与章节/关卡顺序，最终发布验收用 full 模式。M2 的 `tests/content.mjs` 覆盖默认与 full 缺阵容；见 [architecture.md](architecture.md) 第 4/8 节与 [DATA-01 材料](../process/materials/2026-12-26-DATA-01-registry.md)。
 - [ ] `Z.HEROES` 恰有 3 个 id：`xuanyuan/wukong/bailong`；每个有 4 个 attackDef、skill、dodge、passive、stats；`duration/hit/cancel` 区间合法。
 - [ ] `Z.CHAPTERS` 6 章，`order` 0..5；共 15 个 stage，id 全表唯一；每章 stage id 符合 `0-1/1-x/…` 编号表。
 - [ ] 每章 `themeId` 在 `Z.THEMES`；6 个主题；每关 `waves` 非空、每波 `enemies` 非空、每个 `type` 有 def。
@@ -276,3 +277,4 @@
 ## 10. 变更记录
 
 - 2026-12-25：初版（角色/章节/敌人/主题/设置/进度字段与校验清单）；由 [process/decisions.md](../process/decisions.md) ADR-0002/0004/0005 支持。
+- 2026-12-26：DATA-01 实现注册表/校验器；补充“默认校验已注册内容、full 模式要求完整阵容”的分阶段口径（ADR-0008）。
