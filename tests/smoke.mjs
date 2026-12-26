@@ -244,12 +244,16 @@ async function main() {
       T.safe(2);
     };
     T.safe(50);
+    out.wave1Phase = g.director.phase; out.wave1Index = g.director.waveIndex;
     out.wave1Types = g.enemies.filter((e) => e.state !== 'dead').map((e) => e.type);
     killAll(); T.safe(75); T.safe(45);
     out.wave2Phase = g.director.phase;
+    out.wave2Index = g.director.waveIndex;
     out.wave2Types = g.enemies.filter((e) => e.state !== 'dead').map((e) => e.type);
     killAll(); T.safe(5); T.safe(100); T.safe(50);
     out.bossPhase = g.director.phase;
+    out.bossIndex = g.director.waveIndex;
+    out.directorStage = { stageId: g.director.stageId, chapterId: g.director.chapterId };
     let boss = g.getBoss();
     out.bossStart = boss ? { hp: boss.hp, state: boss.state, phase: boss.phase } : null;
     T.safe(108);
@@ -289,6 +293,7 @@ async function main() {
     boss.takeHit({ damage: 9999, poise: 0, knockX: 0, lift: 0, hitstop: 0.03, heavy: true, isSkill: true }, -1, g);
     out.bossDead = { state: boss.state, hp: boss.hp, kills: g.stats.kills, projectiles: g.projectiles.length };
     T.safe(2); out.clearPhase = g.director.phase; T.safe(120);
+    out.finalPhase = g.director.phase;
     out.end = {
       state: g.state, ui: A.ui.current,
       result: g.result ? { win: g.result.win, grade: g.result.grade, kills: g.result.kills, maxCombo: g.result.maxCombo, newRecord: g.result.newRecord, records: g.result.records, phase: g.result.phase } : null
@@ -306,9 +311,11 @@ async function main() {
   });
 
   await reporter.group('波次编排：两妖卒 → 妖卒/力士/赤羽妖 → 妖王', async () => {
+    check(flow.wave1Phase === 'wave' && flow.wave1Index === 0, '第一阵应使用 director.phase=wave / waveIndex=0', flow);
     check(JSON.stringify(flow.wave1Types) === JSON.stringify(['scout', 'scout']), '第一阵敌人配置错误', flow.wave1Types);
-    check(flow.wave2Phase === 'wave2' && JSON.stringify(flow.wave2Types) === JSON.stringify(['scout', 'brute', 'archer']), '第二阵敌人配置错误', flow);
-    check(flow.bossPhase === 'boss' && flow.bossStart && flow.bossStart.state === 'intro' && flow.bossStart.hp === 1080, 'Boss 入场或数值错误', flow.bossStart);
+    check(flow.wave2Phase === 'wave' && flow.wave2Index === 1 && JSON.stringify(flow.wave2Types) === JSON.stringify(['scout', 'brute', 'archer']), '第二阵敌人配置错误', flow);
+    check(flow.bossPhase === 'boss' && flow.bossIndex === 2 && flow.bossStart && flow.bossStart.state === 'intro' && flow.bossStart.hp === 1080, 'Boss 入场或数值错误', flow.bossStart);
+    check(flow.finalPhase === 'clear' && flow.directorStage.stageId === '0-1' && flow.directorStage.chapterId === 'prologue', '清场阶段/关卡来源错误', flow);
   });
 
   await reporter.group('赤魇妖王：二阶段焚渊、焚珠齐射、三阶段烬灭、三连斩与跪地破绽', async () => {

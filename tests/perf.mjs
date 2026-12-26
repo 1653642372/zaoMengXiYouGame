@@ -134,10 +134,14 @@ function fixtureA() {
 function fixtureB() {
   const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY, p = g.player;
   g.enemies.length = 0;
+  const stage = Z.STAGE_BY_ID[g.stageId] || Z.STAGE_BY_ID['0-1'];
+  const bossIndex = stage.waves.findIndex((w) => w.enemies.some((en) => Z.ENEMY_DEFS[en.type].boss));
+  g.director.waveIndex = bossIndex;
   g.director.phase = 'boss';
-  g.director.spawned = true;
-  g.director.bossDefeatedHandled = false;
-  g._spawnBoss();
+  g.director.waveSpawned = true;
+  g.director.delay = 0;
+  g.director.bossId = null;
+  g._spawnWave(stage.waves[bossIndex], bossIndex);
   const boss = g.getBoss();
   boss.maxHp = 1e7;
   boss.hp = boss.maxHp * 0.25; /* 首次命中触发 30% 以下的三阶段 */

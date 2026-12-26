@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-26（M2 内容地基进行中：DATA-01/02 与 UI-MAP-01 大地图先行切片完成；下一项 DATA-03 章节/关卡/波次数据）
+> 最后更新：2026-12-26（M2 内容地基进行中：DATA-01~03 与 UI-MAP-01 大地图先行切片完成；下一项 DATA-04 BossEnemyBase + chiyan 拆分）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -10,10 +10,11 @@
 - **M0 文档基线：完成**（2026-12-25）；commit `7d22680`
 - **M1 性能优化：完成（v0.2.1）**（2026-12-26 PERF-06 验收）。最终统一组 **A / B / C-menu / C-battle p95 均 16.8ms**、无 >50ms 帧、longtask 0；A `quality=high` p95 16.9ms；A 相对基线 p95 1028.29→16.8ms（−98.4%）；旧测试 19/19、6/6、1/1 通过；手工闪白/顿帧/震动/音效证据已归档。材料：[PERF-06 验收](../process/materials/2026-12-26-PERF-06-acceptance.md)。
 - **残余风险**：后台负载/调度下重复组仍偶发 A/B p95 33.3–33.5ms；不保证每次复测都 60fps。后续 M2 起按 [performance.md](../tech/performance.md) 红线做性能回归。
-- **M2 内容地基：进行中**。**DATA-01 完成**（2026-12-26）：`js/content/registry.js` 注册表/派生索引、分阶段 `Z.validateContent()`、`Z.resetContent()`、`main.boot()` 校验失败 bootNotice、`tests/content.mjs`（现 6 组）。材料：[DATA-01](../process/materials/2026-12-26-DATA-01-registry.md)。
+- **M2 内容地基：进行中**。**DATA-01 完成**（2026-12-26）：`js/content/registry.js` 注册表/派生索引、分阶段 `Z.validateContent()`、`Z.resetContent()`、`main.boot()` 校验失败 bootNotice、`tests/content.mjs`（现 7 组）。材料：[DATA-01](../process/materials/2026-12-26-DATA-01-registry.md)。
 - **DATA-02 完成**（2026-12-26）：`js/content/heroes.js` 注册玄猿 stats/四段/流火棍/踏云步；`Player.reset` 按 `game.heroId` 读 hero def；`Player.ATTACKS/SKILL/DODGE` 过渡别名；V0.2 数值/时序不变；`test:content` 6/6、旧回归 19/19、6/6、1/1（46.4s）。材料：[DATA-02](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)。
-- **UI-MAP-01 六章大地图先行切片：done（2026-12-26）**：主菜单→「山河问心图」；六章一屏 + 五段道路 + 精修内联 SVG 地貌（重点三星洞）；旧志/地貌/人物浮窗、未解锁问号封存、序章通关→第一章解锁并显示「试炼筹备中」。只读 `zmxy.records.v1`，仅 0-1 可进入旧简报；UI-01 仍 todo，待 DATA-03/SAVE-01 接 v2、角色卡、动态简报与下一关。已与 DATA-01/02 合并，见 [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)、ADR-0009。
-- **下一步：DATA-03 章节/关卡/波次数据**（`chapters.js`/`enemies.js`；序章三阵/回息/横幅/Boss 适配；`Game` 导演读 waves；旧断言等价迁移）。
+- **UI-MAP-01 六章大地图先行切片：done（2026-12-26）**：主菜单→「山河问心图」；六章一屏 + 五段道路 + 精修内联 SVG 地貌（重点三星洞）；旧志/地貌/人物浮窗、未解锁问号封存、序章通关→第一章解锁并显示「试炼筹备中」。只读 `zmxy.records.v1`，仅 0-1 可进入旧简报；UI-01 仍 todo，待 SAVE-01 接 v2、角色卡、动态简报与下一关。已与 DATA-01/02 合并，见 [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)、ADR-0009。
+- **DATA-03 完成**（2026-12-26）：`js/content/enemies.js`（4 敌人 + `chiyan`）、`chapters.js`（0-1 三波/回息/横幅）、`themes.js`；`Game` 通用导演读 `stage.waves`（phase `wave|boss|intermission|clear` + `waveIndex` 0-based），旧 `_spawnBoss` 删除；旧 `boss` id 改 `chiyan`；旧断言等价迁移；`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（47.3s）。材料：[DATA-03](../process/materials/2026-12-26-DATA-03-chapters-director.md)。
+- **下一步：DATA-04 BossEnemyBase + chiyan 拆分迁移**（从旧 `BossEnemy` 抽公共破绽/阶段/转场；赤魇行为/数值不变；新 Boss 可继承 Base）。
 - 当前阻塞：无。
 
 ## M0 文档（已完成）
@@ -44,9 +45,9 @@
 
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| DATA-01 | 注册表 + 内容校验 + 测试骨架 | done | lead | 68a7ffd（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-01-registry.md)；`npm run test:content` 5/5；旧回归 19/19、6/6、1/1（49.0s）；boot 失败提示已测 |
-| DATA-02 | 玄猿配置数据化（行为不变） | done | lead | 5fc0f23（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)；`test:content` 6/6、旧回归 19/19、6/6、1/1（46.4s）；玄猿数据与 Player 绑定/过渡别名 |
-| DATA-03 | 章节/关卡/波次数据 + 导演改造 + 序章适配 | todo | 待认领 | — | — |
+| DATA-01 | 注册表 + 内容校验 + 测试骨架 | done | lead | 68a7ffd（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-01-registry.md)；当时 `npm run test:content` 5/5；旧回归 19/19、6/6、1/1（49.0s）；boot 失败提示已测 |
+| DATA-02 | 玄猿配置数据化（行为不变） | done | lead | 5fc0f23（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)；当时 `test:content` 6/6、旧回归 19/19、6/6、1/1（46.4s）；玄猿数据与 Player 绑定/过渡别名 |
+| DATA-03 | 章节/关卡/波次数据 + 导演改造 + 序章适配 | done | lead | main（2026-12-26） | [材料](../process/materials/2026-12-26-DATA-03-chapters-director.md)；`test:content` 7/7；旧回归 19/19、大地图 6/6、6/6、1/1（47.3s）；序章波次/回息/横幅/chiyan 等价 |
 | DATA-04 | BossEnemyBase + chiyan 拆分迁移 | todo | 待认领 | — | — |
 | SAVE-01 | 进度 v2 存储 API + 设置新字段 | todo | 待认领 | — | — |
 | SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | todo | 待认领 | — | — |
@@ -148,3 +149,4 @@
 | 2026-12-26 | lead | 按用户补充要求：`AGENTS.md` 与 `docs/process/README.md` 增加“提交/推送前先 `git fetch origin` + `git pull --rebase` 同步 `origin/main`，有冲突先解决”的硬性规则。 |
 | 2026-12-26 | lead | 已提交并推送 GitHub：`5fc0f23 feat(DATA-02): 将玄猿数据迁入 heroes.js 并由 Player 读取` → origin/main；本记录随附文档提交；下一步 DATA-03。 |
 | 2026-12-26 | lead | UI-MAP-01 六章大地图先行切片与 origin/main 的 DATA-01/02 合并：解决 10 个文档/脚本冲突，保留双方功能与记录；合并提交 e07eb36 已推送 origin/main；最终回归 19/19、内容 6/6、大地图 6/6、手机 6/6、通关 1/1；下一步 DATA-03，UI-01 仍 todo。 |
+| 2026-12-26 | lead | DATA-03 done：新增 `js/content/enemies.js`/`chapters.js`/`themes.js`；序章三阵/回息/横幅/chiyan 数据化；`Game` 通用导演读 `stage.waves`（wave/boss/intermission/clear + waveIndex），旧 `_spawnBoss` 删除；敌人类/美术注册；smoke/perf fixture 迁移；`test:content` 7/7、大地图 6/6、旧回归 19/19、6/6、1/1；已 rebase 到 UI-MAP-01 之后；下一步 DATA-04。 |

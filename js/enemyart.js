@@ -564,4 +564,10 @@
   };
 
   A.ellipse = ellipse; A.circle = circle; A.feather = feather; A.thickLimb = thickLimb; A.featherShape = feather;
+  /* DATA-03 过渡：注册现有绘制函数，供内容校验 artId 引用；A.drawEnemy 的 type 分派仍保留到后续美术注册表任务。 */
+  if (typeof Z.registerEnemyArt === 'function') {
+    Z.registerEnemyArt('scout', { draw: drawScoutLocal, slash: drawScoutSlash });
+    Z.registerEnemyArt('archer', { draw: drawArcherLocal });
+    Z.registerEnemyArt('brute', { draw: drawBruteLocal, aura: A.drawBruteAura });
+  }
 })();

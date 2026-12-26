@@ -4,6 +4,8 @@
   var Z = window.ZMXY;
   var TAU = Math.PI * 2;
   var GOLD = '#e7ba78';
+  var CN_NUMS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  function cnNum(n) { return CN_NUMS[n] || String(n); }
 
   function Hud() {
     this.bossId = null;
@@ -114,13 +116,21 @@
   };
 
   Hud.prototype._stageLabel = function (game) {
-    var ph = game.director.phase;
-    if (ph === 'wave1') return { label: '第一阵 / 共三阵', step: 1 };
-    if (ph === 'wave1_cleared') return { label: '第二阵将至', step: 1 };
-    if (ph === 'wave2') return { label: '第二阵 / 共三阵', step: 2 };
-    if (ph === 'wave2_cleared') return { label: '妖王将至', step: 2 };
-    if (ph === 'boss') return { label: '第三阵 · 妖王亲临', step: 3 };
-    if (ph === 'clear') return { label: '试炼完成', step: 3 };
+    var d = game.director, stage = Z.STAGE_BY_ID[d.stageId];
+    var total = stage && stage.waves ? stage.waves.length : 3;
+    var n = d.waveIndex + 1;
+    if (d.phase === 'wave') return { label: '第' + cnNum(n) + '阵 / 共' + cnNum(total) + '阵', step: n };
+    if (d.phase === 'intermission') {
+      var next = stage && stage.waves ? stage.waves[d.waveIndex + 1] : null;
+      var nextBoss = false;
+      if (next) for (var j = 0; j < next.enemies.length; j++) {
+        var def = Z.ENEMY_DEFS[next.enemies[j].type];
+        if (def && def.boss) nextBoss = true;
+      }
+      return { label: nextBoss ? '妖王将至' : '第' + cnNum(n + 1) + '阵将至', step: n };
+    }
+    if (d.phase === 'boss') return { label: '第' + cnNum(n) + '阵 · 妖王亲临', step: n };
+    if (d.phase === 'clear') return { label: '试炼完成', step: total };
     return { label: '落霞谷试炼', step: 0 };
   };
 
@@ -135,7 +145,7 @@
     for (var i = 0; i < 3; i++) {
       var dx = 640 + (i - 1) * 19;
       var active = i < info.step;
-      var pulse = i === info.step && (info.step === 0 || info.step < 3) && (game.director.phase.indexOf('cleared') >= 0);
+      var pulse = i === info.step && (info.step === 0 || info.step < 3) && game.director.phase === 'intermission';
       diamond(g, dx, 70, 3.6, active ? '#e6b76f' : 'rgba(231, 186, 120, .17)', active ? '#ffe3ae' : 'rgba(231, 186, 120, .32)');
     }
     g.restore();

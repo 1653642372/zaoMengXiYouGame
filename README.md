@@ -32,7 +32,7 @@ python3 -m http.server 8080
 ```bash
 npm install          # 仅安装测试用 puppeteer-core，对游戏运行无影响
 npm run test:all     # 桌面冒烟 + 大地图 + 移动端 + 输入闭环自动通关
-npm run test:content # 内容注册表/校验（DATA-01；当前独立，QLT-01 再纳入 test:all）
+npm run test:content # 内容注册表/校验/序章数据（DATA-01~03；当前独立，QLT-01 再纳入 test:all）
 ```
 
 如果找不到浏览器，可指定：`CHROME_PATH="/path/to/chrome" npm run test:all`。
@@ -194,17 +194,17 @@ npm run test:content # 内容注册表/校验（DATA-01；当前独立，QLT-01 
 - 游戏采用 1/60 秒固定步长；顿帧只冻结模拟，HUD 横幅与震屏仍平滑衰减。
 - 所有角色、怪物、地图、特效均由代码原创绘制；所有音频由 Web Audio 合成，不复制任何已有游戏素材。
 
-## 测试结果（2026-12-26，合并 DATA-01/02 + UI-MAP-01 后，macOS + Chrome 159 Headless，file:// 直开）
+## 测试结果（2026-12-26，合并 DATA-01~03 + UI-MAP-01 后，Windows + Chrome Headless / macOS + Chrome 159 Headless，file:// 直开）
 
 | 测试 | 命令 | 结果 |
 | --- | --- | --- |
 | 桌面端冒烟（界面、设置/战绩、输入、四段连击、技能冷却、无敌帧、波次、Boss 三阶段、结算、暂停、失败重试；新增命中闪白/衰减、画质档/DPR、顿帧强度断言） | `npm test` | **19 / 19 通过** |
 | 大地图（六章一屏、五段道路首尾相连、六种主题地貌/三星洞细节、浮窗情报/遮蔽、v1 解锁→筹备态、键盘/触屏、手机竖横屏） | `npm run test:worldmap` | **6 / 6 通过** |
-| 内容注册表/校验（DATA-01/02：初始玄猿 ok+警告、最小合法内容、错误字段定位、full 缺阵容、boot 失败提示、Player 读取 hero def） | `npm run test:content` | **6 / 6 通过** |
+| 内容注册表/校验（DATA-01~03：初始内容 ok+警告、最小合法内容、错误字段定位、full 缺阵容、boot 失败提示、Player 读取 hero def、序章波次/回息/横幅/chiyan） | `npm run test:content` | **7 / 7 通过** |
 | 手机端（竖屏/横屏布局、弹层遮挡、真实 CDP 触摸按住/连点/跳跃/技能/闪避、暂停继续） | `npm run test:mobile` | **6 / 6 通过** |
-| 输入闭环自动通关（机器人只通过 `input.setVirtual` 发操作，不修改任何数值/位置/波次） | `npm run test:playthrough` | **1 / 1 通过**，49.3s、评级「甲」、最高连击 27、承伤 0 |
+| 输入闭环自动通关（机器人只通过 `input.setVirtual` 发操作，不修改任何数值/位置/波次） | `npm run test:playthrough` | **1 / 1 通过**，47.3s、评级「甲」、最高连击 31、承伤 15 |
 
-合并后最终回归数字：**桌面 19/19、内容校验 6/6、大地图 6/6、移动端 6/6、输入闭环 1/1（49.3s、甲、最高连击 27、承伤 0）**；`test:content` 仍按 DATA-01 计划独立运行。旧测试只把「主菜单 → 简报」的导航改为经大地图（`tests/helpers.mjs` 的 `startPrologue`），原有战斗/数值/暂停等断言未删减；DATA-02 的玄猿数据仍由 `Player.reset` 读取 `Z.HEROES[heroId]`，数值/时序不变。合并后的最终回归与截图见 [UI-MAP-01 验收材料](docs/process/materials/2026-12-26-UI-MAP-01-world-map.md)、[合并材料](docs/process/materials/2026-12-26-UI-MAP-01-data-merge.md) 与 [日志](docs/process/development-log.md)。历史记录：V0.2 初版 49.2s/甲/连击 30；DATA-02 后 Windows 复跑 46.4s/甲/连击 31/承伤 15；PERF-06 Windows 复跑 50.2s/甲/连击 34/承伤 0；不同随机掉落与 AI 冷却会带来正常波动。
+合并后最终回归数字：**桌面 19/19、内容校验 7/7、大地图 6/6、移动端 6/6、输入闭环 1/1（47.3s、甲、最高连击 31、承伤 15）**；`test:content` 仍按计划独立运行。旧测试只把「主菜单 → 简报」的导航改为经大地图（`tests/helpers.mjs` 的 `startPrologue`），原有战斗/数值/暂停等断言未删减；DATA-02 的玄猿数据由 `Player.reset` 读取 `Z.HEROES[heroId]`，DATA-03 的序章波次/回息/横幅/导演由 `js/content/*.js` 数据驱动，V0.2 数值/时序不变。合并后的最终回归与截图见 [UI-MAP-01 验收材料](docs/process/materials/2026-12-26-UI-MAP-01-world-map.md)、[DATA-03 材料](docs/process/materials/2026-12-26-DATA-03-chapters-director.md)、[合并材料](docs/process/materials/2026-12-26-UI-MAP-01-data-merge.md) 与 [日志](docs/process/development-log.md)。历史记录：V0.2 初版 49.2s/甲/连击 30；DATA-02 后 Windows 复跑 46.4s/甲/连击 31/承伤 15；PERF-06 Windows 复跑 50.2s/甲/连击 34/承伤 0；DATA-03 合并后 Windows 47.3s/甲/连击 31/承伤 15；不同随机掉落与 AI 冷却会带来正常波动。
 
 测试覆盖的关键事实：
 
@@ -252,6 +252,6 @@ npm run test:content # 内容注册表/校验（DATA-01；当前独立，QLT-01 
 - **UI-MAP-01 新增**：六章全屏「山河问心图」、精修内联 SVG 地貌（重点三星洞）、章节旧志/封存浮窗、v1 解锁→筹备态、主菜单入口、桌面+手机竖横屏、键盘与读屏标签、`tests/worldmap.mjs`（6 项）。
 - **新增/修改文件**：全部为本次新建（`index.html`、`css/game.css`、`js/*.js`、`tests/*.mjs`、`README.md`、`package.json`、`docs/screenshots/*`）；旧文件 `yunhai_fuyao_demo.html` 未改动。
 - **运行方法**：双击 `index.html`；或 `python3 -m http.server 8080` 后访问 `http://localhost:8080`。
-- **测试结果**：桌面 19/19、内容校验 6/6、大地图 6/6、移动端 6/6、输入闭环自动通关 1/1（详见上表；DATA-02 + UI-MAP-01 合并后最终回归）。
+- **测试结果**：桌面 19/19、内容校验 7/7、大地图 6/6、移动端 6/6、输入闭环自动通关 1/1（详见上表；DATA-01~03 + UI-MAP-01 合并后最终回归）。
 - **已知问题**：见上节。
 - **开发文档与下一步**：见 [文档索引](docs/README.md) 与 [V1.0 开发计划](docs/plans/v1.0-master-plan.md)（V1.0 规划中，尚未实现）。

@@ -17,6 +17,14 @@
 
 ---
 
+### 2026-12-26 · DATA-03 · 序章章节/敌人/波次数据 + 通用导演（done；已 rebase UI-MAP-01）
+
+- 做了什么：新增 `js/content/enemies.js`（scout/archer/brute/chiyan 四 def，数值逐项沿用 V0.2；`chiyan` 带 phaseThresholds [0.60,0.30]/phaseNames；旧 `boss` id 不保留）、`chapters.js`（prologue/0-1：三波类型与 x、18/18 与 22/24 回息、2.15/2.35/1.9s 横幅、Boss chiyan@1118）、`themes.js`（prologue 占位）。`js/enemies.js` 删除本地 DEFS，类构造改 `(game,def,x)`、读 `Z.ENEMY_DEFS`、`spawnEnemy` 查 def+`enemyClasses`、未知类型抛错；类注册到 registry。`enemyart.js`/`bossart.js` 注册现有绘制到 art map。`js/game.js` 默认 `stageId='0-1'`，`_startBattle` 从 `Z.STAGE_BY_ID` 初始化新 `director`，`_updateDirector` 读 `stage.waves`（phase `wave|boss|intermission|clear` + `waveIndex` 0-based），通用 `_spawnWave` 替换旧硬编码 `_spawnWave/_spawnBoss`；`finish()` 结果加 stage/chapter/hero/waveIndex。`hud.js`/`ui.js` 阶段文案改读 phase+waveIndex；registry 校验新增 banner.duration 与 clearBanner。
+- 同步/合并：按“提交前先同步远端”发现 origin/main 已有 UI-MAP-01（`e07eb36`/`e71d457`，且 e07eb36 已合并本地 DATA-01/02）；直接 `git fetch` 被网络阻断，改用 codeload/API 重建远端对象后 `git rebase origin/main`，解决 7 个文档冲突（README/docs README/status/masterplan/devlog/architecture/testing；AGENTS/index 已手动合并），保留 UI-MAP-01 大地图与全部 DATA-03 改动；mobile 的跳跃/技能/闪避等待改为 waitForFunction（合并后负载时序稳定）。**未强推**。
+- 测试/文档：`tests/smoke.mjs` 流程断言迁移到 `wave + waveIndex 0/1`、`boss + waveIndex 2`、最终 `clear`；`tests/perf.mjs` fixture B 从 `STAGE_BY_ID['0-1']` 找 Boss 波并调用 `_spawnWave`；`tests/content.mjs` 初始计数更新并新增 DATA-03 组（7 项）；data-schema/architecture/testing/README/status/master-plan 同步。
+- 验证（合并后）：`npm run test:content` **7/7**；`npm run test:all` **桌面 19/19、大地图 6/6、移动 6/6、输入闭环 1/1**（47.3s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 3）；`node --check` 全通过。逐项等价：两小怪/三敌人/Boss 波类型与 x、回息、横幅、0.68/1.18/0.48/1.38s 节奏、Boss 音乐/尘土/震屏。
+- 材料：[DATA-03 材料](../process/materials/2026-12-26-DATA-03-chapters-director.md)。风险/未完成：`A.drawEnemy`/`A.drawBoss` 仍 type 分派（美术注册表未迁）；Boss 仍 `BossEnemy`（DATA-04 拆 Base+chiyan）；`setHero/setStage` 与选关/选角未做（CHAR-01/UI-01）。下一步 **DATA-04 BossEnemyBase + chiyan 拆分迁移**。
+
 ### 2026-12-26 · UI-MAP-01 · 合并 origin/main 的 DATA-01/02，解决冲突并通过回归（done）
 
 - 提交 / 推送：合并提交 `e07eb36 merge(UI-MAP-01): 合并 origin/main 的 DATA-01/02 并保留大地图` → `origin/main`（2026-12-26 已推送）；合并前本地 `99bcd56`、远端 `49613b6`。先 `git fetch origin` 再 merge，未强推。

@@ -3,18 +3,11 @@
   'use strict';
   var Z = window.ZMXY;
 
-  var DEFS = {
-    scout: { type: 'scout', name: '赤尾妖卒', hp: 78, attack: 12, defense: 1, speed: 168, w: 48, h: 96, poiseMax: 0, armor: false, elite: false, boss: false, idleMin: 0.28, idleMax: 0.52, dropChance: 0.36, removalTime: 1.12, deathDuration: 0.9 },
-    archer: { type: 'archer', name: '赤羽妖', hp: 62, attack: 10, defense: 0, speed: 124, w: 46, h: 98, poiseMax: 0, armor: false, elite: false, boss: false, idleMin: 0.36, idleMax: 0.62, dropChance: 0.38, removalTime: 1.18, deathDuration: 0.95 },
-    brute: { type: 'brute', name: '青藤力士', hp: 238, attack: 20, defense: 4, speed: 84, w: 86, h: 142, poiseMax: 95, armor: true, elite: true, boss: false, idleMin: 0.40, idleMax: 0.64, dropChance: 0.82, removalTime: 1.25, deathDuration: 1.05 },
-    boss: { type: 'boss', name: '赤魇妖王', hp: 1080, attack: 20, defense: 4, speed: 142, w: 118, h: 198, poiseMax: 125, armor: true, elite: false, boss: true, idleMin: 0.2, idleMax: 0.2, dropChance: 0, removalTime: 2.6, deathDuration: 1.6 }
-  };
-
   class Enemy {
     constructor(game, def, x) {
       this.game = game;
       this.id = game.nextEntityId();
-      this.type = def.type;
+      this.type = def.id || def.type;
       this.name = def.name;
       this.def = def;
       this.w = def.w; this.h = def.h;
@@ -186,8 +179,8 @@
 
   /* ---------------- 赤尾妖卒：近战伏击，蓄力后前扑挥刀 ---------------- */
   class ScoutEnemy extends Enemy {
-    constructor(game, x) {
-      super(game, DEFS.scout, x);
+    constructor(game, def, x) {
+      super(game, def || Z.ENEMY_DEFS.scout, x);
       this.y = Z.GROUND;
     }
 
@@ -262,8 +255,8 @@
 
   /* ---------------- 赤羽妖：悬浮在后排，蓄力射出追踪翎火 ---------------- */
   class ArcherEnemy extends Enemy {
-    constructor(game, x) {
-      super(game, DEFS.archer, x);
+    constructor(game, def, x) {
+      super(game, def || Z.ENEMY_DEFS.archer, x);
       this.homeY = Z.GROUND - 48;
       this.y = this.homeY;
       this.onGround = false;
@@ -344,8 +337,8 @@
 
   /* ---------------- 青藤力士：带韧性条的精英，震地范围攻击 ---------------- */
   class BruteEnemy extends Enemy {
-    constructor(game, x) {
-      super(game, DEFS.brute, x);
+    constructor(game, def, x) {
+      super(game, def || Z.ENEMY_DEFS.brute, x);
       this.staggerDuration = 1.15;
       this.slamRadius = 158;
       this.slamAhead = 26;
@@ -437,8 +430,8 @@
 
   /* ---------------- 赤魇妖王：裂爪 → 跃斩 → 焚珠 → 三连烬斩；二、三阶段逐步解锁 ---------------- */
   class BossEnemy extends Enemy {
-    constructor(game, x) {
-      super(game, DEFS.boss, x);
+    constructor(game, def, x) {
+      super(game, def || Z.ENEMY_DEFS.chiyan, x);
       this.name = '赤魇妖王';
       this.phase = 1;
       this.phaseNames = ['', '赤魇', '焚渊', '烬灭'];
@@ -775,13 +768,11 @@
   }
 
   function spawnEnemy(game, type, x) {
-    switch (type) {
-      case 'scout': return new ScoutEnemy(game, x);
-      case 'archer': return new ArcherEnemy(game, x);
-      case 'brute': return new BruteEnemy(game, x);
-      case 'boss': return new BossEnemy(game, x);
-      default: return new ScoutEnemy(game, x);
-    }
+    var def = Z.ENEMY_DEFS[type];
+    if (!def) throw new Error('未注册的敌人类型：' + type);
+    var Ctor = Z.CONTENT.enemyClasses[def.classId];
+    if (!Ctor) throw new Error('未注册的敌人行为类：' + def.classId);
+    return new Ctor(game, def, x);
   }
 
   Z.Enemy = Enemy;
@@ -789,6 +780,11 @@
   Z.ArcherEnemy = ArcherEnemy;
   Z.BruteEnemy = BruteEnemy;
   Z.BossEnemy = BossEnemy;
-  Z.ENEMY_DEFS = DEFS;
   Z.spawnEnemy = spawnEnemy;
+  if (typeof Z.registerEnemyClass === 'function') {
+    Z.registerEnemyClass('scout', ScoutEnemy);
+    Z.registerEnemyClass('archer', ArcherEnemy);
+    Z.registerEnemyClass('brute', BruteEnemy);
+    Z.registerEnemyClass('chiyan', BossEnemy);
+  }
 })();
