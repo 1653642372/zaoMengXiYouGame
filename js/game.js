@@ -656,12 +656,18 @@
     if (win) {
       var score = 100 - Math.floor(base.damageTaken / 4.5) - Math.max(0, Math.floor((base.elapsed - 160) / 6)) + Math.min(10, Math.floor(base.maxCombo / 3));
       base.grade = score >= 88 ? '甲' : score >= 68 ? '乙' : '丙';
-      var info = this.storage.submitWin(base);
-      base.newRecord = info.firstClear || info.newCombo || info.newTime;
-      base.newBestCombo = info.newCombo;
-      base.newBestTime = info.newTime;
+      var info = this.storage.submitStageResult(this.stageId, base);
+      base.newRecord = info.firstClear || info.newBestCombo || info.newBestTime || info.newBestGrade;
+      base.newBestCombo = info.newBestCombo;
+      base.newBestTime = info.newBestTime;
+      base.newBestGrade = info.newBestGrade;
       base.firstClear = info.firstClear;
-      base.records = info.records;
+      base.unlockedStageId = info.unlockedStageId;
+      base.unlockedChapterId = info.unlockedChapterId;
+      base.nextStageId = info.nextStageId;
+      base.progress = info.progress;
+      base.saved = info.saved;
+      base.records = this.storage.getRecords();
     } else {
       base.grade = '';
       base.newRecord = false;

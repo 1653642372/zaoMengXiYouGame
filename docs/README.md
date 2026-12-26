@@ -1,7 +1,7 @@
 # 《造梦西游》开发文档入口
 
 > 最后更新：2026-12-26
-> 进度：**M0 文档完成；M1 性能优化完成；M2 内容地基进行中（DATA-01~04 完成、UI-MAP-01 六章大地图先行切片完成）**。旧测试 19/19、内容校验 7/7、大地图 6/6、手机 6/6、通关 1/1；M1 最终统一组 p95 16.8ms 记录保留在 performance.md；下一步 **SAVE-01 进度 v2 存储 API**。当前可战斗内容仍是 V0.2「玄猿 / 落霞谷」，地图为展示层先行切片；其它 V1.0 内容尚未实现。
+> 进度：**M0 文档完成；M1 性能优化完成；M2 内容地基进行中（DATA-01~04、SAVE-01 完成，UI-MAP-01 六章大地图先行切片完成）**。旧测试 19/19、内容校验 7/7、进度存储 4/4、大地图 6/6、手机 6/6、通关 1/1；M1 最终统一组 p95 16.8ms 记录保留在 performance.md；下一步 **SAVE-02 迁移/损坏/清档/存储不可用 + 测试**。当前可战斗内容仍是 V0.2「玄猿 / 落霞谷」，地图为展示层先行切片；其它 V1.0 内容尚未实现。
 > **开工前必读 [AGENTS.md](../AGENTS.md)**：每一步完成必须同步进度，下载/缓存只放 D 盘。日常只看 [status.md](plans/status.md) + [最新日志](process/development-log.md) 就够；不必通读全部设计。
 
 ## 文档地图（按需查，不必全读）
@@ -45,7 +45,7 @@
 
 ## 里程碑
 
-`M0 文档` → **`M1 性能`（完成）** → **`M2 内容地基/存档/大地图`（进行中）** → `M3 三角色` → `M4 花果山` → `M5 斜月三星洞` → `M6 天庭` → `M7 灵山` → `M8 玉虚宫` → `M9 v1.0 发布`。DATA-01 注册表/校验、DATA-02 玄猿数据化、DATA-03 序章章节/波次/通用导演、DATA-04 BossEnemyBase/ChiyanBoss 拆分与 **UI-MAP-01 六章「山河问心图」先行切片**已完成（`test:content` 7/7、大地图 6/6、旧回归 19/19、手机 6/6、通关 1/1）；下一步 **SAVE-01 进度 v2 存储 API**，UI-01 仍待 SAVE-01。M1 最终统一组 A/B/C-menu/C-battle p95 16.8ms 的记录保留在 performance.md。
+`M0 文档` → **`M1 性能`（完成）** → **`M2 内容地基/存档/大地图`（进行中）** → `M3 三角色` → `M4 花果山` → `M5 斜月三星洞` → `M6 天庭` → `M7 灵山` → `M8 玉虚宫` → `M9 v1.0 发布`。DATA-01 注册表/校验、DATA-02 玄猿数据化、DATA-03 序章章节/波次/通用导演、DATA-04 BossEnemyBase/ChiyanBoss 拆分、SAVE-01 进度 v2 存储与 **UI-MAP-01 六章「山河问心图」先行切片**已完成（`test:content` 7/7、`test:progression` 4/4、大地图 6/6、旧回归 19/19、手机 6/6、通关 1/1）；下一步 **SAVE-02 迁移/损坏/清档/存储不可用 + 测试**，UI-01 仍待 SAVE-02。M1 最终统一组 A/B/C-menu/C-battle p95 16.8ms 的记录保留在 performance.md。
 
 ## 变更记录
 
@@ -60,3 +60,4 @@
 - 2026-12-26：UI-MAP-01 六章大地图先行切片完成并与 DATA-01/02 合并——主菜单→山河问心图，六章一屏/五段道路/精修 SVG 地貌（重点三星洞），章节旧志浮窗与封存层级，v1 只读解锁（0-1 通关→第一章解锁，关卡待开放），手机竖/横屏与键盘/读屏；新增 6 项 worldmap 测试；下一步 DATA-03。
 - 2026-12-26：DATA-03 完成：`js/content/enemies.js`/`chapters.js`/`themes.js`；序章三阵/回息/横幅/`chiyan`；`Game` 通用导演读 `stage.waves`（`wave|boss|intermission|clear` + waveIndex），旧 `_spawnBoss` 删除；content 7/7、大地图 6/6、旧回归 19/19、6/6、1/1；下一步 DATA-04。
 - 2026-12-26：DATA-04 完成：`js/bossbase.js` 抽 `BossEnemyBase`；`js/bosses/chiyan.js` 迁 `ChiyanBoss` 状态机；`js/enemies.js` 移除 BossEnemy；content 7/7、大地图 6/6、旧回归 19/19、6/6、1/1（51.3s）；下一步 SAVE-01。
+- 2026-12-26：SAVE-01 完成：`Z.Storage` 进度 v2 API（读/写/合并/解锁推导/最后角色关卡/基础旧档迁移/兼容层）、`Game.finish` 接 `submitStageResult`；新增 `tests/progression.mjs` 4 组、`test:progression`；progression 4/4、content 7/7、大地图 6/6、旧回归 19/19、6/6、1/1（47.9s）；下一步 SAVE-02。

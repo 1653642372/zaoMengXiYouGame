@@ -96,9 +96,89 @@
     }
   };
 
-  /* 本地存储只保存设置与最佳战绩；失败时降级为仅本次会话可用。 */
+  /* 本地存储：设置 + 进度 v2（旧战绩 v1 只读迁移）；失败时降级为仅本次会话可用。 */
+  var GRADE_RANK = { '': 0, '丙': 1, '乙': 2, '甲': 3 };
+
+  function isPlainObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function firstStageId() { return (Z.STAGES && Z.STAGES[0] && Z.STAGES[0].id) || '0-1'; }
+  function validStageId(id) {
+    if (typeof id !== 'string') return false;
+    if (Z.STAGE_BY_ID) return !!Z.STAGE_BY_ID[id];
+    return id === '0-1';
+  }
+  function validHeroId(id) {
+    if (typeof id !== 'string') return false;
+    if (Z.CONTENT_TARGETS && Z.CONTENT_TARGETS.heroes) return Z.CONTENT_TARGETS.heroes.indexOf(id) !== -1;
+    return !!(Z.HEROES && Z.HEROES[id]);
+  }
+  function cloneStageRecord(r) { return { clears: r.clears, bestGrade: r.bestGrade, bestTime: r.bestTime, bestCombo: r.bestCombo }; }
+  function gradeRank(g) { return GRADE_RANK[g] !== undefined ? GRADE_RANK[g] : 0; }
+  function defaultProgress() {
+    return { version: 2, lastHeroId: 'xuanyuan', lastStageId: firstStageId(), stages: {} };
+  }
+  function cleanStageRecord(raw) {
+    if (!isPlainObject(raw)) return null;
+    var clears = (typeof raw.clears === 'number' && isFinite(raw.clears) && raw.clears >= 0) ? Math.floor(raw.clears) : 0;
+    var bestCombo = (typeof raw.bestCombo === 'number' && isFinite(raw.bestCombo) && raw.bestCombo >= 0) ? Math.floor(raw.bestCombo) : 0;
+    var bestTime = (typeof raw.bestTime === 'number' && isFinite(raw.bestTime) && raw.bestTime > 0) ? raw.bestTime : null;
+    var bestGrade = GRADE_RANK[raw.bestGrade] !== undefined ? raw.bestGrade : '';
+    if (clears === 0 && bestCombo === 0 && bestTime === null && bestGrade === '') return null;
+    return { clears: clears, bestGrade: bestGrade, bestTime: bestTime, bestCombo: bestCombo };
+  }
+  function cleanProgress(raw) {
+    var p = defaultProgress();
+    if (!isPlainObject(raw)) return p;
+    if (validHeroId(raw.lastHeroId)) p.lastHeroId = raw.lastHeroId;
+    if (validStageId(raw.lastStageId)) p.lastStageId = raw.lastStageId;
+    if (isPlainObject(raw.stages)) {
+      for (var id in raw.stages) {
+        if (!Object.prototype.hasOwnProperty.call(raw.stages, id) || !validStageId(id)) continue;
+        var rec = cleanStageRecord(raw.stages[id]);
+        if (rec) p.stages[id] = rec;
+      }
+    }
+    return p;
+  }
+  function mergeProgress(a, b) {
+    var p = defaultProgress();
+    if (isPlainObject(a)) {
+      if (validHeroId(a.lastHeroId)) p.lastHeroId = a.lastHeroId;
+      if (validStageId(a.lastStageId)) p.lastStageId = a.lastStageId;
+    }
+    if (isPlainObject(b)) {
+      if (validHeroId(b.lastHeroId)) p.lastHeroId = b.lastHeroId;
+      if (validStageId(b.lastStageId)) p.lastStageId = b.lastStageId;
+    }
+    var ids = {};
+    var lists = [a && a.stages, b && b.stages];
+    for (var n = 0; n < lists.length; n++) {
+      var stages = lists[n];
+      if (!isPlainObject(stages)) continue;
+      for (var id in stages) {
+        if (Object.prototype.hasOwnProperty.call(stages, id) && validStageId(id)) ids[id] = true;
+      }
+    }
+    for (var id2 in ids) {
+      var ra = a && a.stages ? cleanStageRecord(a.stages[id2]) : null;
+      var rb = b && b.stages ? cleanStageRecord(b.stages[id2]) : null;
+      if (!ra && !rb) continue;
+      var rec = { clears: 0, bestGrade: '', bestTime: null, bestCombo: 0 };
+      if (ra) { rec.clears = ra.clears; rec.bestGrade = ra.bestGrade; rec.bestTime = ra.bestTime; rec.bestCombo = ra.bestCombo; }
+      if (rb) {
+        rec.clears = Math.max(rec.clears, rb.clears);
+        rec.bestCombo = Math.max(rec.bestCombo, rb.bestCombo);
+        if (rb.bestTime !== null && (rec.bestTime === null || rb.bestTime < rec.bestTime)) rec.bestTime = rb.bestTime;
+        if (gradeRank(rb.bestGrade) > gradeRank(rec.bestGrade)) rec.bestGrade = rb.bestGrade;
+      }
+      p.stages[id2] = rec;
+    }
+    return p;
+  }
+
   Z.Storage = function Storage() {
     this.settingsKey = 'zmxy.settings.v1';
+    this.progressKey = 'zmxy.progress.v2';
+    this.backupKey = 'zmxy.progress.v2.backup';
     this.recordKey = 'zmxy.records.v1';
     this.available = false;
     try {
@@ -113,15 +193,18 @@
     try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (err2) { reduced = false; }
     this.defaultSettings = { sound: true, shake: !reduced, quality: 'balanced', hitstopScale: 1 };
     this._settings = this._loadSettings();
-    this._records = this._loadRecords();
+    this._progressLocked = false;
+    this._progress = this._loadProgress();
   };
 
-  Z.Storage.prototype._read = function (key) {
+  Z.Storage.prototype._readRaw = function (key) {
     if (!this.available) return null;
-    try {
-      var raw = window.localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : null;
-    } catch (err) { return null; }
+    try { return window.localStorage.getItem(key); } catch (err) { return null; }
+  };
+  Z.Storage.prototype._read = function (key) {
+    var raw = this._readRaw(key);
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch (err) { return null; }
   };
   Z.Storage.prototype._write = function (key, value) {
     if (!this.available) return false;
@@ -145,8 +228,7 @@
     if (patch && typeof patch.shake === 'boolean') this._settings.shake = patch.shake;
     if (patch && typeof patch.quality === 'string' && Z.QUALITY[patch.quality]) this._settings.quality = patch.quality;
     if (patch && Z.HITSTOP_SCALES.indexOf(patch.hitstopScale) !== -1) this._settings.hitstopScale = patch.hitstopScale;
-    var ok = this._write(this.settingsKey, this._settings);
-    return ok;
+    return this._write(this.settingsKey, this._settings);
   };
   Z.Storage.prototype._loadRecords = function () {
     var raw = this._read(this.recordKey) || {};
@@ -157,33 +239,134 @@
       bestGrade: typeof raw.bestGrade === 'string' ? raw.bestGrade : ''
     };
   };
+  Z.Storage.prototype._loadProgress = function () {
+    var raw = this._readRaw(this.progressKey);
+    if (raw !== null) {
+      var parsed = null;
+      try { parsed = JSON.parse(raw); } catch (err) { parsed = null; }
+      if (isPlainObject(parsed) && parsed.version === 2) return cleanProgress(parsed);
+      if (isPlainObject(parsed) && parsed.version !== 2) { this._progressLocked = true; return defaultProgress(); }
+      return defaultProgress();
+    }
+    var p = defaultProgress();
+    var legacyRaw = this._readRaw(this.recordKey);
+    if (legacyRaw !== null) {
+      var legacy = this._loadRecords();
+      if (legacy.clears > 0) {
+        var rec = cleanStageRecord(legacy);
+        if (rec) p.stages['0-1'] = rec;
+      }
+      if (this.available && !this._progressLocked) this._write(this.progressKey, p);
+    }
+    return p;
+  };
+  Z.Storage.prototype.getProgress = function () {
+    var p = this._progress;
+    var stages = {};
+    for (var id in p.stages) if (Object.prototype.hasOwnProperty.call(p.stages, id)) stages[id] = cloneStageRecord(p.stages[id]);
+    return { version: 2, lastHeroId: p.lastHeroId, lastStageId: p.lastStageId, stages: stages };
+  };
+  Z.Storage.prototype.getStageRecord = function (stageId) {
+    var r = this._progress.stages[stageId];
+    return r ? cloneStageRecord(r) : null;
+  };
+  Z.Storage.prototype.getNextStage = function (stageId) {
+    var stages = Z.STAGES || [];
+    for (var i = 0; i < stages.length; i++) if (stages[i].id === stageId) return stages[i + 1] ? stages[i + 1].id : null;
+    return null;
+  };
+  Z.Storage.prototype.isStageUnlocked = function (stageId) {
+    var stages = Z.STAGES || [], index = -1;
+    for (var i = 0; i < stages.length; i++) if (stages[i].id === stageId) { index = i; break; }
+    if (index < 0) return false;
+    if (index === 0) return true;
+    var prev = this._progress.stages[stages[index - 1].id];
+    return !!(prev && prev.clears > 0);
+  };
+  Z.Storage.prototype.setLastHero = function (heroId) {
+    if (!validHeroId(heroId) || this._progressLocked) return false;
+    this._progress.lastHeroId = heroId;
+    return this._write(this.progressKey, this._progress);
+  };
+  Z.Storage.prototype.setLastStage = function (stageId) {
+    if (!validStageId(stageId) || this._progressLocked) return false;
+    this._progress.lastStageId = stageId;
+    return this._write(this.progressKey, this._progress);
+  };
+  Z.Storage.prototype._readProgressSnapshot = function () {
+    var raw = this._readRaw(this.progressKey);
+    if (raw === null) return null;
+    try {
+      var parsed = JSON.parse(raw);
+      if (isPlainObject(parsed) && parsed.version === 2) return cleanProgress(parsed);
+    } catch (err) { /* 损坏时用当前内存进度 */ }
+    return null;
+  };
+  Z.Storage.prototype.submitStageResult = function (stageId, result) {
+    if (!validStageId(stageId) || !result || result.win === false) return null;
+    if (this._progressLocked) {
+      return { firstClear: false, newBestTime: false, newBestCombo: false, newBestGrade: false, progress: this.getProgress(), unlockedStageId: null, unlockedChapterId: null, nextStageId: this.getNextStage(stageId), saved: false };
+    }
+    var current = this.getProgress();
+    var snapshot = this._readProgressSnapshot();
+    var base = snapshot ? mergeProgress(snapshot, current) : current;
+    var prev = base.stages[stageId] || { clears: 0, bestGrade: '', bestTime: null, bestCombo: 0 };
+    var elapsed = (typeof result.elapsed === 'number' && isFinite(result.elapsed) && result.elapsed > 0) ? result.elapsed : null;
+    var combo = (typeof result.maxCombo === 'number' && isFinite(result.maxCombo) && result.maxCombo > 0) ? Math.floor(result.maxCombo) : 0;
+    var grade = GRADE_RANK[result.grade] !== undefined ? result.grade : '';
+    var firstClear = prev.clears === 0;
+    var newBestTime = elapsed !== null && (prev.bestTime === null || elapsed < prev.bestTime);
+    var newBestCombo = combo > prev.bestCombo;
+    var newBestGrade = gradeRank(grade) > gradeRank(prev.bestGrade);
+    var nextRecord = {
+      clears: prev.clears + 1,
+      bestGrade: newBestGrade ? grade : prev.bestGrade,
+      bestTime: newBestTime ? elapsed : prev.bestTime,
+      bestCombo: newBestCombo ? combo : prev.bestCombo
+    };
+    var next = { version: 2, lastHeroId: base.lastHeroId, lastStageId: base.lastStageId, stages: base.stages };
+    next.stages[stageId] = nextRecord;
+    this._progress = next;
+    var saved = this._write(this.progressKey, next);
+    var nextStageId = this.getNextStage(stageId);
+    var unlockedStageId = null, unlockedChapterId = null;
+    if (firstClear && nextStageId && this.isStageUnlocked(nextStageId)) {
+      unlockedStageId = nextStageId;
+      var from = Z.STAGE_BY_ID && Z.STAGE_BY_ID[stageId];
+      var to = Z.STAGE_BY_ID && Z.STAGE_BY_ID[nextStageId];
+      if (from && to && from.chapterId !== to.chapterId) unlockedChapterId = to.chapterId;
+    }
+    return {
+      firstClear: firstClear, newBestTime: newBestTime, newBestCombo: newBestCombo, newBestGrade: newBestGrade,
+      progress: this.getProgress(), unlockedStageId: unlockedStageId, unlockedChapterId: unlockedChapterId,
+      nextStageId: nextStageId, saved: saved
+    };
+  };
+  Z.Storage.prototype.resetProgress = function () {
+    this._progressLocked = false;
+    this._progress = defaultProgress();
+    if (this.available) {
+      try {
+        window.localStorage.removeItem(this.progressKey);
+        window.localStorage.removeItem(this.backupKey);
+        window.localStorage.removeItem(this.recordKey);
+      } catch (err) { /* 忽略存储不可用 */ }
+    }
+    return this.getProgress();
+  };
+
+  /* 旧 API 兼容适配层：指向 0-1 记录 / resetProgress。 */
   Z.Storage.prototype.getRecords = function () {
-    var r = this._records;
-    return { clears: r.clears, bestCombo: r.bestCombo, bestTime: r.bestTime, bestGrade: r.bestGrade };
+    var r = this._progress.stages['0-1'];
+    return r ? cloneStageRecord(r) : { clears: 0, bestCombo: 0, bestTime: null, bestGrade: '' };
   };
   Z.Storage.prototype.submitWin = function (result) {
-    var prev = this._records;
-    var next = {
-      clears: prev.clears + 1,
-      bestCombo: Math.max(prev.bestCombo, result.maxCombo || 0),
-      bestTime: prev.bestTime === null ? result.elapsed : Math.min(prev.bestTime, result.elapsed),
-      bestGrade: prev.bestGrade || result.grade || ''
-    };
-    var info = {
-      firstClear: prev.clears === 0,
-      newCombo: (result.maxCombo || 0) > prev.bestCombo,
-      newTime: prev.bestTime === null || result.elapsed < prev.bestTime,
-      records: next
-    };
-    this._records = next;
-    this._write(this.recordKey, next);
-    return info;
+    var info = this.submitStageResult('0-1', result);
+    if (!info) return null;
+    return { firstClear: info.firstClear, newCombo: info.newBestCombo, newTime: info.newBestTime, newGrade: info.newBestGrade, records: this.getRecords(), saved: info.saved };
   };
   Z.Storage.prototype.clearRecords = function () {
-    this._records = { clears: 0, bestCombo: 0, bestTime: null, bestGrade: '' };
-    if (this.available) {
-      try { window.localStorage.removeItem(this.recordKey); } catch (err) { /* 忽略存储不可用 */ }
-    }
+    this.resetProgress();
     return this.getRecords();
   };
 })();

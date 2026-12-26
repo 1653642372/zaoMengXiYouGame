@@ -1,6 +1,6 @@
 # 数据 Schema 与校验规则
 
-> 状态：已批准 · 实施中（**DATA-01 注册表/校验、DATA-02 玄猿、DATA-03 序章章节/敌人/导演已实现**；M2 数据迁移中）
+> 状态：已批准 · 实施中（**DATA-01~04、SAVE-01 进度 v2 存储已实现**；M2 数据迁移中）
 > 最后更新：2026-12-26
 > 关联任务：DATA-01 ~ DATA-03、SAVE-01、CHAR-01、CH1-01 ~ CH5-01
 > 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)
@@ -258,6 +258,7 @@
 - 解锁**不存储**，由 `Z.STAGES` 顺序 + 前一关 `clears>0` 推导；`0-1` 恒解锁。
 - 旧 `zmxy.records.v1` 的形状：`{clears, bestCombo, bestTime, bestGrade}`；迁移规则见 [../design/progression-save.md](../design/progression-save.md) 5.1。
 - 所有值写入前过清洗器；`lastStageId` 即使指向未解锁关也只用于“回到上次”，UI 负责回退到可玩关。`version !== 2` 的原始字符串不覆盖（可选备份到 `zmxy.progress.v2.backup`）。
+- SAVE-01 已在 `js/core.js` 的 `Z.Storage` 实现上述 v2 结构、清洗与读-合并-写；旧 `zmxy.records.v1` 基础只读迁移，`getRecords/submitWin/clearRecords` 保留兼容适配；SAVE-02 继续补损坏/未知版本/存储不可用/清档完整用例。
 
 ## 8. 校验清单（`Z.validateContent()` 的 acceptance）
 
@@ -304,3 +305,4 @@
 - 2026-12-26：DATA-02 实现 `js/content/heroes.js` 的 `xuanyuan`（stats/四段/技能/闪避/被动）；`Player` 读 `Z.HEROES[game.heroId]`；技能补 `cancelAt:0.56`/`slash:'skillArc'` 为 schema 字段、普攻补 `back:12`（均不改变 V0.2 行为）。
 - 2026-12-26：DATA-03 实现序章 `chapters.js`/`enemies.js`/`themes.js` 与通用波次导演；`waves[].banner.duration`、`waves[].clearBanner` 为兼容 V0.2 文案新增的可选字段；Boss id 由 `boss` 规范为 `chiyan`。
 - 2026-12-26：DATA-04 拆分 `BossEnemyBase` + `ChiyanBoss`；`chiyan` 的 `classId` 仍为 `chiyan`，数据 schema 不变，旧 `BossEnemy` 名称由 `ChiyanBoss` 取代（兼容别名暂留）。
+- 2026-12-26：SAVE-01 实现 `Z.Storage` 进度 v2 结构与 API；设置 `quality/hitstopScale` 旧数据补默认；`Game.finish` 改调 `submitStageResult`。

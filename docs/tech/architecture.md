@@ -1,8 +1,8 @@
 # 技术架构：从 V0.2 到 V1.0
 
-> 状态：已批准 · 实施中（**DATA-01 注册表/校验、DATA-02 玄猿、DATA-03 序章章节/敌人/通用导演、DATA-04 BossEnemyBase/ChiyanBoss、UI-MAP-01 大地图先行切片已实现**；M2 数据迁移中）
+> 状态：已批准 · 实施中（**DATA-01~04、SAVE-01 进度 v2 存储、UI-MAP-01 大地图先行切片已实现**；M2 数据迁移中）
 > 最后更新：2026-12-26
-> 关联任务：DATA-01 ~ DATA-03、SAVE-01/02、UI-01、CHAR-01、CH1~CH5
+> 关联任务：DATA-01 ~ DATA-04、SAVE-01/02、UI-01、CHAR-01、CH1~CH5
 > 配套阅读：[data-schema.md](data-schema.md)、[performance.md](performance.md)、[testing.md](testing.md)
 
 ## 1. 约束与原则
@@ -18,7 +18,7 @@
 
 | 模块 | 现在负责 | V1.0 的痛点 |
 | --- | --- | --- |
-| `js/core.js` | 常量/数学、`Z.Storage`（设置 `zmxy.settings.v1`、战绩 `zmxy.records.v1`） | 只有单条战绩；无进度/角色/quality |
+| `js/core.js` | 常量/数学、`Z.Storage`（设置 `zmxy.settings.v1`、进度 `zmxy.progress.v2`、旧 `records.v1` 只读迁移/兼容适配；SAVE-01） | UI-01 尚未改用 `getProgress/isStageUnlocked`；SAVE-02 补边界测试/加固 |
 | `js/main.js` | boot、rAF 主循环、错误兜底 | 已接 `Z.validateContent()`；校验失败显示 `bootNotice` 且不创建 Game（DATA-01） |
 | `js/player.js` | 移动/连击/技能/闪避/受击；DATA-02 后从 `Z.HEROES[game.heroId]` 读 stats/attacks/skill/dodge | 旧 `Player.ATTACKS/SKILL/DODGE` 静态别名过渡到 CHAR-01；`if heroId` 风险仍在后续 |
 | `js/enemies.js` + `js/bossbase.js` + `js/bosses/chiyan.js` | DATA-04 后：`Enemy` + 三小妖/精英在 `enemies.js`；`BossEnemyBase` 在 `bossbase.js`；赤魇状态机在 `bosses/chiyan.js`（`ChiyanBoss`） | 新 Boss 可继承 Base；旧 `Z.BossEnemy` 过渡别名暂留 |
@@ -37,7 +37,7 @@
 - `index.html` 新增 `#screen-world`；`UI.screens` 加 `world`。主菜单 `#btnStart` 现在调用 `UI.openWorld()`，不再直接 `game.enterIntro()`；旧 `screen-intro/result` 与战斗数值未重写。
 - `#worldCq` 是 1600×900 设计画布，`WorldMap.fit()` 等比适配到舞台。桌面/粗指针横屏用完整地图；手机竖屏用 16:9 地图缩略全览 + 2×3 章节卡；粗指针横屏与竖屏的章节浮卷使用不缩放的底部浮卷，保证触控尺寸。
 - 临时数据：`Z.WORLD_CHAPTERS`（字段见 [data-schema.md](data-schema.md) §10）和 `storage.getRecords()`（`zmxy.records.v1`）。无 `fetch`、无 ESM、无新依赖。
-- **不是完整 UI-01**：`Z.CHAPTERS`/`Z.STAGES`、v2 进度、角色卡、动态简报、下一关仍在 DATA-03/SAVE-01 后；在其完成前只有序章 0-1 可进入战斗。详见 [decisions.md](../process/decisions.md) ADR-0009。
+- **不是完整 UI-01**：UI-MAP-01 仍只读 `getRecords()` 旧接口；DATA-03/SAVE-01 已提供 `Z.CHAPTERS`/`Z.STAGES` 与 v2 API，UI-01 后续接角色卡、动态简报、下一关并改读 `getProgress/isStageUnlocked`。当前仍只有序章 0-1 可进入战斗。详见 [decisions.md](../process/decisions.md) ADR-0009。
 
 ## 3. 目标结构
 
@@ -235,6 +235,7 @@ game.result = base;  // UI 读此渲染
 ## 6. 进度/设置接入
 
 - `Z.Storage` 在 `core.js` 扩展：`zmxy.progress.v2`、旧 `zmxy.records.v1` 迁移、设置新字段；接口与边界见 [../design/progression-save.md](../design/progression-save.md) 第 6/8 节。
+- **SAVE-01 已实现**：`getProgress/getStageRecord/isStageUnlocked/getNextStage/submitStageResult/setLastHero/setLastStage/resetProgress`、读-合并-写、旧 records 基础只读迁移与 `getRecords/submitWin/clearRecords` 兼容层；`Game.finish` 已改调 `submitStageResult`；新增 `tests/progression.mjs`（4 组，`test:progression` 独立）。SAVE-02 继续补损坏/未知版本/存储不可用/清档/fuzz 用例与加固。
 - `Game.finish(win)` 是**唯一**写胜利进度的入口；UI 只读 `game.result` 和 `storage.getProgress()` 来渲染。暂停/返回/重开不写进度。
 - 胜利时 UI 的 `onStateChange` 展现结果；按下一关按钮 → `game.setStage(next)` + `enterIntro`（或直接 `beginBattle`，统一走简报）；返回大地图从 `storage` 重新读进度。
 
@@ -278,3 +279,4 @@ game.result = base;  // UI 读此渲染
 - 2026-12-26：DATA-02 实现 `js/content/heroes.js`（玄猿 stats/四段/流火棍/踏云步）+ `Player` 读 `Z.HEROES[game.heroId]` + `game.heroId='xuanyuan'`；旧静态别名过渡；content 测试 6 组；见 [DATA-02 材料](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)。
 - 2026-12-26：DATA-03 实现 `js/content/enemies.js`（序章 4 敌人 + chiyan 元数据）、`chapters.js`（0-1 三波/回息/横幅）、`themes.js`（prologue 占位）；`Game` 通用导演读 `stage.waves`；Boss id `boss→chiyan`；敌人类/现有美术注册到 class/art map；见 [DATA-03 材料](../process/materials/2026-12-26-DATA-03-chapters-director.md)。
 - 2026-12-26：DATA-04 拆分 `js/bossbase.js`（`BossEnemyBase`）与 `js/bosses/chiyan.js`（`ChiyanBoss`）；`js/enemies.js` 移除旧 BossEnemy；加载顺序改为 `enemies → bossbase → bosses/chiyan`；content/smoke 增加继承与等价断言；见 [DATA-04 材料](../process/materials/2026-12-26-DATA-04-boss-base.md)。
+- 2026-12-26：SAVE-01 实现 `Z.Storage` 进度 v2 API（读/写/合并/解锁推导/最后角色关卡/基础旧档迁移/兼容层）、`Game.finish` 接 `submitStageResult`、设置旧数据默认；新增 `tests/progression.mjs` 4 组与 `test:progression`；见 [SAVE-01 材料](../process/materials/2026-12-26-SAVE-01-progress-v2.md)。

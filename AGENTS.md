@@ -56,4 +56,4 @@
 - 协作流程：`docs/process/README.md` · 日志：`docs/process/development-log.md` · 决策：`docs/process/decisions.md`
 - 性能：`docs/tech/performance.md` · 测试：`docs/tech/testing.md` · 架构：`docs/tech/architecture.md` · schema：`docs/tech/data-schema.md`
 
-> 当前进度以 `status.md` 为准（本文件不重复硬编码状态）。最后更新：2026-12-26（M1 已收口；M2 DATA-01~04 与 UI-MAP-01 大地图先行切片完成；下一步 SAVE-01）。
+> 当前进度以 `status.md` 为准（本文件不重复硬编码状态）。最后更新：2026-12-26（M1 已收口；M2 DATA-01~04、SAVE-01 与 UI-MAP-01 大地图先行切片完成；下一步 SAVE-02）。

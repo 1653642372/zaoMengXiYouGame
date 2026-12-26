@@ -1,7 +1,7 @@
 # 进度、解锁、存档与设置
 
-> 状态：已批准 · 规划中（尚未实现）
-> 最后更新：2026-12-25
+> 状态：已批准 · SAVE-01 进度 v2 存储 API 已实现；SAVE-02 迁移/损坏/清档/存储不可用测试与加固进行中
+> 最后更新：2026-12-26
 > 关联任务：SAVE-01、SAVE-02、UI-01、DATA-03
 > 字段级 schema 见 [../tech/data-schema.md](../tech/data-schema.md)；接口见 [../tech/architecture.md](../tech/architecture.md)
 
@@ -126,6 +126,8 @@ score = 100
 
 ## 6. Storage 接口（行为约定）
 
+> SAVE-01 已实现 `Z.Storage` 的 v2 API（`getProgress/getStageRecord/isStageUnlocked/getNextStage/submitStageResult/setLastHero/setLastStage/resetProgress`）与旧 `getRecords/submitWin/clearRecords` 兼容层；`Game.finish` 已接 `submitStageResult`，`tests/progression.mjs` 4 组通过。UI-01 尚未改用 `getProgress/isStageUnlocked`；SAVE-02 继续补损坏/未知版本/存储不可用/清档完整用例与加固。
+
 保持现有 `Z.Storage` 结构，新增/调整（名字可微调，但行为一致；最终以 architecture 文档为准）：
 
 | 方法 | 返回 | 说明 |
@@ -158,7 +160,7 @@ score = 100
 - 章节默认选中：上次 `lastStageId` 所在章；若未解锁则选第一个已解锁章。焦点放当前可玩关卡；`Esc` 返回主菜单（如现有弹层行为一致）。
 - 首通/刷新/返回后都会重新渲染状态，不缓存旧 DOM。
 
-> **先行切片 UI-MAP-01（2026-12-26，临时接线）**：主菜单主按钮现在会打开 `screen-world`；地图只用现有 `zmxy.records.v1` 的 `0-1.clears > 0` 推导「序章已通 + 第一章已解锁」，不读/写 `zmxy.progress.v2`。因 1-1..5-3 尚未实现，解锁章节的关卡标「待开放」且进入按钮禁用；第二至五章锁定。完整 v2 推导、角色卡、动态简报、下一关仍由 UI-01 在 DATA-03/SAVE-01 后替换。详见 [decisions.md](../process/decisions.md) ADR-0009。
+> **先行切片 UI-MAP-01（2026-12-26，临时接线）**：主菜单主按钮现在会打开 `screen-world`；地图只用 `getRecords()`（旧接口/兼容层）的 `0-1.clears > 0` 推导「序章已通 + 第一章已解锁」，暂不读 `getProgress()`/v2 解锁 API。因 1-1..5-3 尚未实现，解锁章节的关卡标「待开放」且进入按钮禁用；第二至五章锁定。SAVE-01 已提供 v2 API，完整 v2 推导、角色卡、动态简报、下一关仍由 UI-01 后续替换。详见 [decisions.md](../process/decisions.md) ADR-0009。
 
 ### 7.3 角色选择（`screen-heroes`）
 
