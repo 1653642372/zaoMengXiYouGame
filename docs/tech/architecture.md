@@ -1,6 +1,6 @@
 # 技术架构：从 V0.2 到 V1.0
 
-> 状态：已批准 · 规划中（尚未实现；UI-MAP-01 大地图先行切片已落地）
+> 状态：已批准 · 实施中（**DATA-01 注册表/分阶段校验、DATA-02 玄猿数据化、UI-MAP-01 大地图先行切片已实现**；M2 数据迁移中）
 > 最后更新：2026-12-26
 > 关联任务：DATA-01 ~ DATA-03、SAVE-01/02、UI-01、CHAR-01、CH1~CH5
 > 配套阅读：[data-schema.md](data-schema.md)、[performance.md](performance.md)、[testing.md](testing.md)
@@ -19,8 +19,8 @@
 | 模块 | 现在负责 | V1.0 的痛点 |
 | --- | --- | --- |
 | `js/core.js` | 常量/数学、`Z.Storage`（设置 `zmxy.settings.v1`、战绩 `zmxy.records.v1`） | 只有单条战绩；无进度/角色/quality |
-| `js/main.js` | boot、rAF 主循环、错误兜底 | 需在 boot 加 `Z.validateContent()` |
-| `js/player.js` | 硬编码 `ATTACKS` / `SKILL` / `DODGE`、移动/连击/技能/闪避/受击 | 角色数据写死在闭包；`if heroId` 会出现 |
+| `js/main.js` | boot、rAF 主循环、错误兜底 | 已接 `Z.validateContent()`；校验失败显示 `bootNotice` 且不创建 Game（DATA-01） |
+| `js/player.js` | 移动/连击/技能/闪避/受击；DATA-02 后从 `Z.HEROES[game.heroId]` 读 stats/attacks/skill/dodge | 旧 `Player.ATTACKS/SKILL/DODGE` 静态别名过渡到 CHAR-01；`if heroId` 风险仍在后续 |
 | `js/enemies.js` | `DEFS` + 3 个小怪类 + 硬编码的赤魇妖王 `BossEnemy`（约 800 行） | 波次/Boss 不可复用；赤魇状态机难扩展 |
 | `js/game.js` | 战斗流程、碰撞、`_spawnWave`/`_spawnBoss`（落霞谷写死）、Boss 阶段/结算/`Storage` 写入 | 无法多关；`director.phase` 字符串是旧三阵专用 |
 | `js/backdrop.js` | 落霞谷写死场景与动态环境 | 需要按主题注册/切换 |
@@ -29,7 +29,7 @@
 | `js/ui.js` + `index.html` | 固定屏幕、按钮绑定、焦点、触控 | 需新增大地图/选人、动态简报/结算 |
 | `tests/*.mjs` | browser smoke（16）、mobile（6）、playthrough（1） | 依赖 `game.director.phase` / `Player.ATTACKS` 等内部结构；M2 要同步更新 |
 
-**当前启动顺序**（`index.html`）：`core → audio → input → fx → player → enemies → backdrop → actors → enemyart → bossart → hud → renderer → game → worldmap-art → worldmap → ui → main`。`main.js` 创建 Storage / SoundSystem / Input / Game / Renderer / UI，并把引用挂到 `window.ZMXY_APP`（调试与测试用，保留）。
+**当前启动顺序**（`index.html`）：`core → content/registry → content/heroes → audio → input → fx → player → enemies → backdrop → actors → enemyart → bossart → hud → renderer → game → worldmap-art → worldmap → ui → main`。`main.js` 先校验内容，再创建 Storage / SoundSystem / Input / Game / Renderer / UI，并把引用挂到 `window.ZMXY_APP`（调试与测试用，保留）。
 
 ### 2.1 UI-MAP-01 大地图先行切片（2026-12-26 已落地）
 
@@ -37,7 +37,7 @@
 - `index.html` 新增 `#screen-world`；`UI.screens` 加 `world`。主菜单 `#btnStart` 现在调用 `UI.openWorld()`，不再直接 `game.enterIntro()`；旧 `screen-intro/result` 与战斗数值未重写。
 - `#worldCq` 是 1600×900 设计画布，`WorldMap.fit()` 等比适配到舞台。桌面/粗指针横屏用完整地图；手机竖屏用 16:9 地图缩略全览 + 2×3 章节卡；粗指针横屏与竖屏的章节浮卷使用不缩放的底部浮卷，保证触控尺寸。
 - 临时数据：`Z.WORLD_CHAPTERS`（字段见 [data-schema.md](data-schema.md) §10）和 `storage.getRecords()`（`zmxy.records.v1`）。无 `fetch`、无 ESM、无新依赖。
-- **不是完整 UI-01**：`Z.CHAPTERS`/`Z.STAGES`、v2 进度、角色卡、动态简报、下一关仍在 DATA-03/SAVE-01 后；在其完成前只有序章 0-1 可进入战斗。详见 [decisions.md](../process/decisions.md) ADR-0008。
+- **不是完整 UI-01**：`Z.CHAPTERS`/`Z.STAGES`、v2 进度、角色卡、动态简报、下一关仍在 DATA-03/SAVE-01 后；在其完成前只有序章 0-1 可进入战斗。详见 [decisions.md](../process/decisions.md) ADR-0009。
 
 ## 3. 目标结构
 
@@ -95,7 +95,7 @@ js/
 ## 4. 注册表与数据访问
 
 ```js
-// js/content/registry.js（规划 API；实现可调整参数但不能改变语义）
+// js/content/registry.js（DATA-01 已实现；语义如下）
 Z.CONTENT = {
   heroes: {}, chapters: {}, enemyDefs: {}, themes: {},
   enemyClasses: {}, enemyArt: {}, bossArt: {}, heroArt: {}, heroHooks: {}
@@ -116,12 +116,16 @@ Z.CHAPTERS  // 按 order 排序的数组
 Z.STAGES    // 扁平、全局有序的 stage 数组（每项带 chapterId）
 Z.STAGE_BY_ID / Z.CHAPTER_BY_ID
 Z.ENEMY_DEFS
-Z.validateContent()  // → { ok: boolean, errors: string[], warnings: string[] }
+Z.validateContent()            // 默认：校验当前已注册内容 + 引用/唯一性/范围；缺目标阵容只进 warnings
+Z.validateContent({ full:true }) // 最终验收：还要求完整 3 英雄/6 章/15 关/6 主题/6 Boss、heroArt、顺序链
+Z.resetContent()               // 测试/热重载：清空注册表与派生索引
+Z.CONTENT_TARGETS              // 最终 id 表（heroes/chapters/enemies/bosses/themes/stages/stageChapter）
 ```
 
 - `registerChapter(def)` 接收的数据包含 `stages[]`，每项必须有 `id`（如 `1-1`）、`chapterId`、`index`、`kind`、`waves`；`Z.STAGES` 按 `chapter.order` 再按 `stage.index`（或数组顺序）展开并断言全表 id 唯一。
-- `Z.validateContent()` 至少检查：3 个 hero id 存在；6 章、15 关；stage id 唯一；每关 waves 非空且 `enemies` 非空；每个 `type` 在 `Z.ENEMY_DEFS`；每个敌人 def 的 `classId` 有 class 且 `artId` 有 art；3 个 hero 有 4 段 attacks/技能/闪避/art/hooks（如需要）；每章 theme 存在；每个 Boss 有 5 个 Boss 的唯一 id/art/class；关卡顺序链首位为 `0-1`；`parTime` 为正数。错误列出具体 id/字段，不能静默。
-- 测试 `tests/content.mjs` 直接调用 `Z.validateContent()` 并把 errors 显示出来；缺一个文件即失败。
+- **分阶段校验口径（DATA-01）**：默认模式检查已注册条目的字段/范围/唯一性/引用闭合（hero 4 段 AttackDef/技能/闪避/被动；敌人 classId/artId；章节主题/波次/敌人 type；stage id/kind/parTime/波数等），未注册的目标阵容只进 `warnings`，让 M2 可以逐项搬数据且 boot 仍可启动。`{full:true}` 额外要求 3 英雄、6 章、15 关、6 主题、6 Boss、英雄美术与章节/关卡顺序；最终验收必须跑 full 模式。错误列出具体 id/字段（如 `stages.0-1.waves[0].enemies[0].type`），不能静默。
+- `Z.resetContent()` 只供测试/热重载；`Z.register*` 的重复 key 进入注册错误，`validateContent()` 会把它们带出。
+- 测试 `tests/content.mjs`（5 组）直接验证注册表、空内容默认 ok + 覆盖度 warnings、最小合法内容、错误定位、full 缺阵容、boot 失败显示 bootNotice；`npm run test:content` 可单独跑（QLT-01 再纳入 test:all）。
 - 旧代码使用 `Z.spawnEnemy(game, type, x)`——保留签名与 `Z.Actors.drawEnemy` 等入口，内部改为查表。
 
 ## 5. 游戏流程与数据流
@@ -181,7 +185,7 @@ game.result = base;  // UI 读此渲染
 
 ### 5.3 玩家/角色
 
-- `Player` 构造由 `Game` 持有；`reset()` 依据 `Z.HEROES[game.heroId]` 设置 `maxHp/maxMp/mpStart/mpRegen/speed/jumpVel`、`attacks`、`skill`、`dodge`、`heroState`。
+- `Player` 构造由 `Game` 持有；**DATA-02 已实现**：`Game` 默认 `heroId='xuanyuan'`，`Player.reset()` 依据 `Z.HEROES[game.heroId]` 设置 `maxHp/maxMp/mpStart/mpRegen/speed/jumpVel`、`attacks`、`skill`、`dodge`、`heroState`；`Player.ATTACKS/SKILL/DODGE` 过渡别名暂供 actors/hud，CHAR-01 删除。
 - 移除 `player.js` 顶部的硬编码 `ATTACKS/SKILL/DODGE`（M2 先搬到 `heroes.js` 的玄猿数据，M3 加另两人）；`Player.ATTACKS` 等旧静态属性在 M2 仅作兼容别名，M3 测试迁移完后删除。
 - 攻击/技能定义结构沿用现有字段名（`name,duration,cancelAt,hitStart,hitEnd,damage,poise,reach,back,height,knockX,lift,hitstop,heavy,lunge,slash` + 技能 `cost,cooldown`）；`hit` 可额外带 `applyStatus`、`extraMul`、`isSkill`（见 characters 第 5 节）。
 - **角色钩子**（`Z.HERO_HOOKS[heroId]`，均可选；核心循环不做 `if(heroId)`）：
@@ -244,8 +248,8 @@ game.result = base;  // UI 读此渲染
 
 ## 8. 校验与开发钩子
 
-- `Z.validateContent()` 在 `main.boot()` 开头调用；失败显示 `bootNotice` 并 `console.error` 具体 errors；不创建半初始化的 Game。
-- 新增 `tests/content.mjs` 直接验证注册表；`tests/progression.mjs` 验证存档；`tests/perf.mjs` 验证帧预算；三套新增测试在 [testing.md](testing.md) 有清单。
+- `Z.validateContent()` 在 `main.boot()` 开头调用（DATA-01 已接）；失败显示 `bootNotice` 并 `console.error` 具体 errors；不创建半初始化的 Game。tests/content.mjs 用请求拦截注入非法 hero 验证了该路径。
+- `tests/content.mjs`（已实现，5 组）直接验证注册表；`tests/progression.mjs` 验证存档（待 SAVE）；`tests/perf.mjs` 验证帧预算；三套新增测试在 [testing.md](testing.md) 有清单。
 - 调试钩子仍用 `window.ZMXY_APP`；不要新增全局业务变量；性能统计/开关通过 `data-*`/查询参数（若加）并在文档说明。
 - 任何改变数据 schema 的提交必须更新 `data-schema.md` 和本文件；任何改变模块划分的提交同理。
 
@@ -267,3 +271,5 @@ game.result = base;  // UI 读此渲染
 ## 11. 变更记录
 
 - 2026-12-25：创建目标架构、注册表/数据流/迁移方案；确定 D1（内容注册表）、D2（按章内容包）、D3（进度 v2）。
+- 2026-12-26：DATA-01 实现 `js/content/registry.js` + 分阶段 `validateContent({full})` + `resetContent` + `tests/content.mjs`（5 组）；boot 已接校验失败提示；见 [DATA-01 材料](../process/materials/2026-12-26-DATA-01-registry.md)。
+- 2026-12-26：DATA-02 实现 `js/content/heroes.js`（玄猿 stats/四段/流火棍/踏云步）+ `Player` 读 `Z.HEROES[game.heroId]` + `game.heroId='xuanyuan'`；旧静态别名过渡；content 测试 6 组；见 [DATA-02 材料](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)。

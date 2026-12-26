@@ -158,7 +158,7 @@ score = 100
 - 章节默认选中：上次 `lastStageId` 所在章；若未解锁则选第一个已解锁章。焦点放当前可玩关卡；`Esc` 返回主菜单（如现有弹层行为一致）。
 - 首通/刷新/返回后都会重新渲染状态，不缓存旧 DOM。
 
-> **先行切片 UI-MAP-01（2026-12-26，临时接线）**：主菜单主按钮现在会打开 `screen-world`；地图只用现有 `zmxy.records.v1` 的 `0-1.clears > 0` 推导「序章已通 + 第一章已解锁」，不读/写 `zmxy.progress.v2`。因 1-1..5-3 尚未实现，解锁章节的关卡标「待开放」且进入按钮禁用；第二至五章锁定。完整 v2 推导、角色卡、动态简报、下一关仍由 UI-01 在 DATA-03/SAVE-01 后替换。详见 [decisions.md](../process/decisions.md) ADR-0008。
+> **先行切片 UI-MAP-01（2026-12-26，临时接线）**：主菜单主按钮现在会打开 `screen-world`；地图只用现有 `zmxy.records.v1` 的 `0-1.clears > 0` 推导「序章已通 + 第一章已解锁」，不读/写 `zmxy.progress.v2`。因 1-1..5-3 尚未实现，解锁章节的关卡标「待开放」且进入按钮禁用；第二至五章锁定。完整 v2 推导、角色卡、动态简报、下一关仍由 UI-01 在 DATA-03/SAVE-01 后替换。详见 [decisions.md](../process/decisions.md) ADR-0009。
 
 ### 7.3 角色选择（`screen-heroes`）
 

@@ -3,14 +3,6 @@
   'use strict';
   var Z = window.ZMXY;
 
-  var ATTACKS = [
-    { name: '横云扫', duration: 0.36, cancelAt: 0.19, hitStart: 0.085, hitEnd: 0.19, damage: 20, poise: 12, reach: 124, height: 152, knockX: 190, lift: 0, hitstop: 0.035, heavy: false, lunge: 150, slash: 'arc' },
-    { name: '挑月', duration: 0.40, cancelAt: 0.225, hitStart: 0.105, hitEnd: 0.215, damage: 23, poise: 15, reach: 134, height: 192, knockX: 95, lift: 500, hitstop: 0.045, heavy: false, lunge: 100, slash: 'crescentUp' },
-    { name: '破云', duration: 0.44, cancelAt: 0.265, hitStart: 0.12, hitEnd: 0.235, damage: 29, poise: 19, reach: 154, height: 154, knockX: 430, lift: 120, hitstop: 0.06, heavy: true, lunge: 230, slash: 'thrust' },
-    { name: '镇岳', duration: 0.62, cancelAt: 0.51, hitStart: 0.205, hitEnd: 0.32, damage: 45, poise: 35, reach: 194, height: 188, knockX: 410, lift: 540, hitstop: 0.10, heavy: true, lunge: 65, slash: 'slam' }
-  ];
-  var SKILL = { name: '流火棍', cost: 28, cooldown: 5.0, duration: 0.56, hitStart: 0.10, hitEnd: 0.27, damage: 46, poise: 34, reach: 214, back: 28, height: 194, knockX: 380, lift: 640, hitstop: 0.085, heavy: true, lunge: 540 };
-  var DODGE = { duration: 0.27, invulnEnd: 0.22, cooldown: 0.75, speed: 780 };
   var HURT_DURATION = 0.30;
   var COMBO_GRACE = 0.43;
 
@@ -19,13 +11,26 @@
     this.kind = 'player';
     this.w = 46;
     this.h = 112;
-    this.maxHp = 240;
-    this.maxMp = 100;
-    this.speed = 310;
     this.reset(320);
   }
 
   Player.prototype.reset = function (x) {
+    var heroId = (this.game && this.game.heroId) || 'xuanyuan';
+    var def = Z.HEROES && (Z.HEROES[heroId] || Z.HEROES.xuanyuan);
+    if (!def) throw new Error('未注册英雄数据：' + heroId + '（需要 js/content/heroes.js）');
+    this.heroId = def.id;
+    this.heroDef = def;
+    this.attacks = def.attacks;
+    this.skill = def.skill;
+    this.dodge = def.dodge;
+    this.passive = def.passive;
+    this.heroState = {};
+    this.maxHp = def.stats.maxHp;
+    this.maxMp = def.stats.maxMp;
+    this.mpStart = def.stats.mpStart;
+    this.mpRegen = def.stats.mpRegen;
+    this.speed = def.stats.speed;
+    this.jumpVel = def.stats.jumpVel;
     this.x = x === undefined ? 320 : x;
     this.y = Z.GROUND;
     this.vx = 0; this.vy = 0;
@@ -34,7 +39,7 @@
     this.airDodges = 1;
     this.coyote = 0;
     this.hp = this.maxHp;
-    this.mp = 64;
+    this.mp = this.mpStart;
     this.action = null;
     this.actionTime = 0;
     this.attackStage = 0;
@@ -64,7 +69,7 @@
 
   Player.prototype.isAlive = function () { return this.action !== 'dead'; };
   Player.prototype.isDodgeInvulnerable = function () {
-    return this.action === 'dodge' && this.actionTime <= DODGE.invulnEnd;
+    return this.action === 'dodge' && this.actionTime <= this.dodge.invulnEnd;
   };
   Player.prototype.isInvulnerable = function () {
     return this.action === 'dead' || this.invuln > 0 || this.isDodgeInvulnerable();
@@ -73,7 +78,7 @@
     return { x1: this.x - 17, x2: this.x + 17, y1: this.y - this.h + 13, y2: this.y - 4 };
   };
   Player.prototype.getAttackDef = function () {
-    return this.action === 'attack' ? ATTACKS[this.attackStage - 1] : null;
+    return this.action === 'attack' ? this.attacks[this.attackStage - 1] : null;
   };
 
   Player.prototype.storeActions = function (actions) {
@@ -100,7 +105,7 @@
   };
 
   Player.prototype.startAttack = function (stage) {
-    var def = ATTACKS[stage - 1];
+    var def = this.attacks[stage - 1];
     if (!def) return;
     this.action = 'attack';
     this.actionTime = 0;
@@ -124,22 +129,22 @@
       this.skillBuffer = 0;
       return false;
     }
-    if (this.mp < SKILL.cost) {
-      this.game.toast('灵力不足 · 流火棍需 ' + SKILL.cost + ' 灵力', 'warn');
+    if (this.mp < this.skill.cost) {
+      this.game.toast('灵力不足 · 流火棍需 ' + this.skill.cost + ' 灵力', 'warn');
       this.game.audio.play('deny');
       this.skillBuffer = 0;
       return false;
     }
     if (autoFace && this._horizontalInput() === 0) this._autoFace(360);
-    this.mp = Math.max(0, this.mp - SKILL.cost);
-    this.skillCooldown = SKILL.cooldown;
+    this.mp = Math.max(0, this.mp - this.skill.cost);
+    this.skillCooldown = this.skill.cooldown;
     this.action = 'skill';
     this.actionTime = 0;
     this.skillBuffer = 0;
     this.attackStage = 0;
     this.comboGrace = 0;
     this.skillHitIds.clear();
-    this.vx = this.face * SKILL.lunge;
+    this.vx = this.face * this.skill.lunge;
     this.invuln = Math.max(this.invuln, 0.10);
     this.skillFxTimer = 0;
     this.lastSkillAt = this.game.worldTime;
@@ -154,9 +159,9 @@
     this.actionTime = 0;
     this.dodgeDir = actualDir;
     this.face = actualDir;
-    this.vx = actualDir * DODGE.speed;
+    this.vx = actualDir * this.dodge.speed;
     this.vy = 0;
-    this.dodgeCooldown = DODGE.cooldown;
+    this.dodgeCooldown = this.dodge.cooldown;
     this.dodgeRewarded = false;
     this.dodgeFxTimer = 0;
     this.dodgeBuffer = 0;
@@ -180,7 +185,7 @@
   Player.prototype._tryJump = function () {
     if (!(this.onGround || this.coyote > 0)) return false;
     this.jumpBuffer = 0;
-    this.vy = -930;
+    this.vy = this.jumpVel;
     this.onGround = false;
     this.coyote = 0;
     this.airDodges = 1;
@@ -257,13 +262,13 @@
 
   Player.prototype._updateDodge = function (dt) {
     this.actionTime += dt;
-    this.vx = this.dodgeDir * DODGE.speed * (1 - 0.30 * Math.min(1, this.actionTime / DODGE.duration));
+    this.vx = this.dodgeDir * this.dodge.speed * (1 - 0.30 * Math.min(1, this.actionTime / this.dodge.duration));
     this.dodgeFxTimer -= dt;
-    if (this.dodgeFxTimer <= 0 && this.actionTime < DODGE.duration - 0.04) {
+    if (this.dodgeFxTimer <= 0 && this.actionTime < this.dodge.duration - 0.04) {
       this._spawnDodgeGhost();
       this.dodgeFxTimer = 0.042;
     }
-    if (this.actionTime >= DODGE.duration) {
+    if (this.actionTime >= this.dodge.duration) {
       this.action = null;
       this.actionTime = 0;
       this.vx = this.dodgeDir * 270;
@@ -282,13 +287,13 @@
       });
       this.skillFxTimer = 0.026;
     }
-    if (this.actionTime >= SKILL.hitStart && this.actionTime <= SKILL.hitEnd) {
-      this.game.playerMeleeHit(this, SKILL, this.skillHitIds, { skill: true });
+    if (this.actionTime >= this.skill.hitStart && this.actionTime <= this.skill.hitEnd) {
+      this.game.playerMeleeHit(this, this.skill, this.skillHitIds, { skill: true });
     }
     if (this.actionTime >= 0.34 && this.dodgeBuffer > 0) {
       /* 闪避已经由公共分支处理，这里只保留以作阅读路径 */
     }
-    if (this.actionTime >= SKILL.duration) {
+    if (this.actionTime >= this.skill.duration) {
       this.action = null;
       this.actionTime = 0;
       this.attackStage = 0;
@@ -300,7 +305,7 @@
     this.actionTime += dt;
     var t = this.actionTime;
     var stage = this.attackStage;
-    var def = ATTACKS[stage - 1];
+    var def = this.attacks[stage - 1];
     if (!def) { this.action = null; return; }
     this.vx = Z.damp(this.vx, 0, 8.5, dt);
 
@@ -357,7 +362,7 @@
       return;
     }
 
-    this.mp = Math.min(this.maxMp, this.mp + 2.4 * dt);
+    this.mp = Math.min(this.maxMp, this.mp + this.mpRegen * dt);
     var move = this._horizontalInput();
     if (this.onGround) this.coyote = 0.10; else this.coyote = Math.max(0, this.coyote - dt);
 
@@ -458,9 +463,13 @@
     }
   };
 
-  Player.ATTACKS = ATTACKS;
-  Player.SKILL = SKILL;
-  Player.DODGE = DODGE;
+  /* DATA-02 过渡别名：actors/hud 与旧测试暂仍读 Player.SKILL/DODGE；M3 CHAR-01 改为按 heroId 查表后删除。 */
+  var XY = Z.HEROES && Z.HEROES.xuanyuan;
+  if (XY) {
+    Player.ATTACKS = XY.attacks;
+    Player.SKILL = XY.skill;
+    Player.DODGE = XY.dodge;
+  }
   Player.HURT_DURATION = HURT_DURATION;
   Z.Player = Player;
 })();

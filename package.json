@@ -6,6 +6,7 @@
   "scripts": {
     "start": "python3 -m http.server 8080",
     "test": "node tests/smoke.mjs",
+    "test:content": "node tests/content.mjs",
     "test:worldmap": "node tests/worldmap.mjs",
     "test:mobile": "node tests/mobile.mjs",
     "test:playthrough": "node tests/playthrough.mjs",

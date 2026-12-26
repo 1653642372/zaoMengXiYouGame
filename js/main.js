@@ -20,6 +20,12 @@
       if (!Z || !Z.Game || !Z.Renderer || !Z.UI || !Z.WorldMap) throw new Error('游戏模块未完整加载，请确认 js 文件夹与 index.html 位于同一目录。');
       var canvas = document.getElementById('game');
       if (!canvas || !canvas.getContext) throw new Error('当前浏览器不支持 Canvas 2D，请使用新版 Chrome 或 Edge。');
+      if (typeof Z.validateContent !== 'function') throw new Error('内容注册表未加载，请确认 js/content/registry.js 存在。');
+      var contentReport = Z.validateContent();
+      if (!contentReport.ok) {
+        if (window.console && console.error) console.error('[造梦西游] 内容校验失败', contentReport.errors);
+        throw new Error('内容数据不完整：' + contentReport.errors.slice(0, 8).join('；') + (contentReport.errors.length > 8 ? '；…' : ''));
+      }
 
       var storage = new Z.Storage();
       var audio = new Z.SoundSystem(storage.getSettings().sound);

@@ -17,10 +17,38 @@
 
 ---
 
+### 2026-12-26 · UI-MAP-01 · 合并 origin/main 的 DATA-01/02，解决冲突并通过回归（done）
+
+- 提交 / 推送：合并提交 `<merge-hash>` → `origin/main`（待提交后回填）；合并前本地 `99bcd56`、远端 `49613b6`。先 `git fetch origin` 再 merge，未强推。
+- 冲突：`AGENTS.md`、`README.md`、`docs/README.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/process/development-log.md`、`docs/tech/architecture.md`、`docs/tech/data-schema.md`、`docs/tech/testing.md`、`package.json` 共 10 个文件；均为文档或脚本入口，无运行时 JS 冲突。双方功能与记录都保留：`test:content` 与 `test:worldmap` 并存（content 按 DATA-01 计划保持独立），registry/heroes 与 worldmap 脚本并存，旧断言未删；DATA-01 的 ADR-0008 保留，本地地图 ADR 重编号为 **ADR-0009** 并同步引用；`index.html` 脚本缩进统一；development-log 按最新在前合并（DATA-02 → DATA-01 → UI-MAP-01 → PERF-06…）。
+- 验证：合并后 `TMPDIR="$PWD/.tmp" npm run test:content` → **6/6**；`TMPDIR="$PWD/.tmp" npm run test:all` → **桌面 19/19、worldmap 6/6、手机 6/6、输入闭环 1/1**（49.3s、甲、最高连击 27、承伤 0、命中 63、技能 8、拾取 3）；`node --check` 全通过；`git diff --check` 无空白问题；无冲突标记残留；链接检查无坏链。
+- 材料：[合并验收材料](../process/materials/2026-12-26-UI-MAP-01-data-merge.md) + [原始测试输出](../process/materials/2026-12-26-UI-MAP-01-data-merge-test-output.txt)；原 UI-MAP-01 材料/截图保留。
+- 未完成 / 风险：UI-MAP-01 仍是 v1 只读展示层，UI-01 仍 todo（待 DATA-03/SAVE-01）；无新增运行时依赖或热路径改动；真机触控沿用既有风险。
+- 下一步：**DATA-03 章节/关卡/波次数据**；DATA-03/SAVE-01 完成后由 UI-01 替换地图临时接线。
+
+### 2026-12-26 · DATA-02 · 玄猿数据化：heroes.js + Player 读 hero def（done）
+
+- 提交 / 推送：`5fc0f23 feat(DATA-02): 将玄猿数据迁入 heroes.js 并由 Player 读取` → `origin/main`（2026-12-26；github.com:443 不通，经 api.github.com 上传并本地对齐）。
+- 做了什么：新增 `js/content/heroes.js`，`Z.registerHero` 注册 `xuanyuan`（stats 240/100/64/2.4/310/-930；四段 20/23/29/45 与全部时序/判定字段；流火棍 28/5s/46 等；踏云步 0.27/0.22/0.75/780；无额外被动占位）。`js/player.js` 删除闭包 ATTACKS/SKILL/DODGE 与硬编码属性，`reset()` 按 `game.heroId` 读 `Z.HEROES[heroId]` 并绑定 `attacks/skill/dodge/maxHp/maxMp/mpStart/mpRegen/speed/jumpVel`；`Player.ATTACKS/SKILL/DODGE` 过渡别名指向玄猿数据供 actors/hud。`js/game.js` 默认 `heroId='xuanyuan'`。`index.html` 在 registry 后加载 heroes.js。技能补 `cancelAt:0.56`/`slash:'skillArc'`、普攻补 `back:12`（schema 字段，不改变行为）。
+- 测试/文档：`tests/content.mjs` 加第 6 组（DATA-02 数值/Player 引用/静态别名）；初始组改为“初始只有玄猿”。`tests/mobile.mjs` 技能/闪避固定睡眠改 `waitForFunction` 等实际冷却/位移（1.5s），避免负载时序误报。`docs/process/README.md` 与 `AGENTS.md` 按用户补充要求增加“提交/推送前先同步远端 main”规则；architecture/data-schema/testing/README/status/master-plan 同步。
+- 验证：`npm run test:content` **6/6**；`npm run test:all` **桌面 19/19、移动 6/6、输入闭环 1/1**（46.4s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 2）；`node --check` 全通过。旧断言 19/22/28/44、流火棍 28/5s、踏云步 0.22s 全保持。
+- 提交前同步：按新增规则先 `git fetch origin`，因 github.com:443 连接失败未取到；改用 GitHub API 确认 `origin/main=c8038d5` 与本地 HEAD 一致（无远端新提交）后才提交。本次推送走可达的 api.github.com。
+- 材料：[DATA-02 材料](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)。风险/未完成：`game.heroId` 尚无选角/切换（CHAR-01）；`Player.ATTACKS/SKILL/DODGE` 过渡别名仍被 actors/hud 使用；其它英雄/章节数据尚未搬。下一步 **DATA-03 章节/关卡/波次数据**（`chapters.js`/`enemies.js`；序章三阵/回息/横幅/Boss 适配；Game 导演读 waves；旧断言等价迁移）。
+
+### 2026-12-26 · DATA-01 · 内容注册表 + 分阶段校验 + 测试骨架（done）
+
+- 提交 / 推送：`68a7ffd feat(DATA-01): 新增内容注册表与分阶段校验` → `origin/main`（2026-12-26）。
+- 做了什么：新增 `js/content/registry.js`：`Z.CONTENT` 九个 map、`registerHero/registerEnemyType/registerEnemyClass/registerEnemyArt/registerBossArt/registerChapter/registerTheme/registerHeroArt/registerHeroHooks`、派生索引 `Z.HEROES/Z.CHAPTERS/Z.STAGES/Z.STAGE_BY_ID/Z.CHAPTER_BY_ID/Z.ENEMY_DEFS/Z.THEMES` + aliases、`Z.CONTENT_TARGETS`、`Z.resetContent()`；`Z.validateContent()` 默认校验已注册内容（字段/范围/唯一性/引用），`{full:true}` 追加 3 英雄/6 章/15 关/6 主题/6 Boss、heroArt 与章节/关卡顺序。`index.html` 在 core 后加载 registry；`main.boot()` 最前校验，失败 `console.error` + `bootNotice` 且不创建 Game。
+- 改动文件：`js/content/registry.js`（新）、`js/main.js`、`index.html`、`tests/content.mjs`（新）、`package.json`（`test:content`）、`docs/tech/architecture.md`、`docs/tech/data-schema.md`、`docs/tech/testing.md`、`docs/process/decisions.md`（ADR-0008）、`docs/process/materials/2026-12-26-DATA-01-registry.md`、status/master-plan/README/AGENTS；未改任何数值/战斗行为/旧测试。
+- 验证：`npm run test:content` **5/5**：空内容默认 ok + 覆盖度 warnings、最小合法内容与索引、重复/区间/未知 type/缺 class/art/未知 id 的具体路径错误、full 缺阵容、boot 失败显示 bootNotice 且无 `ZMXY_APP`。`npm run test:all` 旧回归 **桌面 19/19、移动 6/6、输入闭环 1/1**（49.0s、甲、最高连击 27、承伤 10、命中 63、技能 8）。`node --check` 全通过。
+- 错误样例：`heroes.xuanyuan.attacks[0].hitEnd：必须 >hitStart 且 ≤duration`；`stages.0-1.waves[0].enemies[0].type：未注册的敌人类型 "nope"`；`enemyDefs.scout.classId：未注册行为类 "scout"`。
+- 口径：M2 只搬序章时默认校验允许部分内容，缺失目标阵容只 warnings；最终验收必须 `validateContent({full:true})`。`tests/content.mjs` 当前独立 `test:content`，QLT-01 再纳入 `test:all`。
+- 材料：[DATA-01 材料](../process/materials/2026-12-26-DATA-01-registry.md)。未完成/风险：真实 3 英雄/6 章/15 关数据尚未搬入；下一步 **DATA-02 玄猿数据化**（`heroes.js` 的 Attacks/Skill/Dodge/Stats；`Player` 读 def；V0.2 数值/时序不变）。
+
 ### 2026-12-26 · UI-MAP-01 · 六章「山河问心图」先行切片落地并验收（done）
 
 - 提交 / 推送：`da4bcae feat(UI-MAP-01): 接入六章山河问心图并精修地图`（分支 `feat/UI-MAP-01-world-map`，本地提交，未推送；本日志哈希回填见随后 docs 提交）。
-- 背景：用户 2026-12-26 审核地图效果稿后确认「基本可以」，要求正式进项目并精修地点插画，特别是三星洞。正式 UI-01 依赖 DATA-03/SAVE-01 尚未开始，因此按用户指定新增 M2 先行切片，见 ADR-0008。
+- 背景：用户 2026-12-26 审核地图效果稿后确认「基本可以」，要求正式进项目并精修地点插画，特别是三星洞。正式 UI-01 依赖 DATA-03/SAVE-01 尚未开始，因此按用户指定新增 M2 先行切片，见 ADR-0009。
 - 做了什么：主菜单 `#btnStart` 改为「启程 · 山河问心」→ `#screen-world`；新增 `js/worldmap.js`（`Z.WORLD_CHAPTERS` + `Z.WorldMap`，六章节点/旧志浮窗/焦点/触控/只读 v1 解锁）与 `js/worldmap-art.js`（程序化内联 SVG：六章地貌、五段问心之路；三星洞重绘为星汉、斜月三连星、听道崖小亭、松影、池中星影、石柱飞檐洞门、匾额「斜月三星」、石阶与护栏）；`css/game.css` 新增地图、浮卷、手机竖屏 2×3 章节卡、粗指针横屏不缩放浮卷/44px 返回与关闭/进入按钮、键盘焦点样式；`tests/worldmap.mjs` 6 项并接入 `test:all`；旧 smoke/mobile/playthrough/perf 仅把导航改成经地图序章浮窗到旧简报（`startPrologue`），未删旧断言。移动测试跳跃段前清走敌人/飞行物并给短时无敌，只隔离触控跳跃计时，不改游戏数值。
 - 临时边界：地图只读 `zmxy.records.v1`：新档仅序章可挑战；`0-1.clears>0` → 序章已通、第一章解锁并显示完整旧志，但 1-1..5-3 尚无战斗内容，关卡标「待开放」、主按钮「试炼筹备中」禁用；第二至五章锁定。未提前做 v2/注册表/动态简报/角色卡，不伪造可玩关卡。
 - 改动文件：`index.html`、`css/game.css`、`js/ui.js`、`js/main.js`、新 `js/worldmap.js` / `js/worldmap-art.js`、`tests/helpers.mjs` / `smoke.mjs` / `mobile.mjs` / `playthrough.mjs` / `perf.mjs`、新 `tests/worldmap.mjs`、`package.json`、`README.md`、`docs/README.md`、`docs/design/chapters.md` / `progression-save.md`、`docs/tech/architecture.md` / `data-schema.md` / `testing.md`、`docs/plans/status.md` / `v1.0-master-plan.md`、`docs/process/decisions.md`、本日志、`docs/process/materials/2026-12-26-UI-MAP-01-*`（材料/截图/测试原始输出）、`docs/screenshots/09-world-map.png` / `10-world-map-xianyue.png`。
@@ -28,7 +56,6 @@
 - 数据/材料：[2026-12-26-UI-MAP-01-world-map.md](../process/materials/2026-12-26-UI-MAP-01-world-map.md) + 同目录 9 张截图 + [test-output.txt](../process/materials/2026-12-26-UI-MAP-01-test-output.txt)。审计：截图在 1600×900 桌面（含 3 个浮窗态）与 390×844 / 844×390 手机视口拍摄，0 console error；所有代码/材料已提交到本分支（da4bcae）。
 - 未完成 / 风险：UI-01 仍 todo；地图暂用 `Z.WORLD_CHAPTERS` + v1 只读，DATA-03/SAVE-01 后必须换 v2/注册表并补角色卡、动态简报、下一关与其它章节；真机触控未验收（沿用项目已知问题）。回滚：还原上述文件即可，无 schema/存档写入变更。
 - 下一步：按 status 回到 **M2 DATA-01**（注册表 + 内容校验 + 测试骨架），随后 DATA-02/03、SAVE-01/02，再由 UI-01 完成正式地图接线。
-
 ### 2026-12-26 · PERF-06 · 统一复测通过：M1 性能优化收口（done）
 
 - 提交 / 推送：`1b6a41d docs(PERF-06): 完成 M1 统一验收并归档证据` → `origin/main`（2026-12-26）。
