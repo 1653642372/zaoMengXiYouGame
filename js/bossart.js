@@ -168,9 +168,7 @@
       var ex = ey === 0 ? -9 : 17, eyy = ey === 0 ? -5 : -7;
       g.save(); g.translate(ex, eyy); g.rotate(ey === 0 ? .14 : -.18);
       g.globalAlpha = eyeA;
-      g.shadowColor = pal.flame; g.shadowBlur = 15;
       path(g, pal.eye, '#2c171d', 2, function (c) { c.moveTo(-10, 1); c.quadraticCurveTo(-1, -9, 10, -2); c.quadraticCurveTo(1, 4, -10, 1); c.closePath(); });
-      g.shadowBlur = 0;
       ellipse(g, 1, -2, 2.2, 4.5, '#21131a', null, 0, .1);
       circle(g, -2, -4, 1.2, 'rgba(255,255,255,.75)', null, 0);
       g.restore();
@@ -288,12 +286,10 @@
     else if (e.phase === 2) { bladeGrad.addColorStop(0, '#7b2c3c'); bladeGrad.addColorStop(.5, '#ca5748'); bladeGrad.addColorStop(1, '#5f2334'); }
     else { bladeGrad.addColorStop(0, '#6d293a'); bladeGrad.addColorStop(.5, '#ad463e'); bladeGrad.addColorStop(1, '#4b1e2e'); }
     g.save();
-    if (glowPower > 0) { g.shadowColor = pal.flame; g.shadowBlur = 14 + glowPower * 16; }
     path(g, bladeGrad, '#100d16', 4.2, function (c) {
       c.moveTo(top - 10, -10); c.lineTo(top + 20, -35); c.quadraticCurveTo(top + 60, -48, top + 86, -31);
       c.lineTo(top + 104, 0); c.quadraticCurveTo(top + 62, 17, top + 34, 24); c.lineTo(top - 8, 14); c.closePath();
     });
-    g.shadowBlur = 0;
     /* 刃脊与锋光 */
     g.strokeStyle = 'rgba(21, 13, 22, .7)'; g.lineWidth = 3.4; g.lineCap = 'round';
     g.beginPath(); g.moveTo(top - 6, -2); g.lineTo(top + 82, -4); g.stroke();

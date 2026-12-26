@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-26（PERF-05 done；PERF-02~04 实现完成但性能验收目标未达→review；下一项：PERF-06 + 继续优化残余 30fps）
+> 最后更新：2026-12-26（PERF-05 done；PERF-07 残余优化实现完成但仍未达 p95≤20ms→review；继续优化 HUD/角色/背景每帧成本，之后 PERF-06）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -10,7 +10,8 @@
 - **M0 文档基线：完成**（2026-12-25）；commit `7d22680`
 - **M1 性能优化：进行中**。**PERF-01 基线完成**（A p95 1028.29ms）；**PERF-02 去 filter + 顿帧内衰减实现完成**（A p95 1070.75ms，单独无改善）；**PERF-03 粒子/环/裂缝贴图化实现完成**（A p95 50.1ms，longtask 0，命中 4→48）；**PERF-04 画质/DPR/缓存实现完成**（默认 balanced 仍 p95 50.1ms；C-battle p50 33.4ms）。**PERF-02~04 的实现/回归都通过，但整体性能验收目标 p95≤20ms 未达 → 三项都留 `review`，M1 未完成。**
 - **PERF-05 完成**（2026-12-26）：`hitstopScale` 1 标准/.5 减弱/0 关闭；设置页、持久化、即时缩放与测试通过；smoke 18→19。材料：[PERF-05](../process/materials/2026-12-26-PERF-05-hitstop.md)。
-- **下一个可开始：PERF-06**（统一复测/回归/残余评估）；**残余 30fps 基础战斗**仍需继续优化，M1 收口前不开新角色/章节代码。
+- **PERF-07 残余优化完成一半**（2026-12-26）：删除 HUD/敌人/Boss 剩余逐帧 `shadowBlur`，火盆光晕改缓存贴图；A 复测 p50 16.7ms（60fps 中位），p95 33.3ms；C-battle p50 16.9/p95 33.5，**仍未达 p95≤20ms → review**。低画质无进一步帮助。材料：[PERF-07](../process/materials/2026-12-26-PERF-07-residual-frame-cost.md)。
+- **下一步先继续优化残余**（HUD/角色/背景每帧 draw call、静态缓存、GPU trace），**然后才做 PERF-06** 统一复测；M1 收口前不开新角色/章节代码。
 - 当前阻塞：无。
 
 ## M0 文档（已完成）
@@ -34,6 +35,7 @@
 | PERF-04 | 画质三档/DPR/帧预算/缓存 | review | lead | 86c579a（已推送 origin/main） | [材料](../process/materials/2026-12-25-PERF-04-quality.md)、[A JSON](../process/materials/2026-12-25-PERF-04-A-balanced.json)、[C-battle JSON](../process/materials/2026-12-25-PERF-04-C-battle.json)；功能/测试过关但 balanced p95 50.1ms 未达 ≤20ms，残余 C-battle 30fps |
 | PERF-05 | 顿帧强度设置（hitstopScale） | done | lead | db6823c（已推送 origin/main） | [材料](../process/materials/2026-12-26-PERF-05-hitstop.md)；smoke 19/19、移动 6/6、通关 1/1（49.3s 甲、最高连击 34、承伤 0）；`hitstopScale` 1/.5/0 缩放、0 不冻结、冷却不变、持久化测试通过 |
 | PERF-06 | 复测/回归/记录 | todo | 待认领 | — | — |
+| PERF-07 | 残余每帧成本：去剩余逐帧 shadowBlur、火盆光晕缓存 | review | lead | main（2026-12-26） | [材料](../process/materials/2026-12-26-PERF-07-residual-frame-cost.md)、[A 复测](../process/materials/2026-12-26-PERF-07-A-rerun.json)、[C-battle](../process/materials/2026-12-26-PERF-07-C-battle.json)、[A low 对照](../process/materials/2026-12-26-PERF-07-A-low.json)；A 复测 p50 16.7 / p95 33.3（>20）、C-battle p50 16.9 / p95 33.5；仍需继续 |
 
 ## M2 内容地基（v0.3.0）
 
@@ -131,3 +133,4 @@
 | 2026-12-26 | lead | DOC-06 文档精简：删除 4 个独立模板文件与过时 v0.2 审计（模板并入 process README、结论并入 performance/log）；压缩 docs/README、GDD、performance、testing、process 的重复叙述；补精简约定；下一步仍为 PERF-05。 |
 | 2026-12-26 | lead | PERF-05 done：新增 `hitstopScale`（1/.5/0）设置/UI/存储/即时缩放 + smoke 19 项；只缩放 hitstop，不改伤害/冷却/无敌帧；PERF-02~04 仍 review，残余 30fps 未变；下一步 PERF-06 + 残余优化。 |
 | 2026-12-26 | lead | 已提交并推送 GitHub：`db6823c feat(PERF-05): 新增顿帧强度设置与回归测试` → origin/main；本记录随附文档提交；下一步 PERF-06 + 残余优化。 |
+| 2026-12-26 | lead | 新增并实现 PERF-07 残余优化：去 HUD/敌/Boss 剩余逐帧 shadowBlur，火盆光晕改缓存贴图；A 复测 p50 16.7 / p95 33.3；C-battle p50 16.9 / p95 33.5；low 无进一步帮助；仍未达 ≤20ms → review；下一步继续降 HUD/角色/背景每帧成本，然后 PERF-06。 |

@@ -57,9 +57,8 @@
       var top = e.y - e.h - 29;
       g.save(); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
       g.font = '700 13px ' + Z.FONT_SERIF;
-      g.fillStyle = '#ffe2b1'; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 4;
+      g.fillStyle = '#ffe2b1';
       g.fillText('◆ ' + e.name + ' · 精英', e.x, top - 7);
-      g.shadowBlur = 0;
       Z.bar(g, e.x - 52, top, 104, 10, e.hp / e.maxHp, '#d45e51', 'rgba(8,12,20,.82)');
       Z.bar(g, e.x - 52, top + 12, 104, 4.5, e.poise / e.poiseMax, e.poise >= e.poiseMax * .8 ? '#ffe08f' : '#cfba8c', 'rgba(8,12,20,.7)');
       g.font = '500 10px ' + Z.FONT_UI; g.textAlign = 'right'; g.fillStyle = 'rgba(255,236,203,.68)';
@@ -183,11 +182,9 @@
     g.save(); g.translate(bg[0], bg[1]); g.rotate(p.bladeAngle);
     var bladeGrad = g.createLinearGradient(4, -12, 65, 12);
     bladeGrad.addColorStop(0, '#e2d9c7'); bladeGrad.addColorStop(.55, '#bfc2bf'); bladeGrad.addColorStop(1, '#73767d');
-    if (e.state === 'windup' || e.state === 'attack') { g.shadowColor = '#ff8756'; g.shadowBlur = 13; }
     path(g, bladeGrad, '#17151c', 2.8, function (c) {
       c.moveTo(7, -6); c.lineTo(26, -10); c.quadraticCurveTo(48, -17, 67, 4); c.quadraticCurveTo(44, 5, 27, 12); c.lineTo(7, 7); c.closePath();
     });
-    g.shadowBlur = 0;
     g.strokeStyle = 'rgba(71, 71, 80, .62)'; g.lineWidth = 1.7; g.beginPath(); g.moveTo(15, 0); g.quadraticCurveTo(36, -3, 55, 2); g.stroke();
     g.strokeStyle = 'rgba(255, 252, 232, .6)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(11, -5); g.lineTo(27, -8); g.lineTo(45, -10); g.stroke();
     path(g, '#bf864a', '#17151c', 2.4, function (c) { c.moveTo(-14, -4); c.lineTo(8, -4); c.lineTo(8, 4); c.lineTo(-14, 4); c.closePath(); });

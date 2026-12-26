@@ -384,9 +384,10 @@
     g.save();
     g.translate(x, y);
     var sway = Math.sin(t * 8.2 + phase) * 5, sway2 = Math.sin(t * 12.5 + phase + 1.7) * 4;
-    var glow = g.createRadialGradient(0, -12, 4, 0, -12, 92 * scale);
-    glow.addColorStop(0, 'rgba(255, 196, 115, .32)'); glow.addColorStop(0.5, 'rgba(255, 132, 75, .12)'); glow.addColorStop(1, 'rgba(255, 100, 60, 0)');
-    g.globalCompositeOperation = 'lighter'; g.fillStyle = glow; g.beginPath(); g.arc(0, -12, 92 * scale, 0, Math.PI * 2); g.fill();
+    /* PERF-07：火盆光晕复用 FxSprites 缓存贴图，避免每帧/每火盆新建径向渐变。 */
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = .32;
+    g.drawImage(Z.FxSprites.get('glow', '#ffc473'), -92 * scale, -12 - 92 * scale, 184 * scale, 184 * scale);
+    g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';
     var draw = function (w, h, dx, col) {
       g.fillStyle = col; g.beginPath();

@@ -115,9 +115,7 @@
     g.save();
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     font(g, 700, 21, Z.FONT_DISPLAY); g.fillStyle = '#f4d7a4';
-    g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 6;
     g.fillText('落霞谷 · 第一幕', 640, 38);
-    g.shadowBlur = 0;
     font(g, 600, 11, Z.FONT_SERIF); g.fillStyle = 'rgba(242, 218, 179, .76)'; g.fillText(info.label, 640, 57);
     for (var i = 0; i < 3; i++) {
       var dx = 640 + (i - 1) * 19;
@@ -141,9 +139,7 @@
     var x = 402, w = 476, y = 46, h = 15;
     var name = boss.displayName;
     font(g, 800, 24, Z.FONT_DISPLAY); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = 7;
     g.fillStyle = '#ffe3b6'; g.fillText(name, 640, 36);
-    g.shadowBlur = 0;
     /* 两侧小饰 */
     g.strokeStyle = 'rgba(231, 186, 120, .58)'; g.lineWidth = 1.2;
     g.beginPath(); g.moveTo(x, 32); g.lineTo(x + 50, 32); g.moveTo(x + w - 50, 32); g.lineTo(x + w, 32); g.stroke();
@@ -298,9 +294,8 @@
         g.fillStyle = 'rgba(' + accent + ', .23)'; g.fillRect(x, y0 + hh - 1.5, sw, 1.5);
         g.restore();
         font(g, 700, 19, Z.FONT_UI); g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillStyle = '#fff0d5'; g.shadowColor = 'rgba(0,0,0,.8)'; g.shadowBlur = 4;
+        g.fillStyle = '#fff0d5';
         g.fillText(cd.toFixed(1), x + 32, y0 + 35);
-        g.shadowBlur = 0;
         font(g, 600, 9.5, Z.FONT_SERIF); g.fillStyle = 'rgba(255, 228, 190, .7)';
         g.fillText('调息', x + 32, y0 + 51);
       }
@@ -369,7 +364,7 @@
     g.fillStyle = tg; g.fillText(b.text, 640, y + 2);
     if (b.sub) {
       font(g, 500, 14.5, Z.FONT_SERIF); g.textBaseline = 'alphabetic'; g.fillStyle = 'rgba(244, 226, 202, .86)';
-      g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 4; g.fillText(b.sub, 640, y + 40);
+      g.fillText(b.sub, 640, y + 40);
     }
     g.restore();
   };

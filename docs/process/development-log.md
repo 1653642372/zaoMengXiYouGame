@@ -17,6 +17,14 @@
 
 ---
 
+### 2026-12-26 · PERF-07 · 去余下逐帧 shadowBlur + 火盆光晕缓存：A 中位到 60fps，但 p95 仍 33.3ms（review）
+
+- 做了什么：新增 PERF-07（残余每帧成本，归 M1）。删掉所有剩余逐帧 `shadowBlur`：hud（关卡标题、Boss 名、技能冷却数字、横幅副标题）、enemyart（精英名、赤尾妖卒刀光）、bossart（双眼、巨刃）；backdrop 两个火盆的径向渐变光晕改复用 `Z.FxSprites` 缓存 glow 贴图 + globalAlpha .32。未动伤害/判定/冷却/无敌帧/输入/依赖，`fx.js` 仅保留生成 sprite 时的一次性 blur。
+- 改动文件：`js/hud.js`、`js/enemyart.js`、`js/bossart.js`、`js/backdrop.js`、`.gitignore`（加 `.idea/`）、`docs/tech/performance.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`docs/tech/testing.md`、`README.md`、`docs/process/development-log.md`、新 `docs/process/materials/2026-12-26-PERF-07-*`。未改 `tests/`。
+- 验证：`npm run test:all` → **桌面 19/19、移动 6/6、输入闭环 1/1**（50.8s、甲、最高连击 34、承伤 10）。测试中曾出现一次“按 P 恢复”的时序断言失败（360ms 内需推进 0.25s，机器负载下不稳），原样重跑通过；需在 PERF-06 决定是否给该实时测试更多余量。
+- 数据（默认 balanced）：A 首轮 3×10s 中位 p50 17.0/p95 49.9；A 复测 3×10s 中位 **p50 16.7/p95 33.3/p99 33.4**、无 >50ms 帧、命中 48；C-battle 中位 **p50 16.9/p95 33.5**。对比 PERF-04（33.4/50.1）：A p50 到 60fps 中位但 **p95 33.3 仍 >20ms**；low 画质 3 次没有进一步帮助（A p95 33.4，C-battle p50 33.3）。材料：[PERF-07](../process/materials/2026-12-26-PERF-07-residual-frame-cost.md)、[A-rerun](../process/materials/2026-12-26-PERF-07-A-rerun.json)、[A](../process/materials/2026-12-26-PERF-07-A.json)、[C-battle](../process/materials/2026-12-26-PERF-07-C-battle.json)、[A.cpuprofile](../process/materials/2026-12-26-PERF-07-A.cpuprofile)。
+- 未完成 / 风险：未达 p95≤20ms 验收线 → PERF-07 留 `review`，M1 仍未完成。单次 profile：76.7% idle、9.9% program、drawImage/stroke/fill ≈ 245ms/5s、GC 33.7ms，无单一热点；推测是少量 GPU/合成/调度成本叠加。下一步继续降 HUD/角色/背景的每帧 draw call（静态缓存/批处理、GPU trace），然后再 PERF-06 统一复测。
+
 ### 2026-12-26 · PERF-05 · 顿帧强度设置 hitstopScale：1/.5/0，设置与兜底测试通过
 
 - 提交 / 推送：`db6823c feat(PERF-05): 新增顿帧强度设置与回归测试` → `origin/main`（2026-12-26；用临时 CONNECT 隧道，已清理）。
