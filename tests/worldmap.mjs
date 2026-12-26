@@ -1,0 +1,299 @@
+/* UI-MAP-01 大地图先行切片：六章一屏、情报层级、主菜单导航、键盘/触屏与手机竖横屏。 */
+import { launchBrowser, openGame, waitForApp, waitState, makeReporter, check, assertNoErrors, sleep, openWorld, startPrologue } from './helpers.mjs';
+
+const reporter = makeReporter();
+let browser;
+
+async function seedRecord(page, clears) {
+  await page.evaluate((n) => {
+    localStorage.setItem('zmxy.records.v1', JSON.stringify({ clears: n, bestCombo: 34, bestTime: 47.8, bestGrade: '甲' }));
+  }, clears);
+  await page.reload({ waitUntil: 'load' });
+  await waitForApp(page);
+  await sleep(140);
+}
+
+function norm(s) { return String(s).replace(/\s+/g, ' ').trim(); }
+
+async function main() {
+  browser = await launchBrowser();
+
+  /* ============================================================
+     1. 新档总览：六章一屏、五段道路、六块主题地貌、初始只开序章
+     ============================================================ */
+  let opened = await openGame(browser, { width: 1440, height: 900, deviceScaleFactor: 1 }, { clearStorage: true });
+  let page = opened.page;
+  const errors1 = opened.errors;
+  await openWorld(page);
+
+  await reporter.group('新档大地图：六章一屏、道路首尾相连、地貌与进度正确', async () => {
+    const r = await page.evaluate(() => {
+      const stage = document.getElementById('stage').getBoundingClientRect();
+      const nodes = [...document.querySelectorAll('#worldNodes .world-node')];
+      const tags = nodes.map((n) => {
+        const tag = n.querySelector('.world-tag').getBoundingClientRect();
+        const seal = n.querySelector('.world-seal').getBoundingClientRect();
+        return { id: n.dataset.worldChapter, x: tag.x, y: tag.y, w: tag.width, h: tag.height, sx: seal.x, sy: seal.y, sw: seal.width, sh: seal.height, cls: n.className };
+      });
+      const overlaps = [];
+      for (let i = 0; i < tags.length; i++) for (let j = i + 1; j < tags.length; j++) {
+        const a = tags[i], b = tags[j];
+        if (a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y) overlaps.push([a.id, b.id]);
+      }
+      const chapters = window.ZMXY.WORLD_CHAPTERS;
+      const beds = [...document.querySelectorAll('#wmRoads .wm-road-bed')];
+      const ends = beds.map((p) => { const L = p.getTotalLength(); return [p.getPointAtLength(0), p.getPointAtLength(L)]; });
+      const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+      const roadLinked = ends.length === 5 && ends.every((e, i) => d(e[0], { x: chapters[i].x, y: chapters[i].y }) < 42 && d(e[1], { x: chapters[i + 1].x, y: chapters[i + 1].y }) < 42);
+      const xianyue = document.querySelector('#worldArt [data-zone="xianyue"]');
+      return {
+        ui: window.ZMXY_APP.ui.current, state: window.ZMXY_APP.game.state,
+        worldHidden: document.getElementById('screen-world').hidden, desktop: getComputedStyle(document.getElementById('worldDesktop')).display,
+        mobile: getComputedStyle(document.getElementById('worldMobile')).display,
+        pips: [...document.querySelectorAll('#worldPips i')].map((i) => i.className),
+        progress: document.getElementById('worldProgressText').innerText.replace(/\s+/g, ' '),
+        nodes: tags, overlaps, roadCount: beds.length, roadLinked,
+        zones: [...document.querySelectorAll('#worldArt [data-zone]')].map((g) => g.dataset.zone),
+        artShapes: document.querySelectorAll('#worldArt path, #worldArt ellipse, #worldArt circle, #worldArt rect, #worldArt use').length,
+        xianShapes: xianyue ? xianyue.querySelectorAll('path, ellipse, circle, rect, use').length : 0,
+        artText: document.getElementById('worldArt').textContent,
+        focus: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.worldChapter : null,
+        dossierHidden: document.getElementById('worldDossier').hidden, sheetHidden: document.getElementById('wmSheet').hidden,
+        scroll: [document.documentElement.scrollWidth, innerWidth, document.documentElement.scrollHeight, innerHeight],
+        stage: { x: stage.x, y: stage.y, w: stage.width, h: stage.height },
+        aria: nodes.map((n) => n.getAttribute('aria-label'))
+      };
+    });
+    check(r.ui === 'world' && r.state === 'menu' && r.worldHidden === false, '主菜单启程未打开大地图', r);
+    check(r.desktop !== 'none' && r.mobile === 'none', '桌面应显示完整地图而非手机布局', r);
+    check(r.nodes.length === 6 && r.nodes.every((n) => n.id) && r.overlaps.length === 0, '六章印记未完整显示或相互重叠', r.overlaps);
+    check(r.nodes.every((n) => n.sx >= r.stage.x - 1 && n.sy >= r.stage.y - 1 && n.sx + n.sw <= r.stage.x + r.stage.w + 1 && n.sy + n.sh <= r.stage.y + r.stage.h + 1), '章节印记超出舞台', r.nodes);
+    check(r.nodes.every((n) => !n.id || true) && r.nodes.filter((n) => n.cls.includes('is-unlocked')).map((n) => n.id).join() === 'prologue', '新档应只解锁序章', r.nodes.map((n) => n.cls));
+    check(r.nodes.filter((n) => n.cls.includes('is-locked')).length === 5, '新档应有五章未解锁');
+    check(norm(r.progress).includes('已启 1 / 6 章') && r.pips.filter((c) => c.includes('is-on')).length === 1, '新档进度计数错误', { progress: r.progress, pips: r.pips });
+    check(r.roadCount === 5 && r.roadLinked, '五段道路未把六章首尾串起', { roadCount: r.roadCount, endsLinked: r.roadLinked });
+    check(r.zones.length === 6 && ['prologue', 'huaguoshan', 'xianyue', 'tianting', 'lingshan', 'yuxugong'].every((id) => r.zones.includes(id)), '六章地貌分组不完整', r.zones);
+    check(r.artShapes >= 600 && r.xianShapes >= 180, '地图/三星洞细节数量不足', { artShapes: r.artShapes, xianShapes: r.xianShapes });
+    check(r.artText.includes('斜月三星') && r.artText.includes('听道崖'), '三星洞的匾额/听道崖细节缺失');
+    check(r.focus === 'prologue', '打开大地图后焦点应落在当前可挑战的序章印记', r.focus);
+    check(r.dossierHidden && r.sheetHidden, '总览不应默认展示浮窗');
+    check(r.scroll[0] <= r.scroll[1] + 1 && r.scroll[2] <= r.scroll[3] + 1, '桌面大地图出现页面溢出', r.scroll);
+    check(r.aria.length === 6 && r.aria.filter((a) => a.includes('未解锁')).length === 5 && r.aria.filter((a) => a.includes('已解锁')).length === 1, '章节印记读屏标签状态错误', r.aria);
+  });
+
+  await reporter.group('键盘：序章浮窗可由 Enter 打开并直达旧简报；Escape 逐层返回', async () => {
+    check(await page.evaluate(() => document.activeElement && document.activeElement.dataset.worldChapter === 'prologue'), '初始焦点不在序章印记');
+    await page.keyboard.press('Enter'); await sleep(260);
+    let r = await page.evaluate(() => ({
+      panel: document.getElementById('worldMap').dataset.panel, chapter: document.getElementById('worldDossier').dataset.chapter,
+      hidden: document.getElementById('worldDossier').hidden, sealed: document.querySelectorAll('#worldDossier .world-sealed-note').length,
+      intel: document.querySelectorAll('#worldDossier .world-intel:not(.is-sealed)').length,
+      primary: document.querySelector('#worldDossier [data-world-enter]') ? { disabled: document.querySelector('#worldDossier [data-world-enter]').disabled } : null,
+      focus: document.activeElement && document.activeElement.hasAttribute('data-world-enter'),
+      text: document.getElementById('worldDossier').innerText.replace(/\s+/g, ' '), holes: document.getElementById('worldDossier').querySelectorAll('.world-intel').length
+    }));
+    check(r.panel === 'open' && r.chapter === 'prologue' && r.hidden === false && r.sealed === 0 && r.intel === 3, '序章情报未完整展开', r);
+    check(r.focus === true && r.primary && r.primary.disabled === false, '序章浮窗应聚焦可用的「踏入」按钮', r);
+    check(r.text.includes('旧志') && r.text.includes('地貌') && r.text.includes('人物') && r.text.includes('0-1') && r.text.includes('落霞谷'), '序章情报/关卡信息缺失', r.text.slice(0, 200));
+    await page.keyboard.press('Escape'); await sleep(240);
+    r = await page.evaluate(() => ({ panel: document.getElementById('worldMap').dataset.panel, ui: ZMXY_APP.ui.current, focus: document.activeElement && document.activeElement.dataset.worldChapter, hidden: document.getElementById('worldDossier').hidden }));
+    check(r.panel === 'closed' && r.ui === 'world' && r.hidden && r.focus === 'prologue', 'Escape 应先关浮窗并把焦点还给序章印记', r);
+    await page.keyboard.press('Tab'); await sleep(60);
+    check(await page.evaluate(() => document.activeElement && document.activeElement.dataset.worldChapter === 'huaguoshan'), 'Tab 未移动到下一个章节印记');
+    await page.keyboard.press('Enter'); await sleep(240);
+    r = await page.evaluate(() => ({ chapter: document.getElementById('worldDossier').dataset.chapter, focus: document.activeElement && document.activeElement.hasAttribute('data-world-close'), sealed: document.querySelectorAll('#worldDossier .world-sealed-note').length }));
+    check(r.chapter === 'huaguoshan' && r.sealed === 3 && r.focus === true, '键盘打开未解锁章节后应遮蔽情报并聚焦关闭按钮', r);
+    await page.keyboard.press('Escape'); await sleep(200);
+    check(await page.evaluate(() => document.activeElement && document.activeElement.dataset.worldChapter === 'huaguoshan' && ZMXY_APP.ui.current === 'world'), '关闭未解锁浮窗后焦点应回到花果山印记');
+    await page.keyboard.press('Escape'); await sleep(220);
+    r = await page.evaluate(() => ({ ui: ZMXY_APP.ui.current, menuHidden: document.getElementById('screen-menu').hidden, focus: document.activeElement && document.activeElement.id }));
+    check(r.ui === 'menu' && r.menuHidden === false && r.focus === 'btnStart', '地图层 Escape 应返回主菜单按钮', r);
+    await openWorld(page);
+    await page.keyboard.press('Enter'); await sleep(240);
+    await page.keyboard.press('Enter'); await waitState(page, 'intro'); await sleep(140);
+    r = await page.evaluate(() => ({ state: ZMXY_APP.game.state, ui: ZMXY_APP.ui.current, introHidden: document.getElementById('screen-intro').hidden, focus: document.activeElement && document.activeElement.id, worldHidden: document.getElementById('screen-world').hidden }));
+    check(r.state === 'intro' && r.ui === 'intro' && !r.introHidden && r.focus === 'btnEnter' && r.worldHidden, '序章浮窗的进入按钮未到达旧简报', r);
+    await page.keyboard.press('Escape'); await waitState(page, 'menu'); await sleep(140);
+    check(await page.evaluate(() => ZMXY_APP.ui.current === 'menu'), '简报 Escape 未返回主菜单');
+  });
+
+  await reporter.group('未解锁章节：问号遮蔽、解锁条件、不可进入；关闭/返回可恢复', async () => {
+    await openWorld(page);
+    await page.click('#worldNodes [data-world-chapter="xianyue"]'); await sleep(260);
+    const r = await page.evaluate(() => {
+      const d = document.getElementById('worldDossier');
+      const dr = d.getBoundingClientRect();
+      const nodes = [...document.querySelectorAll('#worldNodes .world-node')].map((n) => Math.max(n.querySelector('.world-tag').getBoundingClientRect().bottom, n.querySelector('.world-seal').getBoundingClientRect().bottom));
+      const b = d.querySelector('[data-world-primary]');
+      return {
+        chapter: d.dataset.chapter, intel: d.querySelectorAll('.world-intel:not(.is-sealed)').length, sealed: d.querySelectorAll('.world-intel.is-sealed').length,
+        notes: [...d.querySelectorAll('.world-sealed-note')].map((x) => x.textContent.trim()), lock: d.querySelector('.world-lock-hint') ? d.querySelector('.world-lock-hint').innerText.replace(/\s+/g, ' ') : '',
+        text: d.innerText.replace(/\s+/g, ' '), primary: b ? { disabled: b.disabled, enter: b.hasAttribute('data-world-enter') } : null,
+        nodesAbove: nodes.every((n) => n <= dr.top + 1), panel: dr.toJSON(), scroll: [d.scrollWidth, d.clientWidth, d.scrollHeight, d.clientHeight],
+        focusClose: document.activeElement && document.activeElement.hasAttribute('data-world-close'),
+        sheetDisplay: getComputedStyle(document.getElementById('wmSheet')).display, panelState: document.getElementById('worldMap').dataset.panel
+      };
+    });
+    check(r.chapter === 'xianyue' && r.intel === 0 && r.sealed === 3, '未解锁章节应封存三类情报', r);
+    check(r.notes.length === 3 && r.notes.every((x) => x.includes('？')), '未解锁情报应使用问号遮蔽', r.notes);
+    check(r.text.includes('未解锁') && r.text.includes('通关「花果山巅」后解封') && r.text.includes('斜月三星洞'), '未解锁浮窗缺少状态/解锁条件/章名', r.text.slice(0, 220));
+    check(r.primary && r.primary.disabled === true && r.primary.enter === false, '未解锁章节的主按钮应禁用且不可进入', r.primary);
+    check(r.nodesAbove, '浮窗打开时仍有章节印记被遮挡', r.panel);
+    check(r.scroll[0] <= r.scroll[1] + 1 && r.scroll[2] <= r.scroll[3] + 1, '未解锁浮窗内容溢出面板', r.scroll);
+    check(r.focusClose && r.panelState === 'open' && r.sheetDisplay === 'none', '未解锁浮窗的初始焦点/打开状态错误', r);
+    await page.click('#worldDossier [data-world-close]'); await sleep(230);
+    check(await page.evaluate(() => ZMXY_APP.ui.current === 'world' && document.getElementById('worldMap').dataset.panel === 'closed' && document.activeElement.dataset.worldChapter === 'xianyue'), '关闭按钮未关闭浮窗并还焦点');
+    await page.click('.world-back'); await sleep(220);
+    check(await page.evaluate(() => ZMXY_APP.ui.current === 'menu' && document.activeElement.id === 'btnStart'), '返回山门按钮未返回主菜单');
+  });
+  assertNoErrors(errors1, '新档桌面');
+  await page.close();
+
+  /* ============================================================
+     2. 已有序章战绩：序章已通、第一章解锁，情报更多；未实现关卡诚实禁用
+     ============================================================ */
+  opened = await openGame(browser, { width: 1440, height: 900, deviceScaleFactor: 1 }, { clearStorage: true });
+  page = opened.page;
+  const errors2 = opened.errors;
+  await seedRecord(page, 1);
+  await openWorld(page);
+
+  await reporter.group('序章通关后：第一章解锁显示完整旧志，但试炼筹备中按钮不可进入', async () => {
+    let r = await page.evaluate(() => ({
+      progress: document.getElementById('worldProgressText').innerText.replace(/\s+/g, ' '),
+      pips: [...document.querySelectorAll('#worldPips i')].map((x) => x.className),
+      states: Object.fromEntries([...document.querySelectorAll('#worldNodes .world-node')].map((n) => [n.dataset.worldChapter, n.className.replace('world-node ', '')])),
+      text: document.getElementById('worldDossier').hidden
+    }));
+    check(r.progress === '已启 2 / 6 章' && r.pips.filter((x) => x.includes('is-done')).length === 1 && r.pips.filter((x) => x.includes('is-on')).length === 1, '通关后进度应为 2/6、一枚已通一枚已启', r);
+    check(r.states.prologue.includes('is-done') && r.states.huaguoshan.includes('is-unlocked') && r.states.xianyue.includes('is-locked'), '通关后章节状态错误', r.states);
+    await page.click('#worldNodes [data-world-chapter="huaguoshan"]'); await sleep(260);
+    r = await page.evaluate(() => {
+      const d = document.getElementById('worldDossier'), b = d.querySelector('[data-world-primary]');
+      return {
+        intel: d.querySelectorAll('.world-intel:not(.is-sealed)').length, sealed: d.querySelectorAll('.world-intel.is-sealed').length,
+        lock: d.querySelectorAll('.world-lock-hint').length, chips: [...d.querySelectorAll('.world-stage-chip')].map((x) => x.innerText.replace(/\s+/g, ' ')),
+        text: d.innerText.replace(/\s+/g, ' '), primary: b ? { disabled: b.disabled, enter: b.hasAttribute('data-world-enter'), text: b.innerText.replace(/\s+/g, ' ') } : null,
+        overflow: d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1, focus: document.activeElement && document.activeElement.hasAttribute('data-world-close')
+      };
+    });
+    check(r.intel === 3 && r.sealed === 0 && r.lock === 0, '已解锁章节应显示完整三类情报', r);
+    check(r.chips.length === 2 && r.chips[0].includes('1-1') && r.chips[0].includes('水帘洞外') && r.chips[0].includes('待开放') && r.chips[1].includes('1-2') && r.chips[1].includes('花果山巅'), '花果山关卡/筹备标签错误', r.chips);
+    check(r.text.includes('已解锁') && r.text.includes('试炼筹备中') && r.text.includes('东胜神洲') && r.text.includes('巨灵神'), '已解锁章节文案不完整', r.text.slice(0, 260));
+    check(r.primary && r.primary.disabled === true && r.primary.enter === false, '其它章节尚无战斗内容，进入按钮必须禁用，不能伪造可玩关卡', r.primary);
+    check(!r.overflow && r.focus === true, '花果山浮窗溢出或焦点错误', r);
+    await page.evaluate(() => { const b = document.querySelector('#worldDossier [data-world-primary]'); if (b) b.click(); });
+    await sleep(120);
+    check(await page.evaluate(() => ZMXY_APP.ui.current === 'world' && ZMXY_APP.game.state === 'menu' && document.getElementById('worldMap').dataset.panel === 'open'), '禁用按钮被触发后不应离开地图或进入战斗');
+    await page.reload({ waitUntil: 'load' }); await waitForApp(page); await sleep(140);
+    await openWorld(page);
+    r = await page.evaluate(() => ({ progress: document.getElementById('worldProgressText').innerText.replace(/\s+/g, ' '), ch1: document.querySelector('#worldNodes [data-world-chapter="huaguoshan"]').className }));
+    check(r.progress === '已启 2 / 6 章' && r.ch1.includes('is-unlocked'), '刷新后大地图未按已有战绩恢复解锁状态', r);
+  });
+  assertNoErrors(errors2, '解锁桌面');
+  await page.close();
+
+  /* ============================================================
+     3. 手机竖屏：地图缩略全览 + 六张章节卡 + 底部浮卷 + 真实触屏
+     ============================================================ */
+  opened = await openGame(browser, { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, { clearStorage: true });
+  page = opened.page;
+  const errors3 = opened.errors;
+  await openWorld(page, { touch: true });
+
+  await reporter.group('手机竖屏：六张章节卡一屏可见、无横向溢出、浮卷可开关', async () => {
+    let r = await page.evaluate(() => ({
+      desktop: getComputedStyle(document.getElementById('worldDesktop')).display, mobile: getComputedStyle(document.getElementById('worldMobile')).display,
+      cards: [...document.querySelectorAll('.wm-card')].map((c) => { const b = c.getBoundingClientRect(); return { id: c.dataset.worldChapter, x: b.x, y: b.y, w: b.width, h: b.height, right: b.right, bottom: b.bottom, cls: c.className }; }),
+      mapBox: (() => { const b = document.getElementById('wmArt').getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; })(),
+      overflowX: document.documentElement.scrollWidth - innerWidth, focus: document.activeElement && document.activeElement.dataset.worldChapter, sheetHidden: document.getElementById('wmSheet').hidden
+    }));
+    check(r.desktop === 'none' && r.mobile === 'flex', '390×844 应使用竖屏章节布局', r);
+    check(r.cards.length === 6 && r.cards.every((c) => c.h >= 50 && c.w >= 150 && c.x >= 0 && c.right <= 390 && c.y >= 0 && c.bottom <= 844), '六张章节卡未在一屏内完整可见或触控过小', r.cards);
+    check(r.cards.filter((c) => c.cls.includes('is-unlocked')).length === 1 && r.cards.find((c) => c.id === 'prologue').cls.includes('is-unlocked'), '手机新档章节卡状态错误');
+    check(Math.abs(r.mapBox[2] - 390) < 1.5 && Math.abs(r.mapBox[3] - 219.375) < 2.5, '手机地图缩略未按 16:9 占满宽度', r.mapBox);
+    check(r.overflowX <= 1 && r.sheetHidden && r.focus === 'prologue', '手机竖屏总览出现横向溢出、浮卷未隐藏或初始焦点错误', r);
+
+    await page.tap('.wm-card[data-world-chapter="xianyue"]'); await sleep(300);
+    r = await page.evaluate(() => {
+      const s = document.getElementById('wmSheet'), b = s.getBoundingClientRect(), close = s.querySelector('[data-world-close]').getBoundingClientRect(), primary = s.querySelector('[data-world-primary]');
+      return { hidden: s.hidden, panel: document.getElementById('worldMap').dataset.panel, box: [b.x, b.y, b.width, b.height], close: [close.width, close.height], sealed: s.querySelectorAll('.world-sealed-note').length, disabled: primary.disabled, scroll: [s.scrollWidth, s.clientWidth], focusClose: document.activeElement.hasAttribute('data-world-close'), text: s.innerText.replace(/\s+/g, ' ').slice(0, 160) };
+    });
+    check(!r.hidden && r.panel === 'open' && r.box[1] >= 0 && r.box[1] + r.box[3] <= 844 && r.box[0] >= 0 && r.box[0] + r.box[2] <= 390, '手机竖屏章节浮卷超出视口', r);
+    check(r.close[0] >= 44 && r.close[1] >= 44 && r.focusClose && r.sealed === 3 && r.disabled === true, '手机浮卷关闭按钮过小、焦点/遮蔽/禁用态错误', r);
+    check(r.scroll[0] <= r.scroll[1] + 1, '手机浮卷出现横向滚动', r);
+    await page.tap('#wmSheet [data-world-close]'); await sleep(240);
+    r = await page.evaluate(() => ({ hidden: document.getElementById('wmSheet').hidden, panel: document.getElementById('worldMap').dataset.panel, focus: document.activeElement.dataset.worldChapter }));
+    check(r.hidden && r.panel === 'closed' && r.focus === 'xianyue', '手机关闭浮卷后状态/焦点错误', r);
+
+    await page.tap('.wm-card[data-world-chapter="prologue"]'); await sleep(280);
+    await page.tap('#wmSheet [data-world-enter]'); await waitState(page, 'intro'); await sleep(180);
+    r = await page.evaluate(() => ({ ui: ZMXY_APP.ui.current, state: ZMXY_APP.game.state, intro: !document.getElementById('screen-intro').hidden, sheetHidden: document.getElementById('wmSheet').hidden }));
+    check(r.ui === 'intro' && r.state === 'intro' && r.intro && r.sheetHidden, '手机竖屏从序章浮卷未进入旧简报', r);
+    await page.keyboard.press('Escape'); await waitState(page, 'menu'); await sleep(140);
+    check(await page.evaluate(() => ZMXY_APP.ui.current === 'menu'), '手机简报 Escape 未返回主菜单');
+  });
+  assertNoErrors(errors3, '手机竖屏');
+  await page.close();
+
+  /* ============================================================
+     4. 手机横屏：地图按 16:9 适配；返回按钮 ≥44px；浮卷不缩放、可触屏进入序章
+     ============================================================ */
+  opened = await openGame(browser, { width: 844, height: 390, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, { clearStorage: true });
+  page = opened.page;
+  const errors4 = opened.errors;
+  await openWorld(page, { touch: true });
+
+  await reporter.group('手机横屏：地图适配不溢出，返回/浮卷保持 >=44px 触控尺寸', async () => {
+    let r = await page.evaluate(() => {
+      const cq = document.getElementById('worldCq').getBoundingClientRect();
+      const tb = document.getElementById('worldDesktop').querySelector('.world-touch-back');
+      const tr = tb.getBoundingClientRect();
+      const back = document.querySelector('.world-back');
+      const nodes = [...document.querySelectorAll('#worldNodes .world-node')];
+      return {
+        desktop: getComputedStyle(document.getElementById('worldDesktop')).display, mobile: getComputedStyle(document.getElementById('worldMobile')).display,
+        cq: [cq.x, cq.y, cq.width, cq.height], touchBack: { display: getComputedStyle(tb).display, w: tr.width, h: tr.height, x: tr.x, y: tr.y }, win: [innerWidth, innerHeight],
+        scaledBack: getComputedStyle(back).display, nodes: nodes.map((n) => n.dataset.worldChapter),
+        touchBackCount: document.querySelectorAll('.world-touch-back').length, overflowX: document.documentElement.scrollWidth - innerWidth, overflowY: document.documentElement.scrollHeight - innerHeight,
+        hiddenSheet: document.getElementById('wmSheet').hidden
+      };
+    });
+    check(r.desktop !== 'none' && r.mobile === 'none', '手机横屏应使用完整地图布局', r);
+    check(r.cq[1] >= -1 && r.cq[1] + r.cq[3] <= 391 && r.cq[0] >= -1 && r.cq[0] + r.cq[2] <= 845, '手机横屏地图超出视口', r.cq);
+    check(r.touchBack.display !== 'none' && r.touchBack.h >= 44 && r.touchBack.w >= 70 && r.touchBack.x >= 0 && r.touchBack.y >= 0, '横屏返回按钮未达 44px 触控尺寸或不可见', r.touchBack);
+    check(r.scaledBack === 'none' && r.nodes.length === 6 && r.overflowX <= 1 && r.overflowY <= 1 && r.hiddenSheet, '横屏缩放返回按钮未隐藏/章节节点/溢出状态错误', r);
+
+    await page.tap('#worldNodes [data-world-chapter="prologue"]'); await sleep(320);
+    r = await page.evaluate(() => {
+      const s = document.getElementById('wmSheet'), b = s.getBoundingClientRect(), close = s.querySelector('[data-world-close]').getBoundingClientRect(), enter = s.querySelector('[data-world-enter]').getBoundingClientRect();
+      const d = document.getElementById('worldDossier');
+      return { hidden: s.hidden, display: getComputedStyle(s).display, box: [b.x, b.y, b.width, b.height], close: [close.width, close.height], enter: [enter.width, enter.height], enterTop: enter.top, enterBottom: enter.bottom, win: [innerWidth, innerHeight], sheetFocus: document.activeElement.hasAttribute('data-world-enter'), deskDossierDisplay: getComputedStyle(d).display, deskDossierClass: d.className };
+    });
+    check(!r.hidden && r.display === 'block' && r.box[0] >= 0 && r.box[0] + r.box[2] <= 844 && r.box[1] >= 0 && r.box[1] + r.box[3] <= 390, '横屏章节浮卷未适配为视口内底部浮卷', r);
+    check(r.close[0] >= 44 && r.close[1] >= 44 && r.enter[0] >= 100 && r.enter[1] >= 44 && r.sheetFocus, '横屏浮卷关闭/进入按钮过小或未聚焦', r);
+    check(r.deskDossierDisplay === 'none', '横屏不应同时显示缩放版旧浮卷', r);
+    await page.tap('#wmSheet [data-world-close]'); await sleep(260);
+    r = await page.evaluate(() => ({ hidden: document.getElementById('wmSheet').hidden, panel: document.getElementById('worldMap').dataset.panel, focus: document.activeElement.dataset.worldChapter }));
+    check(r.hidden && r.panel === 'closed' && r.focus === 'prologue', '横屏关闭浮卷后状态/焦点错误', r);
+    await page.tap('.world-touch-back'); await sleep(240);
+    check(await page.evaluate(() => ZMXY_APP.ui.current === 'menu' && document.activeElement.id === 'btnStart'), '横屏返回按钮未返回主菜单');
+    await openWorld(page, { touch: true });
+    await page.tap('#worldNodes [data-world-chapter="prologue"]'); await sleep(300);
+    await page.tap('#wmSheet [data-world-enter]'); await waitState(page, 'intro'); await sleep(160);
+    check(await page.evaluate(() => ZMXY_APP.ui.current === 'intro' && ZMXY_APP.game.state === 'intro' && document.getElementById('wmSheet').hidden), '横屏浮卷未能进入旧简报');
+  });
+  assertNoErrors(errors4, '手机横屏');
+  await page.close();
+
+  console.log('\n大地图测试通过：' + reporter.passed.length + ' 项，0 失败。');
+  await browser.close();
+}
+
+try { await main(); }
+catch (err) {
+  console.error('\n大地图测试失败。');
+  if (err && err.stack) console.error(err.stack);
+  process.exitCode = 1;
+  if (browser) await browser.close();
+}

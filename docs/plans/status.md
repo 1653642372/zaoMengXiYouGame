@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-26（PERF-06 验收通过：最终统一组 A/B/C p95 16.8ms；M1 性能优化收口，下一项 M2 DATA-01）
+> 最后更新：2026-12-26（UI-MAP-01 大地图先行切片 done；M1 已收口，下一步回到 M2 DATA-01）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -10,7 +10,8 @@
 - **M0 文档基线：完成**（2026-12-25）；commit `7d22680`
 - **M1 性能优化：完成（v0.2.1）**（2026-12-26 PERF-06 验收）。最终统一组 **A / B / C-menu / C-battle p95 均 16.8ms**、无 >50ms 帧、longtask 0；A `quality=high` p95 16.9ms；A 相对基线 p95 1028.29→16.8ms（−98.4%）；旧测试 19/19、6/6、1/1 通过；手工闪白/顿帧/震动/音效证据已归档。材料：[PERF-06 验收](../process/materials/2026-12-26-PERF-06-acceptance.md)。
 - **残余风险**：后台负载/调度下重复组仍偶发 A/B p95 33.3–33.5ms；不保证每次复测都 60fps。后续 M2 起按 [performance.md](../tech/performance.md) 红线做性能回归。
-- **下一步：M2 内容地基 → DATA-01**（注册表 + 内容校验 + 测试骨架）；M1 数据/脚本/验收记录已归档，可在后续按同口径对比。
+- **UI-MAP-01 六章大地图先行切片：done（2026-12-26）**：主菜单→「山河问心图」；六章一屏 + 五段道路 + 精修内联 SVG 地貌（重点三星洞）；旧志/地貌/人物浮窗、未解锁问号封存、序章通关→第一章解锁并显示「试炼筹备中」。只读 `zmxy.records.v1`，仅 0-1 可进入旧简报；UI-01 仍 todo，待 DATA-03/SAVE-01 接 v2、角色卡、动态简报与下一关。见 [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)、ADR-0008。
+- **下一步：M2 内容地基 → DATA-01**（注册表 + 内容校验 + 测试骨架）；随后按依赖做 DATA-02 等。M1 数据/脚本/验收记录已归档，可在后续按同口径对比。
 - 当前阻塞：无。
 
 ## M0 文档（已完成）
@@ -48,6 +49,7 @@
 | SAVE-01 | 进度 v2 存储 API + 设置新字段 | todo | 待认领 | — | — |
 | SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | todo | 待认领 | — | — |
 | UI-01 | 大地图/选关/动态简报结算/导航/响应式 | todo | 待认领 | — | — |
+| UI-MAP-01 | 先行切片：六章全屏「山河问心图」+ 情报浮窗 + 精修地图（重点三星洞）+ 主菜单入口 | done | lead | feat/UI-MAP-01-world-map（提交见日志） | [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)；`tests/worldmap.mjs` 6/6；最终回归 19/19、6/6、6/6、1/1；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png` |
 | QLT-01 | content/progression 测试与 npm scripts | todo | 待认领 | — | — |
 
 ## M3 三角色（v0.4.0）
@@ -138,3 +140,4 @@
 | 2026-12-26 | lead | 已提交并推送 GitHub：`0b5d6a8 perf(PERF-08): 缓存 HUD 静态层并拆分背景与暗角` → origin/main；本记录随附文档提交；下一步 PERF-06。 |
 | 2026-12-26 | lead | PERF-06 验收通过：最终统一组 A/B/C-menu/C-battle p95 16.8ms、>50ms 0、longtask 0；A high 16.9ms；A 相对基线 p95 1028.29→16.8（−98.4%）；旧测试 19/19、6/6、1/1；手工闪白/顿帧/震动/音效证据归档；PERF-02~04/07/08 随之 done，M1 性能优化收口；下一项 M2 DATA-01。 |
 | 2026-12-26 | lead | 已提交并推送 GitHub：`1b6a41d docs(PERF-06): 完成 M1 统一验收并归档证据` → origin/main；本记录随附文档提交；下一项 M2 DATA-01。 |
+| 2026-12-26 | lead | UI-MAP-01 六章大地图先行切片 done：主菜单→山河问心图（六章一屏/五段道路/精修 SVG 地貌，重点三星洞）；章节旧志浮窗与封存层级；只读 v1 战绩（0-1 通关→第一章解锁、关卡待开放）；新增 tests/worldmap.mjs 6/6 并接入 test:all；最终回归 19/19、6/6、6/6、1/1；下一步回到 M2 DATA-01；UI-01 仍 todo。 |

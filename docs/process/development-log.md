@@ -17,6 +17,18 @@
 
 ---
 
+### 2026-12-26 · UI-MAP-01 · 六章「山河问心图」先行切片落地并验收（done）
+
+- 提交 / 推送：分支 `feat/UI-MAP-01-world-map`，提交哈希待第一提交后回填；本地分支，未推送。
+- 背景：用户 2026-12-26 审核地图效果稿后确认「基本可以」，要求正式进项目并精修地点插画，特别是三星洞。正式 UI-01 依赖 DATA-03/SAVE-01 尚未开始，因此按用户指定新增 M2 先行切片，见 ADR-0008。
+- 做了什么：主菜单 `#btnStart` 改为「启程 · 山河问心」→ `#screen-world`；新增 `js/worldmap.js`（`Z.WORLD_CHAPTERS` + `Z.WorldMap`，六章节点/旧志浮窗/焦点/触控/只读 v1 解锁）与 `js/worldmap-art.js`（程序化内联 SVG：六章地貌、五段问心之路；三星洞重绘为星汉、斜月三连星、听道崖小亭、松影、池中星影、石柱飞檐洞门、匾额「斜月三星」、石阶与护栏）；`css/game.css` 新增地图、浮卷、手机竖屏 2×3 章节卡、粗指针横屏不缩放浮卷/44px 返回与关闭/进入按钮、键盘焦点样式；`tests/worldmap.mjs` 6 项并接入 `test:all`；旧 smoke/mobile/playthrough/perf 仅把导航改成经地图序章浮窗到旧简报（`startPrologue`），未删旧断言。移动测试跳跃段前清走敌人/飞行物并给短时无敌，只隔离触控跳跃计时，不改游戏数值。
+- 临时边界：地图只读 `zmxy.records.v1`：新档仅序章可挑战；`0-1.clears>0` → 序章已通、第一章解锁并显示完整旧志，但 1-1..5-3 尚无战斗内容，关卡标「待开放」、主按钮「试炼筹备中」禁用；第二至五章锁定。未提前做 v2/注册表/动态简报/角色卡，不伪造可玩关卡。
+- 改动文件：`index.html`、`css/game.css`、`js/ui.js`、`js/main.js`、新 `js/worldmap.js` / `js/worldmap-art.js`、`tests/helpers.mjs` / `smoke.mjs` / `mobile.mjs` / `playthrough.mjs` / `perf.mjs`、新 `tests/worldmap.mjs`、`package.json`、`README.md`、`docs/README.md`、`docs/design/chapters.md` / `progression-save.md`、`docs/tech/architecture.md` / `data-schema.md` / `testing.md`、`docs/plans/status.md` / `v1.0-master-plan.md`、`docs/process/decisions.md`、本日志、`docs/process/materials/2026-12-26-UI-MAP-01-*`（材料/截图/测试原始输出）、`docs/screenshots/09-world-map.png` / `10-world-map-xianyue.png`。
+- 验证：`TMPDIR="$PWD/.tmp" npm run test:all` → **桌面 19/19、worldmap 6/6、手机 6/6、通关 1/1**（47.4s、甲、最高连击 31、承伤 15、命中 63、技能 8）；0 未捕获 console error。新增断言覆盖：六章一屏无重叠/不越界、五段道路首尾距离 <42、六块地貌、三星洞形状数 ≥180 与匾额/听道崖文字、Tab/Enter/Escape 焦点归还、封存情报 3 组问号及解锁条件、v1 通关后的 2/6 进度/第一章筹备态/禁用按钮、手机竖屏 6 卡同屏与 44px 关闭、手机横屏不缩放浮卷与 44px 返回。单次 headless 观测：点击主菜单到地图两帧绘制约 24ms；未改战斗热路径；另跑单次 perf sanity（非 A/B 验收）：A p95 16.8ms、C-battle p95 16.7ms、无>50ms、longtask 0，原始 JSON 在材料目录；不声明性能优化。
+- 数据/材料：[2026-12-26-UI-MAP-01-world-map.md](../process/materials/2026-12-26-UI-MAP-01-world-map.md) + 同目录 9 张截图 + [test-output.txt](../process/materials/2026-12-26-UI-MAP-01-test-output.txt)。审计：截图在 1600×900 桌面（含 3 个浮窗态）与 390×844 / 844×390 手机视口拍摄，0 console error；所有代码/材料已提交到本分支（哈希回填）。
+- 未完成 / 风险：UI-01 仍 todo；地图暂用 `Z.WORLD_CHAPTERS` + v1 只读，DATA-03/SAVE-01 后必须换 v2/注册表并补角色卡、动态简报、下一关与其它章节；真机触控未验收（沿用项目已知问题）。回滚：还原上述文件即可，无 schema/存档写入变更。
+- 下一步：按 status 回到 **M2 DATA-01**（注册表 + 内容校验 + 测试骨架），随后 DATA-02/03、SAVE-01/02，再由 UI-01 完成正式地图接线。
+
 ### 2026-12-26 · PERF-06 · 统一复测通过：M1 性能优化收口（done）
 
 - 提交 / 推送：`1b6a41d docs(PERF-06): 完成 M1 统一验收并归档证据` → `origin/main`（2026-12-26）。

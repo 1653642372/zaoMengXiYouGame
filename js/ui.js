@@ -21,16 +21,17 @@
       'btnGuideBackX', 'btnGuideBack', 'btnSettingsBackX', 'btnSettingsBack', 'optSound', 'optShake', 'optQuality', 'optHitstop', 'settingsSaveStatus',
       'btnClearRecord', 'menuRecord', 'btnResume', 'btnPauseRestart', 'btnPauseSettings', 'btnPauseMenu', 'pauseSummary',
       'resultRibbon', 'resultKicker', 'resultTitle', 'resultSub', 'resultSeal', 'resultStats', 'resultRecord', 'resultTip',
-      'btnRetry', 'btnResultMenu', 'touchDock', 'screen-menu', 'screen-intro', 'screen-guide', 'screen-settings', 'screen-pause', 'screen-result',
+      'btnRetry', 'btnResultMenu', 'touchDock', 'screen-menu', 'screen-world', 'screen-intro', 'screen-guide', 'screen-settings', 'screen-pause', 'screen-result',
       'portraitStage', 'portraitCombo', 'portraitHp', 'portraitMp', 'portraitHpBar', 'portraitMpBar'];
     for (var i = 0; i < ids.length; i++) this.el[ids[i]] = document.getElementById(ids[i]);
     this.screens = {
       menu: this.el['screen-menu'], intro: this.el['screen-intro'], guide: this.el['screen-guide'],
-      settings: this.el['screen-settings'], pause: this.el['screen-pause'], result: this.el['screen-result']
+      world: this.el['screen-world'], settings: this.el['screen-settings'], pause: this.el['screen-pause'], result: this.el['screen-result']
     };
     this.saveDot = document.querySelector('#screen-settings .save-dot');
     this.stageShell = document.getElementById('stageShell');
     this._portraitCache = {};
+    this.world = new Z.WorldMap(this);
     this._bind();
     this._initTouch();
     this.refreshSettingsUI();
@@ -48,7 +49,7 @@
     };
     var click = function (id, fn) { var el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
 
-    on('btnStart', function () { self.audio.unlock(); self.audio.play('start'); self.game.enterIntro(); });
+    on('btnStart', function () { self.audio.unlock(); self.audio.play('start'); self.openWorld(); });
     on('btnGuide', function () { self.guideReturn = 'menu'; self.showScreen('guide', 'btnGuideBack'); });
     on('btnSettings', function () { self.openSettings('menu'); });
     on('btnIntroBackX', function () { self.game.toMenu(); });
@@ -121,7 +122,8 @@
   UI.prototype._onKeyDown = function (e) {
     var key = e.key;
     if (key === 'Escape') {
-      if (this.current === 'guide') { e.preventDefault(); this.showScreen(this.guideReturn, 'btnGuide'); }
+      if (this.current === 'world') { e.preventDefault(); if (this.world && this.world.currentId) this.world.closePanel(); else this.closeWorld(); }
+      else if (this.current === 'guide') { e.preventDefault(); this.showScreen(this.guideReturn, 'btnGuide'); }
       else if (this.current === 'settings') { e.preventDefault(); this.closeSettings(); }
       else if (this.current === 'intro') { e.preventDefault(); this.game.toMenu(); }
       else if (this.current === 'pause') { e.preventDefault(); this.game.resume(); }
@@ -144,6 +146,20 @@
     this.saveOk = true;
     this.refreshSettingsUI();
     this.showScreen('settings', 'optSound');
+  };
+
+  UI.prototype.openWorld = function () {
+    if (!this.world) return;
+    this.world.closePanel(false);
+    this.world.refresh();
+    this.showScreen('world', null);
+    this.world.fit();
+    this.world.focusDefault();
+  };
+
+  UI.prototype.closeWorld = function () {
+    if (this.world) this.world.closePanel(false);
+    this.showScreen('menu', 'btnStart');
   };
 
   UI.prototype.closeSettings = function () {

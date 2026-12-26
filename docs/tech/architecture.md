@@ -1,7 +1,7 @@
 # 技术架构：从 V0.2 到 V1.0
 
-> 状态：已批准 · 规划中（尚未实现）
-> 最后更新：2026-12-25
+> 状态：已批准 · 规划中（尚未实现；UI-MAP-01 大地图先行切片已落地）
+> 最后更新：2026-12-26
 > 关联任务：DATA-01 ~ DATA-03、SAVE-01/02、UI-01、CHAR-01、CH1~CH5
 > 配套阅读：[data-schema.md](data-schema.md)、[performance.md](performance.md)、[testing.md](testing.md)
 
@@ -29,7 +29,15 @@
 | `js/ui.js` + `index.html` | 固定屏幕、按钮绑定、焦点、触控 | 需新增大地图/选人、动态简报/结算 |
 | `tests/*.mjs` | browser smoke（16）、mobile（6）、playthrough（1） | 依赖 `game.director.phase` / `Player.ATTACKS` 等内部结构；M2 要同步更新 |
 
-**当前启动顺序**（`index.html`）：`core → audio → input → fx → player → enemies → backdrop → actors → enemyart → bossart → hud → renderer → game → ui → main`。`main.js` 创建 Storage / SoundSystem / Input / Game / Renderer / UI，并把引用挂到 `window.ZMXY_APP`（调试与测试用，保留）。
+**当前启动顺序**（`index.html`）：`core → audio → input → fx → player → enemies → backdrop → actors → enemyart → bossart → hud → renderer → game → worldmap-art → worldmap → ui → main`。`main.js` 创建 Storage / SoundSystem / Input / Game / Renderer / UI，并把引用挂到 `window.ZMXY_APP`（调试与测试用，保留）。
+
+### 2.1 UI-MAP-01 大地图先行切片（2026-12-26 已落地）
+
+- 新文件 `js/worldmap-art.js`（`Z.buildWorldMapArt()`，纯字符串生成内联 SVG，无外部资源）与 `js/worldmap.js`（`Z.WORLD_CHAPTERS` + `Z.WorldMap`，只负责地图 DOM、浮窗、焦点与触控，不进入战斗逻辑层）。
+- `index.html` 新增 `#screen-world`；`UI.screens` 加 `world`。主菜单 `#btnStart` 现在调用 `UI.openWorld()`，不再直接 `game.enterIntro()`；旧 `screen-intro/result` 与战斗数值未重写。
+- `#worldCq` 是 1600×900 设计画布，`WorldMap.fit()` 等比适配到舞台。桌面/粗指针横屏用完整地图；手机竖屏用 16:9 地图缩略全览 + 2×3 章节卡；粗指针横屏与竖屏的章节浮卷使用不缩放的底部浮卷，保证触控尺寸。
+- 临时数据：`Z.WORLD_CHAPTERS`（字段见 [data-schema.md](data-schema.md) §10）和 `storage.getRecords()`（`zmxy.records.v1`）。无 `fetch`、无 ESM、无新依赖。
+- **不是完整 UI-01**：`Z.CHAPTERS`/`Z.STAGES`、v2 进度、角色卡、动态简报、下一关仍在 DATA-03/SAVE-01 后；在其完成前只有序章 0-1 可进入战斗。详见 [decisions.md](../process/decisions.md) ADR-0008。
 
 ## 3. 目标结构
 

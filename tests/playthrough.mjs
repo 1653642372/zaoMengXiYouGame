@@ -1,6 +1,6 @@
 /* 输入闭环自动通关：机器人只读取画面状态，通过触屏同一套虚拟输入 API 操作，
    不修改玩家/敌人血量、位置、伤害、冷却或波次状态，用于验证整关可在真实规则下通关。 */
-import { launchBrowser, openGame, waitState, makeReporter, check, assertNoErrors } from './helpers.mjs';
+import { launchBrowser, openGame, waitState, makeReporter, check, assertNoErrors, startPrologue } from './helpers.mjs';
 
 const reporter = makeReporter();
 let browser;
@@ -9,7 +9,7 @@ async function main() {
   browser = await launchBrowser();
   const opened = await openGame(browser, { width: 1440, height: 900, deviceScaleFactor: 1 }, { clearStorage: true });
   const page = opened.page, errors = opened.errors;
-  await page.click('#btnStart'); await waitState(page, 'intro');
+  await startPrologue(page);
   await page.click('#btnEnter'); await waitState(page, 'playing');
 
   const res = await page.evaluate(() => {

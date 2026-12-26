@@ -273,6 +273,26 @@
 - `Z.CHAPTERS[1].stages[0]` = `1-1`（mob），波次见 chapters 4.2；`stages[1]` = `1-2`（boss），单波 `[{type:'juling', x:1118}]`；`parTime` 160。
 - 典型 data-schema 断言：`Z.STAGES.length===15`、`Z.STAGES[1].id==='1-1'`、`Z.STAGE_BY_ID['1-2'].waves[0].enemies[0].type==='juling'`、`Z.ENEMY_DEFS.nezha.phaseThresholds` 为 `[0.65,0.30]`。
 
-## 10. 变更记录
+
+## 10. UI-MAP-01 临时展示数据（先行切片）
+
+> 只为地图展示层服务，**不是**目标内容 schema 的替代品；DATA-03 落地时迁入 `Z.CHAPTERS`/`Z.STAGES` 并移除。唯一实现数据源：`js/worldmap.js` 的 `Z.WORLD_CHAPTERS`。
+
+| 字段 | 类型 | 说明 |
+| --- | --- | --- |
+| `id` | string | 与第 1.1 节 Chapter id 一致：`prologue/huaguoshan/xianyue/tianting/lingshan/yuxugong` |
+| `order` | int | 0..5，连续唯一，决定进度/节点顺序 |
+| `numeral` / `kicker` / `name` | string | 地图印记用字（序/壹…）、章节副题、章名 |
+| `x` / `y` | number | 节点中心在 1600×900 地图画布内的坐标；`tagLeft:true` 时标签向左 |
+| `quote` | string | 浮窗诗句；锁定章节使用残言版 |
+| `history` / `terrain` / `figures` | string | 解锁后三段情报，`figures` 允许 `<b>` 强调人名（常量，不接用户输入） |
+| `stages` | `{id,name}[]` | 仅用于展示关卡名：序章 `0-1`；花果山 `1-1/1-2`；其余 `2-1..5-3`。没有波次/数值，不可当作 `Z.STAGE_BY_ID` 使用 |
+| `lockHint` / `prevNote` | string | 未解锁浮窗的解锁条件/按钮下小字 |
+
+- 状态推导（临时，只读 v1）：`storage.getRecords().clears > 0` → 序章 `done`、第一章 `unlocked`；否则序章 `unlocked`、其余 `locked`。第二至五章始终 locked（没有对应战斗内容）。只有序章可进入旧简报；解锁的第一章按钮显示「试炼筹备中」并禁用。
+- 正式 UI-01 迁移时必须改为 `storage.isStageUnlocked` / `getStageStatus`（v2），并为所有章节提供动态简报/关卡入口。
+
+## 11. 变更记录
 
 - 2026-12-25：初版（角色/章节/敌人/主题/设置/进度字段与校验清单）；由 [process/decisions.md](../process/decisions.md) ADR-0002/0004/0005 支持。
+- 2026-12-26：补 §10 UI-MAP-01 临时展示数据（`Z.WORLD_CHAPTERS`、v1 只读解锁与筹备态边界）；目标 schema 未变。

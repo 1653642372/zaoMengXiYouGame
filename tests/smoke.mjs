@@ -1,4 +1,4 @@
-import { launchBrowser, openGame, waitForApp, waitState, makeReporter, check, assertNoErrors, sleep } from './helpers.mjs';
+import { launchBrowser, openGame, waitForApp, waitState, makeReporter, check, assertNoErrors, sleep, startPrologue } from './helpers.mjs';
 
 const reporter = makeReporter();
 let browser;
@@ -30,6 +30,7 @@ async function main() {
     const s = await page1.evaluate(() => ({
       state: ZMXY_APP.game.state, ui: ZMXY_APP.ui.current,
       menuHidden: document.getElementById('screen-menu').hidden,
+      worldHidden: document.getElementById('screen-world').hidden,
       introHidden: document.getElementById('screen-intro').hidden,
       guideHidden: document.getElementById('screen-guide').hidden,
       settingsHidden: document.getElementById('screen-settings').hidden,
@@ -42,7 +43,7 @@ async function main() {
     }));
     check(s.state === 'menu' && s.ui === 'menu', '初始应处于主菜单', s);
     check(s.menuHidden === false, '主菜单应可见');
-    check(s.introHidden && s.guideHidden && s.settingsHidden && s.pauseHidden && s.resultHidden, '其他弹层应隐藏');
+    check(s.introHidden && s.worldHidden && s.guideHidden && s.settingsHidden && s.pauseHidden && s.resultHidden, '其他弹层应隐藏');
     check(s.bootHidden === true, '启动错误提示不应显示');
     check(s.pauseBtnHidden === true, '菜单中不应显示暂停按钮');
     check(s.canvasW >= 1280 && s.canvasH >= 720, 'Canvas 内部分辨率不足');
@@ -119,12 +120,12 @@ async function main() {
   page2 = opened.page; const errors2 = opened.errors;
 
   await reporter.group('Enter/Escape：简报确认、原生按钮聚焦、取消返回', async () => {
-    await page2.click('#btnStart'); await waitState(page2, 'intro');
+    await startPrologue(page2);
     let r = await page2.evaluate(() => ({ ui: ZMXY_APP.ui.current, introHidden: document.getElementById('screen-intro').hidden, focus: document.activeElement.id }));
     check(r.ui === 'intro' && !r.introHidden, '进入简报失败', r);
     check(r.focus === 'btnEnter', '简报应聚焦到开始战斗按钮', r);
     await page2.keyboard.press('Escape'); await waitState(page2, 'menu');
-    await page2.click('#btnStart'); await waitState(page2, 'intro');
+    await startPrologue(page2);
     await page2.keyboard.press('Enter'); await waitState(page2, 'playing'); await sleep(60);
     r = await page2.evaluate(() => ({ ui: ZMXY_APP.ui.current, hidden: document.getElementById('overlay').classList.contains('is-hidden'), pauseHidden: document.getElementById('pauseBtn').hidden, input: ZMXY_APP.input.enabled }));
     check(r.ui === 'playing' && r.hidden && r.pauseHidden === false && r.input, '按 Enter 未正确进入战斗', r);
@@ -230,7 +231,7 @@ async function main() {
      ============================================================ */
   opened = await openGame(browser, { width: 1440, height: 900, deviceScaleFactor: 1 }, { clearStorage: true });
   page3 = opened.page; const errors3 = opened.errors;
-  await page3.click('#btnStart'); await waitState(page3, 'intro');
+  await startPrologue(page3);
   await page3.click('#btnEnter'); await waitState(page3, 'playing');
   await page3.evaluate(harnessSource);
   await page3.evaluate(() => window.__T.freeze());
@@ -356,7 +357,7 @@ async function main() {
   page4 = opened.page; const errors4 = opened.errors;
 
   await reporter.group('实时战斗：真实键盘移动；Esc 暂停冻结时间、P 恢复', async () => {
-    await page4.click('#btnStart'); await waitState(page4, 'intro');
+    await startPrologue(page4);
     await page4.click('#btnEnter'); await waitState(page4, 'playing'); await sleep(120);
     const x0 = await page4.evaluate(() => ZMXY_APP.game.player.x);
     await page4.keyboard.down('d'); await sleep(360); await page4.keyboard.up('d'); await sleep(60);
@@ -429,7 +430,7 @@ async function main() {
   const page5 = opened5.page, errors5 = opened5.errors;
 
   await reporter.group('PERF-02：命中闪白去滤镜，hitFlash 在顿帧内按视觉时间衰减', async () => {
-    await page5.click('#btnStart'); await waitState(page5, 'intro');
+    await startPrologue(page5);
     await page5.click('#btnEnter'); await waitState(page5, 'playing');
     await page5.evaluate(harnessSource);
     await page5.evaluate(() => window.__T.freeze());

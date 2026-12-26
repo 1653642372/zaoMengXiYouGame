@@ -42,7 +42,7 @@
               <div class="menu-actions">
                 <button id="btnStart" class="btn btn-primary btn-wide" type="button">
                   <span class="btn-index">壹</span>
-                  <span class="btn-label"><strong>踏入落霞谷</strong><small>开始本次试炼</small></span>
+                  <span class="btn-label"><strong>启程 · 山河问心</strong><small>展开六章大地图</small></span>
                   <span class="btn-arrow" aria-hidden="true">→</span>
                 </button>
                 <div class="menu-secondary">
@@ -61,6 +61,61 @@
                 <span>键鼠 / 触屏 <i>·</i> 无需联网</span>
               </div>
               <div class="panel-ornament panel-ornament-bottom" aria-hidden="true"></div>
+            </div>
+          </section>
+
+          <section id="screen-world" class="screen world-screen" data-screen="world" aria-label="山河问心图 · 六章大地图" hidden>
+            <div id="worldMap" class="world-map" data-panel="closed">
+              <div class="world-desktop" id="worldDesktop">
+                <button class="world-touch-back" type="button" data-world-back aria-label="返回主菜单"><span aria-hidden="true">←</span> 山门</button>
+                <div class="world-cq" id="worldCq">
+                  <svg id="worldArt" class="world-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+                  <div class="world-scrim world-scrim-top" aria-hidden="true"></div>
+                  <div class="world-scrim world-scrim-bottom" aria-hidden="true"></div>
+
+                  <header class="world-head">
+                    <div class="world-brand-seal" aria-hidden="true"><span>造</span><span>梦</span></div>
+                    <div>
+                      <h2>山河问心图</h2>
+                      <p>造梦西游 · 六章行迹</p>
+                    </div>
+                  </header>
+
+                  <div class="world-topright">
+                    <button class="world-back" type="button" data-world-back aria-label="返回主菜单"><span aria-hidden="true">←</span> 返回山门</button>
+                    <div class="world-progress"><span id="worldProgressText">已启 1 / 6 章</span><span class="world-pips" id="worldPips" aria-hidden="true"></span></div>
+                  </div>
+
+                  <div class="world-legend" aria-label="地图图例">
+                    <span><i class="world-legend-line"></i>已行之路</span>
+                    <span><i class="world-legend-line is-next"></i>未行前路</span>
+                    <span><i class="world-legend-seal">封</i>尚未解封</span>
+                  </div>
+
+                  <div id="worldNodes" class="world-nodes" aria-label="六章地图印记"></div>
+
+                  <div class="world-hint"><span class="world-hint-seal">点</span><span>轻点章节印记，展开旧志 <em>点击任意章节</em></span></div>
+                  <div class="world-motto" aria-hidden="true">山河万里 · 问心一程</div>
+                  <section id="worldDossier" class="world-dossier" role="dialog" aria-label="章节旧志" aria-hidden="true" hidden></section>
+                  <div class="world-toast" id="worldToast" role="status" aria-live="polite"></div>
+                  <div class="world-frame" aria-hidden="true"></div>
+                </div>
+              </div>
+
+              <div class="world-mobile" id="worldMobile">
+                <header class="wm-head">
+                  <button class="wm-back" type="button" data-world-back aria-label="返回主菜单"><span aria-hidden="true">←</span> 山门</button>
+                  <div class="wm-title"><span>造梦西游 · 六章行迹</span><h2>山河问心图</h2></div>
+                  <span class="wm-count" id="wmProgress">已启 1 / 6</span>
+                </header>
+                <div class="wm-map-wrap" aria-hidden="true">
+                  <svg id="wmArt" class="wm-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet"></svg>
+                </div>
+                <div class="wm-list-head"><span>六章行迹</span><i>轻点章节，展开旧志</i></div>
+                <div id="wmList" class="wm-list" aria-label="六章章节"></div>
+                <p class="wm-foot">山河万里 · 问心一程</p>
+              </div>
+              <section id="wmSheet" class="wm-sheet world-dossier is-mobile" role="dialog" aria-label="章节旧志" aria-hidden="true" hidden></section>
             </div>
           </section>
 
@@ -299,6 +354,8 @@
   <script src="js/hud.js"></script>
   <script src="js/renderer.js"></script>
   <script src="js/game.js"></script>
+  <script src="js/worldmap-art.js"></script>
+  <script src="js/worldmap.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/main.js"></script>
 </body>

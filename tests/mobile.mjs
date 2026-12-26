@@ -66,8 +66,13 @@ async function main() {
     check(await page.evaluate(() => ZMXY_APP.ui.current === 'menu'), '手机设置 Escape 返回失败');
   });
 
-  await reporter.group('进入战斗：竖屏 16:9 画布、独立信息板与六个触控按钮', async () => {
-    await page.tap('#btnStart'); await waitState(page, 'intro'); await sleep(160);
+  await reporter.group('地图进入战斗：竖屏章节卡→序章浮窗→简报→画布、信息板与六个触控按钮', async () => {
+    await page.tap('#btnStart'); await page.waitForFunction(() => ZMXY_APP.ui.current === 'world'); await sleep(200);
+    const map = await page.evaluate(() => ({ mobile: getComputedStyle(document.getElementById('worldMobile')).display, cards: document.querySelectorAll('.wm-card').length, overflowX: document.documentElement.scrollWidth - innerWidth }));
+    check(map.mobile === 'flex' && map.cards === 6 && map.overflowX <= 1, '手机大地图未显示六章章节卡或出现横向溢出', map);
+    await page.tap('.wm-card[data-world-chapter="prologue"]'); await sleep(200);
+    check(await page.evaluate(() => !document.getElementById('wmSheet').hidden), '手机点选序章后未弹出章节浮窗');
+    await page.tap('#wmSheet [data-world-enter]'); await waitState(page, 'intro'); await sleep(160);
     let r = await page.evaluate(() => ({ ui: ZMXY_APP.ui.current, dock: getComputedStyle(document.getElementById('touchDock')).display, guide: !document.getElementById('screen-intro').hidden }));
     check(r.ui === 'intro' && r.dock === 'none' && r.guide, '手机简报界面状态错误', r);
     await page.evaluate(() => document.getElementById('btnEnter').scrollIntoView({ block: 'center' }));
@@ -119,8 +124,9 @@ async function main() {
     check(r.starts >= 2, '触摸连按普攻未触发多段起手', r);
     check(r.pressed === false, '普攻抬手后按钮卡在按下态', r);
     await sleep(900); // 等攻击收招
-    // 3) 跳跃
-    const yBefore = await page.evaluate(() => { const p = ZMXY_APP.game.player; p.action = null; p.actionTime = 0; return p.y; });
+    // 3) 跳跃：先把可能干扰触控计时的敌人/飞行物移开，只验证跳跃输入本身
+    await page.evaluate(() => { const g = ZMXY_APP.game; g.projectiles = []; g.enemies.forEach((e) => { e.x = 1150; e.cooldown = 999; e.state = 'idle'; e.idleDuration = 999; e.vx = 0; }); });
+    const yBefore = await page.evaluate(() => { const p = ZMXY_APP.game.player; p.action = null; p.actionTime = 0; p.invuln = 999; return p.y; });
     await touchTap('.touch-btn[data-action="jump"]', 20, 30); await sleep(70);
     r = await page.evaluate(() => ({ y: ZMXY_APP.game.player.y, onGround: ZMXY_APP.game.player.onGround }));
     check(r.onGround === false && r.y < yBefore - 15, '触摸跳跃未离地', { yBefore, r });

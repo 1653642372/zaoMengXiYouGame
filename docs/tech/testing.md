@@ -1,19 +1,21 @@
 # 测试策略、命令与验收矩阵
 
-> 最后更新：2026-12-26（DOC-06 精简） · 关联：[performance.md](performance.md) · [AGENTS.md](../../AGENTS.md) · [协作规范](../process/README.md)
+> 最后更新：2026-12-26（新增 UI-MAP-01 大地图回归） · 关联：[performance.md](performance.md) · [AGENTS.md](../../AGENTS.md) · [协作规范](../process/README.md)
 
 ## 1. 当前测试与命令
 
 | 文件 | 覆盖 | 命令 |
 | --- | --- | --- |
 | `tests/smoke.mjs`（**19 项**） | 界面/设置/战绩、输入、四段连击、技能冷却、无敌帧、波次/Boss 三阶段、结算、暂停/失败重试、PERF-02 闪白/衰减、PERF-04 画质/DPR、PERF-05 顿帧强度 | `npm test` |
+| `tests/worldmap.mjs`（**6 项**） | 六章一屏/五段道路首尾相连、六种主题地貌与三星洞细节、旧志/地貌/人物浮窗与封存信息、v1 解锁→第一章筹备态、键盘焦点/ESC/触屏、手机竖屏及横屏浮卷 | `npm run test:worldmap` |
 | `tests/mobile.mjs`（6 项） | 竖/横屏布局、弹层遮挡、真实触摸输入、暂停继续 | `npm run test:mobile` |
 | `tests/playthrough.mjs`（1 项） | 只用 `input.setVirtual` 的机器人打通序章 | `npm run test:playthrough` |
 | `tests/perf.mjs` | rAF 帧间隔 p50/p95/p99、>50ms 帧、longtask、CDP、CPU profile；`--quality` 等 | `npm run test:perf -- --runs=3 …`（见脚本头注释） |
 | 计划中：`tests/content.mjs` / `progression.mjs` / `heroes.mjs` / `chapters.mjs` | 内容校验、存档迁移、角色、章节；M2/M3 起落地 | 对应 `npm run test:*` |
 
 - 2026-12-26（PERF-06 最终回归）复跑：**桌面 19/19、移动 6/6、输入闭环 1/1**（50.2s、甲、最高连击 34、承伤 0，Windows + Chrome headless）。
-- `npm run test:all` = smoke + mobile + playthrough；性能测试不默认放进去（硬件相关、耗时）。
+- 2026-12-26（UI-MAP-01 最终回归，macOS + Chrome 159 headless）：**桌面 19/19、大地图 6/6、移动 6/6、输入闭环 1/1**（47.4s、甲、最高连击 31、承伤 15）。旧测试只把主菜单→简报的导航路径改为经大地图，其余断言未删减。
+- `npm run test:all` = smoke + worldmap + mobile + playthrough；性能测试不默认放进去（硬件相关、耗时）。
 - 需要 Node 18+、Chrome/Edge 与 `npm install` 的 `puppeteer-core`（仅开发依赖，装 D 盘 `node_modules`；npm cache 在 D 盘）。可用 `CHROME_PATH` 指定浏览器。
 - 旧 smoke/mobile/playthrough 的 16/6/1 数字是 V0.2 初版记录；当前以 19/6/1 为准（见根 README、[日志](../process/development-log.md)）。
 
@@ -45,6 +47,7 @@
 - **每章/关**：地图锁/解锁→简报→开战→每波→敌招预警→Boss 阶段/破绽→胜利结算/下一关/重玩；失败；刷新持久化；手机竖/横屏不穿透；关闭音效/震动/low/顿帧关闭仍可通关。
 - **每角色**：选人卡与切换/刷新保持；对 1 防小妖的四段数字；技能耗蓝/冷却/提示；被动；死亡/重开/切关后状态重置；HUD 与角色名一致。
 - **UI/无障碍**：Tab/Shift+Tab 可达新屏全部按钮、焦点可见、Esc 逐层返回、Enter 主按钮；`aria-label`/`aria-pressed` 可读；`prefers-reduced-motion` 默认关震动；Chrome/Edge 稳定版 + `file://` + 手机 390×844 / 844×390 至少各一次。
+- **UI-MAP-01**：主菜单 → 山河问心图；新档只开序章，点锁定章节看问号/封存条与解锁条件；序章旧志→旧简报→迎战；用 `zmxy.records.v1` 写入 `clears:1` 后刷新，确认序章已通、第一章解锁显示完整旧志但按钮为「试炼筹备中」；手机竖屏六张章节卡同屏、横屏返回/浮卷关闭/进入按钮均 ≥44px。
 - **性能**：同机同设置跑 A/B/C；记录环境与 `quality`；不得只报平均或删特效。
 
 ## 5. 测试与记录规则
@@ -55,3 +58,4 @@
 - 失败先写日志：命令/报错/猜测；修复前不动断言；通过后把结果写回任务卡/日志。手工材料用 performance/testing 的约定，模板见 [process/README.md 第 6 节](../process/README.md)。
 - 完成定义（DoD）见 [AGENTS.md](../../AGENTS.md) 第 5 节与 [process/README.md](../process/README.md)；任务标 `done` 前必须测试、手工验收、性能数据（如有）、文档/日志/状态/材料全部齐。
 - 变更记录：2026-12-25 建立并随 PERF/文档重写；2026-12-26 合并重复叙述、模板内联；PERF-06 后更新至 19/6/1。
+- 变更记录：2026-12-26 新增 `tests/worldmap.mjs`（6 项）并接入 `test:all`；桌面/手机旧用例导航改为「主菜单 → 大地图序章浮窗 → 简报」，总计 19/6/6/1。

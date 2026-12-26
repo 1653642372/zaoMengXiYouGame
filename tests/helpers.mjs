@@ -54,6 +54,26 @@ export async function waitState(page, state, timeout = 6000) {
   await page.waitForFunction((s) => window.ZMXY_APP.game.state === s, { timeout }, state);
 }
 
+/** 从主菜单按钮打开「山河问心图」；touch 为 true 时用真实触屏点按（手机用例）。 */
+export async function openWorld(page, opts = {}) {
+  if (opts.touch) await page.tap('#btnStart');
+  else await page.click('#btnStart');
+  await page.waitForFunction(() => window.ZMXY_APP.ui.current === 'world');
+  await sleep(140);
+}
+
+/** 主菜单 → 山河问心图 → 序章浮窗 → 踏入落霞谷 → 旧简报。旧用例只换导航路径，不跳过任何界面。 */
+export async function startPrologue(page, opts = {}) {
+  await openWorld(page, opts);
+  if (opts.touch) await page.tap('.wm-card[data-world-chapter="prologue"]');
+  else await page.click('#worldNodes [data-world-chapter="prologue"]');
+  await page.waitForFunction(() => window.ZMXY_APP.ui.world && window.ZMXY_APP.ui.world.currentId === 'prologue');
+  await sleep(opts.touch ? 120 : 60);
+  if (opts.touch) await page.tap('#wmSheet [data-world-enter]');
+  else await page.click('#worldDossier [data-world-enter]');
+  await waitState(page, 'intro');
+}
+
 export function makeReporter() {
   const passed = [];
   const failures = [];
