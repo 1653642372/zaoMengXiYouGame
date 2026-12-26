@@ -17,6 +17,14 @@
 
 ---
 
+### 2026-12-26 · DOC-06 · 文档精简：23→18 个 Markdown、261→216KB（约 −17%）
+
+- 背景：用户反馈文档臃肿，要求在开始下一步前精简；不删设计/架构/schema/计划/进度/原始测量证据，只清理重复与过时内容。
+- 做了什么：读取并盘点 docs 23 个 Markdown（261,101 字节；全仓库 25 个 md / 282 内链）；把 4 个模板文件（task/handoff/measurement/playtest）压缩合并进 [process/README.md](README.md) 第 6 节；删除过时 `materials/2026-12-25-v0.2-audit.md`（其结论早已并入 performance/testing/log）；重写并压缩 `docs/README.md`、`GDD.md`、`tech/performance.md`、`tech/testing.md`、`process/README.md` 的重复叙述；在 docs/README 增加“一个主题一个来源、不为一次性模板/报告新建文件”的精简约定。设计三篇、architecture/data-schema、master-plan/status/log/decisions、全部 PERF 原始 JSON/cpuprofile/截图保留。
+- 改动文件：docs/README.md、GDD.md、tech/performance.md、tech/testing.md、process/README.md、plans/status.md、plans/v1.0-master-plan.md；AGENTS.md 与 design/progression-save.md 的模板引用改为内联说明；删除 docs/process/templates/ 4 文件与 1 份旧审计。**未改任何运行时代码、测试或 package**。
+- 验证：清理后 docs Markdown 18 个（约 218KB，含本记录）；相对清理前 −5 个文件、约 −4.3 万字节（约 −16%）；全仓库 20 个 Markdown、262 条内链，坏链 0；任务 ID 与 status 仍一致。运行 `npm run test:all` 不需要（无代码改动）；此前 18/6/1 结果保持有效。
+- 未完成 / 风险：模板从独立文件变为 process README 内联（若有人仍找旧路径，按 README 第 6 节）；GDD/performance/testing 做精简但关键数值/验收仍保留，细节仍在 design/schema/perf materials。下一步目标不变：PERF-05 + 残余 30fps。
+
 ### 2026-12-25 · PERF-02~04 · 提交与推送
 
 - 已提交 `86c579a perf(PERF-02~04): 去除命中滤镜与粒子阴影并接入画质档缓存` 并推送 `origin/main`（GitHub 仍通过 20.205.243.166 的临时 CONNECT 隧道推送，隧道/临时文件已清理；本次记录哈希的文档提交随之推送）。实现、验证、测量与 review 结论详见下方三条与对应材料。
@@ -69,10 +77,10 @@
   - `GDD.md`；`design/characters.md`、`chapters.md`、`progression-save.md`
   - `tech/architecture.md`、`data-schema.md`、`performance.md`、`testing.md`
   - `plans/v1.0-master-plan.md`、`plans/status.md`
-  - `process/README.md`、`development-log.md`、`decisions.md`、`templates/*`、`materials/2026-12-25-v0.2-audit.md`
+  - `process/README.md`、`development-log.md`、`decisions.md`、`templates/*`（2026-12-26 已并入 process/README.md）、`materials/2026-12-25-v0.2-audit.md`（已清理）
   - 根 `README.md` 增加文档入口，旧「下一步开发计划」被新计划入口替换。
 - 验证：文档互链/相对路径检查；大纲与数值/ID 交叉核对（见下一条审计记录）。**没有改任何 `js/`、`css/`、`index.html`、测试或 package 脚本**；没有重跑测试。
-- 数据/材料：[v0.2 审计](materials/2026-12-25-v0.2-audit.md)；状态板 M0 全 done。
+- 数据/材料：v0.2 审计（已清理，结论并入 performance.md）；状态板 M0 全 done。
 - 未完成 / 风险：所有 V1.0 内容均为规划，尚未实现；性能没有基线数据（等待 PERF-01）；旧 README 的 16/6/1 测试结果是历史记录（本次未复核）。
 - 下一步：`PERF-01` 写 `tests/perf.mjs`、测量基线（先测再改）；M1 完成前不要开始角色/章节代码。
 
@@ -81,6 +89,6 @@
 - 做了什么：只读核对仓库文件、模块职责、测试入口、性能热点嫌疑；核对 README 的测试声明（未重跑）。
 - 事实：git 两个提交、初始工作区干净；仅 `README.md` 一份 Markdown；`docs/screenshots/` 8 张图；`node_modules` 未安装、Node 22 可用；README 记录桌面 16/16、移动端 6/6、自动通关 1/1（README 标注 macOS + Chrome Headless）。
 - 关键发现：玩家/波次/Boss/场景大量硬编码（见审计材料）；命中路径有逐帧 `ctx.filter`、逐粒子 `shadowBlur`/渐变；`hitstop` 期间 `hitFlash` 不衰减；画布 DPR 最高 2。
-- 材料：[materials/2026-12-25-v0.2-audit.md](materials/2026-12-25-v0.2-audit.md)。
+- 材料：原 `materials/2026-12-25-v0.2-audit.md`（DOC-06 精简时删除；结论保留在 performance.md）。
 - 未完成 / 风险：所有性能结论仍是静态嫌疑，须 PERF-01 后用测量验证。
 - 下一步：M0 文档落盘（已完成，见上条）；随后 PERF-01。

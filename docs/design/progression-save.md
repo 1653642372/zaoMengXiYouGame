@@ -195,4 +195,4 @@ score = 100
 
 - 自动化：M2 新增 `npm run test:progression`（浏览器内 localStorage、迁移、解锁、清档）；旧 `npm run test:all` 仍通过。
 - 手工：清空站点数据 → 主菜单显示无记录 → 电脑端/手机端各走一遍 `0-1 → 1-1 → 1-2`；刷新验证记忆；用 DevTools 写入旧 `zmxy.records.v1` 验证迁移；设置四项切换后刷新；两次点击清档并确认 `0-1` 前状态；查看 `localStorage` 键值符合本文 schema。
-- 验收证据写入 [../process/templates/playtest.md](../process/templates/playtest.md) 对应的材料文件；截图/键值摘要附进 `materials/`。
+- 验收证据写入 [../process/materials/](../process/materials/) 的试玩材料（模板见 [../process/README.md](../process/README.md) 第 6 节）；截图/键值摘要附进 `materials/`。

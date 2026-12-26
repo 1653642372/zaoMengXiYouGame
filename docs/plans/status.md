@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-25（PERF-02~04 实现完成但性能验收目标未达→review；下一项：PERF-05 + 继续优化残余 30fps）
+> 最后更新：2026-12-26（DOC-06 文档精简；PERF-02~04 实现完成但性能验收目标未达→review；下一项：PERF-05 + 继续优化残余 30fps）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -19,8 +19,9 @@
 | DOC-01 | 文档索引/阅读路线/规范 | done | lead | 7d22680 | [docs/README.md](../README.md) |
 | DOC-02 | GDD + 角色/章节/存档设计 | done | lead | 7d22680 | [GDD.md](../GDD.md)、[characters.md](../design/characters.md)、[chapters.md](../design/chapters.md)、[progression-save.md](../design/progression-save.md) |
 | DOC-03 | 架构/schema/性能/测试文档 | done | lead | 7d22680 | [architecture.md](../tech/architecture.md)、[data-schema.md](../tech/data-schema.md)、[performance.md](../tech/performance.md)、[testing.md](../tech/testing.md) |
-| DOC-04 | 计划/状态/日志/ADR/模板/审计材料 | done | lead | 7d22680 | [v1.0-master-plan.md](v1.0-master-plan.md)、[development-log.md](../process/development-log.md)、[decisions.md](../process/decisions.md)、[materials/2026-12-25-v0.2-audit.md](../process/materials/2026-12-25-v0.2-audit.md) |
+| DOC-04 | 计划/状态/日志/ADR/模板/审计材料 | done | lead | 7d22680 | [v1.0-master-plan.md](v1.0-master-plan.md)、[development-log.md](../process/development-log.md)、[decisions.md](../process/decisions.md)；原审计/模板已在 DOC-06 清理/合并 |
 | DOC-05 | 根 README 文档入口/旧路线图替换 | done | lead | 7d22680 | [README.md](../../README.md)、[AGENTS.md](../../AGENTS.md) |
+| DOC-06 | 2026-12-26 文档精简：删旧审计、模板并入 process README、压缩重复说明 | done | lead | main（2026-12-26 文档提交） | [docs/README.md](../README.md)、[process/README.md](../process/README.md)、[GDD.md](../GDD.md)、[performance.md](../tech/performance.md)、[testing.md](../tech/testing.md)；[日志](../process/development-log.md) |
 
 ## M1 性能优化（v0.2.1）
 
@@ -126,3 +127,4 @@
 | 2026-12-25 | lead | 已提交并推送 GitHub：`87b1af9 perf(PERF-01): 新增性能基线工具与进度同步硬性要求` → `origin/main`（github.com 有本地 DNS 污染，用 20.205.243.166 + 临时 CONNECT 隧道完成、已清理） |
 | 2026-12-25 | lead | PERF-02~04 实现/回归完成，但整体 p95 未达 20ms（最终默认 balanced A p95 50.1ms；C-battle 30fps 残余）→ 三项均留 review；PERF-02 去 filter+闪白衰减（单独无改善）；PERF-03 粒子贴图化（A p95 1028→50.1ms、longtask 0、命中4→48）；PERF-04 画质/DPR/缓存功能+测试通过；smoke 16→18；下一步 PERF-05 + 残余优化；工作区未提交 |
 | 2026-12-25 | lead | 已提交并推送 GitHub：`86c579a perf(PERF-02~04): 去除命中滤镜与粒子阴影并接入画质档缓存` → `origin/main`（同前用 20.205.243.166 临时 CONNECT 隧道、已清理）；本行及提交哈希随附文档提交。 |
+| 2026-12-26 | lead | DOC-06 文档精简：删除 4 个独立模板文件与过时 v0.2 审计（模板并入 process README、结论并入 performance/log）；压缩 docs/README、GDD、performance、testing、process 的重复叙述；补精简约定；下一步仍为 PERF-05。 |

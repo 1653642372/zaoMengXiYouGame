@@ -15,9 +15,9 @@
 
 1. **`docs/plans/status.md`**：把对应任务改 `done`（或 `doing`/`blocked`/`review`），填负责人、分支/提交（未提交写明“未提交”）、验证/材料链接。它是唯一进度看板，不要另建第二份。
 2. **`docs/process/development-log.md`**：最上方追加一条日志：日期、任务 ID、一句话结论、做了什么、改动文件、验证命令/结果、材料链接、未完成/风险、下一步。日志不是可选项。
-3. **`docs/process/materials/`**：把本次证据按 `YYYY-MM-DD-<task-id>-<topic>.md` 归档（性能用 `templates/measurement.md`、试玩用 `templates/playtest.md`；原始 JSON/profile/截图同名附上）。没有实测材料就不能写“已优化/已通过”。
+3. **`docs/process/materials/`**：把本次证据按 `YYYY-MM-DD-<task-id>-<topic>.md` 归档（性能/试玩等模板见 `docs/process/README.md` 第 6 节；原始 JSON/profile/截图同名附上）。没有实测材料就不能写“已优化/已通过”。
 4. **相关文档同步**：数值/关卡/角色改动回写 `docs/design/*.md`；schema/接口/文件结构改动回写 `docs/tech/data-schema.md` / `architecture.md`；性能数据回写 `docs/tech/performance.md` 的记录表；新决定写 `docs/process/decisions.md`（ADR）；并更新 master-plan 的「当前状态/下一步」。
-5. **提交/交接**：同任务改动与上述记录一起提交（提交信息带任务 ID）；若暂未提交，必须在日志/status 里标明“工作区未提交”。如果任务没做完要离开，填 `docs/process/templates/handoff.md` 并写清分支、已完成、复现方式、坑、下一步；状态保持 `doing` 或 `blocked`。
+5. **提交/交接**：同任务改动与上述记录一起提交（提交信息带任务 ID）；若暂未提交，必须在日志/status 里标明“工作区未提交”。如果任务没做完要离开，按 `docs/process/README.md` 第 6 节的交接模板写清分支、已完成、复现方式、坑、下一步；状态保持 `doing` 或 `blocked`。
 
 **判断标准：下一位协作者只读 `status.md` + 最新日志 + 材料，就能知道做到哪、怎么复现、下一步做什么。做不到就不算完成。**
 
