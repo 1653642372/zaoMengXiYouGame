@@ -1,19 +1,19 @@
 # 测试策略、命令与验收矩阵
 
-> 最后更新：2026-12-26（DATA-01 内容测试） · 关联：[performance.md](performance.md) · [AGENTS.md](../../AGENTS.md) · [协作规范](../process/README.md)
+> 最后更新：2026-12-26（DATA-02 玄猿数据化） · 关联：[performance.md](performance.md) · [AGENTS.md](../../AGENTS.md) · [协作规范](../process/README.md)
 
 ## 1. 当前测试与命令
 
 | 文件 | 覆盖 | 命令 |
 | --- | --- | --- |
 | `tests/smoke.mjs`（**19 项**） | 界面/设置/战绩、输入、四段连击、技能冷却、无敌帧、波次/Boss 三阶段、结算、暂停/失败重试、PERF-02 闪白/衰减、PERF-04 画质/DPR、PERF-05 顿帧强度 | `npm test` |
-| `tests/content.mjs`（**5 项**） | 注册表 API/派生索引；空内容默认校验 ok + warnings；最小合法 hero/enemy/theme/chapter 0-1；重复 id/非法区间/未知 type/缺 class/art 的错误路径；full 模式缺阵容；boot 失败显示 bootNotice 且不创建 Game | `npm run test:content`（DATA-01；QLT-01 再纳入 `test:all`） |
+| `tests/content.mjs`（**6 项**） | 注册表 API/派生索引；初始玄猿默认校验 ok + warnings；DATA-02 玄猿 stats/四段/技能/闪避与 Player 读取 hero def；最小合法 hero/enemy/theme/chapter 0-1；重复 id/非法区间/未知 type/缺 class/art 的错误路径；full 模式缺阵容；boot 失败显示 bootNotice 且不创建 Game | `npm run test:content`（DATA-01/02；QLT-01 再纳入 `test:all`） |
 | `tests/mobile.mjs`（6 项） | 竖/横屏布局、弹层遮挡、真实触摸输入、暂停继续 | `npm run test:mobile` |
 | `tests/playthrough.mjs`（1 项） | 只用 `input.setVirtual` 的机器人打通序章 | `npm run test:playthrough` |
 | `tests/perf.mjs` | rAF 帧间隔 p50/p95/p99、>50ms 帧、longtask、CDP、CPU profile；`--quality` 等 | `npm run test:perf -- --runs=3 …`（见脚本头注释） |
 | 计划中：`tests/progression.mjs` / `heroes.mjs` / `chapters.mjs` | 存档迁移、角色、章节；M2/M3 起落地 | 对应 `npm run test:*` |
 
-- 2026-12-26（DATA-01 后）复跑：旧回归 **桌面 19/19、移动 6/6、输入闭环 1/1**（49.0s、甲、最高连击 27、承伤 10）；**内容校验 5/5**（`npm run test:content`）。Windows + Chrome headless。
+- 2026-12-26（DATA-02 后）复跑：旧回归 **桌面 19/19、移动 6/6、输入闭环 1/1**（46.4s、甲、最高连击 31、承伤 15）；**内容校验 6/6**（`npm run test:content`）。Windows + Chrome headless。
 - `npm run test:all` = smoke + mobile + playthrough；性能测试不默认放进去（硬件相关、耗时）；`test:content` 当前独立，QLT-01 再纳入。
 - 需要 Node 18+、Chrome/Edge 与 `npm install` 的 `puppeteer-core`（仅开发依赖，装 D 盘 `node_modules`；npm cache 在 D 盘）。可用 `CHROME_PATH` 指定浏览器。
 - 旧 smoke/mobile/playthrough 的 16/6/1 数字是 V0.2 初版记录；当前以 19/6/1 为准（见根 README、[日志](../process/development-log.md)）。
@@ -55,4 +55,4 @@
 - 输入闭环 robot 只发输入，不改数值/位置/波次；确定性断言不依赖随机掉落/选招（需要时 seeded）。
 - 失败先写日志：命令/报错/猜测；修复前不动断言；通过后把结果写回任务卡/日志。手工材料用 performance/testing 的约定，模板见 [process/README.md 第 6 节](../process/README.md)。
 - 完成定义（DoD）见 [AGENTS.md](../../AGENTS.md) 第 5 节与 [process/README.md](../process/README.md)；任务标 `done` 前必须测试、手工验收、性能数据（如有）、文档/日志/状态/材料全部齐。
-- 变更记录：2026-12-25 建立并随 PERF/文档重写；2026-12-26 合并重复叙述、模板内联；PERF-06 后更新至 19/6/1；DATA-01 加 `tests/content.mjs`（5 项，独立 `test:content`）。
+- 变更记录：2026-12-25 建立并随 PERF/文档重写；2026-12-26 合并重复叙述、模板内联；PERF-06 后更新至 19/6/1；DATA-01 加 `tests/content.mjs`（5 项，独立 `test:content`）；DATA-02 追加第 6 组（6 项）并稳定 mobile 技能/闪避等待。

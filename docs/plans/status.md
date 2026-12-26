@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-26（M2 内容地基进行中：DATA-01 注册表/校验完成；下一项 DATA-02 玄猿数据化）
+> 最后更新：2026-12-26（M2 内容地基进行中：DATA-01/02 完成；下一项 DATA-03 章节/关卡/波次数据）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -10,8 +10,9 @@
 - **M0 文档基线：完成**（2026-12-25）；commit `7d22680`
 - **M1 性能优化：完成（v0.2.1）**（2026-12-26 PERF-06 验收）。最终统一组 **A / B / C-menu / C-battle p95 均 16.8ms**、无 >50ms 帧、longtask 0；A `quality=high` p95 16.9ms；A 相对基线 p95 1028.29→16.8ms（−98.4%）；旧测试 19/19、6/6、1/1 通过；手工闪白/顿帧/震动/音效证据已归档。材料：[PERF-06 验收](../process/materials/2026-12-26-PERF-06-acceptance.md)。
 - **残余风险**：后台负载/调度下重复组仍偶发 A/B p95 33.3–33.5ms；不保证每次复测都 60fps。后续 M2 起按 [performance.md](../tech/performance.md) 红线做性能回归。
-- **M2 内容地基：进行中**。**DATA-01 完成**（2026-12-26）：`js/content/registry.js` 注册表/派生索引、分阶段 `Z.validateContent()`、`Z.resetContent()`、`main.boot()` 校验失败 bootNotice、`tests/content.mjs` 5 组。材料：[DATA-01](../process/materials/2026-12-26-DATA-01-registry.md)。
-- **下一步：DATA-02 玄猿数据化**（`heroes.js` 含 Attacks/Skill/Dodge/Stats；`Player` 读 def；旧静态属性过渡；数值/时序与 V0.2 完全一致，旧测试过）。
+- **M2 内容地基：进行中**。**DATA-01 完成**（2026-12-26）：`js/content/registry.js` 注册表/派生索引、分阶段 `Z.validateContent()`、`Z.resetContent()`、`main.boot()` 校验失败 bootNotice、`tests/content.mjs`（现 6 组）。材料：[DATA-01](../process/materials/2026-12-26-DATA-01-registry.md)。
+- **DATA-02 完成**（2026-12-26）：`js/content/heroes.js` 注册玄猿 stats/四段/流火棍/踏云步；`Player.reset` 按 `game.heroId` 读 hero def；`Player.ATTACKS/SKILL/DODGE` 过渡别名；V0.2 数值/时序不变；`test:content` 6/6、旧回归 19/19、6/6、1/1（46.4s）。材料：[DATA-02](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)。
+- **下一步：DATA-03 章节/关卡/波次数据**（`chapters.js`/`enemies.js`；序章三阵/回息/横幅/Boss 适配；`Game` 导演读 waves；旧断言等价迁移）。
 - 当前阻塞：无。
 
 ## M0 文档（已完成）
@@ -43,7 +44,7 @@
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
 | DATA-01 | 注册表 + 内容校验 + 测试骨架 | done | lead | 68a7ffd（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-01-registry.md)；`npm run test:content` 5/5；旧回归 19/19、6/6、1/1（49.0s）；boot 失败提示已测 |
-| DATA-02 | 玄猿配置数据化（行为不变） | todo | 待认领 | — | — |
+| DATA-02 | 玄猿配置数据化（行为不变） | done | lead | main（2026-12-26） | [材料](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)；`test:content` 6/6、旧回归 19/19、6/6、1/1（46.4s）；玄猿数据与 Player 绑定/过渡别名 |
 | DATA-03 | 章节/关卡/波次数据 + 导演改造 + 序章适配 | todo | 待认领 | — | — |
 | DATA-04 | BossEnemyBase + chiyan 拆分迁移 | todo | 待认领 | — | — |
 | SAVE-01 | 进度 v2 存储 API + 设置新字段 | todo | 待认领 | — | — |
@@ -141,3 +142,5 @@
 | 2026-12-26 | lead | 已提交并推送 GitHub：`1b6a41d docs(PERF-06): 完成 M1 统一验收并归档证据` → origin/main；本记录随附文档提交；下一项 M2 DATA-01。 |
 | 2026-12-26 | lead | DATA-01 done：新增 `js/content/registry.js` 注册表/派生索引/分阶段 `Z.validateContent({full})`/`resetContent`；`main.boot()` 接校验失败 bootNotice；新增 `tests/content.mjs` 5 组 + `test:content` 脚本；旧回归 19/19、6/6、1/1（49.0s）；下一步 DATA-02。 |
 | 2026-12-26 | lead | 已提交并推送 GitHub：`68a7ffd feat(DATA-01): 新增内容注册表与分阶段校验` → origin/main；本记录随附文档提交；下一步 DATA-02。 |
+| 2026-12-26 | lead | DATA-02 done：新增 `js/content/heroes.js` 注册玄猿 stats/四段/流火棍/踏云步；`Player.reset` 按 `game.heroId` 读 hero def，移除硬编码数据，保留 `Player.ATTACKS/SKILL/DODGE` 过渡别名；`test:content` 6/6；旧回归 19/19、6/6、1/1（46.4s）；mobile 闪避/技能等待改为 waitForFunction；下一步 DATA-03。 |
+| 2026-12-26 | lead | 按用户补充要求：`AGENTS.md` 与 `docs/process/README.md` 增加“提交/推送前先 `git fetch origin` + `git pull --rebase` 同步 `origin/main`，有冲突先解决”的硬性规则。 |

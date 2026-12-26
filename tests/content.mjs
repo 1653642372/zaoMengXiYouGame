@@ -80,7 +80,7 @@ async function main() {
     window.__CF = { attack, hero, enemyDef, theme, stage, chapter, registerMinimal };
   });
 
-  await reporter.group('注册表/校验器已加载：空内容默认校验 ok，只报覆盖度警告', async () => {
+  await reporter.group('注册表/校验器已加载：初始玄猿默认校验 ok，其余只报覆盖度警告', async () => {
     const r = await page.evaluate(() => {
       const Z = window.ZMXY;
       const report = Z.validateContent();
@@ -91,16 +91,42 @@ async function main() {
         keys: Object.keys(Z.CONTENT).sort(),
         report: report,
         counts: { heroes: Object.keys(Z.HEROES).length, chapters: Z.CHAPTERS.length, stages: Z.STAGES.length },
+        hero: Z.HEROES.xuanyuan && Z.HEROES.xuanyuan.name,
         target: { heroes: Z.CONTENT_TARGETS.heroes.length, chapters: Z.CONTENT_TARGETS.chapters.length, stages: Z.CONTENT_TARGETS.stages.length }
       };
     });
     check(r.apis, '注册表 API 不完整');
     check(['heroes', 'chapters', 'enemyDefs', 'themes', 'enemyClasses', 'enemyArt', 'bossArt', 'heroArt', 'heroHooks']
       .every(function (k) { return r.keys.indexOf(k) !== -1; }), 'Z.CONTENT 缺少 map', r.keys);
-    check(r.report.ok === true && r.report.errors.length === 0, '空内容默认校验应 ok', r.report);
-    check(r.report.warnings.some(function (w) { return w.indexOf('尚未注册英雄') >= 0; }), '应提示尚未注册英雄（分阶段迁移）', r.report);
-    check(r.counts.heroes === 0 && r.counts.chapters === 0 && r.counts.stages === 0, '初始内容应为空', r.counts);
+    check(r.report.ok === true && r.report.errors.length === 0, '初始内容默认校验应 ok', r.report);
+    check(r.report.warnings.some(function (w) { return w.indexOf('尚未注册英雄') >= 0 && w.indexOf('wukong') >= 0; }), '应提示尚未注册其余英雄（分阶段迁移）', r.report);
+    check(r.counts.heroes === 1 && r.counts.chapters === 0 && r.counts.stages === 0 && r.hero === '玄猿', '初始应已注册 DATA-02 玄猿', r);
     check(r.target.heroes === 3 && r.target.chapters === 6 && r.target.stages === 15, '目标 id 表应为 3/6/15', r.target);
+  });
+
+  await reporter.group('DATA-02：玄猿数据注册、Player 读取 hero def 与过渡静态别名', async () => {
+    const r = await page.evaluate(() => {
+      const Z = window.ZMXY, A = window.ZMXY_APP, h = Z.HEROES.xuanyuan, p = A.game.player;
+      return {
+        stats: h.stats,
+        attacks: h.attacks.map(function (a) { return { damage: a.damage, duration: a.duration, back: a.back, hitstop: a.hitstop }; }),
+        skill: { name: h.skill.name, cost: h.skill.cost, cooldown: h.skill.cooldown, duration: h.skill.duration, damage: h.skill.damage, back: h.skill.back },
+        dodge: h.dodge,
+        gameHeroId: A.game.heroId, heroId: p.heroId, heroDef: p.heroDef === h,
+        attacksRef: p.attacks === h.attacks, skillRef: p.skill === h.skill, dodgeRef: p.dodge === h.dodge,
+        maxHp: p.maxHp, maxMp: p.maxMp, mp: p.mp, mpStart: p.mpStart, mpRegen: p.mpRegen, speed: p.speed, jumpVel: p.jumpVel,
+        aliases: { attacks: Z.Player.ATTACKS === h.attacks, skill: Z.Player.SKILL === h.skill, dodge: Z.Player.DODGE === h.dodge }
+      };
+    });
+    check(r.stats.maxHp === 240 && r.stats.maxMp === 100 && r.stats.mpStart === 64 && r.stats.mpRegen === 2.4 && r.stats.speed === 310 && r.stats.jumpVel === -930, '玄猿 stats 必须与 V0.2 完全一致', r.stats);
+    check(r.attacks.map(function (a) { return a.damage; }).join('/') === '20/23/29/45', '玄猿四段 damage 必须保持 V0.2', r.attacks);
+    check(r.attacks[0].duration === 0.36 && r.attacks[3].duration === 0.62 && r.attacks[0].back === 12 && r.attacks[3].hitstop === 0.10, '玄猿四段时序/判定框字段不一致', r.attacks);
+    check(r.skill.name === '流火棍' && r.skill.cost === 28 && r.skill.cooldown === 5 && r.skill.duration === 0.56 && r.skill.damage === 46 && r.skill.back === 28, '流火棍数据必须保持 V0.2', r.skill);
+    check(r.dodge.name === '踏云步' && r.dodge.duration === 0.27 && r.dodge.invulnEnd === 0.22 && r.dodge.cooldown === 0.75 && r.dodge.speed === 780, '踏云步数据必须保持 V0.2', r.dodge);
+    check(r.gameHeroId === 'xuanyuan' && r.heroId === 'xuanyuan' && r.heroDef, 'Game/Player 应读取玄猿 hero def', r);
+    check(r.attacksRef && r.skillRef && r.dodgeRef, 'Player 应直接读取 hero def 的 attacks/skill/dodge', r);
+    check(r.maxHp === 240 && r.maxMp === 100 && r.mp === 64 && r.mpStart === 64 && r.mpRegen === 2.4 && r.speed === 310 && r.jumpVel === -930, 'Player 属性应来自 hero stats', r);
+    check(r.aliases.attacks && r.aliases.skill && r.aliases.dodge, 'Player.ATTACKS/SKILL/DODGE 过渡别名应指向玄猿数据', r.aliases);
   });
 
   await reporter.group('最小合法内容：注册、派生索引与引用校验通过', async () => {

@@ -17,6 +17,14 @@
 
 ---
 
+### 2026-12-26 · DATA-02 · 玄猿数据化：heroes.js + Player 读 hero def（done）
+
+- 做了什么：新增 `js/content/heroes.js`，`Z.registerHero` 注册 `xuanyuan`（stats 240/100/64/2.4/310/-930；四段 20/23/29/45 与全部时序/判定字段；流火棍 28/5s/46 等；踏云步 0.27/0.22/0.75/780；无额外被动占位）。`js/player.js` 删除闭包 ATTACKS/SKILL/DODGE 与硬编码属性，`reset()` 按 `game.heroId` 读 `Z.HEROES[heroId]` 并绑定 `attacks/skill/dodge/maxHp/maxMp/mpStart/mpRegen/speed/jumpVel`；`Player.ATTACKS/SKILL/DODGE` 过渡别名指向玄猿数据供 actors/hud。`js/game.js` 默认 `heroId='xuanyuan'`。`index.html` 在 registry 后加载 heroes.js。技能补 `cancelAt:0.56`/`slash:'skillArc'`、普攻补 `back:12`（schema 字段，不改变行为）。
+- 测试/文档：`tests/content.mjs` 加第 6 组（DATA-02 数值/Player 引用/静态别名）；初始组改为“初始只有玄猿”。`tests/mobile.mjs` 技能/闪避固定睡眠改 `waitForFunction` 等实际冷却/位移（1.5s），避免负载时序误报。`docs/process/README.md` 与 `AGENTS.md` 按用户补充要求增加“提交/推送前先同步远端 main”规则；architecture/data-schema/testing/README/status/master-plan 同步。
+- 验证：`npm run test:content` **6/6**；`npm run test:all` **桌面 19/19、移动 6/6、输入闭环 1/1**（46.4s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 2）；`node --check` 全通过。旧断言 19/22/28/44、流火棍 28/5s、踏云步 0.22s 全保持。
+- 提交前同步：按新增规则先 `git fetch origin`，因 github.com:443 连接失败未取到；改用 GitHub API 确认 `origin/main=c8038d5` 与本地 HEAD 一致（无远端新提交）后才提交。本次推送走可达的 api.github.com。
+- 材料：[DATA-02 材料](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)。风险/未完成：`game.heroId` 尚无选角/切换（CHAR-01）；`Player.ATTACKS/SKILL/DODGE` 过渡别名仍被 actors/hud 使用；其它英雄/章节数据尚未搬。下一步 **DATA-03 章节/关卡/波次数据**（`chapters.js`/`enemies.js`；序章三阵/回息/横幅/Boss 适配；Game 导演读 waves；旧断言等价迁移）。
+
 ### 2026-12-26 · DATA-01 · 内容注册表 + 分阶段校验 + 测试骨架（done）
 
 - 提交 / 推送：`68a7ffd feat(DATA-01): 新增内容注册表与分阶段校验` → `origin/main`（2026-12-26）。

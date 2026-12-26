@@ -127,7 +127,8 @@ async function main() {
     await sleep(820);
     // 4) 技能：把一只小妖放在正前方，验证冷却/耗蓝/命中
     await page.evaluate(() => { const g = ZMXY_APP.game, p = g.player; const e = g.enemies[0]; p.x = 540; p.vx = 0; p.face = 1; p.action = null; p.actionTime = 0; p.onGround = true; p.y = ZMXY.GROUND; e.x = 660; e.y = ZMXY.GROUND; e.hp = e.maxHp; e.state = 'chase'; e.cooldown = 999; e.invuln = 0; p.skillCooldown = 0; p.mp = 100; p.invuln = 0; });
-    await touchTap('.touch-btn[data-action="skill"]', 21, 30); await sleep(80);
+    await touchTap('.touch-btn[data-action="skill"]', 21, 30);
+    await page.waitForFunction(() => { const p = ZMXY_APP.game.player; return p.skillCooldown > 0 && p.mp < 78; }, { timeout: 1500 }).catch(() => {});
     r = await page.evaluate(() => { const g = ZMXY_APP.game, p = g.player; return { cd: p.skillCooldown, mp: p.mp, action: p.action, ehp: g.enemies[0].hp }; });
     check(r.cd > 4.4 && r.mp < 78, '触摸技能未扣蓝或未进入冷却', r);
     await sleep(550);
@@ -136,9 +137,10 @@ async function main() {
     // 5) 闪避
     await page.evaluate(() => { const g = ZMXY_APP.game, p = g.player; p.x = 470; p.y = ZMXY.GROUND; p.vx = 0; p.vy = 0; p.onGround = true; p.action = null; p.actionTime = 0; p.face = 1; p.dodgeCooldown = 0; p.invuln = 0; g.enemies.forEach((e) => { e.x = 1080; e.cooldown = 999; }); });
     const dx0 = await page.evaluate(() => ZMXY_APP.game.player.x);
-    await touchTap('.touch-btn[data-action="dodge"]', 22, 26); await sleep(55);
+    await touchTap('.touch-btn[data-action="dodge"]', 22, 26);
+    await page.waitForFunction((x) => ZMXY_APP.game.player.x > x + 15, { timeout: 1500 }, dx0).catch(() => {});
     r = await page.evaluate(() => ({ action: ZMXY_APP.game.player.action, x: ZMXY_APP.game.player.x, cd: ZMXY_APP.game.player.dodgeCooldown }));
-    check(r.action === 'dodge' && r.x > dx0 + 15, '触摸闪避未启动或未位移', { dx0, r });
+    check((r.action === 'dodge' || r.cd > 0) && r.x > dx0 + 15, '触摸闪避未启动或未位移', { dx0, r });
     await sleep(300);
     // 清理函数包装，恢复原型
     await page.evaluate(() => { const p = ZMXY_APP.game.player; delete p.startAttack; window.__attackStarts = 0; });

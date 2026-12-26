@@ -1,6 +1,6 @@
 # 数据 Schema 与校验规则
 
-> 状态：已批准 · 实施中（**DATA-01 注册表/分阶段校验已实现**；M2 数据迁移中）
+> 状态：已批准 · 实施中（**DATA-01 注册表/分阶段校验、DATA-02 玄猿数据化已实现**；M2 数据迁移中）
 > 最后更新：2026-12-26
 > 关联任务：DATA-01 ~ DATA-03、SAVE-01、CHAR-01、CH1-01 ~ CH5-01
 > 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)
@@ -278,3 +278,4 @@
 
 - 2026-12-25：初版（角色/章节/敌人/主题/设置/进度字段与校验清单）；由 [process/decisions.md](../process/decisions.md) ADR-0002/0004/0005 支持。
 - 2026-12-26：DATA-01 实现注册表/校验器；补充“默认校验已注册内容、full 模式要求完整阵容”的分阶段口径（ADR-0008）。
+- 2026-12-26：DATA-02 实现 `js/content/heroes.js` 的 `xuanyuan`（stats/四段/技能/闪避/被动）；`Player` 读 `Z.HEROES[game.heroId]`；技能补 `cancelAt:0.56`/`slash:'skillArc'` 为 schema 字段、普攻补 `back:12`（均不改变 V0.2 行为）。

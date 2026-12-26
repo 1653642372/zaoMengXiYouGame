@@ -15,6 +15,7 @@
     this.onStateChange = null;
     this.onQualityChange = null;
     this.touchMode = false;
+    this.heroId = 'xuanyuan';
 
     this.fx = new Z.Effects(this);
     this.fx.setQuality((Z.QUALITY[this.settings.quality] || Z.QUALITY.balanced).particleScale);

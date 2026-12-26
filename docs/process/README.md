@@ -28,6 +28,7 @@
 
 - 分支示例：`perf/PERF-05-hitstop`、`feat/CH2-03-nezha`。提交：`<type>(<scope>): <summary> [TASK-ID]`；一个提交聚焦一件事，代码与记录一起提交。
 - 提交信息带任务 ID；不提交 `node_modules/`、临时截图、大 profile 原文件（先压缩/只留摘要）。
+- **提交/推送前先同步远端**：`git fetch origin` 后 `git pull --rebase`（或 merge）对齐 `origin/main`，有冲突先解决；不强推覆盖远端。网络不通时先确认远端 HEAD 与本地基线一致，并在日志说明。
 - 评审五问：是否对得上任务/设计/ADR？测试过且旧断言等价或更强？手工验收做了吗？性能有前后数据且无热路径 `ctx.filter`/逐粒子 `shadowBlur` 吗？文档/status/log 更新了吗？
 
 ## 3. 文档与记录约定（避免臃肿）

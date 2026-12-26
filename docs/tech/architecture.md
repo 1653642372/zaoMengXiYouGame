@@ -1,6 +1,6 @@
 # 技术架构：从 V0.2 到 V1.0
 
-> 状态：已批准 · 实施中（**DATA-01 注册表/分阶段校验已实现**；M2 数据迁移中）
+> 状态：已批准 · 实施中（**DATA-01 注册表/分阶段校验、DATA-02 玄猿数据化已实现**；M2 数据迁移中）
 > 最后更新：2026-12-26
 > 关联任务：DATA-01 ~ DATA-03、SAVE-01/02、UI-01、CHAR-01、CH1~CH5
 > 配套阅读：[data-schema.md](data-schema.md)、[performance.md](performance.md)、[testing.md](testing.md)
@@ -20,7 +20,7 @@
 | --- | --- | --- |
 | `js/core.js` | 常量/数学、`Z.Storage`（设置 `zmxy.settings.v1`、战绩 `zmxy.records.v1`） | 只有单条战绩；无进度/角色/quality |
 | `js/main.js` | boot、rAF 主循环、错误兜底 | 已接 `Z.validateContent()`；校验失败显示 `bootNotice` 且不创建 Game（DATA-01） |
-| `js/player.js` | 硬编码 `ATTACKS` / `SKILL` / `DODGE`、移动/连击/技能/闪避/受击 | 角色数据写死在闭包；`if heroId` 会出现 |
+| `js/player.js` | 移动/连击/技能/闪避/受击；DATA-02 后从 `Z.HEROES[game.heroId]` 读 stats/attacks/skill/dodge | 旧 `Player.ATTACKS/SKILL/DODGE` 静态别名过渡到 CHAR-01；`if heroId` 风险仍在后续 |
 | `js/enemies.js` | `DEFS` + 3 个小怪类 + 硬编码的赤魇妖王 `BossEnemy`（约 800 行） | 波次/Boss 不可复用；赤魇状态机难扩展 |
 | `js/game.js` | 战斗流程、碰撞、`_spawnWave`/`_spawnBoss`（落霞谷写死）、Boss 阶段/结算/`Storage` 写入 | 无法多关；`director.phase` 字符串是旧三阵专用 |
 | `js/backdrop.js` | 落霞谷写死场景与动态环境 | 需要按主题注册/切换 |
@@ -177,7 +177,7 @@ game.result = base;  // UI 读此渲染
 
 ### 5.3 玩家/角色
 
-- `Player` 构造由 `Game` 持有；`reset()` 依据 `Z.HEROES[game.heroId]` 设置 `maxHp/maxMp/mpStart/mpRegen/speed/jumpVel`、`attacks`、`skill`、`dodge`、`heroState`。
+- `Player` 构造由 `Game` 持有；**DATA-02 已实现**：`Game` 默认 `heroId='xuanyuan'`，`Player.reset()` 依据 `Z.HEROES[game.heroId]` 设置 `maxHp/maxMp/mpStart/mpRegen/speed/jumpVel`、`attacks`、`skill`、`dodge`、`heroState`；`Player.ATTACKS/SKILL/DODGE` 过渡别名暂供 actors/hud，CHAR-01 删除。
 - 移除 `player.js` 顶部的硬编码 `ATTACKS/SKILL/DODGE`（M2 先搬到 `heroes.js` 的玄猿数据，M3 加另两人）；`Player.ATTACKS` 等旧静态属性在 M2 仅作兼容别名，M3 测试迁移完后删除。
 - 攻击/技能定义结构沿用现有字段名（`name,duration,cancelAt,hitStart,hitEnd,damage,poise,reach,back,height,knockX,lift,hitstop,heavy,lunge,slash` + 技能 `cost,cooldown`）；`hit` 可额外带 `applyStatus`、`extraMul`、`isSkill`（见 characters 第 5 节）。
 - **角色钩子**（`Z.HERO_HOOKS[heroId]`，均可选；核心循环不做 `if(heroId)`）：
@@ -264,3 +264,4 @@ game.result = base;  // UI 读此渲染
 
 - 2026-12-25：创建目标架构、注册表/数据流/迁移方案；确定 D1（内容注册表）、D2（按章内容包）、D3（进度 v2）。
 - 2026-12-26：DATA-01 实现 `js/content/registry.js` + 分阶段 `validateContent({full})` + `resetContent` + `tests/content.mjs`（5 组）；boot 已接校验失败提示；见 [DATA-01 材料](../process/materials/2026-12-26-DATA-01-registry.md)。
+- 2026-12-26：DATA-02 实现 `js/content/heroes.js`（玄猿 stats/四段/流火棍/踏云步）+ `Player` 读 `Z.HEROES[game.heroId]` + `game.heroId='xuanyuan'`；旧静态别名过渡；content 测试 6 组；见 [DATA-02 材料](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)。
