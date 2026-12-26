@@ -19,6 +19,7 @@
 
 ### 2026-12-26 · DATA-04 · BossEnemyBase + ChiyanBoss 拆分迁移（done）
 
+- 提交 / 推送：`7eae9a7 feat(DATA-04): 拆分 BossEnemyBase 与 ChiyanBoss` → `origin/main`（2026-12-26，已推送）。
 - 做了什么：新增 `js/bossbase.js` 的 `Z.BossEnemyBase extends Z.Enemy`，抽公共阶段阈值（`def.phaseThresholds`/`phaseNames`）、`displayName`、`checkPhase`、`startRoar`（1.22s 无敌/落地/清 poise/onBossPhase）、`breakPoise`（broken/invuln=0/onBossBroken）、`updateBroken`、`_onPhaseChanged/_onBroken` 钩子。新增 `js/bosses/chiyan.js` 的 `ChiyanBoss extends Z.BossEnemyBase`，保留赤魇出生/速度 138/连段/全部招式状态机与数值时序；钩子设置 158/180 速度并清 comboCount。`js/enemies.js` 移除 BossEnemy 类与 chiyan 注册，仅留 Enemy/三小妖/工厂；`index.html` 加载顺序 `enemies → bossbase → bosses/chiyan`。保留 `Z.BossEnemy = ChiyanBoss` 过渡别名，导出 `Z.ChiyanBoss`。
 - 测试：`tests/content.mjs` DATA-03 组新增 Base/Chiyan 继承、注册、别名与合成 `TestBoss` 的阶段/转场/破绽断言；`tests/smoke.mjs` 流程新增 `constructor === ChiyanBoss`、`instanceof BossEnemyBase/Enemy` 与三阶段 displayName 断言；旧赤魇数值/时序断言未删。
 - 验证：`npm run test:content` **7/7**；`npm run test:all` **桌面 19/19、大地图 6/6、移动 6/6、输入闭环 1/1**（51.3s、甲、最高连击 34、承伤 0、命中 65、技能 8、拾取 2）；`npm run test:perf -- --runs=1 --scenarios=B --measure-ms=1500 --warmup-ms=500` fixture 冒烟无页面错误（短窗非验收）；`node --check` 全通过。
