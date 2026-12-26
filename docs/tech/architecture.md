@@ -31,13 +31,14 @@
 
 **当前启动顺序**（`index.html`）：`core → content/registry → content/heroes → audio → input → fx → player → enemies → backdrop → actors → enemyart → bossart → hud → renderer → game → worldmap-art → worldmap → ui → main`。`main.js` 先校验内容，再创建 Storage / SoundSystem / Input / Game / Renderer / UI，并把引用挂到 `window.ZMXY_APP`（调试与测试用，保留）。
 
-### 2.1 UI-MAP-01 大地图先行切片（2026-12-26 已落地）
+### 2.1 大地图先行切片与视觉重构（UI-MAP-01/02，2026-12-26 已落地）
 
 - 新文件 `js/worldmap-art.js`（`Z.buildWorldMapArt()`，纯字符串生成内联 SVG，无外部资源）与 `js/worldmap.js`（`Z.WORLD_CHAPTERS` + `Z.WorldMap`，只负责地图 DOM、浮窗、焦点与触控，不进入战斗逻辑层）。
 - `index.html` 新增 `#screen-world`；`UI.screens` 加 `world`。主菜单 `#btnStart` 现在调用 `UI.openWorld()`，不再直接 `game.enterIntro()`；旧 `screen-intro/result` 与战斗数值未重写。
-- `#worldCq` 是 1600×900 设计画布，`WorldMap.fit()` 等比适配到舞台。桌面/粗指针横屏用完整地图；手机竖屏用 16:9 地图缩略全览 + 2×3 章节卡；粗指针横屏与竖屏的章节浮卷使用不缩放的底部浮卷，保证触控尺寸。
+- `#worldCq` 是 1600×900 设计画布，`WorldMap.fit()` 等比适配到舞台。桌面/粗指针横屏用完整地图；手机竖屏用 16:9 地图缩略全览 + 6 张通栏玉牌章节卡（UI-MAP-02 起）；粗指针横屏与竖屏的章节浮卷使用不缩放的底部浮卷，保证触控尺寸。
 - 临时数据：`Z.WORLD_CHAPTERS`（字段见 [data-schema.md](data-schema.md) §10）和 `storage.getRecords()`（`zmxy.records.v1`）。无 `fetch`、无 ESM、无新依赖。
 - **不是完整 UI-01**：`Z.CHAPTERS`/`Z.STAGES`、v2 进度、角色卡、动态简报、下一关仍在 DATA-03/SAVE-01 后；在其完成前只有序章 0-1 可进入战斗。详见 [decisions.md](../process/decisions.md) ADR-0009。
+- **UI-MAP-02 视觉重构**：`Z.buildWorldMapArt()` 重写为深色云海长卷（约 1895 个内联 SVG 节点、6 个 `data-zone` 分组，按天庭→斜月→花果山→灵山→玉虚→落霞谷分层叠放）；`Z.WorldMap` 节点锚点更新，天庭/玉虚宫用 `tagUnder` 下悬玉牌。面板 HTML 增补卷轴杆、卷扣、章节大字水印等装饰子元素（CSS 绝对定位）；`tests/worldmap.mjs` 的内容越界断言检查 `.world-dossier-inner` 的标题/情报/按钮边界，不把卷轴杆等装饰性溢出当作截断。手机竖屏的 6 张章节卡改为单列通栏玉牌（仍 6 张同屏）；横屏仍是 1600×900 长卷等比缩放 + 不缩放底部浮卷。见 [decisions.md](../process/decisions.md) ADR-0010。
 
 ## 3. 目标结构
 
