@@ -49,7 +49,7 @@
 | SAVE-01 | 进度 v2 存储 API + 设置新字段 | todo | 待认领 | — | — |
 | SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | todo | 待认领 | — | — |
 | UI-01 | 大地图/选关/动态简报结算/导航/响应式 | todo | 待认领 | — | — |
-| UI-MAP-01 | 先行切片：六章全屏「山河问心图」+ 情报浮窗 + 精修地图（重点三星洞）+ 主菜单入口 | done | lead | feat/UI-MAP-01-world-map（提交见日志） | [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)；`tests/worldmap.mjs` 6/6；最终回归 19/19、6/6、6/6、1/1；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png` |
+| UI-MAP-01 | 先行切片：六章全屏「山河问心图」+ 情报浮窗 + 精修地图（重点三星洞）+ 主菜单入口 | done | lead | da4bcae（feat/UI-MAP-01-world-map，未推送） | [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)；`tests/worldmap.mjs` 6/6；最终回归 19/19、6/6、6/6、1/1；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png` |
 | QLT-01 | content/progression 测试与 npm scripts | todo | 待认领 | — | — |
 
 ## M3 三角色（v0.4.0）

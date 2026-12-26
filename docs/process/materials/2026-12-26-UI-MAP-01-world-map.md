@@ -2,7 +2,7 @@
 
 - 日期：2026-12-26
 - 任务：UI-MAP-01（M2 先行切片，用户审核通过后指定先落地图并精修插画）
-- 分支 / 提交：feat/UI-MAP-01-world-map · 提交哈希待第一提交后回填
+- 分支 / 提交：feat/UI-MAP-01-world-map · `da4bcae`（本地，未推送）
 - 状态：done（本切片）；**不等于 UI-01 完成**
 - 环境：macOS，Chrome 159.0.8154.113 headless，file:// 直开；Node 22；npm 临时目录与 Chrome 临时 profile 均位于仓库 .tmp/
 
