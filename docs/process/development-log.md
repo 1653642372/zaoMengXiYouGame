@@ -19,6 +19,7 @@
 
 ### 2026-12-26 · SAVE-01 · 进度 v2 存储 API + 设置新字段（done）
 
+- 提交 / 推送：`9e002d2 feat(SAVE-01): 实现进度 v2 存储 API` → `origin/main`（2026-12-26，经 api.github.com 上传并本地对齐）。
 - 做了什么：`js/core.js` 的 `Z.Storage` 扩展 `zmxy.progress.v2`（键/备份/旧键只读迁移）：`getProgress`（深拷贝）、`getStageRecord`、`isStageUnlocked`、`getNextStage`、`submitStageResult`（读-合并-写、clears 累加、最佳值只升不降、返回 `firstClear/newBestTime/newBestCombo/newBestGrade/progress/unlockedStageId/unlockedChapterId/nextStageId/saved`）、`setLastHero`、`setLastStage`、`resetProgress`；未知 version 锁定不覆盖、损坏清洗、存储不可用内存降级；旧 `getRecords/submitWin/clearRecords` 适配到 0-1 记录/resetProgress；基础 `zmxy.records.v1` 只读迁移（旧键保留，v2 存在不再读）。`Game.finish` 改用 `submitStageResult(this.stageId, base)`，结果补充新字段，旧 UI 仍可读 `records`。设置 `quality/hitstopScale` 已在 PERF-04/05 接入，本次回归旧设置缺字段默认 `balanced`/`1`。
 - 测试：新增 `tests/progression.mjs`（4 组）与 `package.json` 的 `test:progression`（当前独立）：新档/解锁链、连续胜利合并/深拷贝、lastHero/lastStage 校验与刷新持久化、旧 records 只读迁移与旧设置默认。
 - 验证：`npm run test:progression` **4/4**；`npm run test:content` **7/7**；`npm run test:all` **桌面 19/19、大地图 6/6、移动 6/6、输入闭环 1/1**（47.9s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 1）；`node --check` 全通过；worldmap 旧 `records.v1` 播种仍通过基础迁移。

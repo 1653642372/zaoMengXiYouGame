@@ -51,7 +51,7 @@
 | DATA-02 | 玄猿配置数据化（行为不变） | done | lead | 5fc0f23（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)；当时 `test:content` 6/6、旧回归 19/19、6/6、1/1（46.4s）；玄猿数据与 Player 绑定/过渡别名 |
 | DATA-03 | 章节/关卡/波次数据 + 导演改造 + 序章适配 | done | lead | aec6c4b（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-03-chapters-director.md)；`test:content` 7/7；旧回归 19/19、大地图 6/6、6/6、1/1（47.3s）；序章波次/回息/横幅/chiyan 等价 |
 | DATA-04 | BossEnemyBase + chiyan 拆分迁移 | done | lead | 7eae9a7（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-04-boss-base.md)；`test:content` 7/7；旧回归 19/19、大地图 6/6、6/6、1/1（51.3s）；ChiyanBoss 继承 Base、赤魇等价 |
-| SAVE-01 | 进度 v2 存储 API + 设置新字段 | done | lead | main（2026-12-26） | [材料](../process/materials/2026-12-26-SAVE-01-progress-v2.md)；`test:progression` 4/4、`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（47.9s）；v2 API/合并/迁移/设置默认 |
+| SAVE-01 | 进度 v2 存储 API + 设置新字段 | done | lead | 9e002d2（已推送 origin/main） | [材料](../process/materials/2026-12-26-SAVE-01-progress-v2.md)；`test:progression` 4/4、`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（47.9s）；v2 API/合并/迁移/设置默认 |
 | SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | todo | 待认领 | — | — |
 | UI-01 | 大地图/选关/动态简报结算/导航/响应式 | todo | 待认领 | — | — |
 | UI-MAP-01 | 先行切片：六章全屏「山河问心图」+ 情报浮窗 + 精修地图（重点三星洞）+ 主菜单入口 | done | lead | da4bcae → 99bcd56 → e07eb36（合并 DATA-01/02，已推送 origin/main） | [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)；`tests/worldmap.mjs` 6/6；最终回归 19/19、6/6、6/6、1/1；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png` |
@@ -156,3 +156,4 @@
 | 2026-12-26 | lead | DATA-04 done：`js/bossbase.js` 抽 `BossEnemyBase`（阈值/转场/破绽/名称/钩子）；`js/bosses/chiyan.js` 迁 `ChiyanBoss` 全状态机；`js/enemies.js` 移除 BossEnemy；`index.html` 顺序更新；content/smoke 增加继承与等价断言；`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（51.3s）；下一步 SAVE-01。 |
 | 2026-12-26 | lead | 已提交并推送 GitHub：`7eae9a7 feat(DATA-04): 拆分 BossEnemyBase 与 ChiyanBoss` → origin/main；本记录随附文档提交；下一步 SAVE-01。 |
 | 2026-12-26 | lead | SAVE-01 done：`Z.Storage` 进度 v2 API（读/写/合并/解锁推导/最后角色关卡/基础旧档迁移/兼容层），`Game.finish` 接 `submitStageResult`；设置旧数据补默认；新增 `tests/progression.mjs` 4 组与 `test:progression`；`test:progression` 4/4、`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（47.9s）；下一步 SAVE-02。 |
+| 2026-12-26 | lead | 已提交并推送 GitHub：`9e002d2 feat(SAVE-01): 实现进度 v2 存储 API` → origin/main；本记录随附文档提交；下一步 SAVE-02。 |
