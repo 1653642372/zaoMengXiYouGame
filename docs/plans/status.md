@@ -32,7 +32,7 @@
 | PERF-02 | 去命中逐帧 filter + hitFlash 实时衰减 | review | lead | 86c579a（已推送 origin/main） | [材料](../process/materials/2026-12-25-PERF-02-filter-removal.md)、[A JSON](../process/materials/2026-12-25-PERF-02-A.json)、[cpuprofile](../process/materials/2026-12-25-PERF-02-A.cpuprofile)、[截图](../process/materials/2026-12-25-PERF-02-hitflash.png)、smoke 组通过；实现完成但**单独未达目标**（p95 1070.75ms）→ 待整体验收 |
 | PERF-03 | 粒子/环/裂缝贴图化与池化 | review | lead | 86c579a（已推送 origin/main） | [材料](../process/materials/2026-12-25-PERF-03-effects.md)、[A JSON](../process/materials/2026-12-25-PERF-03-A-high.json)；high/DPR2：p50 33.4ms、p95 50.1ms、longtask 0、命中 48；**仍超 20ms** → 待整体验收 |
 | PERF-04 | 画质三档/DPR/帧预算/缓存 | review | lead | 86c579a（已推送 origin/main） | [材料](../process/materials/2026-12-25-PERF-04-quality.md)、[A JSON](../process/materials/2026-12-25-PERF-04-A-balanced.json)、[C-battle JSON](../process/materials/2026-12-25-PERF-04-C-battle.json)；功能/测试过关但 balanced p95 50.1ms 未达 ≤20ms，残余 C-battle 30fps |
-| PERF-05 | 顿帧强度设置（hitstopScale） | done | lead | main（2026-12-26） | [材料](../process/materials/2026-12-26-PERF-05-hitstop.md)；smoke 19/19、移动 6/6、通关 1/1（49.3s 甲、最高连击 34、承伤 0）；`hitstopScale` 1/.5/0 缩放、0 不冻结、冷却不变、持久化测试通过 |
+| PERF-05 | 顿帧强度设置（hitstopScale） | done | lead | db6823c（已推送 origin/main） | [材料](../process/materials/2026-12-26-PERF-05-hitstop.md)；smoke 19/19、移动 6/6、通关 1/1（49.3s 甲、最高连击 34、承伤 0）；`hitstopScale` 1/.5/0 缩放、0 不冻结、冷却不变、持久化测试通过 |
 | PERF-06 | 复测/回归/记录 | todo | 待认领 | — | — |
 
 ## M2 内容地基（v0.3.0）
@@ -130,3 +130,4 @@
 | 2026-12-25 | lead | 已提交并推送 GitHub：`86c579a perf(PERF-02~04): 去除命中滤镜与粒子阴影并接入画质档缓存` → `origin/main`（同前用 20.205.243.166 临时 CONNECT 隧道、已清理）；本行及提交哈希随附文档提交。 |
 | 2026-12-26 | lead | DOC-06 文档精简：删除 4 个独立模板文件与过时 v0.2 审计（模板并入 process README、结论并入 performance/log）；压缩 docs/README、GDD、performance、testing、process 的重复叙述；补精简约定；下一步仍为 PERF-05。 |
 | 2026-12-26 | lead | PERF-05 done：新增 `hitstopScale`（1/.5/0）设置/UI/存储/即时缩放 + smoke 19 项；只缩放 hitstop，不改伤害/冷却/无敌帧；PERF-02~04 仍 review，残余 30fps 未变；下一步 PERF-06 + 残余优化。 |
+| 2026-12-26 | lead | 已提交并推送 GitHub：`db6823c feat(PERF-05): 新增顿帧强度设置与回归测试` → origin/main；本记录随附文档提交；下一步 PERF-06 + 残余优化。 |

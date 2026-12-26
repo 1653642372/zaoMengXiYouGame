@@ -19,6 +19,7 @@
 
 ### 2026-12-26 · PERF-05 · 顿帧强度设置 hitstopScale：1/.5/0，设置与兜底测试通过
 
+- 提交 / 推送：`db6823c feat(PERF-05): 新增顿帧强度设置与回归测试` → `origin/main`（2026-12-26；用临时 CONNECT 隧道，已清理）。
 - 做了什么：`Z.HITSTOP_SCALES=[1,.5,0]`；`Storage` 的默认/加载/get/update 都加入 `hitstopScale`（旧设置缺省 1，非法回退）；`Game.setSetting('hitstopScale')` 校验并保存，若当前 hitstop 仍在则按新/旧倍数即时调整（暂停设置中也可用，设为 0 立即归零）；新增 `Game._addHitstop(seconds)` 统一乘倍数，替换 5 处直接 `hitstop=Math.max(...)`（命中/击杀、Boss 击杀、玩家受击、Boss 破绽、精英破势）；设置页新增“顿帧强度”下拉（标准/减弱/关闭）并回显。
 - 改动文件：`js/core.js`、`js/game.js`、`js/ui.js`、`index.html`、`tests/smoke.mjs`、README/docs 的计数与状态、`docs/process/materials/2026-12-26-PERF-05-hitstop.md`。未改伤害/冷却/无敌帧/预警/击退/输入；`package.json` 无需改动。
 - 验证：`npm run test:all` 通过：**桌面 19/19**（新增 PERF-05 组）、移动 6/6、输入闭环 1/1（49.3s、甲、最高连击 34、承伤 0、命中 64、技能 8）。断言：scale 1/.5/0 对同一 hitstop=.1 得 .1/.05/0；0 时 step 继续推进 animTime；1 时 step 冻结且 hitstop 递减；修改 scale 不改 `skillCooldown`；0.7 等非法值被拒；暂停中 1→.5 即时把已有 .1 变 .05；设置选择、存储、刷新保持。
