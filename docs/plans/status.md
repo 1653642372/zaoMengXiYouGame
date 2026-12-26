@@ -37,7 +37,7 @@
 | PERF-05 | 顿帧强度设置（hitstopScale） | done | lead | db6823c（已推送 origin/main） | [材料](../process/materials/2026-12-26-PERF-05-hitstop.md)；smoke 19/19、移动 6/6、通关 1/1（49.3s 甲、最高连击 34、承伤 0）；`hitstopScale` 1/.5/0 缩放、0 不冻结、冷却不变、持久化测试通过 |
 | PERF-06 | 复测/回归/记录 | todo | 待认领 | — | — |
 | PERF-07 | 残余每帧成本：去剩余逐帧 shadowBlur、火盆光晕缓存 | review | lead | 087a02a（已推送 origin/main） | [材料](../process/materials/2026-12-26-PERF-07-residual-frame-cost.md)、[A 复测](../process/materials/2026-12-26-PERF-07-A-rerun.json)、[C-battle](../process/materials/2026-12-26-PERF-07-C-battle.json)、[A low 对照](../process/materials/2026-12-26-PERF-07-A-low.json)；A 复测 p50 16.7 / p95 33.3（>20）、C-battle p50 16.9 / p95 33.5；仍需继续 |
-| PERF-08 | HUD 静态缓存、静态背景独立层、暗角贴图 | review | lead | main（2026-12-26） | [材料](../process/materials/2026-12-26-PERF-08-hud-background.md)、[A 最终组](../process/materials/2026-12-26-PERF-08-A.json)、[A 波动组](../process/materials/2026-12-26-PERF-08-A-variance.json)、[C-battle](../process/materials/2026-12-26-PERF-08-C-battle.json)、[B](../process/materials/2026-12-26-PERF-08-B.json)、[A high](../process/materials/2026-12-26-PERF-08-A-high.json)、[截图](../process/materials/2026-12-26-PERF-08-hud.png)；最终 A p50 16.7/p95 16.8、C-battle 16.7/16.8；B/high 33.4、波动组 33.3 → 待 PERF-06 |
+| PERF-08 | HUD 静态缓存、静态背景独立层、暗角贴图 | review | lead | 0b5d6a8（已推送 origin/main） | [材料](../process/materials/2026-12-26-PERF-08-hud-background.md)、[A 最终组](../process/materials/2026-12-26-PERF-08-A.json)、[A 波动组](../process/materials/2026-12-26-PERF-08-A-variance.json)、[C-battle](../process/materials/2026-12-26-PERF-08-C-battle.json)、[B](../process/materials/2026-12-26-PERF-08-B.json)、[A high](../process/materials/2026-12-26-PERF-08-A-high.json)、[截图](../process/materials/2026-12-26-PERF-08-hud.png)；最终 A p50 16.7/p95 16.8、C-battle 16.7/16.8；B/high 33.4、波动组 33.3 → 待 PERF-06 |
 
 ## M2 内容地基（v0.3.0）
 
@@ -137,3 +137,4 @@
 | 2026-12-26 | lead | 已提交并推送 GitHub：`db6823c feat(PERF-05): 新增顿帧强度设置与回归测试` → origin/main；本记录随附文档提交；下一步 PERF-06 + 残余优化。 |
 | 2026-12-26 | lead | 新增并实现 PERF-07 残余优化：去 HUD/敌/Boss 剩余逐帧 shadowBlur，火盆光晕改缓存贴图；A 复测 p50 16.7 / p95 33.3；C-battle p50 16.9 / p95 33.5；low 无进一步帮助；仍未达 ≤20ms → review；下一步继续降 HUD/角色/背景每帧成本，然后 PERF-06。 |
 | 2026-12-26 | lead | 新增并实现 PERF-08：HUD 静态层 2× 缓存 + 静态背景独立 canvas + 暗角贴图；最终 A 3×10s p50 16.7/p95 16.8、C-battle 16.7/16.8、无>50ms；但波动组 33.3、B/high 33.4 → review；下一步 PERF-06 统一复测/回归/归档。 |
+| 2026-12-26 | lead | 已提交并推送 GitHub：`0b5d6a8 perf(PERF-08): 缓存 HUD 静态层并拆分背景与暗角` → origin/main；本记录随附文档提交；下一步 PERF-06。 |

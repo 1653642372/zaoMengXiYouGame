@@ -19,6 +19,7 @@
 
 ### 2026-12-26 · PERF-08 · HUD 静态缓存 + 背景独立层 + 暗角贴图：最终 A p95 16.8ms 达标，波动/B 待 PERF-06（review）
 
+- 提交 / 推送：`0b5d6a8 perf(PERF-08): 缓存 HUD 静态层并拆分背景与暗角` → `origin/main`（2026-12-26）。
 - 做了什么：新增 PERF-08（继续 PERF-07 残余）。`js/hud.js`：玩家面板拆出 `_playerPanelBase`（底图/头像/名号）2× 缓存；技能栏拆出 `_abilitySlots`/`_abilityBase`/`_ensureAbilityCache`（按 `touchMode` 缓存背景/图标/标题/键帽），冷却/数值/四段指示仍每帧画。`js/renderer.js`+`css/game.css`：`bgCanvas` 变 DOM 底层 `<canvas class="game-bg">`，主画布透明 + 每帧 `clearRect`，不再每帧 `drawImage(bgCanvas)`；resize 时重建并插回。`js/backdrop.js`：暗角由每帧全屏径向渐变改为 640×360 缓存贴图 `drawImage`；草叶摆动保留。未改测试/数值/伤害/冷却/输入/依赖。
 - 改动文件：`js/hud.js`、`js/renderer.js`、`js/backdrop.js`、`css/game.css`；`docs/tech/performance.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`docs/tech/testing.md`、`README.md`、本日志、新 `docs/process/materials/2026-12-26-PERF-08-*`。
 - 验证：最终 `npm run test:all` → **桌面 19/19、移动 6/6、输入闭环 1/1**（47.9s、甲、最高连击 31、承伤 15、命中 63、技能 8）。期间 mobile “真实触控：技能” 失败一次，原样重跑 6/6 通过；更早一次 smoke 暂停时序断言也偶发失败后重跑通过。视觉截图：[PERF-08 HUD](../process/materials/2026-12-26-PERF-08-hud.png)，背景/HUD 与改前一致。
