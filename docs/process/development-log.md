@@ -19,6 +19,7 @@
 
 ### 2026-12-26 · PERF-06 · 统一复测通过：M1 性能优化收口（done）
 
+- 提交 / 推送：`1b6a41d docs(PERF-06): 完成 M1 统一验收并归档证据` → `origin/main`（2026-12-26）。
 - 做了什么：用最终代码（`4d121be`）统一复测并验收：默认 balanced 的 A/B/C-menu/C-battle 各 3 次，A `quality=high` 对照；全量旧测试；静态热路径审计；真实输入命中截图/数值（闪白、hitstop、震动、粒子、音效）手工证据；回填 performance.md/status/master-plan/README，并归档全部原始 JSON。
 - 改动文件：`docs/tech/performance.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`docs/tech/testing.md`、`README.md`、本日志、新 `docs/process/materials/2026-12-26-PERF-06-*`（无运行时代码改动）。
 - 验证：`npm run test:all` 最终 **桌面 19/19、移动 6/6、输入闭环 1/1**（50.2s、甲、最高连击 34、承伤 0、命中 64、技能 8、拾取 3）；`node --check` 全通过。静态审计：`ctx.filter` 仅在 `Backdrop.build` 两处一次性建景模糊，渲染循环仅归零；`shadowBlur` 仅在 `Z.FxSprites` 生成贴图时一次性使用；无逐帧滤镜/逐粒子阴影。
