@@ -47,7 +47,7 @@
 | --- | --- | --- | --- | --- | --- |
 | DATA-01 | 注册表 + 内容校验 + 测试骨架 | done | lead | 68a7ffd（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-01-registry.md)；当时 `npm run test:content` 5/5；旧回归 19/19、6/6、1/1（49.0s）；boot 失败提示已测 |
 | DATA-02 | 玄猿配置数据化（行为不变） | done | lead | 5fc0f23（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)；当时 `test:content` 6/6、旧回归 19/19、6/6、1/1（46.4s）；玄猿数据与 Player 绑定/过渡别名 |
-| DATA-03 | 章节/关卡/波次数据 + 导演改造 + 序章适配 | done | lead | main（2026-12-26） | [材料](../process/materials/2026-12-26-DATA-03-chapters-director.md)；`test:content` 7/7；旧回归 19/19、大地图 6/6、6/6、1/1（47.3s）；序章波次/回息/横幅/chiyan 等价 |
+| DATA-03 | 章节/关卡/波次数据 + 导演改造 + 序章适配 | done | lead | aec6c4b（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-03-chapters-director.md)；`test:content` 7/7；旧回归 19/19、大地图 6/6、6/6、1/1（47.3s）；序章波次/回息/横幅/chiyan 等价 |
 | DATA-04 | BossEnemyBase + chiyan 拆分迁移 | todo | 待认领 | — | — |
 | SAVE-01 | 进度 v2 存储 API + 设置新字段 | todo | 待认领 | — | — |
 | SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | todo | 待认领 | — | — |
@@ -150,3 +150,4 @@
 | 2026-12-26 | lead | 已提交并推送 GitHub：`5fc0f23 feat(DATA-02): 将玄猿数据迁入 heroes.js 并由 Player 读取` → origin/main；本记录随附文档提交；下一步 DATA-03。 |
 | 2026-12-26 | lead | UI-MAP-01 六章大地图先行切片与 origin/main 的 DATA-01/02 合并：解决 10 个文档/脚本冲突，保留双方功能与记录；合并提交 e07eb36 已推送 origin/main；最终回归 19/19、内容 6/6、大地图 6/6、手机 6/6、通关 1/1；下一步 DATA-03，UI-01 仍 todo。 |
 | 2026-12-26 | lead | DATA-03 done：新增 `js/content/enemies.js`/`chapters.js`/`themes.js`；序章三阵/回息/横幅/chiyan 数据化；`Game` 通用导演读 `stage.waves`（wave/boss/intermission/clear + waveIndex），旧 `_spawnBoss` 删除；敌人类/美术注册；smoke/perf fixture 迁移；`test:content` 7/7、大地图 6/6、旧回归 19/19、6/6、1/1；已 rebase 到 UI-MAP-01 之后；下一步 DATA-04。 |
+| 2026-12-26 | lead | 已提交并推送 GitHub：`aec6c4b feat(DATA-03): 迁移序章章节敌人数据并改造通用导演`（parent `e71d457` UI-MAP-01）→ origin/main；本记录随附文档提交；下一步 DATA-04。 |
