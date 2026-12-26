@@ -71,10 +71,27 @@
       if (typeof this.onQualityChange === 'function') this.onQualityChange(value);
       return this.storage.updateSettings(this.settings);
     }
+    if (key === 'hitstopScale') {
+      var hs = Number(value);
+      if (Z.HITSTOP_SCALES.indexOf(hs) === -1) return false;
+      var prevScale = this.settings.hitstopScale || 1;
+      this.settings.hitstopScale = hs;
+      /* 设置面板可在暂停中打开：若当前 hitstop 还在，按新/旧倍数即时调整。 */
+      if (this.hitstop > 0) this.hitstop = hs === 0 ? 0 : this.hitstop * (hs / prevScale);
+      return this.storage.updateSettings(this.settings);
+    }
     if (key !== 'sound' && key !== 'shake') return false;
     this.settings[key] = !!value;
     if (key === 'sound') this.audio.setEnabled(!!value);
     return this.storage.updateSettings(this.settings);
+  };
+
+  /* PERF-05：所有命中/击杀/受击/破势的 hitstop 都经此乘上 hitstopScale。只改观感时长，不改伤害/冷却/无敌帧。 */
+  Game.prototype._addHitstop = function (seconds) {
+    var scale = this.settings.hitstopScale;
+    if (Z.HITSTOP_SCALES.indexOf(scale) === -1) scale = 1;
+    var amount = Math.max(0, seconds || 0) * scale;
+    if (amount > 0) this.hitstop = Math.max(this.hitstop, amount);
   };
 
   Game.prototype._clearBattle = function () {
@@ -335,7 +352,7 @@
       this.fx.floater(enemy.x, hy - 60, '破绽', { color: '#ffd47e', size: 17, life: 0.72, vy: -55 });
     }
     this.fx.hitSpark(hx, hy, dir, { heavy: !!hit.heavy, slash: !!hit.isSkill || !!hit.heavy, colors: hit.isSkill ? ['#fff1c4', '#ffbb62', '#ff6e46', '#ffe0a0'] : null });
-    this.hitstop = Math.max(this.hitstop, meta.died ? Math.max(hit.hitstop || 0.035, 0.075) : (hit.hitstop || 0.035));
+    this._addHitstop(meta.died ? Math.max(hit.hitstop || 0.035, 0.075) : (hit.hitstop || 0.035));
     this.shake = Math.max(this.shake, hit.heavy ? 9 : 4);
     this.audio.play('hit', { heavy: !!hit.heavy });
 
@@ -345,7 +362,7 @@
       this.audio.play('enemyDown');
       if (enemy.boss) {
         this.projectiles = [];
-        this.hitstop = Math.max(this.hitstop, 0.20);
+        this._addHitstop(0.20);
         this.shake = Math.max(this.shake, 22);
         this.showBanner('妖王伏诛', '赤霞散尽，古道重开', 'gold', 2.2);
       } else if (Z.chance(enemy.dropChance)) {
@@ -358,7 +375,7 @@
     this.stats.damageTaken += dmg;
     this.combo = 0; this.comboTimer = 0; this.comboPulse = 0;
     this.hurtVignette = 1;
-    this.hitstop = Math.max(this.hitstop, 0.055);
+    this._addHitstop(0.055);
     this.shake = Math.max(this.shake, 12);
     var p = this.player;
     this.fx.hitSpark(p.x, p.y - p.h * 0.55, dir, { heavy: true, colors: ['#ffd4c0', '#ff7d70', '#ffbd8a', '#fff1dd'] });
@@ -396,14 +413,14 @@
     this.fx.floater(boss.x, boss.y - boss.h - 26, '破绽！', { color: '#ffe19a', size: 35, heavy: true, life: 1.05, vy: -55 });
     this.showHint('破绽已现！妖王跪地期间受到的伤害提升 25%', 2.7);
     this.audio.play('broken');
-    this.hitstop = Math.max(this.hitstop, 0.045);
+    this._addHitstop(0.045);
   };
 
   Game.prototype.onPoiseBreak = function (enemy) {
     this.fx.floater(enemy.x, enemy.y - enemy.h - 18, '破势！', { color: '#c7f0cf', size: 26, heavy: true, life: 0.95 });
     this.fx.addRing({ x: enemy.x, y: enemy.y - enemy.h * 0.45, r0: 10, r1: 108, life: 0.34, color: '#d9f3c8', width: 5, aspect: 0.75, fill: false });
     this.audio.play('broken');
-    this.hitstop = Math.max(this.hitstop, 0.035);
+    this._addHitstop(0.035);
   };
 
   Game.prototype._spawnWave = function (wave) {

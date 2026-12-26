@@ -1,6 +1,6 @@
 # 性能：命中卡顿、测量协议与验收
 
-> 状态：已批准 · **M1 执行中**：PERF-01 完成；PERF-02~04 实现/回归完成但性能验收未达（`review`）；PERF-05/06 待做
+> 状态：已批准 · **M1 执行中**：PERF-01 基线、PERF-05 完成；PERF-02~04 实现/回归完成但性能验收未达（`review`）；PERF-06 待做（含残余 30fps 优化）
 > 最后更新：2026-12-25（实测记录）；2026-12-26 精简
 > 相关：[architecture.md](architecture.md) · [testing.md](testing.md) · [流程模板](../process/README.md) · [材料目录](../process/materials/)
 
@@ -69,11 +69,11 @@
 | PERF-02 | review | 去 3 处逐帧 `ctx.filter`，`Z.Flash` 缓存高光贴图；`hitFlash/hurtFlash` 在 `hitstop` 内按 dt 衰减；单独无显著改善（p95 1070.75ms） |
 | PERF-03 | review | `Z.FxSprites` 缓存粒子/光晕/条纹贴图、粒子池/上限/质量系数；环/裂缝用宽线光晕；A p95→50.1ms、longtask 0、命中 48；**仍超 20ms** |
 | PERF-04 | review | 质量档 `high/balanced/low`（DPR 上限 2/1.5/1、粒子系数 1/.8/.5，默认 balanced）、设置页下拉与持久化、DPR resize、慢帧最多追 2 步、萤火/暗角缓存、`perf --quality`；功能+18 项 smoke 过关；p95 50.1ms 仍未达 |
-| PERF-05 | todo | `hitstopScale`（1 标准/0.5 减弱/0 关闭）；只乘 hitstop 时长，不改伤害/冷却/无敌帧；设置持久化 + 测试 + 文档 |
+| PERF-05 | done | `hitstopScale`（1 标准/0.5 减弱/0 关闭）；只乘 hitstop 时长，不改伤害/冷却/无敌帧；设置持久化 + 测试 + 文档。2026-12-26 完成，smoke 19/19；见 [材料](../process/materials/2026-12-26-PERF-05-hitstop.md) |
 | PERF-06 | todo | 统一复测、全量回归、残余 30fps 优化评估、记录归档；未达线要写清 |
 
 - 质量档定义（`Z.QUALITY`）：`high` 高清 2×/1.0；`balanced` 均衡 1.5×/0.8（默认）；`low` 流畅 1×/0.5。切档即时 `renderer.resize()` 并更新粒子系数；仅影响视觉。
-- 下一步：先做 PERF-05；**同时必须继续追残余**：HUD/角色/背景的每帧 draw call、Canvas 合成/GPU trace；M1 收口（PERF-06）前不要开始内容开发。
+- 下一步：PERF-06（统一复测/回归/残余评估）；**同时必须继续追残余**：HUD/角色/背景的每帧 draw call、Canvas 合成/GPU trace；M1 收口前不要开始内容开发。
 
 ## 5. 内容性能红线（所有新角色/敌人/Boss/主题）
 
@@ -101,3 +101,4 @@
 
 - 2026-12-25：创建；PERF-01 基线/协议；PERF-02 去 filter+衰减；PERF-03 粒子贴图化；PERF-04 质量/DPR/缓存；三项因 p95 50.1ms 未达 → review；A p95 1028→50.1ms、longtask 0、命中 4→48。
 - 2026-12-26：DOC-06 精简：合并重复叙述/任务过程，保留测量表、验收线、红线与材料链接；模板并入 [process/README.md](../process/README.md)。
+- 2026-12-26：PERF-05 完成——`hitstopScale` 1/.5/0、设置页、存储、即时缩放、smoke 19 项；仅缩放 hitstop，不影响伤害/冷却/无敌帧；默认 1 故基线不变。残余 30fps 仍在，下一步 PERF-06。

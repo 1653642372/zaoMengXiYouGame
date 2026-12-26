@@ -17,6 +17,14 @@
 
 ---
 
+### 2026-12-26 · PERF-05 · 顿帧强度设置 hitstopScale：1/.5/0，设置与兜底测试通过
+
+- 做了什么：`Z.HITSTOP_SCALES=[1,.5,0]`；`Storage` 的默认/加载/get/update 都加入 `hitstopScale`（旧设置缺省 1，非法回退）；`Game.setSetting('hitstopScale')` 校验并保存，若当前 hitstop 仍在则按新/旧倍数即时调整（暂停设置中也可用，设为 0 立即归零）；新增 `Game._addHitstop(seconds)` 统一乘倍数，替换 5 处直接 `hitstop=Math.max(...)`（命中/击杀、Boss 击杀、玩家受击、Boss 破绽、精英破势）；设置页新增“顿帧强度”下拉（标准/减弱/关闭）并回显。
+- 改动文件：`js/core.js`、`js/game.js`、`js/ui.js`、`index.html`、`tests/smoke.mjs`、README/docs 的计数与状态、`docs/process/materials/2026-12-26-PERF-05-hitstop.md`。未改伤害/冷却/无敌帧/预警/击退/输入；`package.json` 无需改动。
+- 验证：`npm run test:all` 通过：**桌面 19/19**（新增 PERF-05 组）、移动 6/6、输入闭环 1/1（49.3s、甲、最高连击 34、承伤 0、命中 64、技能 8）。断言：scale 1/.5/0 对同一 hitstop=.1 得 .1/.05/0；0 时 step 继续推进 animTime；1 时 step 冻结且 hitstop 递减；修改 scale 不改 `skillCooldown`；0.7 等非法值被拒；暂停中 1→.5 即时把已有 .1 变 .05；设置选择、存储、刷新保持。
+- 数据/材料：[2026-12-26-PERF-05-hitstop.md](../process/materials/2026-12-26-PERF-05-hitstop.md)；[status](../plans/status.md) 标 done；default=1 所以既有 PERF-01~04 帧数据不变，无需重跑 perf。
+- 未完成 / 风险：残余基础战斗 ~30fps（p95 50.1ms >20ms）仍在，PERF-02~04 仍 review，M1 未完成。下一步 PERF-06 统一复测/回归/残余评估，并继续查 HUD/角色/背景每帧 draw call（可能需 GPU trace）。
+
 ### 2026-12-26 · DOC-06 · 文档精简：23→18 个 Markdown、261→216KB（约 −17%）
 
 - 背景：用户反馈文档臃肿，要求在开始下一步前精简；不删设计/架构/schema/计划/进度/原始测量证据，只清理重复与过时内容。

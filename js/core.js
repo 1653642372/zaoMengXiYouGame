@@ -20,6 +20,8 @@
     balanced: { label: '均衡', dprCap: 1.5, particleScale: .8 },
     low: { label: '流畅', dprCap: 1, particleScale: .5 }
   };
+  /* PERF-05：顿帧强度倍数（标准 / 减弱 / 关闭）；只缩放 hitstop 时长。 */
+  Z.HITSTOP_SCALES = [1, 0.5, 0];
 
   Z.clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   Z.lerp = function (a, b, t) { return a + (b - a) * t; };
@@ -109,7 +111,7 @@
     }
     var reduced = false;
     try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (err2) { reduced = false; }
-    this.defaultSettings = { sound: true, shake: !reduced, quality: 'balanced' };
+    this.defaultSettings = { sound: true, shake: !reduced, quality: 'balanced', hitstopScale: 1 };
     this._settings = this._loadSettings();
     this._records = this._loadRecords();
   };
@@ -131,16 +133,18 @@
     return {
       sound: typeof raw.sound === 'boolean' ? raw.sound : this.defaultSettings.sound,
       shake: typeof raw.shake === 'boolean' ? raw.shake : this.defaultSettings.shake,
-      quality: Z.QUALITY[raw.quality] ? raw.quality : this.defaultSettings.quality
+      quality: Z.QUALITY[raw.quality] ? raw.quality : this.defaultSettings.quality,
+      hitstopScale: Z.HITSTOP_SCALES.indexOf(raw.hitstopScale) !== -1 ? raw.hitstopScale : this.defaultSettings.hitstopScale
     };
   };
   Z.Storage.prototype.getSettings = function () {
-    return { sound: this._settings.sound, shake: this._settings.shake, quality: this._settings.quality };
+    return { sound: this._settings.sound, shake: this._settings.shake, quality: this._settings.quality, hitstopScale: this._settings.hitstopScale };
   };
   Z.Storage.prototype.updateSettings = function (patch) {
     if (patch && typeof patch.sound === 'boolean') this._settings.sound = patch.sound;
     if (patch && typeof patch.shake === 'boolean') this._settings.shake = patch.shake;
     if (patch && typeof patch.quality === 'string' && Z.QUALITY[patch.quality]) this._settings.quality = patch.quality;
+    if (patch && Z.HITSTOP_SCALES.indexOf(patch.hitstopScale) !== -1) this._settings.hitstopScale = patch.hitstopScale;
     var ok = this._write(this.settingsKey, this._settings);
     return ok;
   };

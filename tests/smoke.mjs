@@ -67,6 +67,11 @@ async function main() {
     await page1.click('#screen-settings .setting-row:nth-child(2)'); await sleep(60);
     let q = await page1.evaluate(() => ({ q: ZMXY_APP.game.settings.quality, fx: ZMXY_APP.game.fx.quality, sel: document.getElementById('optQuality').value }));
     check(q.q === 'balanced' && q.sel === 'balanced' && Math.abs(q.fx - .8) < 1e-6, '默认画质应为均衡（粒子系数 .8）', q);
+    let h = await page1.evaluate(() => ({ h: ZMXY_APP.game.settings.hitstopScale, stored: ZMXY_APP.storage.getSettings().hitstopScale, sel: document.getElementById('optHitstop').value }));
+    check(h.h === 1 && h.stored === 1 && h.sel === '1', '默认顿帧强度应为标准 1', h);
+    await page1.select('#optHitstop', '0'); await sleep(80);
+    h = await page1.evaluate(() => ({ h: ZMXY_APP.game.settings.hitstopScale, stored: ZMXY_APP.storage.getSettings().hitstopScale, sel: document.getElementById('optHitstop').value }));
+    check(h.h === 0 && h.stored === 0 && h.sel === '0', '顿帧强度关闭未生效/未保存', h);
     await page1.select('#optQuality', 'low'); await sleep(80);
     q = await page1.evaluate(() => ({ q: ZMXY_APP.game.settings.quality, stored: ZMXY_APP.storage.getSettings().quality, fx: ZMXY_APP.game.fx.quality, sel: document.getElementById('optQuality').value }));
     check(q.q === 'low' && q.stored === 'low' && Math.abs(q.fx - .5) < 1e-6 && q.sel === 'low', '画质切换到流畅未生效/未保存', q);
@@ -79,12 +84,14 @@ async function main() {
     await page1.click('#btnSettingsBack'); await sleep(120);
     check(await page1.evaluate(() => ZMXY_APP.ui.current === 'menu'), '设置返回未回到主菜单');
     await page1.reload({ waitUntil: 'load' }); await waitForApp(page1); await sleep(120);
-    s = await page1.evaluate(() => ({ s: ZMXY_APP.game.settings, stored: ZMXY_APP.storage.getSettings(), opt1: document.getElementById('optSound').checked, opt2: document.getElementById('optShake').checked, optQ: document.getElementById('optQuality').value, ui: ZMXY_APP.ui.current }));
+    s = await page1.evaluate(() => ({ s: ZMXY_APP.game.settings, stored: ZMXY_APP.storage.getSettings(), opt1: document.getElementById('optSound').checked, opt2: document.getElementById('optShake').checked, optQ: document.getElementById('optQuality').value, optH: document.getElementById('optHitstop').value, ui: ZMXY_APP.ui.current }));
     check(s.s.sound === true && s.s.shake === true && s.stored.sound === true && s.stored.shake === true, '刷新后设置未保留', s);
     check(s.s.quality === 'low' && s.stored.quality === 'low' && s.optQ === 'low', '刷新后画质设置未保留', s);
+    check(s.s.hitstopScale === 0 && s.stored.hitstopScale === 0 && s.optH === '0', '刷新后顿帧强度设置未保留', s);
     check(s.opt1 === true && s.opt2 === true && s.ui === 'menu', '刷新后设置控件或界面状态错误', s);
     await page1.click('#btnSettings'); await sleep(80);
     await page1.select('#optQuality', 'balanced'); await sleep(60);
+    await page1.select('#optHitstop', '1'); await sleep(60);
     await page1.click('#btnSettingsBack'); await sleep(60);
   });
 
@@ -485,6 +492,39 @@ async function main() {
     check(r.high.w === 2560 && r.high.h === 1440 && r.high.fx === 1, '高清画质应为 DPR 上限 2 / 粒子 1', r.high);
     check(r.low.w === 1280 && r.low.h === 720 && Math.abs(r.low.fx - .5) < 1e-6, '流畅画质应为 DPR 上限 1 / 粒子 .5', r.low);
     check(r.back.w === 1920 && r.back.q === 'balanced' && r.stored === 'balanced', '画质切换回均衡未即时生效/未保存', r);
+  });
+
+  await reporter.group('PERF-05：顿帧强度只缩放 hitstop，0 关闭 / .5 减半 / 1 还原', async () => {
+    const r = await page5.evaluate(() => {
+      const A = ZMXY_APP, g = A.game, Z = ZMXY, e = g.enemies[0], p = g.player;
+      e.hp = e.maxHp = 9999; e.state = 'idle'; e.idleDuration = 999; e.cooldown = 999;
+      const baseHit = { damage: 10, hitstop: .1, heavy: true, poise: 0, knockX: 0, lift: 0 };
+      const hitOnce = () => { g.hitstop = 0; g.registerHit(e, 10, baseHit, { died: false, bonus: false }); return g.hitstop; };
+      const set1 = g.setSetting('hitstopScale', 1); const full = hitOnce();
+      const setHalf = g.setSetting('hitstopScale', .5); const half = hitOnce();
+      const setOff = g.setSetting('hitstopScale', 0); const off = hitOnce();
+      g.setSetting('hitstopScale', 1); g.hitstop = .1; g.setSetting('hitstopScale', .5);
+      const liveRescaled = g.hitstop; g.setSetting('hitstopScale', 0);
+      const anim0 = p.animTime; g.step(Z.STEP); A.input.endFrame();
+      const animOff = p.animTime - anim0;
+      g.setSetting('hitstopScale', 1);
+      g.hitstop = .1; const anim1 = p.animTime; g.step(Z.STEP); A.input.endFrame();
+      const frozenAnim = p.animTime - anim1, frozenHitstop = g.hitstop;
+      p.skillCooldown = 2; g.setSetting('hitstopScale', 0); const cdAfter = p.skillCooldown;
+      g.setSetting('hitstopScale', 1);
+      const invalid = g.setSetting('hitstopScale', .7);
+      return {
+        set1, setHalf, setOff, full, half, off, liveRescaled, animOff, frozenAnim, frozenHitstop, cdAfter,
+        invalid, setting: g.settings.hitstopScale, stored: A.storage.getSettings().hitstopScale
+      };
+    });
+    check(r.set1 && r.setHalf && r.setOff, '顿帧强度合法值设置失败', r);
+    check(Math.abs(r.full - .1) < 1e-9 && Math.abs(r.half - .05) < 1e-9 && r.off === 0, 'hitstopScale 未按 1/.5/0 缩放', r);
+    check(Math.abs(r.liveRescaled - .05) < 1e-9, '暂停中修改顿帧强度未即时缩放已有 hitstop', r);
+    check(r.animOff > 0, '顿帧关闭后 step 仍被冻结', r);
+    check(r.frozenAnim === 0 && r.frozenHitstop > 0 && r.frozenHitstop < .1, '标准顿帧应冻结动作并递减 hitstop', r);
+    check(r.cdAfter === 2, '修改顿帧强度不应改变技能冷却', r);
+    check(r.invalid === false && r.setting === 1 && r.stored === 1, '非法顿帧强度应被拒绝且保持标准', r);
   });
   assertNoErrors(errors5, '页面5');
   await page5.close();
