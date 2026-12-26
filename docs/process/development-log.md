@@ -19,6 +19,7 @@
 
 ### 2026-12-26 · DATA-01 · 内容注册表 + 分阶段校验 + 测试骨架（done）
 
+- 提交 / 推送：`68a7ffd feat(DATA-01): 新增内容注册表与分阶段校验` → `origin/main`（2026-12-26）。
 - 做了什么：新增 `js/content/registry.js`：`Z.CONTENT` 九个 map、`registerHero/registerEnemyType/registerEnemyClass/registerEnemyArt/registerBossArt/registerChapter/registerTheme/registerHeroArt/registerHeroHooks`、派生索引 `Z.HEROES/Z.CHAPTERS/Z.STAGES/Z.STAGE_BY_ID/Z.CHAPTER_BY_ID/Z.ENEMY_DEFS/Z.THEMES` + aliases、`Z.CONTENT_TARGETS`、`Z.resetContent()`；`Z.validateContent()` 默认校验已注册内容（字段/范围/唯一性/引用），`{full:true}` 追加 3 英雄/6 章/15 关/6 主题/6 Boss、heroArt 与章节/关卡顺序。`index.html` 在 core 后加载 registry；`main.boot()` 最前校验，失败 `console.error` + `bootNotice` 且不创建 Game。
 - 改动文件：`js/content/registry.js`（新）、`js/main.js`、`index.html`、`tests/content.mjs`（新）、`package.json`（`test:content`）、`docs/tech/architecture.md`、`docs/tech/data-schema.md`、`docs/tech/testing.md`、`docs/process/decisions.md`（ADR-0008）、`docs/process/materials/2026-12-26-DATA-01-registry.md`、status/master-plan/README/AGENTS；未改任何数值/战斗行为/旧测试。
 - 验证：`npm run test:content` **5/5**：空内容默认 ok + 覆盖度 warnings、最小合法内容与索引、重复/区间/未知 type/缺 class/art/未知 id 的具体路径错误、full 缺阵容、boot 失败显示 bootNotice 且无 `ZMXY_APP`。`npm run test:all` 旧回归 **桌面 19/19、移动 6/6、输入闭环 1/1**（49.0s、甲、最高连击 27、承伤 10、命中 63、技能 8）。`node --check` 全通过。

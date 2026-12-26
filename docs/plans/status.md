@@ -42,7 +42,7 @@
 
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| DATA-01 | 注册表 + 内容校验 + 测试骨架 | done | lead | main（2026-12-26） | [材料](../process/materials/2026-12-26-DATA-01-registry.md)；`npm run test:content` 5/5；旧回归 19/19、6/6、1/1（49.0s）；boot 失败提示已测 |
+| DATA-01 | 注册表 + 内容校验 + 测试骨架 | done | lead | 68a7ffd（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-01-registry.md)；`npm run test:content` 5/5；旧回归 19/19、6/6、1/1（49.0s）；boot 失败提示已测 |
 | DATA-02 | 玄猿配置数据化（行为不变） | todo | 待认领 | — | — |
 | DATA-03 | 章节/关卡/波次数据 + 导演改造 + 序章适配 | todo | 待认领 | — | — |
 | DATA-04 | BossEnemyBase + chiyan 拆分迁移 | todo | 待认领 | — | — |
@@ -140,3 +140,4 @@
 | 2026-12-26 | lead | PERF-06 验收通过：最终统一组 A/B/C-menu/C-battle p95 16.8ms、>50ms 0、longtask 0；A high 16.9ms；A 相对基线 p95 1028.29→16.8（−98.4%）；旧测试 19/19、6/6、1/1；手工闪白/顿帧/震动/音效证据归档；PERF-02~04/07/08 随之 done，M1 性能优化收口；下一项 M2 DATA-01。 |
 | 2026-12-26 | lead | 已提交并推送 GitHub：`1b6a41d docs(PERF-06): 完成 M1 统一验收并归档证据` → origin/main；本记录随附文档提交；下一项 M2 DATA-01。 |
 | 2026-12-26 | lead | DATA-01 done：新增 `js/content/registry.js` 注册表/派生索引/分阶段 `Z.validateContent({full})`/`resetContent`；`main.boot()` 接校验失败 bootNotice；新增 `tests/content.mjs` 5 组 + `test:content` 脚本；旧回归 19/19、6/6、1/1（49.0s）；下一步 DATA-02。 |
+| 2026-12-26 | lead | 已提交并推送 GitHub：`68a7ffd feat(DATA-01): 新增内容注册表与分阶段校验` → origin/main；本记录随附文档提交；下一步 DATA-02。 |
