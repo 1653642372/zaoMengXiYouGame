@@ -51,7 +51,7 @@
 | SAVE-01 | 进度 v2 存储 API + 设置新字段 | todo | 待认领 | — | — |
 | SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | todo | 待认领 | — | — |
 | UI-01 | 大地图/选关/动态简报结算/导航/响应式 | todo | 待认领 | — | — |
-| UI-MAP-01 | 先行切片：六章全屏「山河问心图」+ 情报浮窗 + 精修地图（重点三星洞）+ 主菜单入口 | done | lead | da4bcae（feat/UI-MAP-01-world-map，未推送） | [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)；`tests/worldmap.mjs` 6/6；最终回归 19/19、6/6、6/6、1/1；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png` |
+| UI-MAP-01 | 先行切片：六章全屏「山河问心图」+ 情报浮窗 + 精修地图（重点三星洞）+ 主菜单入口 | done | lead | da4bcae → 99bcd56 → e07eb36（合并 DATA-01/02，已推送 origin/main） | [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)；`tests/worldmap.mjs` 6/6；最终回归 19/19、6/6、6/6、1/1；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png` |
 | QLT-01 | content/progression 测试与 npm scripts | todo | 待认领 | — | — |
 
 ## M3 三角色（v0.4.0）
@@ -147,4 +147,4 @@
 | 2026-12-26 | lead | DATA-02 done：新增 `js/content/heroes.js` 注册玄猿 stats/四段/流火棍/踏云步；`Player.reset` 按 `game.heroId` 读 hero def，移除硬编码数据，保留 `Player.ATTACKS/SKILL/DODGE` 过渡别名；`test:content` 6/6；旧回归 19/19、6/6、1/1（46.4s）；mobile 闪避/技能等待改为 waitForFunction；下一步 DATA-03。 |
 | 2026-12-26 | lead | 按用户补充要求：`AGENTS.md` 与 `docs/process/README.md` 增加“提交/推送前先 `git fetch origin` + `git pull --rebase` 同步 `origin/main`，有冲突先解决”的硬性规则。 |
 | 2026-12-26 | lead | 已提交并推送 GitHub：`5fc0f23 feat(DATA-02): 将玄猿数据迁入 heroes.js 并由 Player 读取` → origin/main；本记录随附文档提交；下一步 DATA-03。 |
-| 2026-12-26 | lead | UI-MAP-01 六章大地图先行切片与 origin/main 的 DATA-01/02 合并：解决文档/脚本冲突，保留双方功能与记录；最终回归通过后推送；下一步 DATA-03，UI-01 仍 todo。 |
+| 2026-12-26 | lead | UI-MAP-01 六章大地图先行切片与 origin/main 的 DATA-01/02 合并：解决 10 个文档/脚本冲突，保留双方功能与记录；合并提交 e07eb36 已推送 origin/main；最终回归 19/19、内容 6/6、大地图 6/6、手机 6/6、通关 1/1；下一步 DATA-03，UI-01 仍 todo。 |

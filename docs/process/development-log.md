@@ -19,7 +19,7 @@
 
 ### 2026-12-26 · UI-MAP-01 · 合并 origin/main 的 DATA-01/02，解决冲突并通过回归（done）
 
-- 提交 / 推送：合并提交 `<merge-hash>` → `origin/main`（待提交后回填）；合并前本地 `99bcd56`、远端 `49613b6`。先 `git fetch origin` 再 merge，未强推。
+- 提交 / 推送：合并提交 `e07eb36 merge(UI-MAP-01): 合并 origin/main 的 DATA-01/02 并保留大地图` → `origin/main`（2026-12-26 已推送）；合并前本地 `99bcd56`、远端 `49613b6`。先 `git fetch origin` 再 merge，未强推。
 - 冲突：`AGENTS.md`、`README.md`、`docs/README.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/process/development-log.md`、`docs/tech/architecture.md`、`docs/tech/data-schema.md`、`docs/tech/testing.md`、`package.json` 共 10 个文件；均为文档或脚本入口，无运行时 JS 冲突。双方功能与记录都保留：`test:content` 与 `test:worldmap` 并存（content 按 DATA-01 计划保持独立），registry/heroes 与 worldmap 脚本并存，旧断言未删；DATA-01 的 ADR-0008 保留，本地地图 ADR 重编号为 **ADR-0009** 并同步引用；`index.html` 脚本缩进统一；development-log 按最新在前合并（DATA-02 → DATA-01 → UI-MAP-01 → PERF-06…）。
 - 验证：合并后 `TMPDIR="$PWD/.tmp" npm run test:content` → **6/6**；`TMPDIR="$PWD/.tmp" npm run test:all` → **桌面 19/19、worldmap 6/6、手机 6/6、输入闭环 1/1**（49.3s、甲、最高连击 27、承伤 0、命中 63、技能 8、拾取 3）；`node --check` 全通过；`git diff --check` 无空白问题；无冲突标记残留；链接检查无坏链。
 - 材料：[合并验收材料](../process/materials/2026-12-26-UI-MAP-01-data-merge.md) + [原始测试输出](../process/materials/2026-12-26-UI-MAP-01-data-merge-test-output.txt)；原 UI-MAP-01 材料/截图保留。

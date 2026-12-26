@@ -4,7 +4,7 @@
 - 任务：UI-MAP-01 合并收口（同时保留 DATA-01/02）
 - 分支：`feat/UI-MAP-01-world-map` → 合入并推送 `origin/main`
 - 合并前：本地 `99bcd56`；远端 `origin/main` = `49613b6`（DATA-01 `68a7ffd`、DATA-02 `5fc0f23` 及文档提交）
-- 合并提交 / 推送：待提交后回填
+- 合并提交 / 推送：`e07eb36`（`merge(UI-MAP-01): 合并 origin/main 的 DATA-01/02 并保留大地图`）→ `origin/main`（2026-12-26 已推送）
 - 环境：macOS + Chrome 159.0.8154.113 headless；`file://` 直开；所有测试通过 `TMPDIR="$PWD/.tmp"` 将 Chrome 临时 profile 放在仓库 `.tmp/`
 
 ## 冲突文件与处理
