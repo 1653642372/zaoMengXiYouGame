@@ -1,6 +1,6 @@
 # 技术架构：从 V0.2 到 V1.0
 
-> 状态：已批准 · 实施中（**DATA-01 注册表/校验、DATA-02 玄猿、DATA-03 序章章节/敌人/通用导演、UI-MAP-01 大地图先行切片已实现**；M2 数据迁移中）
+> 状态：已批准 · 实施中（**DATA-01 注册表/校验、DATA-02 玄猿、DATA-03 序章章节/敌人/通用导演、DATA-04 BossEnemyBase/ChiyanBoss、UI-MAP-01 大地图先行切片已实现**；M2 数据迁移中）
 > 最后更新：2026-12-26
 > 关联任务：DATA-01 ~ DATA-03、SAVE-01/02、UI-01、CHAR-01、CH1~CH5
 > 配套阅读：[data-schema.md](data-schema.md)、[performance.md](performance.md)、[testing.md](testing.md)
@@ -21,8 +21,8 @@
 | `js/core.js` | 常量/数学、`Z.Storage`（设置 `zmxy.settings.v1`、战绩 `zmxy.records.v1`） | 只有单条战绩；无进度/角色/quality |
 | `js/main.js` | boot、rAF 主循环、错误兜底 | 已接 `Z.validateContent()`；校验失败显示 `bootNotice` 且不创建 Game（DATA-01） |
 | `js/player.js` | 移动/连击/技能/闪避/受击；DATA-02 后从 `Z.HEROES[game.heroId]` 读 stats/attacks/skill/dodge | 旧 `Player.ATTACKS/SKILL/DODGE` 静态别名过渡到 CHAR-01；`if heroId` 风险仍在后续 |
-| `js/enemies.js` | `DEFS` + 3 个小怪类 + 硬编码的赤魇妖王 `BossEnemy`（约 800 行） | 波次/Boss 不可复用；赤魇状态机难扩展 |
-| `js/game.js` | 战斗流程、碰撞、`_spawnWave`/`_spawnBoss`（落霞谷写死）、Boss 阶段/结算/`Storage` 写入 | 无法多关；`director.phase` 字符串是旧三阵专用 |
+| `js/enemies.js` + `js/bossbase.js` + `js/bosses/chiyan.js` | DATA-04 后：`Enemy` + 三小妖/精英在 `enemies.js`；`BossEnemyBase` 在 `bossbase.js`；赤魇状态机在 `bosses/chiyan.js`（`ChiyanBoss`） | 新 Boss 可继承 Base；旧 `Z.BossEnemy` 过渡别名暂留 |
+| `js/game.js` | 战斗流程、碰撞、通用 `director` 读 `stage.waves`（DATA-03）、Boss 阶段/结算/`Storage` 写入 | 多关选关/存档仍待 SAVE/UI 任务 |
 | `js/backdrop.js` | 落霞谷写死场景与动态环境 | 需要按主题注册/切换 |
 | `js/actors.js` `js/enemyart.js` `js/bossart.js` | 玄猿/小妖/赤魇的 Canvas 程序化绘制 | 新角色/敌人无法只加数据 |
 | `js/fx.js` `js/renderer.js` `js/hud.js` | 粒子/绘制/HUD | 性能热点（见 performance）；HUD 有旧角色专用字样 |
@@ -84,9 +84,9 @@ js/
 2. `js/content/registry.js`（必须最先建立注册表）
 3. `js/content/heroes.js` → `enemies.js` → `chapters.js` → `themes.js`（纯数据，依赖 registry）
 4. `js/audio.js` → `js/input.js` → `js/fx.js`
-5. `js/bossbase.js` → `js/enemies.js`（基础类）
-6. `js/player.js` → `js/backdrop.js` → `js/actors.js` → `js/enemyart.js` → `js/bossart.js`
-7. `js/heroart-wukong.js` → `js/heroart-bailong.js` → `js/bosses/*.js` → `js/chapters/*.js`（注册类/美术/主题）
+5. `js/player.js` → `js/enemies.js` → `js/bossbase.js` → `js/bosses/chiyan.js`（Player 与 Enemy/Boss 类；Boss 必须在 Enemy 之后）
+6. `js/backdrop.js` → `js/actors.js` → `js/enemyart.js` → `js/bossart.js`
+7. `js/worldmap-art.js` → `js/worldmap.js`（UI-MAP-01 先行切片；新角色/章节包在后续任务按注册表接入）
 8. `js/hud.js` → `js/renderer.js` → `js/game.js` → `js/ui.js` → `js/main.js`
 
 - 用 `Z.registerXxx` 注册的内容必须在 `main.boot()` 前完成；`boot()` 先调用 `Z.validateContent()`，返回错误时用现有 `bootNotice` 显示「未能启动游戏：内容数据不完整 …」，不进入白屏。
@@ -211,6 +211,7 @@ game.result = base;  // UI 读此渲染
 - `Z.ENEMY_DEFS[id]` 描述数值（旧 `DEFS` 的字段 + `classId`/`artId`/`moves` 引用）。`Z.spawnEnemy(game, type, x)` → 查 def → `new Z.CONTENT.enemyClasses[def.classId](game, def, x)` → 返回实例（接口与原 `Enemy` 相同：`update(dt,game)`、`takeHit(hit,dir,game)`、`box`、`isAlive()`、`remove` 等）。
 - `enemies.js` 保留基类 `Enemy`、通用小怪类（`ScoutEnemy` 等，改造成可参数化 move 配置）与工厂；不再包含 Boss 具体攻击状态机。
 - Boss：`bossbase.js` 的 `BossEnemyBase extends Enemy` 负责破绽/阶段阈值/转场无敌/名称/血条/破绽加成等公共逻辑（从 `BossEnemy` 抽离，原赤魇逻辑迁到 `bosses/chiyan.js extends BossEnemyBase`，数值/行为不变）。新 Boss 各自 `extends BossEnemyBase`，在构造中读 `Z.ENEMY_DEFS[id]` 的 `phaseThresholds/phaseNames` 等。`checkPhase()`、`breakPoise()` 的调用保持。
+- **DATA-04 已实现**：`Z.BossEnemyBase` 提供 `checkPhase/startRoar/breakPoise/updateBroken/displayName` 与 `_onPhaseChanged/_onBroken` 钩子；`ChiyanBoss` 保留赤魇专属状态机/数值/时序并注册为 `chiyan` 类；`Z.BossEnemy` 暂作兼容别名；`index.html` 顺序为 `enemies → bossbase → bosses/chiyan`。
 - `Enemy` 新增：`wetTime`（秒，`_tick` 递减；速度查询乘 0.8；`takeHit` 乘 1.08）；`hit.extraMul` 通用增伤；这些变化只作用于新角色且默认 1，玄猿回归不变。
 - 预警数据由每个敌人类的状态/绘制函数提供；Renderer 的 `_drawTelegraphs` 不再写死 `scout/brute/archer`，而是遍历敌人 `drawTelegraph(ctx,time)` 钩子或注册表绘制；序章旧预警通过旧类的钩子保持像素级一致。
 - 所有新类/art 在章节内容包中注册；`game.js`、`renderer.js`、`hud.js` 不出现新 boss 名称/id switch。
@@ -240,7 +241,7 @@ game.result = base;  // UI 读此渲染
 ## 7. 从现状迁移的实施顺序（M2 关键，避免大爆炸）
 
 1. **数据先搬、行为不变**：抽取玄猿数值到 `content/heroes.js`；抽取序章波次/Boss id/回息到 `content/chapters.js`；`Player`/`Game` 读数据后跑旧 smoke，数值逐项对比（19/22/28/44 等）。（DATA-02/03）
-2. **Boss 基类拆分**：`BossEnemyBase` + `ChiyanBoss`；旧 `BossEnemy` 可由兼容别名过渡，测试阶段全部通过后删别名。（DATA-03）
+2. **Boss 基类拆分**：`BossEnemyBase` + `ChiyanBoss`；旧 `BossEnemy` 可由兼容别名过渡，测试阶段全部通过后删别名。（DATA-04 已实现，别名暂留）
 3. **存档 v2**：先做读写 + 迁移 + 单测（SAVE-01/02），UI 最后接。
 4. **导演/加载链改造**：stages 走 `waves`，旧 `director.phase` 断言迁移；序章界面先保持原样可玩。
 5. **新屏幕**：大地图/角色选择/动态简报结算（UI-01）；此时只有序章可玩，作为流程回归。
@@ -276,3 +277,4 @@ game.result = base;  // UI 读此渲染
 - 2026-12-26：DATA-01 实现 `js/content/registry.js` + 分阶段 `validateContent({full})` + `resetContent` + `tests/content.mjs`（5 组）；boot 已接校验失败提示；见 [DATA-01 材料](../process/materials/2026-12-26-DATA-01-registry.md)。
 - 2026-12-26：DATA-02 实现 `js/content/heroes.js`（玄猿 stats/四段/流火棍/踏云步）+ `Player` 读 `Z.HEROES[game.heroId]` + `game.heroId='xuanyuan'`；旧静态别名过渡；content 测试 6 组；见 [DATA-02 材料](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)。
 - 2026-12-26：DATA-03 实现 `js/content/enemies.js`（序章 4 敌人 + chiyan 元数据）、`chapters.js`（0-1 三波/回息/横幅）、`themes.js`（prologue 占位）；`Game` 通用导演读 `stage.waves`；Boss id `boss→chiyan`；敌人类/现有美术注册到 class/art map；见 [DATA-03 材料](../process/materials/2026-12-26-DATA-03-chapters-director.md)。
+- 2026-12-26：DATA-04 拆分 `js/bossbase.js`（`BossEnemyBase`）与 `js/bosses/chiyan.js`（`ChiyanBoss`）；`js/enemies.js` 移除旧 BossEnemy；加载顺序改为 `enemies → bossbase → bosses/chiyan`；content/smoke 增加继承与等价断言；见 [DATA-04 材料](../process/materials/2026-12-26-DATA-04-boss-base.md)。

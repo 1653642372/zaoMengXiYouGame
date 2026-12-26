@@ -188,7 +188,7 @@
 | `guangchengzi` | 1750 | 26 | 6 | 160 | 108×178 | 170 | `[0.60, 0.30]` | `['番天印','阴阳镜','三宝齐鸣']` |
 
 - 普通小怪/精英的初版数值表、招式/预警细节在 [../design/chapters.md](../design/chapters.md)（不要在此重复）。“招式数值”可放类内配置或 def，但必须与文档对应；`Z.validateContent()` 校验上表这些元字段（hp/attack/defense/poiseMax/阶段阈值单调递减等）。
-- `chiyan` 的数据来源是 V0.2 的 `BossEnemy` 数值与 `phaseNames`；不改阶段阈值/阶段效果。
+- `chiyan` 的数据来源是 V0.2 的 `BossEnemy`（DATA-04 后为 `ChiyanBoss`）数值与 `phaseNames`；不改阶段阈值/阶段效果。
 - 精英 `elite:true, armor:true, poiseMax>0`；普通小怪 `elite:false` 且 `poiseMax:0`（可击退/硬直）。
 
 ## 5. Theme 定义（`Z.THEMES[id]`）
@@ -303,3 +303,4 @@
 - 2026-12-26：DATA-01 实现注册表/校验器；补充“默认校验已注册内容、full 模式要求完整阵容”的分阶段口径（ADR-0008）。
 - 2026-12-26：DATA-02 实现 `js/content/heroes.js` 的 `xuanyuan`（stats/四段/技能/闪避/被动）；`Player` 读 `Z.HEROES[game.heroId]`；技能补 `cancelAt:0.56`/`slash:'skillArc'` 为 schema 字段、普攻补 `back:12`（均不改变 V0.2 行为）。
 - 2026-12-26：DATA-03 实现序章 `chapters.js`/`enemies.js`/`themes.js` 与通用波次导演；`waves[].banner.duration`、`waves[].clearBanner` 为兼容 V0.2 文案新增的可选字段；Boss id 由 `boss` 规范为 `chiyan`。
+- 2026-12-26：DATA-04 拆分 `BossEnemyBase` + `ChiyanBoss`；`chiyan` 的 `classId` 仍为 `chiyan`，数据 schema 不变，旧 `BossEnemy` 名称由 `ChiyanBoss` 取代（兼容别名暂留）。

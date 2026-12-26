@@ -256,6 +256,8 @@ async function main() {
     out.directorStage = { stageId: g.director.stageId, chapterId: g.director.chapterId };
     let boss = g.getBoss();
     out.bossStart = boss ? { hp: boss.hp, state: boss.state, phase: boss.phase } : null;
+    out.bossName = boss ? boss.displayName : null;
+    out.bossClass = boss ? { chiyan: boss.constructor === Z.ChiyanBoss, base: boss instanceof Z.BossEnemyBase, enemy: boss instanceof Z.Enemy } : null;
     T.safe(108);
     boss = g.getBoss();
     // 固定到可测的追逐帧；玩家仍保持测试无敌，Boss AI/受击逻辑均未替换
@@ -264,7 +266,7 @@ async function main() {
     let desired = Math.floor(boss.maxHp * 0.56);
     let dmg = boss.hp - desired + boss.defense;
     let res = boss.takeHit({ damage: dmg, poise: 0, knockX: 0, lift: 0, hitstop: 0.03, heavy: false }, 1, g);
-    out.phase2 = { hp: boss.hp, ratio: +(boss.hp / boss.maxHp).toFixed(2), phase: boss.phase, state: boss.state, banner: g.banner.text, died: res.died };
+    out.phase2 = { hp: boss.hp, ratio: +(boss.hp / boss.maxHp).toFixed(2), phase: boss.phase, state: boss.state, name: boss.displayName, banner: g.banner.text, died: res.died };
     const hpRoar = boss.hp;
     const immune = boss.takeHit({ damage: 50, poise: 50, knockX: 0, lift: 0, hitstop: 0.01, heavy: false }, 1, g);
     out.immuneDuringRoar = { result: immune === null, hpSame: boss.hp === hpRoar };
@@ -277,7 +279,7 @@ async function main() {
     desired = Math.floor(boss.maxHp * 0.25);
     dmg = boss.hp - desired + boss.defense;
     res = boss.takeHit({ damage: dmg, poise: 0, knockX: 0, lift: 0, hitstop: 0.03, heavy: false }, 1, g);
-    out.phase3 = { hp: boss.hp, ratio: +(boss.hp / boss.maxHp).toFixed(2), phase: boss.phase, state: boss.state, banner: g.banner.text, died: res.died };
+    out.phase3 = { hp: boss.hp, ratio: +(boss.hp / boss.maxHp).toFixed(2), phase: boss.phase, state: boss.state, name: boss.displayName, banner: g.banner.text, died: res.died };
     T.safe(90);
     boss = g.getBoss(); boss._setState('chase'); boss.cooldown = 99; boss.invuln = 0; boss.x = 770; p.x = 600; boss.face = -1;
     boss._startPattern('combo', g);
@@ -315,14 +317,15 @@ async function main() {
     check(JSON.stringify(flow.wave1Types) === JSON.stringify(['scout', 'scout']), '第一阵敌人配置错误', flow.wave1Types);
     check(flow.wave2Phase === 'wave' && flow.wave2Index === 1 && JSON.stringify(flow.wave2Types) === JSON.stringify(['scout', 'brute', 'archer']), '第二阵敌人配置错误', flow);
     check(flow.bossPhase === 'boss' && flow.bossIndex === 2 && flow.bossStart && flow.bossStart.state === 'intro' && flow.bossStart.hp === 1080, 'Boss 入场或数值错误', flow.bossStart);
+    check(flow.bossName === '赤魇妖王' && flow.bossClass && flow.bossClass.chiyan && flow.bossClass.base && flow.bossClass.enemy, 'Boss 应使用 ChiyanBoss / BossEnemyBase 且一阶段名称不变', flow.bossClass);
     check(flow.finalPhase === 'clear' && flow.directorStage.stageId === '0-1' && flow.directorStage.chapterId === 'prologue', '清场阶段/关卡来源错误', flow);
   });
 
   await reporter.group('赤魇妖王：二阶段焚渊、焚珠齐射、三阶段烬灭、三连斩与跪地破绽', async () => {
-    check(flow.phase2.phase === 2 && flow.phase2.state === 'roar' && /焚渊/.test(flow.phase2.banner), '60% 血线未触发二阶段', flow.phase2);
+    check(flow.phase2.phase === 2 && flow.phase2.state === 'roar' && flow.phase2.name === '赤魇妖王 · 焚渊' && /焚渊/.test(flow.phase2.banner), '60% 血线未触发二阶段', flow.phase2);
     check(flow.immuneDuringRoar.result === true && flow.immuneDuringRoar.hpSame === true, '转阶段咆哮期间应免伤', flow.immuneDuringRoar);
     check(flow.phase2Orbs.count === 3 && flow.phase2Orbs.state === 'orbsRec', '二阶段焚珠数量/状态错误', flow.phase2Orbs);
-    check(flow.phase3.phase === 3 && flow.phase3.state === 'roar' && /烬灭/.test(flow.phase3.banner), '30% 血线未触发三阶段', flow.phase3);
+    check(flow.phase3.phase === 3 && flow.phase3.state === 'roar' && flow.phase3.name === '赤魇妖王 · 烬灭' && /烬灭/.test(flow.phase3.banner), '30% 血线未触发三阶段', flow.phase3);
     check(flow.comboStates.includes('comboWind') && flow.comboStates.includes('comboHit'), '三阶段未出现三连斩状态', flow.comboStates);
     check(flow.broken.state === 'broken' && flow.broken.poise === 0, '连续削韧未打出跪地破绽', flow.broken);
     check(flow.bonusHit && flow.bonusHit.bonus === true && flow.bonusHit.damage === 21, '破绽期伤害应为 20×1.25−4=21', flow.bonusHit);

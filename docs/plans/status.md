@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-26（M2 内容地基进行中：DATA-01~03 与 UI-MAP-01 大地图先行切片完成；下一项 DATA-04 BossEnemyBase + chiyan 拆分）
+> 最后更新：2026-12-26（M2 内容地基进行中：DATA-01~04 与 UI-MAP-01 大地图先行切片完成；下一项 SAVE-01 进度 v2）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -14,7 +14,8 @@
 - **DATA-02 完成**（2026-12-26）：`js/content/heroes.js` 注册玄猿 stats/四段/流火棍/踏云步；`Player.reset` 按 `game.heroId` 读 hero def；`Player.ATTACKS/SKILL/DODGE` 过渡别名；V0.2 数值/时序不变；`test:content` 6/6、旧回归 19/19、6/6、1/1（46.4s）。材料：[DATA-02](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)。
 - **UI-MAP-01 六章大地图先行切片：done（2026-12-26）**：主菜单→「山河问心图」；六章一屏 + 五段道路 + 精修内联 SVG 地貌（重点三星洞）；旧志/地貌/人物浮窗、未解锁问号封存、序章通关→第一章解锁并显示「试炼筹备中」。只读 `zmxy.records.v1`，仅 0-1 可进入旧简报；UI-01 仍 todo，待 SAVE-01 接 v2、角色卡、动态简报与下一关。已与 DATA-01/02 合并，见 [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)、ADR-0009。
 - **DATA-03 完成**（2026-12-26）：`js/content/enemies.js`（4 敌人 + `chiyan`）、`chapters.js`（0-1 三波/回息/横幅）、`themes.js`；`Game` 通用导演读 `stage.waves`（phase `wave|boss|intermission|clear` + `waveIndex` 0-based），旧 `_spawnBoss` 删除；旧 `boss` id 改 `chiyan`；旧断言等价迁移；`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（47.3s）。材料：[DATA-03](../process/materials/2026-12-26-DATA-03-chapters-director.md)。
-- **下一步：DATA-04 BossEnemyBase + chiyan 拆分迁移**（从旧 `BossEnemy` 抽公共破绽/阶段/转场；赤魇行为/数值不变；新 Boss 可继承 Base）。
+- **DATA-04 完成**（2026-12-26）：`js/bossbase.js` 的 `BossEnemyBase`（阶段阈值/转场无敌/破绽/displayName/钩子）+ `js/bosses/chiyan.js` 的 `ChiyanBoss`；赤魇状态机原样迁移；`js/enemies.js` 移除 BossEnemy；`index.html` 顺序 `enemies → bossbase → bosses/chiyan`；`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（51.3s）。材料：[DATA-04](../process/materials/2026-12-26-DATA-04-boss-base.md)。
+- **下一步：SAVE-01 进度 v2 存储 API + 设置新字段**（进度 v2/旧 v1 迁移 API；`SAVE-02` 再补损坏/清档/不可用与测试）。
 - 当前阻塞：无。
 
 ## M0 文档（已完成）
@@ -48,7 +49,7 @@
 | DATA-01 | 注册表 + 内容校验 + 测试骨架 | done | lead | 68a7ffd（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-01-registry.md)；当时 `npm run test:content` 5/5；旧回归 19/19、6/6、1/1（49.0s）；boot 失败提示已测 |
 | DATA-02 | 玄猿配置数据化（行为不变） | done | lead | 5fc0f23（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)；当时 `test:content` 6/6、旧回归 19/19、6/6、1/1（46.4s）；玄猿数据与 Player 绑定/过渡别名 |
 | DATA-03 | 章节/关卡/波次数据 + 导演改造 + 序章适配 | done | lead | aec6c4b（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-03-chapters-director.md)；`test:content` 7/7；旧回归 19/19、大地图 6/6、6/6、1/1（47.3s）；序章波次/回息/横幅/chiyan 等价 |
-| DATA-04 | BossEnemyBase + chiyan 拆分迁移 | todo | 待认领 | — | — |
+| DATA-04 | BossEnemyBase + chiyan 拆分迁移 | done | lead | main（2026-12-26） | [材料](../process/materials/2026-12-26-DATA-04-boss-base.md)；`test:content` 7/7；旧回归 19/19、大地图 6/6、6/6、1/1（51.3s）；ChiyanBoss 继承 Base、赤魇等价 |
 | SAVE-01 | 进度 v2 存储 API + 设置新字段 | todo | 待认领 | — | — |
 | SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | todo | 待认领 | — | — |
 | UI-01 | 大地图/选关/动态简报结算/导航/响应式 | todo | 待认领 | — | — |
@@ -151,3 +152,4 @@
 | 2026-12-26 | lead | UI-MAP-01 六章大地图先行切片与 origin/main 的 DATA-01/02 合并：解决 10 个文档/脚本冲突，保留双方功能与记录；合并提交 e07eb36 已推送 origin/main；最终回归 19/19、内容 6/6、大地图 6/6、手机 6/6、通关 1/1；下一步 DATA-03，UI-01 仍 todo。 |
 | 2026-12-26 | lead | DATA-03 done：新增 `js/content/enemies.js`/`chapters.js`/`themes.js`；序章三阵/回息/横幅/chiyan 数据化；`Game` 通用导演读 `stage.waves`（wave/boss/intermission/clear + waveIndex），旧 `_spawnBoss` 删除；敌人类/美术注册；smoke/perf fixture 迁移；`test:content` 7/7、大地图 6/6、旧回归 19/19、6/6、1/1；已 rebase 到 UI-MAP-01 之后；下一步 DATA-04。 |
 | 2026-12-26 | lead | 已提交并推送 GitHub：`aec6c4b feat(DATA-03): 迁移序章章节敌人数据并改造通用导演`（parent `e71d457` UI-MAP-01）→ origin/main；本记录随附文档提交；下一步 DATA-04。 |
+| 2026-12-26 | lead | DATA-04 done：`js/bossbase.js` 抽 `BossEnemyBase`（阈值/转场/破绽/名称/钩子）；`js/bosses/chiyan.js` 迁 `ChiyanBoss` 全状态机；`js/enemies.js` 移除 BossEnemy；`index.html` 顺序更新；content/smoke 增加继承与等价断言；`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（51.3s）；下一步 SAVE-01。 |

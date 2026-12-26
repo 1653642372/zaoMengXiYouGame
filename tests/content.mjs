@@ -129,9 +129,26 @@ async function main() {
     check(r.aliases.attacks && r.aliases.skill && r.aliases.dodge, 'Player.ATTACKS/SKILL/DODGE 过渡别名应指向玄猿数据', r.aliases);
   });
 
-  await reporter.group('DATA-03：序章章节/波次数据、回息/横幅与 chiyan id', async () => {
+  await reporter.group('DATA-03/04：序章章节/波次数据、chiyan id 与 BossEnemyBase/ChiyanBoss', async () => {
     const r = await page.evaluate(() => {
       const Z = window.ZMXY, st = Z.STAGE_BY_ID['0-1'];
+      let synthetic = null;
+      if (typeof Z.BossEnemyBase === 'function' && typeof Z.Enemy === 'function') {
+        const game = {
+          nextEntityId: function () { return 1; }, worldTime: 0, phaseEvents: [], brokenEvents: [],
+          onBossPhase: function (b, phase) { game.phaseEvents.push(phase); },
+          onBossBroken: function (b) { game.brokenEvents.push(b.id); }
+        };
+        class TestBoss extends Z.BossEnemyBase {}
+        const def = { id: 'testboss', name: '测试Boss', hp: 100, attack: 1, defense: 0, speed: 100, w: 80, h: 100, poiseMax: 50, armor: true, elite: false, boss: true, idleMin: 1, idleMax: 1, dropChance: 0, removalTime: 1, deathDuration: 1, phaseThresholds: [0.65, 0.3], phaseNames: ['一', '二', '三'] };
+        const tb = new TestBoss(game, def, 600);
+        tb.hp = 60; tb.checkPhase(game);
+        const p2 = { phase: tb.phase, state: tb.state, invuln: tb.invuln, name: tb.displayName, events: game.phaseEvents.slice() };
+        tb.hp = 20; tb.checkPhase(game);
+        const p3 = { phase: tb.phase, name: tb.displayName, events: game.phaseEvents.slice() };
+        tb.breakPoise(game);
+        synthetic = { p2: p2, p3: p3, broken: { state: tb.state, invuln: tb.invuln, events: game.brokenEvents.slice() } };
+      }
       return {
         chapter: Z.CHAPTERS[0] && { id: Z.CHAPTERS[0].id, order: Z.CHAPTERS[0].order, themeId: Z.CHAPTERS[0].themeId },
         theme: !!Z.THEMES.prologue,
@@ -144,6 +161,12 @@ async function main() {
         },
         chiyan: Z.ENEMY_DEFS.chiyan && { boss: Z.ENEMY_DEFS.chiyan.boss, hp: Z.ENEMY_DEFS.chiyan.hp, phaseThresholds: Z.ENEMY_DEFS.chiyan.phaseThresholds, phaseNames: Z.ENEMY_DEFS.chiyan.phaseNames },
         chiyanClass: typeof Z.ENEMY_CLASSES.chiyan, chiyanArt: !!Z.BOSS_ART.chiyan,
+        bossBase: typeof Z.BossEnemyBase, chiyanBoss: typeof Z.ChiyanBoss,
+        chiyanIsBoss: Z.ENEMY_CLASSES.chiyan === Z.ChiyanBoss,
+        chiyanExtendsBase: typeof Z.ChiyanBoss === 'function' && typeof Z.BossEnemyBase === 'function' && Z.ChiyanBoss.prototype instanceof Z.BossEnemyBase,
+        baseExtendsEnemy: typeof Z.BossEnemyBase === 'function' && typeof Z.Enemy === 'function' && Z.BossEnemyBase.prototype instanceof Z.Enemy,
+        bossAlias: Z.BossEnemy === Z.ChiyanBoss,
+        synthetic: synthetic,
         bossTypeOld: !!Z.ENEMY_DEFS.boss
       };
     });
@@ -156,6 +179,9 @@ async function main() {
     check(r.stage.waves[0].banner === '第一阵 · 妖卒拦路' && r.stage.waves[1].banner === '第二阵 · 藤甲与赤羽' && r.stage.waves[2].banner === '妖王降世' && r.stage.waves[1].clearBanner === '一阵已破', '序章横幅数据错误', r.stage.waves);
     check(r.chiyan && r.chiyan.boss && r.chiyan.hp === 1080 && JSON.stringify(r.chiyan.phaseThresholds) === '[0.6,0.3]' && JSON.stringify(r.chiyan.phaseNames) === '["赤魇","焚渊","烬灭"]', 'chiyan 数据错误', r.chiyan);
     check(r.chiyanClass === 'function' && r.chiyanArt && r.bossTypeOld === false, 'chiyan 行为类/美术缺失或旧 boss id 仍存在', r);
+    check(r.bossBase === 'function' && r.chiyanBoss === 'function' && r.chiyanIsBoss && r.chiyanExtendsBase && r.baseExtendsEnemy && r.bossAlias, 'Boss 基类/ChiyanBoss 继承与注册错误', r);
+    check(r.synthetic && r.synthetic.p2.phase === 2 && r.synthetic.p2.state === 'roar' && r.synthetic.p2.invuln === 1.22 && r.synthetic.p2.name === '测试Boss · 二' && r.synthetic.p2.events.join(',') === '2' && r.synthetic.p3.phase === 3 && r.synthetic.p3.name === '测试Boss · 三' && r.synthetic.p3.events.join(',') === '2,3', 'BossEnemyBase 阶段阈值/转场名称应可由新 Boss 继承', r.synthetic);
+    check(r.synthetic && r.synthetic.broken.state === 'broken' && r.synthetic.broken.invuln === 0 && r.synthetic.broken.events.length === 1, 'BossEnemyBase 破绽应可继承', r.synthetic);
   });
 
   await reporter.group('最小合法内容：注册、派生索引与引用校验通过', async () => {
