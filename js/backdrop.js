@@ -475,14 +475,18 @@
       g.lineWidth = 2 + (i % 3);
       g.beginPath(); g.moveTo(x, H); g.quadraticCurveTo(x - 6, H - h * .55, x + (i % 2 ? 8 : -8), H - h); g.stroke();
     }
-    if (!this._cornerGradient) {
-      this._cornerGradient = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .36, W / 2, H / 2, Math.max(W, H) * .64);
-      this._cornerGradient.addColorStop(0, 'rgba(3, 6, 12, 0)');
-      this._cornerGradient.addColorStop(0.78, 'rgba(3, 6, 12, .15)');
-      this._cornerGradient.addColorStop(1, 'rgba(3, 6, 12, .55)');
+    /* PERF-08：暗角是一次性渐变层；缓存为小贴图后每帧 drawImage，避免全屏逐帧渐变填充。 */
+    if (!this._vignetteCanvas) {
+      var vc = document.createElement('canvas'); vc.width = 640; vc.height = 360;
+      var vx = vc.getContext('2d');
+      var vg = vx.createRadialGradient(320, 180, 129.6, 320, 180, 409.6);
+      vg.addColorStop(0, 'rgba(3, 6, 12, 0)');
+      vg.addColorStop(0.78, 'rgba(3, 6, 12, .15)');
+      vg.addColorStop(1, 'rgba(3, 6, 12, .55)');
+      vx.fillStyle = vg; vx.fillRect(0, 0, 640, 360);
+      this._vignetteCanvas = vc;
     }
-    var corner = this._cornerGradient;
-    g.fillStyle = corner; g.fillRect(0, 0, W, H);
+    g.drawImage(this._vignetteCanvas, 0, 0, W, H);
     g.restore();
   };
 

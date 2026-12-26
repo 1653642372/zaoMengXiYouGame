@@ -81,14 +81,19 @@ i { font-style: normal; }
   pointer-events: none;
   box-shadow: inset 0 0 0 1px rgba(255, 224, 178, .15), inset 0 0 70px rgba(3, 7, 13, .26);
 }
-#game {
+#game, .game-bg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
   image-rendering: auto;
+}
+#game {
   touch-action: none;
+}
+.game-bg {
+  pointer-events: none;
 }
 
 /* ---------- 暂停按钮 ---------- */

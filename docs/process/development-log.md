@@ -17,6 +17,14 @@
 
 ---
 
+### 2026-12-26 · PERF-08 · HUD 静态缓存 + 背景独立层 + 暗角贴图：最终 A p95 16.8ms 达标，波动/B 待 PERF-06（review）
+
+- 做了什么：新增 PERF-08（继续 PERF-07 残余）。`js/hud.js`：玩家面板拆出 `_playerPanelBase`（底图/头像/名号）2× 缓存；技能栏拆出 `_abilitySlots`/`_abilityBase`/`_ensureAbilityCache`（按 `touchMode` 缓存背景/图标/标题/键帽），冷却/数值/四段指示仍每帧画。`js/renderer.js`+`css/game.css`：`bgCanvas` 变 DOM 底层 `<canvas class="game-bg">`，主画布透明 + 每帧 `clearRect`，不再每帧 `drawImage(bgCanvas)`；resize 时重建并插回。`js/backdrop.js`：暗角由每帧全屏径向渐变改为 640×360 缓存贴图 `drawImage`；草叶摆动保留。未改测试/数值/伤害/冷却/输入/依赖。
+- 改动文件：`js/hud.js`、`js/renderer.js`、`js/backdrop.js`、`css/game.css`；`docs/tech/performance.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`docs/tech/testing.md`、`README.md`、本日志、新 `docs/process/materials/2026-12-26-PERF-08-*`。
+- 验证：最终 `npm run test:all` → **桌面 19/19、移动 6/6、输入闭环 1/1**（47.9s、甲、最高连击 31、承伤 15、命中 63、技能 8）。期间 mobile “真实触控：技能” 失败一次，原样重跑 6/6 通过；更早一次 smoke 暂停时序断言也偶发失败后重跑通过。视觉截图：[PERF-08 HUD](../process/materials/2026-12-26-PERF-08-hud.png)，背景/HUD 与改前一致。
+- 数据（默认 balanced，Win10 / i7-7700HQ / Chrome 157 headless / 1280×720 / DPR2）：**最终 A 3×10s p50 16.7 / p95 16.8 / p99 33.4、无 >50ms、longtask 0、命中 48**（达到 3.3 场景 A 门槛，相对基线 p95 1028.29ms 改善约 98.4%）；C-battle 3×5s **p50 16.7 / p95 16.8**。波动组 A p95 33.3；B Boss p95 33.4；`quality=high` A p95 33.4。期间 `idea64` 有后台 CPU（2s 采样 78–766ms）。材料：[PERF-08](../process/materials/2026-12-26-PERF-08-hud-background.md)、[A](../process/materials/2026-12-26-PERF-08-A.json)、[A 波动](../process/materials/2026-12-26-PERF-08-A-variance.json)、[C-battle](../process/materials/2026-12-26-PERF-08-C-battle.json)、[B](../process/materials/2026-12-26-PERF-08-B.json)、[A high](../process/materials/2026-12-26-PERF-08-A-high.json)。
+- 未完成 / 风险：最终组 A 达标，但重复组仍出现 p95 33.3，B/high 33.4 超 20ms → PERF-08 留 `review`，M1 未完成。下一步 **PERF-06**：统一复测（A/B/C + high、多组 3 次）、全量回归、手工闪白/顿帧/音效对照、处理测量/时序波动、归档并决定 M1 是否收口。
+
 ### 2026-12-26 · PERF-07 · 去余下逐帧 shadowBlur + 火盆光晕缓存：A 中位到 60fps，但 p95 仍 33.3ms（review）
 
 - 做了什么：新增 PERF-07（残余每帧成本，归 M1）。删掉所有剩余逐帧 `shadowBlur`：hud（关卡标题、Boss 名、技能冷却数字、横幅副标题）、enemyart（精英名、赤尾妖卒刀光）、bossart（双眼、巨刃）；backdrop 两个火盆的径向渐变光晕改复用 `Z.FxSprites` 缓存 glow 贴图 + globalAlpha .32。未动伤害/判定/冷却/无敌帧/输入/依赖，`fx.js` 仅保留生成 sprite 时的一次性 blur。

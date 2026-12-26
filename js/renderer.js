@@ -6,7 +6,8 @@
 
   function Renderer(canvas, game) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d', { alpha: false });
+    /* PERF-08：静态背景改由独立底层 canvas 显示，主画布每帧只清空并画动态层。 */
+    this.ctx = canvas.getContext('2d');
     this.game = game;
     this.dpr = 0;
     this.bgCanvas = null;
@@ -23,12 +24,16 @@
     this.dpr = dpr;
     this.canvas.width = Math.round(Z.W * dpr);
     this.canvas.height = Math.round(Z.H * dpr);
+    if (this.bgCanvas && this.bgCanvas.parentNode) this.bgCanvas.parentNode.removeChild(this.bgCanvas);
     this.bgCanvas = document.createElement('canvas');
+    this.bgCanvas.className = 'game-bg';
+    this.bgCanvas.setAttribute('aria-hidden', 'true');
     this.bgCanvas.width = Math.round(Z.W * dpr);
     this.bgCanvas.height = Math.round(Z.H * dpr);
     this.bgCtx = this.bgCanvas.getContext('2d');
     this.bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.backdrop.build(this.bgCtx);
+    if (this.canvas.parentNode) this.canvas.parentNode.insertBefore(this.bgCanvas, this.canvas);
     this.ctx.imageSmoothingEnabled = true;
   };
 
@@ -44,7 +49,7 @@
     g.lineCap = 'butt';
     g.lineJoin = 'miter';
     g.setLineDash([]);
-    g.drawImage(this.bgCanvas, 0, 0, Z.W, Z.H);
+    g.clearRect(0, 0, Z.W, Z.H);
     this.backdrop.drawAmbient(g, game.ambientTime, game.state);
 
     if (game.state === 'menu' || game.state === 'intro') {

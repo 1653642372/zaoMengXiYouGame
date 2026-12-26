@@ -33,8 +33,8 @@
     if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1.2; g.stroke(); }
   }
 
-  Hud.prototype._playerPanel = function (g, game) {
-    var p = game.player;
+  /* PERF-08：头像面板的底图/头像/名号是静态的，按 2× 预渲染一次；每帧只贴图 + 画血条/数值。 */
+  Hud.prototype._playerPanelBase = function (g) {
     g.save();
     Z.roundRect(g, 18, 20, 364, 114, 11);
     g.fillStyle = 'rgba(8, 13, 22, .70)'; g.fill();
@@ -65,6 +65,21 @@
     Z.roundRect(g, 173, 31, 68, 21, 6); g.fillStyle = 'rgba(215, 165, 101, .13)'; g.fill();
     g.strokeStyle = 'rgba(215, 165, 101, .4)'; g.lineWidth = 1; g.stroke();
     font(g, 600, 11, Z.FONT_SERIF); g.fillStyle = '#dcb47e'; g.fillText('巡山行者', 182, 46);
+    g.restore();
+  };
+
+  Hud.prototype._playerPanel = function (g, game) {
+    var p = game.player;
+    if (!this._panelCache) {
+      var S = 2, c = document.createElement('canvas');
+      c.width = 364 * S; c.height = 114 * S;
+      var x = c.getContext('2d');
+      x.setTransform(S, 0, 0, S, -18 * S, -20 * S);
+      this._playerPanelBase(x);
+      this._panelCache = c;
+    }
+    g.drawImage(this._panelCache, 18, 20, 364, 114);
+    g.save();
 
     /* 气血 */
     var hpR = Z.clamp(p.hp / p.maxHp, 0, 1);
@@ -237,45 +252,67 @@
     g.restore();
   }
 
+  Hud.prototype._abilitySlots = function (touch) {
+    return [
+      { title: '破军四式', sub: '四段连击', key: touch ? '击' : 'J', icon: iconAttack, kind: 'attack' },
+      { title: '流火棍', sub: touch ? '28灵力 · 冷5秒' : '28灵力 · 5秒', key: touch ? '术' : 'K', icon: iconSkill, kind: 'skill' },
+      { title: '踏云步', sub: '无敌 · 0.75秒', key: touch ? '闪' : 'Shift', icon: iconDodge, kind: 'dodge' }
+    ];
+  };
+
+  /* PERF-08：技能栏的底图/图标/标题/键帽是静态的（仅触屏/键盘两种），按 2× 缓存；动态的冷却/连段/提示每帧画。 */
+  Hud.prototype._abilityBase = function (g, x, s) {
+    var y0 = 644, sw = 128, sh = 64;
+    g.save();
+    Z.roundRect(g, x, y0, sw, sh, 9);
+    var bg = g.createLinearGradient(0, y0, 0, y0 + sh);
+    bg.addColorStop(0, 'rgba(20, 27, 40, .89)'); bg.addColorStop(1, 'rgba(7, 11, 19, .88)');
+    g.fillStyle = bg; g.fill();
+    var accent = s.kind === 'skill' ? '255, 177, 103' : s.kind === 'dodge' ? '120, 220, 206' : '231, 186, 120';
+    g.strokeStyle = 'rgba(' + accent + ', .36)'; g.lineWidth = 1.2; g.stroke();
+    Z.roundRect(g, x + 8, y0 + 9, 46, 46, 8); g.fillStyle = 'rgba(255, 238, 208, .055)'; g.fill();
+    g.strokeStyle = 'rgba(' + accent + ', .16)'; g.lineWidth = 1; g.stroke();
+    g.save(); g.translate(x + 33, y0 + 35); s.icon(g); g.restore();
+    font(g, 700, 13.5, Z.FONT_SERIF); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillStyle = '#f4dfbd'; g.fillText(s.title, x + 61, y0 + 24);
+    var kw = s.key.length > 1 ? 31 : 20;
+    Z.roundRect(g, x + 8, y0 + 6, kw, 18, 4); g.fillStyle = 'rgba(12, 18, 28, .88)'; g.fill();
+    g.strokeStyle = 'rgba(239, 206, 156, .5)'; g.lineWidth = 1; g.stroke();
+    font(g, 700, s.key.length > 1 ? 8 : 10, Z.FONT_UI); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#f8e6c5'; g.fillText(s.key, x + 8 + kw / 2, y0 + 15.5);
+    g.restore();
+  };
+
+  Hud.prototype._ensureAbilityCache = function (touch) {
+    if (this._abilityCache && this._abilityCacheTouch === touch) return;
+    var S = 2, sw = 128, gap = 9, total = sw * 3 + gap * 2, x0 = (1280 - total) / 2, y0 = 644, h = 64;
+    var c = document.createElement('canvas'); c.width = total * S; c.height = h * S;
+    var x = c.getContext('2d'); x.setTransform(S, 0, 0, S, -x0 * S, -y0 * S);
+    var slots = this._abilitySlots(touch);
+    for (var i = 0; i < slots.length; i++) this._abilityBase(x, x0 + i * (sw + gap), slots[i]);
+    this._abilityCache = c; this._abilityCacheTouch = touch;
+  };
+
   Hud.prototype._abilities = function (g, game) {
     var p = game.player, touch = game.touchMode;
     var sw = 128, sh = 64, gap = 9, total = sw * 3 + gap * 2, x0 = (1280 - total) / 2, y0 = 644;
-    var slots = [
-      { title: '破军四式', sub: '四段连击', key: touch ? '击' : 'J', icon: iconAttack, kind: 'attack' },
-      { title: '流火棍', sub: touch ? '28灵力 · 冷5秒' : '28灵力 · 5秒', key: touch ? '术' : 'K', icon: iconSkill, kind: 'skill' },
-      { title: '踏云步', sub: touch ? '无敌 · 0.75秒' : '无敌 · 0.75秒', key: touch ? '闪' : 'Shift', icon: iconDodge, kind: 'dodge' }
-    ];
-    var drawSlot = function (self, x, s) {
+    this._ensureAbilityCache(touch);
+    g.drawImage(this._abilityCache, x0, y0, total, sh);
+    var slots = this._abilitySlots(touch);
+    for (var i = 0; i < slots.length; i++) {
+      var s = slots[i], x = x0 + i * (sw + gap);
       g.save();
-      Z.roundRect(g, x, y0, sw, sh, 9);
-      var bg = g.createLinearGradient(0, y0, 0, y0 + sh);
-      bg.addColorStop(0, 'rgba(20, 27, 40, .89)'); bg.addColorStop(1, 'rgba(7, 11, 19, .88)');
-      g.fillStyle = bg; g.fill();
-      var accent = s.kind === 'skill' ? '255, 177, 103' : s.kind === 'dodge' ? '120, 220, 206' : '231, 186, 120';
-      g.strokeStyle = 'rgba(' + accent + ', .36)'; g.lineWidth = 1.2; g.stroke();
-      /* 图标底 */
-      Z.roundRect(g, x + 8, y0 + 9, 46, 46, 8); g.fillStyle = 'rgba(255, 238, 208, .055)'; g.fill();
-      g.strokeStyle = 'rgba(' + accent + ', .16)'; g.lineWidth = 1; g.stroke();
-      g.save(); g.translate(x + 33, y0 + 35); s.icon(g); g.restore();
-      /* 标题 */
-      font(g, 700, 13.5, Z.FONT_SERIF); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-      g.fillStyle = '#f4dfbd'; g.fillText(s.title, x + 61, y0 + 24);
       var warn = s.kind === 'skill' && p.skillCooldown <= 0 && p.mp < Z.Player.SKILL.cost;
-      font(g, 500, 10, Z.FONT_SERIF); g.fillStyle = warn ? '#ff9e8b' : 'rgba(220, 204, 180, .64)';
+      font(g, 500, 10, Z.FONT_SERIF); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      g.fillStyle = warn ? '#ff9e8b' : 'rgba(220, 204, 180, .64)';
       g.fillText(warn ? '灵力不足' : s.sub, x + 61, y0 + 40);
-      /* 键帽 */
-      var kw = s.key.length > 1 ? 31 : 20;
-      Z.roundRect(g, x + 8, y0 + 6, kw, 18, 4); g.fillStyle = 'rgba(12, 18, 28, .88)'; g.fill();
-      g.strokeStyle = 'rgba(239, 206, 156, .5)'; g.lineWidth = 1; g.stroke();
-      font(g, 700, s.key.length > 1 ? 8 : 10, Z.FONT_UI); g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillStyle = '#f8e6c5'; g.fillText(s.key, x + 8 + kw / 2, y0 + 15.5);
       /* 普攻四段指示 */
       if (s.kind === 'attack') {
         var activeStage = (p.action === 'attack' || p.comboGrace > 0) ? p.attackStage : 0;
-        for (var i = 0; i < 4; i++) {
-          var px = x + 61 + i * 13;
+        for (var j = 0; j < 4; j++) {
+          var px = x + 61 + j * 13;
           Z.roundRect(g, px, y0 + 49, 9, 4, 2);
-          g.fillStyle = i < activeStage ? (i === activeStage - 1 ? '#ffd28b' : '#dc9e5d') : 'rgba(235, 205, 162, .17)'; g.fill();
+          g.fillStyle = j < activeStage ? (j === activeStage - 1 ? '#ffd28b' : '#dc9e5d') : 'rgba(235, 205, 162, .17)'; g.fill();
         }
         if (p.comboGrace > 0 && p.attackStage > 0 && p.attackStage < 4) {
           font(g, 500, 9, Z.FONT_UI); g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(244, 205, 153, .65)';
@@ -287,6 +324,7 @@
       if (s.kind === 'skill') { cd = p.skillCooldown; maxCd = Z.Player.SKILL.cooldown; }
       if (s.kind === 'dodge') { cd = p.dodgeCooldown; maxCd = Z.Player.DODGE.cooldown; }
       if (cd > 0.01) {
+        var accent = s.kind === 'skill' ? '255, 177, 103' : s.kind === 'dodge' ? '120, 220, 206' : '231, 186, 120';
         g.save(); Z.roundRect(g, x, y0, sw, sh, 9); g.clip();
         var ratio = Z.clamp(cd / maxCd, 0, 1);
         var hh = sh * ratio;
@@ -300,8 +338,7 @@
         g.fillText('调息', x + 32, y0 + 51);
       }
       g.restore();
-    };
-    for (var i = 0; i < slots.length; i++) drawSlot(this, x0 + i * (sw + gap), slots[i]);
+    }
   };
 
   Hud.prototype._hint = function (g, game) {

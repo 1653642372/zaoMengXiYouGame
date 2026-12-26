@@ -12,7 +12,7 @@
 | `tests/perf.mjs` | rAF 帧间隔 p50/p95/p99、>50ms 帧、longtask、CDP、CPU profile；`--quality` 等 | `npm run test:perf -- --runs=3 …`（见脚本头注释） |
 | 计划中：`tests/content.mjs` / `progression.mjs` / `heroes.mjs` / `chapters.mjs` | 内容校验、存档迁移、角色、章节；M2/M3 起落地 | 对应 `npm run test:*` |
 
-- 2026-12-26（PERF-07 后）复跑：**桌面 19/19、移动 6/6、输入闭环 1/1**（50.8s、甲、最高连击 34、承伤 10，Windows + Chrome headless）。
+- 2026-12-26（PERF-08 后）复跑：**桌面 19/19、移动 6/6、输入闭环 1/1**（47.9s、甲、最高连击 31、承伤 15，Windows + Chrome headless）。
 - `npm run test:all` = smoke + mobile + playthrough；性能测试不默认放进去（硬件相关、耗时）。
 - 需要 Node 18+、Chrome/Edge 与 `npm install` 的 `puppeteer-core`（仅开发依赖，装 D 盘 `node_modules`；npm cache 在 D 盘）。可用 `CHROME_PATH` 指定浏览器。
 - 旧 smoke/mobile/playthrough 的 16/6/1 数字是 V0.2 初版记录；当前以 19/6/1 为准（见根 README、[日志](../process/development-log.md)）。
@@ -54,4 +54,4 @@
 - 输入闭环 robot 只发输入，不改数值/位置/波次；确定性断言不依赖随机掉落/选招（需要时 seeded）。
 - 失败先写日志：命令/报错/猜测；修复前不动断言；通过后把结果写回任务卡/日志。手工材料用 performance/testing 的约定，模板见 [process/README.md 第 6 节](../process/README.md)。
 - 完成定义（DoD）见 [AGENTS.md](../../AGENTS.md) 第 5 节与 [process/README.md](../process/README.md)；任务标 `done` 前必须测试、手工验收、性能数据（如有）、文档/日志/状态/材料全部齐。
-- 变更记录：2026-12-25 建立并随 PERF/文档重写；2026-12-26 合并重复叙述、模板内联；PERF-07 后更新至 19/6/1。
+- 变更记录：2026-12-25 建立并随 PERF/文档重写；2026-12-26 合并重复叙述、模板内联；PERF-08 后更新至 19/6/1。
