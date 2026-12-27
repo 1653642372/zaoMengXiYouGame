@@ -17,6 +17,14 @@
 
 ---
 
+### 2026-12-27 · 协作流程 · 改为直接在 main 分支开发（用户指定）
+
+- 做了什么：按用户要求，后续任务直接在 `main` 开发并提交，不再新建特性分支；提交前仍先同步 `origin/main`。删除已快进合并的本地分支 `feat/SAVE-02-storage-hardening`。
+- 改动文件：`AGENTS.md`、`docs/process/README.md`、`docs/plans/status.md`、`docs/process/development-log.md`。
+- 验证：`git branch --show-current` 为 `main`；`git branch -d feat/SAVE-02-storage-hardening` 成功；工作区干净。
+- 未完成 / 风险：SAVE-02 的本地 `main` 提交（`dd1aeba`、`221f577`、`72923a9` 及本次 docs 提交）仍待 GitHub 凭证推送。
+- 下一步：推送 `origin/main` 后按看板继续 **UI-01**。
+
 ### 2026-12-27 · SAVE-02 · 进度存档迁移/损坏/清档/存储不可用加固与测试（done）
 
 - 提交 / 推送：本地提交 `dd1aeba feat(SAVE-02): 加固进度存档边界并修复慢帧输入丢失`、`221f577 docs(SAVE-02): 回填本地提交哈希与待推送状态`；已快进合并本地 `main`（`main` ahead 2）。`git push` 因当前环境无可用 GitHub 凭证且 github.com:443 连接重置/挂起未成功，**待配置凭证后推送 `origin/main`**。提交前已用 `git -c http.version=HTTP/1.1 fetch origin` 同步并确认 `origin/main=9193a1c` 与基线一致。

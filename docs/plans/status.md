@@ -162,3 +162,4 @@
 | 2026-12-27 | lead | SAVE-02 done：`Z.Storage` 未知版本锁定/损坏回退旧档/原型键拒绝/`isProgressLocked`/`getResumeStage`/并发快照保护；UI 未知版本与写入失败提示、本地进度清档文案；`Game.finish` 容错、`Game.update` 返回步数修复输入丢失；`tests/progression.mjs` 11 组（第 8 节 1–12 + 80 组 fuzz + 存储不可用/写入失败）；移动端旧触控用例因无头时序失败经基线对比确认非回归并稳定化；`test:progression` 11/11、`test:content` 7/7、`test:all` 19/19、6/6、6/6、1/1（51.3s、甲、连击 34、承伤 20）；下一步 UI-01。 |
 | 2026-12-27 | lead | 本地提交 SAVE-02：`dd1aeba feat(SAVE-02): 加固进度存档边界并修复慢帧输入丢失`；`git push` 因当前环境无 GitHub 凭证且 github.com:443 连接重置未成功，待配置凭证后推送并合并 origin/main；工作区文档回填待随下一提交。 |
 | 2026-12-27 | lead | 已将 `feat/SAVE-02-storage-hardening` 快进合并到本地 `main`（`dd1aeba` → `221f577`，main ahead 2）；`git push origin main` 仍待 GitHub 凭证。 |
+| 2026-12-27 | lead | 用户指定以后直接在 `main` 开发；更新 `AGENTS.md`/`docs/process/README.md` 分支约定并删除已合并的本地特性分支；SAVE-02 本地 main 提交仍待推送 GitHub。 |
