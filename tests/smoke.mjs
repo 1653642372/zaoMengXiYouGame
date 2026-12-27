@@ -124,7 +124,11 @@ async function main() {
     let r = await page2.evaluate(() => ({ ui: ZMXY_APP.ui.current, introHidden: document.getElementById('screen-intro').hidden, focus: document.activeElement.id }));
     check(r.ui === 'intro' && !r.introHidden, '进入简报失败', r);
     check(r.focus === 'btnEnter', '简报应聚焦到开始战斗按钮', r);
-    await page2.keyboard.press('Escape'); await waitState(page2, 'menu');
+    await page2.keyboard.press('Escape'); await waitState(page2, 'menu'); await sleep(120);
+    r = await page2.evaluate(() => ({ ui: ZMXY_APP.ui.current, worldHidden: document.getElementById('screen-world').hidden, focus: document.activeElement && document.activeElement.dataset.worldChapter }));
+    check(r.ui === 'world' && r.worldHidden === false && r.focus === 'prologue', '简报 Escape 应返回大地图并聚焦当前章节', r);
+    await page2.click('.world-back'); await sleep(220);
+    check(await page2.evaluate(() => ZMXY_APP.ui.current === 'menu' && document.activeElement.id === 'btnStart'), '大地图返回主菜单失败');
     await startPrologue(page2);
     await page2.keyboard.press('Enter'); await waitState(page2, 'playing'); await sleep(60);
     r = await page2.evaluate(() => ({ ui: ZMXY_APP.ui.current, hidden: document.getElementById('overlay').classList.contains('is-hidden'), pauseHidden: document.getElementById('pauseBtn').hidden, input: ZMXY_APP.input.enabled }));

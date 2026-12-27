@@ -1,6 +1,6 @@
 # 数据 Schema 与校验规则
 
-> 状态：已批准 · 实施中（**DATA-01~04、SAVE-01/02 进度 v2 存储已实现**；下一步 UI-01）
+> 状态：已批准 · 实施中（**DATA-01~04、SAVE-01/02 进度 v2 存储、UI-01 大地图/动态简报结算已实现**；下一步 QLT-01）
 > 最后更新：2026-12-27
 > 关联任务：DATA-01 ~ DATA-03、SAVE-01、CHAR-01、CH1-01 ~ CH5-01
 > 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)
@@ -279,9 +279,9 @@
 - 典型 data-schema 断言：`Z.STAGES.length===15`、`Z.STAGES[1].id==='1-1'`、`Z.STAGE_BY_ID['1-2'].waves[0].enemies[0].type==='juling'`、`Z.ENEMY_DEFS.nezha.phaseThresholds` 为 `[0.65,0.30]`。
 
 
-## 10. UI-MAP-01 临时展示数据（先行切片）
+## 10. 大地图展示元数据（`Z.WORLD_CHAPTERS`，UI-MAP-01 引入 / UI-01 沿用）
 
-> 只为地图展示层服务，**不是**目标内容 schema 的替代品。DATA-03 只迁入序章 `0-1`；六章地图展示数据仍保留在 `js/worldmap.js` 的 `Z.WORLD_CHAPTERS`，待 UI-01/后续章节内容落地时迁入 `Z.CHAPTERS`/`Z.STAGES` 并移除。
+> 只为地图展示层服务，**不是**目标内容 schema 的替代品。DATA-03 只迁入序章 `0-1`；六章旧志/地貌/人物与未注册章节的关卡名仍保留在 `js/worldmap.js` 的 `Z.WORLD_CHAPTERS`。UI-01 起章节/关卡/解锁/记录状态来自 `Z.CHAPTERS`/`Z.STAGES` + v2 进度；章节正式注册后优先用注册数据，展示元数据继续提供旧志/地貌/人物文案。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -294,8 +294,8 @@
 | `stages` | `{id,name}[]` | 仅用于展示关卡名：序章 `0-1`；花果山 `1-1/1-2`；其余 `2-1..5-3`。没有波次/数值，不可当作 `Z.STAGE_BY_ID` 使用 |
 | `lockHint` / `prevNote` | string | 未解锁浮窗的解锁条件/按钮下小字 |
 
-- 状态推导（临时，只读 v1）：`storage.getRecords().clears > 0` → 序章 `done`、第一章 `unlocked`；否则序章 `unlocked`、其余 `locked`。第二至五章始终 locked（没有对应战斗内容）。只有序章可进入旧简报；解锁的第一章按钮显示「试炼筹备中」并禁用。
-- 正式 UI-01 迁移时必须改为 `storage.isStageUnlocked` / `getStageStatus`（v2），并为所有章节提供动态简报/关卡入口。
+- 状态推导（UI-01，v2）：注册章节的关卡解锁/记录来自 `storage.isStageUnlocked(id)` / `getStageRecord(id)`；章节解锁=任一关解锁（未注册章节=上一章末关 `clears>0`）；章节通关=末关 `clears>0`。当前只有序章 `0-1` 注册，解锁的第一章仍显示「试炼筹备中」并禁用；未注册章节关卡显示「待开放」不可进入，不伪造可玩关卡。
+- 大地图角色卡读取 `Z.HEROES[game.heroId]`（启动时 UI 从进度 `lastHeroId` 同步）；动态简报读取 `stage.intro` 覆盖 `chapter.intro` + 波次 Boss + `Z.HEROES`；动态结算读取 `game.result` 的 `stageId/chapterId/heroId/nextStageId/unlocked*`，序章 0-1 保留 V0.2 标题/失败/提示文案兼容覆盖。详见 ADR-0011 与 [UI-01 材料](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)。
 
 ## 11. 变更记录
 
@@ -307,3 +307,4 @@
 - 2026-12-26：DATA-04 拆分 `BossEnemyBase` + `ChiyanBoss`；`chiyan` 的 `classId` 仍为 `chiyan`，数据 schema 不变，旧 `BossEnemy` 名称由 `ChiyanBoss` 取代（兼容别名暂留）。
 - 2026-12-26：SAVE-01 实现 `Z.Storage` 进度 v2 结构与 API；设置 `quality/hitstopScale` 旧数据补默认；`Game.finish` 改调 `submitStageResult`。
 - 2026-12-27：SAVE-02 明确存档边界口径（ADR-0010）：有效 v2 清洗；显式非 2 版本锁定不覆盖；缺失 version 按损坏 v2 清洗；无效 v2 回退可解析旧档；旧档损坏不写新键；清档删 progress/backup/records、保留 settings；`isProgressLocked()`/`getResumeStage()`；schema 字段本身未变。
+- 2026-12-27：UI-01 大地图/动态简报/结算改读 v2 与 `Z.CHAPTERS`/`Z.STAGES`/`Z.HEROES`；`Z.WORLD_CHAPTERS` 保留为展示元数据（未注册章节旧志/地貌/人物与关卡名）；序章结算保留 V0.2 文案兼容；内容 schema 未变。

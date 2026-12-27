@@ -79,6 +79,22 @@
     }
   };
 
+  /* UI-01：UI 负责解锁校验与持久化；Game 只校验 stage/hero 是否存在，战斗/暂停中不可切换。 */
+  Game.prototype.setStage = function (stageId) {
+    if (this.state === 'playing' || this.state === 'paused') return false;
+    if (!Z.STAGE_BY_ID || !Object.prototype.hasOwnProperty.call(Z.STAGE_BY_ID, stageId)) return false;
+    this.stageId = stageId;
+    return true;
+  };
+
+  Game.prototype.setHero = function (heroId) {
+    if (this.state === 'playing' || this.state === 'paused') return false;
+    if (!Z.HEROES || !Object.prototype.hasOwnProperty.call(Z.HEROES, heroId)) return false;
+    this.heroId = heroId;
+    this.player.reset(350);
+    return true;
+  };
+
   Game.prototype.setSetting = function (key, value) {
     if (key === 'quality') {
       if (!Z.QUALITY[value]) return false;
@@ -684,11 +700,11 @@
         base.saved = false;
         base.locked = !!(this.storage.isProgressLocked && this.storage.isProgressLocked());
       }
-      base.records = this.storage.getRecords();
+      base.records = this.storage.getStageRecord(this.stageId) || { clears: 0, bestCombo: 0, bestTime: null, bestGrade: '' };
     } else {
       base.grade = '';
       base.newRecord = false;
-      base.records = this.storage.getRecords();
+      base.records = this.storage.getStageRecord(this.stageId) || { clears: 0, bestCombo: 0, bestTime: null, bestGrade: '' };
     }
     this.result = base;
     this._announce();

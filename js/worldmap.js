@@ -87,10 +87,15 @@
     this.progressEl = document.getElementById('worldProgressText');
     this.pipsEl = document.getElementById('worldPips');
     this.wmProgressEl = document.getElementById('wmProgress');
+    this.heroCardEl = document.getElementById('worldHeroCard');
+    this.wmHeroCardEl = document.getElementById('wmHeroCard');
     this.currentId = null;
     this.lastTrigger = null;
     this.states = {};
     this.cleared = false;
+    this.progress = null;
+    this.resumeStageId = null;
+    this.toastTimer = 0;
 
     if (this.artEl && Z.buildWorldMapArt) {
       this.artEl.innerHTML = Z.buildWorldMapArt();
@@ -116,14 +121,18 @@
   WorldMap.prototype._bind = function () {
     var self = this;
     this.root.addEventListener('click', function (ev) {
-      var el = ev.target && ev.target.closest ? ev.target.closest('[data-world-chapter], [data-world-close], [data-world-enter], [data-world-back]') : null;
+      var el = ev.target && ev.target.closest ? ev.target.closest('[data-world-stage], [data-world-chapter], [data-world-close], [data-world-enter], [data-world-back]') : null;
       if (!el) return;
+      if (el.hasAttribute('data-world-stage')) {
+        if (el.disabled) return;
+        self.ui._clickSound();
+        self._enterStage(el.getAttribute('data-world-stage'));
+        return;
+      }
       if (el.hasAttribute('data-world-back')) { self.ui._clickSound(); self.ui.closeWorld(); return; }
       if (el.hasAttribute('data-world-close')) { self.ui._clickSound(); self.closePanel(); return; }
       if (el.hasAttribute('data-world-enter')) {
-        self.ui.audio.unlock(); self.ui.audio.play('start');
-        self.closePanel(false);
-        self.ui.game.enterIntro();
+        self._enterStage(el.getAttribute('data-world-stage'));
         return;
       }
       if (el.hasAttribute('data-world-chapter')) {
@@ -131,6 +140,25 @@
         self.openChapter(el.getAttribute('data-world-chapter'), el);
       }
     });
+  };
+
+  WorldMap.prototype._toast = function (text) {
+    if (!this.toastEl) return;
+    this.toastEl.textContent = text;
+    this.toastEl.classList.add('is-show');
+    clearTimeout(this.toastTimer);
+    var self = this;
+    this.toastTimer = setTimeout(function () { self.toastEl.classList.remove('is-show'); }, 1800);
+  };
+
+  WorldMap.prototype._enterStage = function (stageId) {
+    if (!stageId || !Z.STAGE_BY_ID || !Object.prototype.hasOwnProperty.call(Z.STAGE_BY_ID, stageId)) return;
+    if (!this.storage.isStageUnlocked(stageId)) { this._toast('尚未解封 · 先完成前置试炼'); return; }
+    if (!this.ui.game.setStage(stageId)) return;
+    this.ui.audio.unlock(); this.ui.audio.play('start');
+    this.closePanel(false);
+    this.storage.setLastStage(stageId);
+    this.ui.game.enterIntro();
   };
 
   WorldMap.prototype.fit = function () {
@@ -142,15 +170,17 @@
   };
 
   WorldMap.prototype.refresh = function () {
-    var rec = this.storage.getRecords();
-    this.cleared = !!(rec && rec.clears > 0);
+    this.progress = this.storage.getProgress();
+    this.resumeStageId = this.storage.getResumeStage();
+    this.cleared = !!(this.progress.stages['0-1'] && this.progress.stages['0-1'].clears > 0);
     this.states = {};
     for (var i = 0; i < WORLD_CHAPTERS.length; i++) {
       var ch = WORLD_CHAPTERS[i];
-      this.states[ch.id] = this._stateFor(ch, this.cleared);
+      this.states[ch.id] = this._stateFor(ch);
     }
     this._renderNodes();
     this._renderProgress();
+    this._renderHeroCard();
     if (this.currentId) {
       var keep = this.currentId;
       this.currentId = null;
@@ -158,28 +188,119 @@
     }
   };
 
-  WorldMap.prototype._stateFor = function (ch, cleared) {
-    if (ch.id === 'prologue') {
+  WorldMap.prototype._stageInfo = function (id, fallbackName) {
+    var reg = Z.STAGE_BY_ID && Object.prototype.hasOwnProperty.call(Z.STAGE_BY_ID, id) ? Z.STAGE_BY_ID[id] : null;
+    var rec = this.progress && this.progress.stages ? this.progress.stages[id] : null;
+    if (reg) {
+      var unlocked = this.storage.isStageUnlocked(id);
       return {
-        key: cleared ? 'done' : 'unlocked', locked: false, playable: true, badge: cleared ? '通' : '启',
-        statusLabel: cleared ? '已通关' : '可挑战', stateCopy: cleared ? '序章 · 三阵试炼已通' : '序章 · 当前试炼',
-        rune: '问心', arrow: '→', primaryText: cleared ? '重游落霞谷' : '踏入落霞谷',
-        primaryNote: cleared ? '再启三阵试炼 · 重走问心路' : '下一试炼 · 0-1 落霞谷',
-        stages: [{ id: '0-1', name: '落霞谷', label: cleared ? '已通' : '可挑战', cls: cleared ? 'is-done' : 'is-current' }]
+        id: id, name: reg.name || fallbackName || id,
+        label: rec ? '已通' : (unlocked ? '可挑战' : '未解锁'),
+        cls: rec ? 'is-done' : (unlocked ? 'is-current' : 'is-locked'),
+        playable: unlocked, registered: true, record: rec || null
       };
     }
-    if (ch.id === 'huaguoshan' && cleared) {
+    return { id: id, name: fallbackName || id, label: '待开放', cls: 'is-soon', playable: false, registered: false, record: rec || null };
+  };
+
+  WorldMap.prototype._chapterStages = function (ch) {
+    var reg = Z.CHAPTER_BY_ID && Z.CHAPTER_BY_ID[ch.id];
+    var source = (reg && reg.stages && reg.stages.length) ? reg.stages : (ch.stages || []);
+    var out = [];
+    for (var i = 0; i < source.length; i++) {
+      var s = source[i];
+      if (s && s.id) out.push(this._stageInfo(s.id, s.name));
+    }
+    return out;
+  };
+
+  WorldMap.prototype._chapterDone = function (stages) {
+    if (!stages.length) return false;
+    var last = stages[stages.length - 1];
+    var rec = this.progress && this.progress.stages ? this.progress.stages[last.id] : null;
+    return !!(rec && rec.clears > 0);
+  };
+
+  WorldMap.prototype._chapterUnlocked = function (ch) {
+    if (ch.id === 'prologue') return true;
+    var reg = Z.CHAPTER_BY_ID && Z.CHAPTER_BY_ID[ch.id];
+    if (reg && reg.stages && reg.stages.length) {
+      for (var i = 0; i < reg.stages.length; i++) if (this.storage.isStageUnlocked(reg.stages[i].id)) return true;
+      return false;
+    }
+    var prev = null;
+    for (var j = 0; j < WORLD_CHAPTERS.length; j++) if (WORLD_CHAPTERS[j].id === ch.id) { prev = WORLD_CHAPTERS[j - 1] || null; break; }
+    if (!prev) return false;
+    var prevStages = this._chapterStages(prev);
+    if (!prevStages.length) return false;
+    var rec = this.progress && this.progress.stages ? this.progress.stages[prevStages[prevStages.length - 1].id] : null;
+    return !!(rec && rec.clears > 0);
+  };
+
+  WorldMap.prototype._recordText = function (rec) {
+    if (!rec) return '';
+    var bits = [];
+    if (rec.bestGrade) bits.push(rec.bestGrade);
+    if (rec.bestTime) bits.push(Z.formatTime(rec.bestTime));
+    if (rec.bestCombo) bits.push('连击 ' + rec.bestCombo);
+    return bits.join(' · ');
+  };
+
+  WorldMap.prototype._stateFor = function (ch) {
+    var stages = this._chapterStages(ch);
+    var done = this._chapterDone(stages);
+    var unlocked = this._chapterUnlocked(ch);
+    var playableStages = [];
+    for (var i = 0; i < stages.length; i++) if (stages[i].playable) playableStages.push(stages[i]);
+    var primary = null;
+    if (playableStages.length) {
+      if (this.resumeStageId) {
+        for (var j = 0; j < playableStages.length; j++) if (playableStages[j].id === this.resumeStageId) { primary = playableStages[j]; break; }
+      }
+      if (!primary) primary = playableStages[0];
+    }
+    if (ch.id === 'prologue') {
       return {
-        key: 'unlocked', locked: false, playable: false, badge: '启', statusLabel: '已解锁', stateCopy: '第一章 · 试炼筹备中',
+        key: done ? 'done' : 'unlocked', locked: false, playable: !!primary, primaryStageId: primary ? primary.id : null,
+        badge: done ? '通' : '启',
+        statusLabel: done ? '已通关' : '可挑战', stateCopy: done ? '序章 · 三阵试炼已通' : '序章 · 当前试炼',
+        rune: '问心', arrow: '→', primaryText: done ? '重游落霞谷' : '踏入落霞谷',
+        primaryNote: done ? '再启三阵试炼 · 重走问心路' : '下一试炼 · 0-1 落霞谷',
+        stages: stages
+      };
+    }
+    if (!unlocked) {
+      return {
+        key: 'locked', locked: true, playable: false, primaryStageId: null, badge: '锁', statusLabel: '未解锁', stateCopy: '章节旧志 · 封存',
+        rune: '未启', arrow: '封', primaryText: '尚未解封', primaryNote: ch.prevNote || '先完成上一章终点试炼',
+        lockHint: ch.id === 'huaguoshan' ? '通关「落霞谷」后解封' : ch.lockHint, stages: stages
+      };
+    }
+    if (!primary) {
+      return {
+        key: 'unlocked', locked: false, playable: false, primaryStageId: null, badge: '启', statusLabel: '已解锁',
+        stateCopy: ch.id === 'huaguoshan' ? '第一章 · 试炼筹备中' : ((ch.kicker || ch.name) + ' · 试炼筹备中'),
         rune: '问心', arrow: '待', primaryText: '试炼筹备中', primaryNote: '章节已启 · 关卡内容将在后续里程碑接入',
-        stages: ch.stages.map(function (s) { return { id: s.id, name: s.name, label: '待开放', cls: 'is-soon' }; })
+        stages: stages
       };
     }
     return {
-      key: 'locked', locked: true, playable: false, badge: '锁', statusLabel: '未解锁', stateCopy: '章节旧志 · 封存',
-      rune: '未启', arrow: '封', primaryText: '尚未解封', primaryNote: ch.prevNote || '先完成上一章终点试炼',
-      lockHint: ch.id === 'huaguoshan' ? '通关「落霞谷」后解封' : ch.lockHint
+      key: done ? 'done' : 'unlocked', locked: false, playable: true, primaryStageId: primary.id, badge: done ? '通' : '启',
+      statusLabel: done ? '已通关' : '可挑战', stateCopy: (ch.kicker || ch.name) + (done ? ' · 试炼已通' : ' · 当前试炼'),
+      rune: '问心', arrow: '→', primaryText: (done ? '重游' : '踏入') + primary.name,
+      primaryNote: (done ? '再启试炼 · ' : '下一试炼 · ') + primary.id + ' ' + primary.name,
+      stages: stages
     };
+  };
+
+  WorldMap.prototype._renderHeroCard = function () {
+    var hero = (Z.HEROES && Z.HEROES[this.ui.game.heroId]) || (Z.HEROES && Z.HEROES.xuanyuan) || null;
+    if (!hero) return;
+    var html = '<span class="world-hero-seal" aria-hidden="true">' + esc((hero.name || '玄').charAt(0)) + '</span>' +
+      '<span class="world-hero-copy"><b>' + esc(hero.name || '玄猿') + '</b><small>' +
+      esc((hero.title || '') + (hero.role ? ' · ' + hero.role : '')) + '</small></span>';
+    if (this.heroCardEl) { this.heroCardEl.innerHTML = html; this.heroCardEl.setAttribute('aria-label', '当前行者：' + (hero.name || '玄猿')); }
+    if (this.wmHeroCardEl) { this.wmHeroCardEl.innerHTML = html; this.wmHeroCardEl.setAttribute('aria-label', '当前行者：' + (hero.name || '玄猿')); }
   };
 
   WorldMap.prototype._stateWord = function (state) {
@@ -243,11 +364,14 @@
       for (var i = 0; i < st.stages.length; i++) {
         var s = st.stages[i];
         if (i) row += '<span class="world-stage-arrow" aria-hidden="true">→</span>';
-        row += '<span class="world-stage-chip ' + s.cls + '"><b>' + esc(s.id) + '</b>' + esc(s.name) + '<i>' + esc(s.label) + '</i></span>';
+        var recText = s.record ? this._recordText(s.record) : '';
+        var chipAttrs = s.playable ? ' data-world-stage="' + esc(s.id) + '" aria-label="进入 ' + esc(s.id + ' ' + s.name) + '"' : ' disabled aria-disabled="true"';
+        row += '<button type="button" class="world-stage-chip ' + s.cls + '"' + chipAttrs + '><b>' + esc(s.id) + '</b>' + esc(s.name) + '<i>' + esc(s.label) + '</i>' +
+          (recText ? '<span class="world-stage-record">' + esc(recText) + '</span>' : '') + '</button>';
       }
     }
     var primary = '<button class="world-primary-btn' + (st.playable ? '' : ' is-disabled') + '" type="button" data-world-primary' +
-      (st.playable ? ' data-world-enter' : ' disabled aria-disabled="true"') + '><span>' + esc(st.primaryText) +
+      (st.playable ? ' data-world-enter data-world-stage="' + esc(st.primaryStageId) + '"' : ' disabled aria-disabled="true"') + '><span>' + esc(st.primaryText) +
       '</span><span class="world-cta-arrow" aria-hidden="true">' + st.arrow + '</span></button>';
     return '<button class="world-dossier-close" type="button" data-world-close aria-label="关闭章节旧志">×</button>' +
       '<div class="world-dossier-inner">' +
@@ -306,7 +430,10 @@
 
   WorldMap.prototype.focusDefault = function () {
     var scope = this._isMobilePortrait() ? this.listEl : this.nodesEl;
-    var target = scope ? scope.querySelector('[data-world-chapter="prologue"]') : null;
+    var chapterId = 'prologue';
+    var stage = this.resumeStageId && Z.STAGE_BY_ID ? Z.STAGE_BY_ID[this.resumeStageId] : null;
+    if (stage && stage.chapterId) chapterId = stage.chapterId;
+    var target = scope ? (scope.querySelector('[data-world-chapter="' + chapterId + '"]') || scope.querySelector('[data-world-chapter="prologue"]') || scope.querySelector('[data-world-chapter]')) : null;
     if (target && target.focus) { try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); } }
   };
 

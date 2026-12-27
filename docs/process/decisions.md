@@ -123,6 +123,23 @@
 
 ---
 
+## ADR-0011 · UI-01：大地图接 v2、动态简报/结算与返回/下一关导航
+
+- 日期：2026-12-27 · 状态：Accepted
+- 背景：UI-MAP-01 先行切片只读 `getRecords()`，简报/结算仍是序章硬编码文案，无下一关/角色卡/返回大地图；SAVE-01/02 已提供 v2 API 与续玩回退，需把正式流程接上。
+- 选项：继续保留静态序章 UI，等 M3/M4 一起改；或现在把大地图/简报/结算/下一关改成数据驱动，并把返回路径统一到大地图。
+- 决定：
+  1. 大地图状态源改为 v2：`getProgress()/isStageUnlocked()/getStageRecord()/getResumeStage()`；注册章节按 `Z.CHAPTERS`/`Z.STAGES` 生成关卡与解锁/成绩；未注册章节继续用 `Z.WORLD_CHAPTERS` 展示元数据，关卡标「待开放」且不可进入，不伪造可玩关卡。
+  2. 简报由 `stage.intro`/`chapter.intro`/波次 Boss/`Z.HEROES` 数据生成；结算按 `stageId/chapterId/heroId` 动态显示关卡/章节/角色/击败总数/解锁提示。序章 0-1 的胜利/失败标题、丝带、提示保留 V0.2 文案兼容覆盖；新关卡用通用/首领模板。
+  3. 胜利后存在已解锁下一关时显示「下一关」主按钮（跨章显示「解锁第X章 · 章名」），点击进入下一关简报；无下一关/失败时保持「再战/重新挑战」主按钮。
+  4. 简报返回与结算「返回大地图」统一回大地图；Esc 层级：简报 → 大地图 → 主菜单，浮窗 → 大地图。`UI.openWorld()` 在非 menu 状态先 `game.toMenu()` 重置战局。
+  5. 地图增加当前行者角色卡（桌面右下/手机顶部），仅展示 `Z.HEROES[game.heroId]`；选人 UI、HERO_HOOKS/HERO_ART 分派仍归 CHAR-01。启动时 UI 从进度同步 `lastHeroId/lastStageId`。
+  6. `Game#setStage/setHero` 提供非战斗切换入口；`Game.finish` 的 `records` 改取当前关卡记录（0-1 与旧兼容层等价）。
+- 后果：序章全流程与下一关/跨章解锁可在当前内容下验证；测试中用临时合成的 1-1/1-2 验证未来章节流程，正式内容落库后自动生效。旧 smoke/worldmap/progression 的返回路径断言等价更新；序章旧文案保留兼容。
+- 回滚 / 关联：UI-01；见 [progression-save.md](../design/progression-save.md) 7、[architecture.md](../tech/architecture.md) 2.1/5.6、[data-schema.md](../tech/data-schema.md) 3/10、[UI-01 材料](materials/2026-12-27-UI-01-v2-map-intro-result.md)。
+
+---
+
 ## 后续候选（不进本期范围，别插队）
 
 - 装备/等级/背包/商店（若做，另立 milestone + 归档迁移 ADR）。

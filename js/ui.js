@@ -15,13 +15,15 @@
     this.clearArmed = false;
     this.clearTimer = 0;
     this.saveOk = true;
+    this.nextStageId = null;
 
     this.el = {};
     var ids = ['stage', 'overlay', 'pauseBtn', 'btnStart', 'btnGuide', 'btnSettings', 'btnIntroBackX', 'btnIntroBack', 'btnEnter',
       'btnGuideBackX', 'btnGuideBack', 'btnSettingsBackX', 'btnSettingsBack', 'optSound', 'optShake', 'optQuality', 'optHitstop', 'settingsSaveStatus',
       'btnClearRecord', 'menuRecord', 'btnResume', 'btnPauseRestart', 'btnPauseSettings', 'btnPauseMenu', 'pauseSummary',
       'resultRibbon', 'resultKicker', 'resultTitle', 'resultSub', 'resultSeal', 'resultStats', 'resultRecord', 'resultTip',
-      'btnRetry', 'btnResultMenu', 'touchDock', 'screen-menu', 'screen-world', 'screen-intro', 'screen-guide', 'screen-settings', 'screen-pause', 'screen-result',
+      'btnRetry', 'btnResultMenu', 'btnNextStage', 'touchDock', 'screen-menu', 'screen-world', 'screen-intro', 'screen-guide', 'screen-settings', 'screen-pause', 'screen-result',
+      'introKicker', 'introTitle', 'introPoem', 'introCopy', 'introObjective', 'introBoss', 'introHeroLabel', 'introHeroPerk', 'introEnterStrong', 'introEnterSmall',
       'portraitStage', 'portraitCombo', 'portraitHp', 'portraitMp', 'portraitHpBar', 'portraitMpBar'];
     for (var i = 0; i < ids.length; i++) this.el[ids[i]] = document.getElementById(ids[i]);
     this.screens = {
@@ -31,6 +33,7 @@
     this.saveDot = document.querySelector('#screen-settings .save-dot');
     this.stageShell = document.getElementById('stageShell');
     this._portraitCache = {};
+    this._syncFromProgress();
     this.world = new Z.WorldMap(this);
     this._bind();
     this._initTouch();
@@ -40,6 +43,12 @@
     game.onStateChange = this._onStateChange.bind(this);
     this.showScreen('menu', null);
   }
+
+  UI.prototype._syncFromProgress = function () {
+    var p = this.storage.getProgress();
+    if (p && p.lastHeroId && typeof this.game.setHero === 'function') this.game.setHero(p.lastHeroId);
+    if (p && p.lastStageId && typeof this.game.setStage === 'function') this.game.setStage(p.lastStageId);
+  };
 
   UI.prototype._bind = function () {
     var self = this;
@@ -52,8 +61,8 @@
     on('btnStart', function () { self.audio.unlock(); self.audio.play('start'); self.openWorld(); });
     on('btnGuide', function () { self.guideReturn = 'menu'; self.showScreen('guide', 'btnGuideBack'); });
     on('btnSettings', function () { self.openSettings('menu'); });
-    on('btnIntroBackX', function () { self.game.toMenu(); });
-    on('btnIntroBack', function () { self.game.toMenu(); });
+    on('btnIntroBackX', function () { self.openWorld(); });
+    on('btnIntroBack', function () { self.openWorld(); });
     on('btnEnter', function () { self.audio.unlock(); self.audio.play('start'); self.game.beginBattle(); });
     on('btnGuideBackX', function () { self.showScreen(self.guideReturn, 'btnGuide'); });
     on('btnGuideBack', function () { self.showScreen(self.guideReturn, 'btnGuide'); });
@@ -64,7 +73,8 @@
     on('btnPauseSettings', function () { self.openSettings('pause'); });
     on('btnPauseMenu', function () { self.game.toMenu(); });
     on('btnRetry', function () { self.audio.unlock(); self.audio.play('start'); self._releaseTouches(); self.game.restartBattle(); });
-    on('btnResultMenu', function () { self.game.toMenu(); });
+    on('btnResultMenu', function () { self.openWorld(); });
+    on('btnNextStage', function () { self._goNextStage(); });
     on('pauseBtn', function () { self.game.pause(); });
 
     this.el.optSound.addEventListener('change', function () {
@@ -126,7 +136,7 @@
       if (this.current === 'world') { e.preventDefault(); if (this.world && this.world.currentId) this.world.closePanel(); else this.closeWorld(); }
       else if (this.current === 'guide') { e.preventDefault(); this.showScreen(this.guideReturn, 'btnGuide'); }
       else if (this.current === 'settings') { e.preventDefault(); this.closeSettings(); }
-      else if (this.current === 'intro') { e.preventDefault(); this.game.toMenu(); }
+      else if (this.current === 'intro') { e.preventDefault(); this.openWorld(); }
       else if (this.current === 'pause') { e.preventDefault(); this.game.resume(); }
       else if (this.game.state === 'playing') { e.preventDefault(); this.game.pause(); }
       return;
@@ -151,11 +161,108 @@
 
   UI.prototype.openWorld = function () {
     if (!this.world) return;
+    if (this.game.state !== 'menu') this.game.toMenu();
     this.world.closePanel(false);
     this.world.refresh();
     this.showScreen('world', null);
     this.world.fit();
     this.world.focusDefault();
+  };
+
+  UI.prototype._cnNum = function (n) {
+    var names = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+    return names[n] || String(n);
+  };
+
+  UI.prototype._chapterLabel = function (ch) {
+    var names = ['序章', '第一章', '第二章', '第三章', '第四章', '第五章'];
+    if (ch && typeof ch.order === 'number' && names[ch.order]) return names[ch.order];
+    if (ch && ch.id === 'prologue') return '序章';
+    return (ch && (ch.subtitle || ch.name)) || '新章节';
+  };
+
+  UI.prototype._stageBoss = function (stage) {
+    if (!stage || !stage.waves) return null;
+    for (var i = stage.waves.length - 1; i >= 0; i--) {
+      var enemies = stage.waves[i].enemies || [];
+      for (var j = 0; j < enemies.length; j++) {
+        var def = Z.ENEMY_DEFS && Z.ENEMY_DEFS[enemies[j].type];
+        if (def && def.boss) return def;
+      }
+    }
+    return null;
+  };
+
+  UI.prototype._stageEnemyTotal = function (stage) {
+    var total = 0;
+    if (!stage || !stage.waves) return 0;
+    for (var i = 0; i < stage.waves.length; i++) total += (stage.waves[i].enemies || []).length;
+    return total;
+  };
+
+  UI.prototype._renderIntro = function (stageId) {
+    var stage = (Z.STAGE_BY_ID && Z.STAGE_BY_ID[stageId]) || (Z.STAGES && Z.STAGES[0]);
+    if (!stage) return;
+    var chapter = (Z.CHAPTER_BY_ID && Z.CHAPTER_BY_ID[stage.chapterId]) || {};
+    var meta = Z.worldChapter ? Z.worldChapter(stage.chapterId) : null;
+    var chIntro = chapter.intro || {};
+    var stIntro = stage.intro || {};
+    var poem = stIntro.poem || chIntro.poem || '';
+    var copy = stIntro.copy || chIntro.copy || '';
+    var objective = stIntro.objective || chIntro.objective || '完成本关试炼';
+    var hero = (Z.HEROES && Z.HEROES[this.game.heroId]) || (Z.HEROES && Z.HEROES.xuanyuan) || {};
+    var boss = this._stageBoss(stage);
+    var kicker = ((meta && meta.kicker) || chapter.subtitle || chapter.name || '试炼') + ' · 第' + this._cnNum(stage.index || 1) + '战';
+    var set = function (id, text) { var el = document.getElementById(id); if (el) el.textContent = text; };
+    set('introKicker', kicker);
+    set('introTitle', stage.name || '试炼');
+    set('introPoem', poem ? '“' + poem + '”' : '');
+    set('introCopy', copy);
+    set('introObjective', objective);
+    set('introBoss', boss ? boss.name : '—');
+    set('introHeroLabel', (hero.name || '玄猿') + '底牌');
+    set('introHeroPerk', [hero.skill && hero.skill.name, hero.dodge && hero.dodge.name].filter(Boolean).join(' · ') || '四连棍 · 无敌闪');
+    set('introEnterStrong', '迎战 · ' + (stage.name || '试炼'));
+    set('introEnterSmall', '按 Enter 亦可开始');
+  };
+
+  UI.prototype._goNextStage = function () {
+    var nextId = this.nextStageId || (this.game.result && this.game.result.nextStageId);
+    if (!nextId || !Z.STAGE_BY_ID || !Object.prototype.hasOwnProperty.call(Z.STAGE_BY_ID, nextId)) return;
+    if (!this.storage.isStageUnlocked(nextId)) return;
+    if (!this.game.setStage(nextId)) return;
+    this.storage.setLastStage(nextId);
+    this.audio.unlock(); this.audio.play('start');
+    this.game.enterIntro();
+  };
+
+  UI.prototype._renderNextStage = function (r) {
+    var btn = this.el.btnNextStage;
+    this.nextStageId = null;
+    if (!btn) return;
+    var nextId = r && r.win ? r.nextStageId : null;
+    var nextStage = nextId && Z.STAGE_BY_ID ? Z.STAGE_BY_ID[nextId] : null;
+    var show = !!(nextStage && this.storage.isStageUnlocked(nextId));
+    if (!show) {
+      btn.hidden = true;
+      btn.removeAttribute('data-next-stage');
+      if (this.el.btnRetry) { this.el.btnRetry.classList.add('btn-primary'); this.el.btnRetry.classList.remove('btn-ghost'); }
+      return;
+    }
+    this.nextStageId = nextId;
+    var nextCh = Z.CHAPTER_BY_ID && Z.CHAPTER_BY_ID[nextStage.chapterId];
+    var strong = btn.querySelector('.btn-label strong');
+    var small = btn.querySelector('.btn-label small');
+    var currentStage = Z.STAGE_BY_ID && Z.STAGE_BY_ID[r.stageId];
+    var currentCh = (currentStage && currentStage.chapterId) || r.chapterId;
+    var crossChapter = !!(r.unlockedChapterId && r.unlockedChapterId !== currentCh);
+    if (strong) strong.textContent = crossChapter
+      ? ('解锁' + this._chapterLabel(nextCh || { id: nextStage.chapterId }) + ' · ' + (nextCh ? nextCh.name : nextStage.name))
+      : ('下一关 · ' + nextStage.name);
+    if (small) small.textContent = '下一关 · ' + nextStage.id + ' ' + nextStage.name;
+    btn.hidden = false;
+    btn.setAttribute('data-next-stage', nextId);
+    if (this.el.btnRetry) { this.el.btnRetry.classList.remove('btn-primary'); this.el.btnRetry.classList.add('btn-ghost'); }
   };
 
   UI.prototype.closeWorld = function () {
@@ -329,13 +436,15 @@
       this.refreshRecord();
       this.showScreen('menu', null);
     } else if (state === 'intro') {
+      this._renderIntro(this.game.stageId);
       this.showScreen('intro', 'btnEnter');
     } else if (state === 'paused') {
       this._pauseSummary();
       this.showScreen('pause', 'btnResume');
     } else if (state === 'victory' || state === 'defeat') {
       this._fillResult(result);
-      this.showScreen('result', 'btnRetry');
+      var focusId = (state === 'victory' && this.el.btnNextStage && !this.el.btnNextStage.hidden) ? 'btnNextStage' : 'btnRetry';
+      this.showScreen('result', focusId);
     }
   };
 
@@ -345,33 +454,51 @@
 
   UI.prototype._fillResult = function (r) {
     var win = r.win;
-    this.el.resultRibbon.textContent = win ? '试炼完成' : '暂别落霞';
-    this.el.resultKicker.textContent = win ? '落霞谷 · 战报' : '落霞谷 · 行者未折';
-    this.el.resultTitle.textContent = win ? '妖王伏诛' : '道心未折';
+    var stage = (Z.STAGE_BY_ID && Z.STAGE_BY_ID[r.stageId]) || null;
+    var chapterId = (stage && stage.chapterId) || r.chapterId || 'prologue';
+    var chapter = (Z.CHAPTER_BY_ID && Z.CHAPTER_BY_ID[chapterId]) || null;
+    var hero = (Z.HEROES && Z.HEROES[r.heroId || this.game.heroId]) || (Z.HEROES && Z.HEROES.xuanyuan) || {};
+    var stageName = stage ? stage.name : '落霞谷';
+    var chapterName = chapter ? chapter.name : '落霞谷';
+    var heroName = hero.name || '玄猿';
+    var legacy = chapterId === 'prologue';
+    var boss = stage ? this._stageBoss(stage) : null;
+    var total = this._stageEnemyTotal(stage) || 6;
+    this.el.resultRibbon.textContent = win ? '试炼完成' : (legacy ? '暂别落霞' : '暂别' + chapterName);
+    this.el.resultKicker.textContent = win ? (chapterName + ' · ' + heroName + ' · 战报') : (chapterName + ' · ' + heroName + ' · 行者未折');
+    this.el.resultTitle.textContent = win ? (legacy ? '妖王伏诛' : (boss ? (boss.name + '伏诛') : '试炼已定')) : '道心未折';
     if (win) {
-      var sub = r.grade === '甲' ? '赤霞散尽，古道重归清明。' : r.grade === '乙' ? '妖雾已散，山门重见天光。' : '险胜一筹，落霞谷留待再访。';
+      var sub = legacy
+        ? (r.grade === '甲' ? '赤霞散尽，古道重归清明。' : r.grade === '乙' ? '妖雾已散，山门重见天光。' : '险胜一筹，落霞谷留待再访。')
+        : ('问心一程已定，' + stageName + '的执念散去。');
       this.el.resultSub.textContent = sub;
       this.el.resultSeal.hidden = false;
       this.el.resultSeal.className = 'grade-seal' + (r.grade === '乙' ? ' is-b' : r.grade === '丙' ? ' is-c' : '');
       this.el.resultSeal.querySelector('span').textContent = r.grade || '甲';
       this.el.resultSeal.querySelector('small').textContent = r.grade === '甲' ? '上评' : r.grade === '乙' ? '中评' : '下评';
     } else {
-      this.el.resultSub.textContent = '暮色沉沉，玄猿收棍再起。山门未闭，来路仍可重踏。';
+      this.el.resultSub.textContent = legacy
+        ? '暮色沉沉，玄猿收棍再起。山门未闭，来路仍可重踏。'
+        : ('道心未折，整备心神再启' + stageName + '。');
       this.el.resultSeal.hidden = true;
     }
     this.el.resultStats.innerHTML =
       stat('用时', Z.formatTime(r.elapsed)) +
       stat('最高连击', String(r.maxCombo), '击') +
-      stat('击败妖物', String(r.kills), '/ 6') +
+      stat('击败妖物', String(r.kills), '/ ' + total) +
       stat('承受伤害', String(r.damageTaken), '点') +
       stat('踏云闪避', String(r.perfectDodges), '次');
 
     var record = this.el.resultRecord;
     if (!win) {
       record.hidden = false;
-      record.textContent = r.kills >= 6
-        ? '妖王已倒下，玄猿却也耗尽了最后一口气。先退身闪开余波，再补上最后一棍。'
-        : '这一战止于第 ' + Math.min(6, r.kills + 1) + ' 位对手。看准红光预警，用踏云步穿过杀招，再重新入谷。';
+      if (legacy) {
+        record.textContent = r.kills >= total
+          ? '妖王已倒下，玄猿却也耗尽了最后一口气。先退身闪开余波，再补上最后一棍。'
+          : '这一战止于第 ' + Math.min(total, r.kills + 1) + ' 位对手。看准红光预警，用踏云步穿过杀招，再重新入谷。';
+      } else {
+        record.textContent = '这一战止于第 ' + Math.min(total, r.kills + 1) + ' 位对手。看清预警、留好闪避，再启' + stageName + '。';
+      }
     } else if (!this.storage.available) {
       record.hidden = false;
       record.textContent = '浏览器禁用了本地存储，本次战绩只保留在当前页面，关闭后不会写入最佳纪录。';
@@ -383,14 +510,22 @@
       record.textContent = '本次战绩未能写入本地存档，仅在当前会话生效；请检查浏览器存储空间后重试。';
     } else {
       var bits = [];
-      if (r.firstClear) bits.push('首次通关落霞谷');
+      if (r.firstClear) bits.push('首次通关' + stageName);
       if (r.newBestCombo) bits.push('最高连击刷新为 ' + r.maxCombo + ' 击');
       if (r.newBestTime) bits.push('最快通关刷新为 ' + Z.formatTime(r.elapsed));
       record.hidden = false;
       if (bits.length) {
-        record.textContent = '新纪录 · ' + bits.join(' · ') + '。战绩已写入本地存档。';
+        var extra = '';
+        if (r.unlockedChapterId) {
+          var unlockedCh = Z.CHAPTER_BY_ID && Z.CHAPTER_BY_ID[r.unlockedChapterId];
+          extra = ' · 解锁' + this._chapterLabel(unlockedCh || { id: r.unlockedChapterId });
+        } else if (r.unlockedStageId) {
+          var unlockedStage = Z.STAGE_BY_ID && Z.STAGE_BY_ID[r.unlockedStageId];
+          extra = ' · 解锁' + (unlockedStage ? unlockedStage.name : r.unlockedStageId);
+        }
+        record.textContent = '新纪录 · ' + bits.join(' · ') + extra + '。战绩已写入本地存档。';
       } else {
-        var rr = r.records || this.storage.getRecords();
+        var rr = r.records || this.storage.getStageRecord(r.stageId) || { bestCombo: 0, bestTime: null, clears: 0 };
         record.textContent = '本地最佳 · 最高连击 ' + rr.bestCombo + ' 击 · 最快通关 ' + Z.formatTime(rr.bestTime) + ' · 已通关 ' + rr.clears + ' 次。';
       }
     }
@@ -404,16 +539,26 @@
       loseBoss: '妖王的抬刀、落点圈与焚珠都有预警。二阶段后别贪刀，三段连斩结束才是安全输出窗。'
     };
     var tip = '';
-    if (win) tip = r.grade === '甲' ? tips.jia : r.grade === '乙' ? tips.yi : tips.bing;
-    else if (r.waveIndex >= 2 || r.phase === 'boss' || r.phase === 'clear') tip = tips.loseBoss;
-    else if (r.waveIndex === 1) tip = tips.loseWave2;
-    else tip = tips.loseWave1;
+    if (win) {
+      if (legacy) tip = r.grade === '甲' ? tips.jia : r.grade === '乙' ? tips.yi : tips.bing;
+      else tip = r.grade === '甲' ? '四段连击与闪避衔接得很好，' + stageName + '的试炼已定。' : r.grade === '乙' ? '留意破绽窗口与技能取消，下一次还能更稳。' : '先看清预警再出手，保住气血就能提高评级。';
+    } else if (legacy) {
+      if (r.waveIndex >= 2 || r.phase === 'boss' || r.phase === 'clear') tip = tips.loseBoss;
+      else if (r.waveIndex === 1) tip = tips.loseWave2;
+      else tip = tips.loseWave1;
+    } else {
+      tip = '看清预警再出手，留好闪避；失败不会写入进度，可以再启' + stageName + '。';
+    }
     this.el.resultTip.textContent = tip;
 
     var strong = this.el.btnRetry.querySelector('.btn-label strong');
     var small = this.el.btnRetry.querySelector('.btn-label small');
-    if (strong) strong.textContent = win ? '再战落霞谷' : '重新挑战';
-    if (small) small.textContent = win ? '从第一阵重新出发，刷新最佳战绩' : '整备心神，从第一阵重新出发';
+    if (strong) strong.textContent = win ? ('再战' + stageName) : '重新挑战';
+    if (small) small.textContent = win
+      ? (legacy ? '从第一阵重新出发，刷新最佳战绩' : '从本关起点重新出发，刷新最佳战绩')
+      : (legacy ? '整备心神，从第一阵重新出发' : '整备心神，从本关起点重新出发');
+
+    this._renderNextStage(r);
   };
 
   Z.UI = UI;

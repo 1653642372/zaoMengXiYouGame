@@ -1,7 +1,7 @@
 # 《造梦西游》开发文档入口
 
 > 最后更新：2026-12-27
-> 进度：**M0 文档完成；M1 性能优化完成；M2 内容地基进行中（DATA-01~04、SAVE-01/02 完成，UI-MAP-01 六章大地图先行切片完成）**。旧测试 19/19、内容校验 7/7、进度存储 11/11、大地图 6/6、手机 6/6、通关 1/1；M1 最终统一组 p95 16.8ms 记录保留在 performance.md；下一步 **UI-01 大地图/选关/动态简报结算/导航/响应式**。当前可战斗内容仍是 V0.2「玄猿 / 落霞谷」，地图为展示层先行切片；其它 V1.0 内容尚未实现。
+> 进度：**M0 文档完成；M1 性能优化完成；M2 内容地基进行中（DATA-01~04、SAVE-01/02、UI-MAP-01、UI-01 完成）**。旧测试 19/19、内容校验 7/7、进度存储 11/11、大地图 8/8、手机 6/6、通关 1/1；M1 最终统一组 p95 16.8ms 记录保留在 performance.md；下一步 **QLT-01 测试脚本收口**。当前可战斗内容仍是 V0.2「玄猿 / 落霞谷」，大地图/简报/结算已接 v2 与动态数据，其它章节战斗尚未实现。
 > **开工前必读 [AGENTS.md](../AGENTS.md)**：每一步完成必须同步进度，下载/缓存只放 D 盘。日常只看 [status.md](plans/status.md) + [最新日志](process/development-log.md) 就够；不必通读全部设计。
 
 ## 文档地图（按需查，不必全读）
@@ -45,7 +45,7 @@
 
 ## 里程碑
 
-`M0 文档` → **`M1 性能`（完成）** → **`M2 内容地基/存档/大地图`（进行中）** → `M3 三角色` → `M4 花果山` → `M5 斜月三星洞` → `M6 天庭` → `M7 灵山` → `M8 玉虚宫` → `M9 v1.0 发布`。DATA-01 注册表/校验、DATA-02 玄猿数据化、DATA-03 序章章节/波次/通用导演、DATA-04 BossEnemyBase/ChiyanBoss 拆分、SAVE-01/02 进度 v2 存储与加固、**UI-MAP-01 六章「山河问心图」先行切片**已完成（`test:content` 7/7、`test:progression` 11/11、大地图 6/6、旧回归 19/19、手机 6/6、通关 1/1）；下一步 **UI-01 大地图/选关/动态简报结算/导航/响应式**，随后 QLT-01。M1 最终统一组 A/B/C-menu/C-battle p95 16.8ms 的记录保留在 performance.md。
+`M0 文档` → **`M1 性能`（完成）** → **`M2 内容地基/存档/大地图`（进行中）** → `M3 三角色` → `M4 花果山` → `M5 斜月三星洞` → `M6 天庭` → `M7 灵山` → `M8 玉虚宫` → `M9 v1.0 发布`。DATA-01 注册表/校验、DATA-02 玄猿数据化、DATA-03 序章章节/波次/通用导演、DATA-04 BossEnemyBase/ChiyanBoss 拆分、SAVE-01/02 进度 v2 存储与加固、**UI-MAP-01 六章「山河问心图」先行切片**、**UI-01 大地图接 v2/动态简报结算/下一关/角色卡**已完成（`test:content` 7/7、`test:progression` 11/11、大地图 8/8、旧回归 19/19、手机 6/6、通关 1/1）；下一步 **QLT-01 content/progression 测试与 npm scripts**，随后 M3 CHAR-01。M1 最终统一组 A/B/C-menu/C-battle p95 16.8ms 的记录保留在 performance.md。
 
 ## 变更记录
 
@@ -62,3 +62,4 @@
 - 2026-12-26：DATA-04 完成：`js/bossbase.js` 抽 `BossEnemyBase`；`js/bosses/chiyan.js` 迁 `ChiyanBoss` 状态机；`js/enemies.js` 移除 BossEnemy；content 7/7、大地图 6/6、旧回归 19/19、6/6、1/1（51.3s）；下一步 SAVE-01。
 - 2026-12-26：SAVE-01 完成：`Z.Storage` 进度 v2 API（读/写/合并/解锁推导/最后角色关卡/基础旧档迁移/兼容层）、`Game.finish` 接 `submitStageResult`；新增 `tests/progression.mjs` 4 组、`test:progression`；progression 4/4、content 7/7、大地图 6/6、旧回归 19/19、6/6、1/1（47.9s）；下一步 SAVE-02。
 - 2026-12-27：SAVE-02 完成：`Z.Storage` 未知版本锁定/损坏回退旧档/原型键拒绝/`isProgressLocked`/`getResumeStage`/并发快照保护；设置/结算未知版本与写入失败提示、清档文案改本地进度；`Game.finish` 容错、`Game.update` 返回步数修复输入丢失；`tests/progression.mjs` 11 组（第 8 节 1–12 + 80 组 fuzz + 存储不可用/写入失败）；移动端触控时序稳定化（基线对比确认非回归）；progression 11/11、content 7/7、旧回归 19/19、6/6、6/6、1/1（51.3s、甲、连击 34、承伤 20）；下一步 UI-01。
+- 2026-12-27：UI-01 完成：大地图接 v2（解锁/记录/续玩回退/最佳成绩/角色卡）、动态简报/结算、下一关/跨章解锁、返回大地图与 Esc 层级；`tests/worldmap.mjs` 8 组（含合成 1-1/1-2 验证下一关），smoke/progression/mobile 导航断言等价更新；progression 11/11、content 7/7、旧回归 19/19、大地图 8/8、手机 6/6、通关 1/1（46.6s、甲、连击 39、承伤 0）；下一步 QLT-01。

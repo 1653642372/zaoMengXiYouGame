@@ -17,6 +17,19 @@
 
 ---
 
+### 2026-12-27 · UI-01 · 大地图接 v2 + 动态简报/结算/下一关/角色卡 + 导航（done）
+
+- 提交 / 推送：`main`（本提交，哈希与推送结果见随后的 docs 提交回填）。
+- 做了什么：
+  - `js/worldmap.js`：状态源改 `getProgress()/isStageUnlocked()/getStageRecord()/getResumeStage()`；注册章节按 `Z.CHAPTERS`/`Z.STAGES` 动态生成关卡、解锁、最佳成绩与章节状态，未注册章节保留 `Z.WORLD_CHAPTERS` 元数据并标「待开放」不可进入；关卡 chip/主按钮可点击选关，`_enterStage` 校验解锁→`setStage`→`setLastStage`→`enterIntro`；新增桌面/手机角色卡（`Z.HEROES[game.heroId]`）；`focusDefault` 优先续玩关所在章节；保留六章地貌/旧志/内联 SVG 美术。
+  - `js/ui.js` + `index.html` + `css/game.css`：动态简报 `_renderIntro`（stage/chapter intro、Boss、英雄底牌、目标、按钮）；动态结算 `_fillResult`（关卡/章节/角色/击败总数/解锁提示，序章 0-1 保留 V0.2 标题/失败/提示文案）；新增 `#btnNextStage`（跨章显示「解锁第X章 · 章名」，同章「下一关 · 关卡名」，点击进入下一关简报并聚焦）；简报返回/结算「返回大地图」/Esc 逐层返回统一走 `openWorld()`（非 menu 先 `toMenu()`）；角色卡样式；`UI` 启动同步 `lastHeroId/lastStageId`。
+  - `js/game.js`：新增 `setStage(stageId)`/`setHero(heroId)`（战斗/暂停中拒绝，校验存在）；`finish` 的 `records` 改为当前关卡记录（0-1 与旧兼容层等价）。
+- 测试：`tests/worldmap.mjs` 6→8 组（新增角色卡/动态简报、合成 1-1/1-2 的跨章解锁/下一关/动态结算/返回大地图；旧 Esc/移动端用例更新为「简报→大地图→主菜单」层级）；`tests/smoke.mjs` Enter/Escape 用例同步；`tests/progression.mjs` 未知版本结算返回改为「返回大地图→山门→设置」、写入失败用例允许进入关卡已写空 v2（仅 lastStageId）；`tests/mobile.mjs` 增加手机角色卡断言。未删除旧断言，均等价或更强。
+- 验证（Windows + Chrome 159.0.8154.113 Headless，file://）：`npm run test:progression` **11/11**；`npm run test:content` **7/7**；`npm run test:all` **桌面 19/19、大地图 8/8、移动 6/6、自动通关 1/1**（46.6s、甲、最高连击 39、承伤 0、命中 63、技能 7、拾取 2）；`node --check` 全部 24 个 js 文件通过；`git diff --check` 通过。
+- 数据/材料：[UI-01 材料](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)、[原始输出](../process/materials/2026-12-27-UI-01-test-output.txt)；ADR-0011；同步 status/architecture/data-schema/testing/progression-save/master-plan/docs README/根 README/AGENTS 页脚。
+- 未完成 / 风险：当前正式内容仍只有 0-1；下一关/跨章解锁用测试内临时合成的 1-1/1-2 验证（M4 落库后自动生效）；`screen-heroes` 选人/多角色/HERO_HOOKS 仍归 CHAR-01；序章结算旧文案为兼容覆盖，新关卡用通用/首领模板；未注册章节仍用 `Z.WORLD_CHAPTERS` 展示元数据。
+- 下一步：**QLT-01 content/progression 测试与 npm scripts**（纳入 `test:all`、旧测试迁新 API、整理脚本）；随后 M3 CHAR-01。
+
 ### 2026-12-27 · SAVE-02 · 推送确认（done 收口）
 
 - 用户手动 push 成功；`git -c http.version=HTTP/1.1 fetch origin` 后 `origin/main=03d73b0` 与本地 `main` 完全一致，远端已包含 `dd1aeba`（实现/测试/文档）、`221f577`、`72923a9`、`03d73b0`（流程约定与分支清理）。

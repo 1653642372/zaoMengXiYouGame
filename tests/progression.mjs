@@ -551,7 +551,8 @@ async function main() {
     check(r.record.includes('存档版本不兼容') && r.locked === true && r.saved === false, '未知版本结算缺少不保存提示', r);
     check(r.raw === raw3 && r.clears === 0 && isDefaultProgress(r.progress), '未知版本下结算不应写入/覆盖进度', r);
 
-    await page.click('#btnResultMenu'); await waitState(page, 'menu'); await sleep(80);
+    await page.click('#btnResultMenu'); await page.waitForFunction(() => ZMXY_APP.ui.current === 'world'); await sleep(80);
+    await page.click('.world-back'); await waitState(page, 'menu'); await sleep(80);
     await page.click('#btnSettings'); await sleep(100);
     await page.click('#btnClearRecord'); await sleep(60);
     r = await page.evaluate(() => ({ label: document.getElementById('btnClearRecord').textContent, clears: ZMXY_APP.storage.getRecords().clears, locked: ZMXY_APP.storage.isProgressLocked(), raw: localStorage.getItem('zmxy.progress.v2') }));
@@ -633,7 +634,8 @@ async function main() {
       const A = ZMXY_APP;
       return { saved: A.game.result.saved, locked: A.game.result.locked, clears: A.storage.getRecords().clears, record: document.getElementById('resultRecord').textContent, raw: localStorage.getItem('zmxy.progress.v2'), mem: A.storage.getStageRecord('0-1') };
     });
-    check(r.saved === false && r.locked === false && r.clears === 1 && r.record.includes('未能写入本地存档') && r.raw === null && r.mem && r.mem.clears === 1, '写入失败结算/内存状态错误', r);
+    const rawAfterFail = r.raw ? JSON.parse(r.raw) : null;
+    check(r.saved === false && r.locked === false && r.clears === 1 && r.record.includes('未能写入本地存档') && (!rawAfterFail || !rawAfterFail.stages['0-1']) && r.mem && r.mem.clears === 1, '写入失败结算/内存状态错误', r);
     const firstBestTime = r.mem.bestTime;
     check(typeof firstBestTime === 'number' && firstBestTime > 0, '写入失败时内存未保留最快用时', r.mem);
 
