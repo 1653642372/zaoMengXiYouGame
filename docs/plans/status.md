@@ -58,7 +58,7 @@
 | SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | done | lead | `dd1aeba` → `03d73b0`（已推送 origin/main） | [材料](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)；`test:progression` 11/11（第 8 节 1–12 + 80 组 fuzz）、`test:content` 7/7、`test:all` 19/19、6/6、6/6、1/1（51.3s、甲、连击 34、承伤 20）；ADR-0010 |
 | UI-01 | 大地图/选关/动态简报结算/导航/响应式 | done | lead | `ca59615`（已推送 origin/main） | [材料](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)；`test:worldmap` 8/8、`test:progression` 11/11、`test:content` 7/7、`test:all` 19/19、8/8、6/6、1/1（46.6s）；ADR-0011 |
 | UI-MAP-01 | 先行切片：六章全屏「山河问心图」+ 情报浮窗 + 精修地图（重点三星洞）+ 主菜单入口 | done | lead | da4bcae → 99bcd56 → e07eb36（合并 DATA-01/02，已推送 origin/main） | [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)；`tests/worldmap.mjs` 6/6；最终回归 19/19、6/6、6/6、1/1；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png` |
-| QLT-01 | content/progression 测试与 npm scripts | done | lead | main（本提交，待回填哈希） | [材料](../process/materials/2026-12-27-QLT-01-test-scripts.md)；`test:all` 19/7/11/8/6/1；`node --check` 24 文件 |
+| QLT-01 | content/progression 测试与 npm scripts | done | lead | `3a1bc8c`（已推送 origin/main） | [材料](../process/materials/2026-12-27-QLT-01-test-scripts.md)；`test:all` 19/7/11/8/6/1；`node --check` 24 文件 |
 
 ## M3 三角色（v0.4.0）
 
@@ -170,3 +170,4 @@
 | 2026-12-27 | lead | UI-01 done：大地图接 v2 进度/最佳成绩/角色卡；动态简报/结算/下一关/跨章解锁/返回大地图；`Game#setStage/setHero`、`finish` 当前关卡记录；`tests/worldmap.mjs` 扩为 8 组（合成 1-1/1-2 验证下一关），smoke/progression/mobile 导航断言等价更新；`test:progression` 11/11、`test:content` 7/7、`test:all` 19/19、8/8、6/6、1/1（46.6s、甲、连击 39、承伤 0）；下一步 QLT-01。 |
 | 2026-12-27 | lead | 已提交并推送 GitHub：`ca59615 feat(UI-01): 大地图接 v2 并实现动态简报结算与下一关` → origin/main；下一步 QLT-01。 |
 | 2026-12-27 | lead | QLT-01 done：`test:all` 纳入 content/progression；旧测试主流程迁 `submitStageResult/getStageRecord`，兼容层断言保留；`npm run test:all` 通过 19/7/11/8/6/1（51.7s、甲、连击 19、承伤 10）；M2 内容地基收口；下一步 M3 CHAR-01。 |
+| 2026-12-27 | lead | 已提交并推送 GitHub：`3a1bc8c test(QLT-01): 将 content/progression 纳入 test:all 并迁移旧测试到 v2 API` → origin/main；M2 内容地基全部收口。 |

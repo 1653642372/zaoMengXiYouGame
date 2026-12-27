@@ -1,6 +1,6 @@
 # 2026-12-27 · QLT-01 · content/progression 纳入 test:all 与旧测试迁新 API
 
-> 任务：QLT-01 · 状态：done（依赖 DATA-01、SAVE-02、UI-01） · 直接在 `main` 开发
+> 任务：QLT-01 · 状态：done（依赖 DATA-01、SAVE-02、UI-01） · 提交：`3a1bc8c`（已推送 `origin/main`；直接在 `main` 开发）
 > 关联：[testing.md](../../tech/testing.md)、[architecture.md](../../tech/architecture.md) 8、[status.md](../../plans/status.md)、[development-log.md](../development-log.md)
 
 ## 1. 结论
