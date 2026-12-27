@@ -53,7 +53,7 @@
 | DATA-03 | 章节/关卡/波次数据 + 导演改造 + 序章适配 | done | lead | aec6c4b（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-03-chapters-director.md)；`test:content` 7/7；旧回归 19/19、大地图 6/6、6/6、1/1（47.3s）；序章波次/回息/横幅/chiyan 等价 |
 | DATA-04 | BossEnemyBase + chiyan 拆分迁移 | done | lead | 7eae9a7（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-04-boss-base.md)；`test:content` 7/7；旧回归 19/19、大地图 6/6、6/6、1/1（51.3s）；ChiyanBoss 继承 Base、赤魇等价 |
 | SAVE-01 | 进度 v2 存储 API + 设置新字段 | done | lead | 9e002d2（已推送 origin/main） | [材料](../process/materials/2026-12-26-SAVE-01-progress-v2.md)；`test:progression` 4/4、`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（47.9s）；v2 API/合并/迁移/设置默认 |
-| SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | done | lead | `dd1aeba` → `221f577`（已快进合并本地 main；待推送 GitHub） | [材料](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)；`test:progression` 11/11（第 8 节 1–12 + 80 组 fuzz）、`test:content` 7/7、`test:all` 19/19、6/6、6/6、1/1（51.3s、甲、连击 34、承伤 20）；ADR-0010 |
+| SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | done | lead | `dd1aeba` → `03d73b0`（已推送 origin/main） | [材料](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)；`test:progression` 11/11（第 8 节 1–12 + 80 组 fuzz）、`test:content` 7/7、`test:all` 19/19、6/6、6/6、1/1（51.3s、甲、连击 34、承伤 20）；ADR-0010 |
 | UI-01 | 大地图/选关/动态简报结算/导航/响应式 | todo | 待认领 | — | — |
 | UI-MAP-01 | 先行切片：六章全屏「山河问心图」+ 情报浮窗 + 精修地图（重点三星洞）+ 主菜单入口 | done | lead | da4bcae → 99bcd56 → e07eb36（合并 DATA-01/02，已推送 origin/main） | [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)；`tests/worldmap.mjs` 6/6；最终回归 19/19、6/6、6/6、1/1；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png` |
 | QLT-01 | content/progression 测试与 npm scripts | todo | 待认领 | — | — |
@@ -163,3 +163,4 @@
 | 2026-12-27 | lead | 本地提交 SAVE-02：`dd1aeba feat(SAVE-02): 加固进度存档边界并修复慢帧输入丢失`；`git push` 因当前环境无 GitHub 凭证且 github.com:443 连接重置未成功，待配置凭证后推送并合并 origin/main；工作区文档回填待随下一提交。 |
 | 2026-12-27 | lead | 已将 `feat/SAVE-02-storage-hardening` 快进合并到本地 `main`（`dd1aeba` → `221f577`，main ahead 2）；`git push origin main` 仍待 GitHub 凭证。 |
 | 2026-12-27 | lead | 用户指定以后直接在 `main` 开发；更新 `AGENTS.md`/`docs/process/README.md` 分支约定并删除已合并的本地特性分支；SAVE-02 本地 main 提交仍待推送 GitHub。 |
+| 2026-12-27 | lead | 用户手动 push 成功；`git fetch origin` 后 `origin/main=03d73b0` 与本地一致；SAVE-02 已推送 GitHub，工作区干净；下一步 UI-01。 |

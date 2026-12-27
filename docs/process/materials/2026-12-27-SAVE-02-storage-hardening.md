@@ -1,6 +1,6 @@
 # 2026-12-27 · SAVE-02 · 进度存档迁移/损坏/清档/存储不可用加固与测试
 
-> 任务：SAVE-02 · 状态：done（依赖 SAVE-01） · 分支：`feat/SAVE-02-storage-hardening`（已快进合并本地 `main`：`dd1aeba` → `221f577`；待推送 GitHub）
+> 任务：SAVE-02 · 状态：done（依赖 SAVE-01） · 提交：`dd1aeba` → `03d73b0`（已快进合并 `main` 并推送 `origin/main`）
 > 关联：[progression-save.md](../../design/progression-save.md) 5/6/7/8、[data-schema.md](../../tech/data-schema.md) 7、[architecture.md](../../tech/architecture.md) 2/6、[testing.md](../../tech/testing.md) 1/3、[status.md](../../plans/status.md)、[development-log.md](../development-log.md)、ADR-0010
 
 ## 1. 结论
