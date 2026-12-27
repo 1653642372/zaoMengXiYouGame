@@ -1,6 +1,6 @@
 # 2026-12-27 · UI-01 · 大地图接 v2 进度 + 动态简报/结算/下一关/角色卡 + 导航
 
-> 任务：UI-01 · 状态：done（依赖 DATA-03、SAVE-01/02） · 直接在 `main` 开发（用户 2026-12-27 指定）
+> 任务：UI-01 · 状态：done（依赖 DATA-03、SAVE-01/02） · 提交：`ca59615`（已推送 `origin/main`；直接在 `main` 开发）
 > 关联：[progression-save.md](../../design/progression-save.md) 7、[architecture.md](../../tech/architecture.md) 2.1/5.1/5.6、[data-schema.md](../../tech/data-schema.md) 3/10、[testing.md](../../tech/testing.md)、[status.md](../../plans/status.md)、[development-log.md](../development-log.md)、ADR-0011
 
 ## 1. 结论

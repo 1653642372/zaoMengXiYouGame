@@ -19,7 +19,7 @@
 
 ### 2026-12-27 · UI-01 · 大地图接 v2 + 动态简报/结算/下一关/角色卡 + 导航（done）
 
-- 提交 / 推送：`main`（本提交，哈希与推送结果见随后的 docs 提交回填）。
+- 提交 / 推送：`ca59615 feat(UI-01): 大地图接 v2 并实现动态简报结算与下一关` → `origin/main`（2026-12-27 已推送）。
 - 做了什么：
   - `js/worldmap.js`：状态源改 `getProgress()/isStageUnlocked()/getStageRecord()/getResumeStage()`；注册章节按 `Z.CHAPTERS`/`Z.STAGES` 动态生成关卡、解锁、最佳成绩与章节状态，未注册章节保留 `Z.WORLD_CHAPTERS` 元数据并标「待开放」不可进入；关卡 chip/主按钮可点击选关，`_enterStage` 校验解锁→`setStage`→`setLastStage`→`enterIntro`；新增桌面/手机角色卡（`Z.HEROES[game.heroId]`）；`focusDefault` 优先续玩关所在章节；保留六章地貌/旧志/内联 SVG 美术。
   - `js/ui.js` + `index.html` + `css/game.css`：动态简报 `_renderIntro`（stage/chapter intro、Boss、英雄底牌、目标、按钮）；动态结算 `_fillResult`（关卡/章节/角色/击败总数/解锁提示，序章 0-1 保留 V0.2 标题/失败/提示文案）；新增 `#btnNextStage`（跨章显示「解锁第X章 · 章名」，同章「下一关 · 关卡名」，点击进入下一关简报并聚焦）；简报返回/结算「返回大地图」/Esc 逐层返回统一走 `openWorld()`（非 menu 先 `toMenu()`）；角色卡样式；`UI` 启动同步 `lastHeroId/lastStageId`。

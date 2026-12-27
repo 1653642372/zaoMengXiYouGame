@@ -55,7 +55,7 @@
 | DATA-04 | BossEnemyBase + chiyan 拆分迁移 | done | lead | 7eae9a7（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-04-boss-base.md)；`test:content` 7/7；旧回归 19/19、大地图 6/6、6/6、1/1（51.3s）；ChiyanBoss 继承 Base、赤魇等价 |
 | SAVE-01 | 进度 v2 存储 API + 设置新字段 | done | lead | 9e002d2（已推送 origin/main） | [材料](../process/materials/2026-12-26-SAVE-01-progress-v2.md)；`test:progression` 4/4、`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（47.9s）；v2 API/合并/迁移/设置默认 |
 | SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | done | lead | `dd1aeba` → `03d73b0`（已推送 origin/main） | [材料](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)；`test:progression` 11/11（第 8 节 1–12 + 80 组 fuzz）、`test:content` 7/7、`test:all` 19/19、6/6、6/6、1/1（51.3s、甲、连击 34、承伤 20）；ADR-0010 |
-| UI-01 | 大地图/选关/动态简报结算/导航/响应式 | done | lead | main（本提交，待回填哈希） | [材料](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)；`test:worldmap` 8/8、`test:progression` 11/11、`test:content` 7/7、`test:all` 19/19、8/8、6/6、1/1（46.6s）；ADR-0011 |
+| UI-01 | 大地图/选关/动态简报结算/导航/响应式 | done | lead | `ca59615`（已推送 origin/main） | [材料](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)；`test:worldmap` 8/8、`test:progression` 11/11、`test:content` 7/7、`test:all` 19/19、8/8、6/6、1/1（46.6s）；ADR-0011 |
 | UI-MAP-01 | 先行切片：六章全屏「山河问心图」+ 情报浮窗 + 精修地图（重点三星洞）+ 主菜单入口 | done | lead | da4bcae → 99bcd56 → e07eb36（合并 DATA-01/02，已推送 origin/main） | [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)；`tests/worldmap.mjs` 6/6；最终回归 19/19、6/6、6/6、1/1；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png` |
 | QLT-01 | content/progression 测试与 npm scripts | todo | 待认领 | — | — |
 
@@ -167,3 +167,4 @@
 | 2026-12-27 | lead | 用户手动 push 成功；`git fetch origin` 后 `origin/main=03d73b0` 与本地一致；SAVE-02 已推送 GitHub，工作区干净；下一步 UI-01。 |
 | 2026-12-27 | lead | 认领 UI-01：状态改 doing，直接在 main 开发；下一步大地图接 v2 进度、动态简报/结算、角色卡、下一关与导航。 |
 | 2026-12-27 | lead | UI-01 done：大地图接 v2 进度/最佳成绩/角色卡；动态简报/结算/下一关/跨章解锁/返回大地图；`Game#setStage/setHero`、`finish` 当前关卡记录；`tests/worldmap.mjs` 扩为 8 组（合成 1-1/1-2 验证下一关），smoke/progression/mobile 导航断言等价更新；`test:progression` 11/11、`test:content` 7/7、`test:all` 19/19、8/8、6/6、1/1（46.6s、甲、连击 39、承伤 0）；下一步 QLT-01。 |
+| 2026-12-27 | lead | 已提交并推送 GitHub：`ca59615 feat(UI-01): 大地图接 v2 并实现动态简报结算与下一关` → origin/main；下一步 QLT-01。 |
