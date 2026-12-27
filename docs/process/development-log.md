@@ -17,6 +17,22 @@
 
 ---
 
+### 2026-12-28 · CHAR-01 · 角色框架 + 三英雄数据 + 选人 UI + HUD 扩展（done）
+
+- 提交 / 推送：`main`（本提交，哈希与推送结果见随后的 docs 提交回填）。
+- 做了什么：
+  - `js/content/heroes.js`：补齐孙悟空/小白龙 stats/四段/技能/闪避/被动与 `comboName`；玄猿数值/时序保持 V0.2；新增数据与 `characters.md` 一致（悟空 230/100/64/330/-960、千钧一棒 30/6s；小白龙 205/120/72/300/-930、龙吟潮生 32/7s）。
+  - `js/player.js`：`heroHooks/heroState` 与 `reset` hook；`beforeTakeHit` 通用格挡（blocked → 0.35s 无敌/不扣血）；`afterPerfectDodge`/`update` 分派；闪避残影快照带 `heroId`；技能拒绝提示用 `this.skill.name`；删除 `Player.ATTACKS/SKILL/DODGE` 静态别名。
+  - `js/game.js`：`playerMeleeHit` 调 `prepareHit`/`afterHitLanded`；`_hintText` 按当前角色技能/闪避名生成开局提示。
+  - `js/actors.js`：技能姿势/刀光改读 `p.skill`；玄猿原绘制注册为 `Z.HERO_ART.xuanyuan`；`Actors.drawPlayer` 按 `heroId` 分派，未注册美术回退玄猿绘制。
+  - `js/hud.js`：头像面板/技能栏按 heroId 动态并缓存；新增被动区（玄猿无额外被动不显示；悟空/小白龙状态由后续 hook 初始化后显示 pips/护盾）；移除 `Player.SKILL/DODGE` 引用；关卡标题/波次兜底读 stage/chapter。
+  - `js/ui.js` + `index.html` + `css/game.css` + `js/worldmap.js`：新增 `screen-heroes` 三卡选人（主菜单「角色」与大地图角色卡入口；名称/称号/定位/难度/普攻/技能/闪避/被动/选中态；点击/键盘 Enter；Escape/返回来源屏并归还焦点；`lastHeroId` 持久化、刷新保持、简报/地图角色卡同步）；主菜单行者行；地图角色卡按钮化；竖屏/暂停阶段名读 stage 数据。
+- 测试：新增 `tests/heroes.mjs` 5 组（三英雄数据/校验/美术注册/别名移除；六类 HERO_HOOKS 分派；切换属性/攻击表/技能/闪避/HUD/战斗锁定/玄猿回归；选人 UI/键盘/焦点/刷新/地图/简报；手机竖屏选人/触控/无溢出/地图角色卡）；`tests/content.mjs` 更新初始英雄数 3/缺英雄警告改缺章节/DATA-02 断言静态别名已移除；`package.json` 新增 `test:heroes` 并纳入 `test:all`。
+- 验证（Windows + Chrome 159.0.8154.113 Headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、大地图 8/8、移动 6/6、自动通关 1/1**（47.3s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 3）；`node --check` 24 个 js 文件通过；`git diff --check` 通过。
+- 数据/材料：[CHAR-01 材料](../process/materials/2026-12-28-CHAR-01-hero-framework.md)、[原始输出](../process/materials/2026-12-28-CHAR-01-test-output.txt)、截图 `2026-12-28-CHAR-01-heroes.png`/`mobile-heroes.png`/`wukong-hud.png`；ADR-0012；同步 status/characters/data-schema/architecture/testing/master-plan/docs README/根 README/AGENTS 页脚。
+- 未完成 / 风险：斗势（CHAR-02）、潮湿/龙鳞（CHAR-04）的 hook 行为与 HUD 状态尚未实现；悟空/小白龙专属美术/音效待 CHAR-03/05，当前角色模型/HUD 头像暂回退玄猿占位，技能/普攻刀光仍为玄猿视觉；full 校验仍会报缺悟空/小白龙英雄美术。玄猿回归不变。
+- 下一步：**CHAR-02 孙悟空战斗实现**（斗势层数/8s/上限3、技能加算消耗、伤害公式扩展、HUD pips；C-WK-01~03）；随后 CHAR-03、CHAR-04、CHAR-05、QLT-02。
+
 ### 2026-12-27 · QLT-01 · content/progression 纳入 test:all + 旧测试迁新 API（done）
 
 - 提交 / 推送：`3a1bc8c test(QLT-01): 将 content/progression 纳入 test:all 并迁移旧测试到 v2 API` → `origin/main`（2026-12-27 已推送）。

@@ -99,12 +99,13 @@ async function main() {
     check(['heroes', 'chapters', 'enemyDefs', 'themes', 'enemyClasses', 'enemyArt', 'bossArt', 'heroArt', 'heroHooks']
       .every(function (k) { return r.keys.indexOf(k) !== -1; }), 'Z.CONTENT 缺少 map', r.keys);
     check(r.report.ok === true && r.report.errors.length === 0, '初始内容默认校验应 ok', r.report);
-    check(r.report.warnings.some(function (w) { return w.indexOf('尚未注册英雄') >= 0 && w.indexOf('wukong') >= 0; }), '应提示尚未注册其余英雄（分阶段迁移）', r.report);
-    check(r.counts.heroes === 1 && r.counts.chapters === 1 && r.counts.stages === 1 && r.counts.enemies === 4 && r.counts.themes === 1 && r.hero === '玄猿', '初始应已注册 DATA-02/03 序章内容', r);
+    check(r.report.warnings.some(function (w) { return w.indexOf('尚未注册章节') >= 0 && w.indexOf('huaguoshan') >= 0; }), '应提示尚未注册其余章节（分阶段迁移）', r.report);
+    check(!r.report.warnings.some(function (w) { return w.indexOf('尚未注册英雄') >= 0; }), '三名英雄已由 CHAR-01 注册，不应再提示缺英雄', r.report);
+    check(r.counts.heroes === 3 && r.counts.chapters === 1 && r.counts.stages === 1 && r.counts.enemies === 4 && r.counts.themes === 1 && r.hero === '玄猿', '初始应已注册三名英雄与 DATA-02/03 序章内容', r);
     check(r.target.heroes === 3 && r.target.chapters === 6 && r.target.stages === 15, '目标 id 表应为 3/6/15', r.target);
   });
 
-  await reporter.group('DATA-02：玄猿数据注册、Player 读取 hero def 与过渡静态别名', async () => {
+  await reporter.group('DATA-02/CHAR-01：玄猿数据注册、Player 读取 hero def、静态别名已移除', async () => {
     const r = await page.evaluate(() => {
       const Z = window.ZMXY, A = window.ZMXY_APP, h = Z.HEROES.xuanyuan, p = A.game.player;
       return {
@@ -115,7 +116,7 @@ async function main() {
         gameHeroId: A.game.heroId, heroId: p.heroId, heroDef: p.heroDef === h,
         attacksRef: p.attacks === h.attacks, skillRef: p.skill === h.skill, dodgeRef: p.dodge === h.dodge,
         maxHp: p.maxHp, maxMp: p.maxMp, mp: p.mp, mpStart: p.mpStart, mpRegen: p.mpRegen, speed: p.speed, jumpVel: p.jumpVel,
-        aliases: { attacks: Z.Player.ATTACKS === h.attacks, skill: Z.Player.SKILL === h.skill, dodge: Z.Player.DODGE === h.dodge }
+        staticAliases: { attacks: Z.Player.ATTACKS, skill: Z.Player.SKILL, dodge: Z.Player.DODGE }
       };
     });
     check(r.stats.maxHp === 240 && r.stats.maxMp === 100 && r.stats.mpStart === 64 && r.stats.mpRegen === 2.4 && r.stats.speed === 310 && r.stats.jumpVel === -930, '玄猿 stats 必须与 V0.2 完全一致', r.stats);
@@ -126,7 +127,7 @@ async function main() {
     check(r.gameHeroId === 'xuanyuan' && r.heroId === 'xuanyuan' && r.heroDef, 'Game/Player 应读取玄猿 hero def', r);
     check(r.attacksRef && r.skillRef && r.dodgeRef, 'Player 应直接读取 hero def 的 attacks/skill/dodge', r);
     check(r.maxHp === 240 && r.maxMp === 100 && r.mp === 64 && r.mpStart === 64 && r.mpRegen === 2.4 && r.speed === 310 && r.jumpVel === -930, 'Player 属性应来自 hero stats', r);
-    check(r.aliases.attacks && r.aliases.skill && r.aliases.dodge, 'Player.ATTACKS/SKILL/DODGE 过渡别名应指向玄猿数据', r.aliases);
+    check(r.staticAliases.attacks === undefined && r.staticAliases.skill === undefined && r.staticAliases.dodge === undefined, 'CHAR-01 后 Player.ATTACKS/SKILL/DODGE 静态别名应已移除', r.staticAliases);
   });
 
   await reporter.group('DATA-03/04：序章章节/波次数据、chiyan id 与 BossEnemyBase/ChiyanBoss', async () => {

@@ -414,6 +414,7 @@ i { font-style: normal; }
   box-shadow: 0 0 0 3px rgba(226, 174, 107, .12);
 }
 .record-line.is-record { color: #f2d39e; }
+.menu-hero-line { margin: 10px 0 0; padding: 6px 10px; border-left: 2px solid rgba(224,179,107,.6); background: rgba(18,14,12,.24); color: #ecd5af; font-size: 12px; letter-spacing: .06em; }
 .menu-foot {
   display: flex;
   justify-content: space-between;
@@ -1136,13 +1137,13 @@ kbd {
 .world-cta-note { margin: 8px 0 0; text-align: center; font-size: 11px; line-height: 1.5; letter-spacing: .04em; color: #7b634e; }
 .world-toast { position: absolute; left: 50%; bottom: 326px; z-index: 80; transform: translate(-50%,6px); padding: 8px 16px; border: 1px solid rgba(230,186,119,.5); background: rgba(11,15,21,.92); color: #f1dfc2; font-size: 12px; letter-spacing: .06em; box-shadow: 0 8px 24px rgba(0,0,0,.4); opacity: 0; pointer-events: none; transition: opacity .16s ease, transform .16s ease; white-space: nowrap; }
 .world-toast.is-show { opacity: 1; transform: translate(-50%,0); }
-.world-hero-card { position: absolute; right: 44px; bottom: 27px; z-index: 36; display: flex; align-items: center; gap: 10px; padding: 7px 12px 7px 9px; border: 1px solid rgba(226,188,127,.38); background: linear-gradient(180deg,rgba(27,26,29,.92),rgba(15,17,22,.94)); box-shadow: 0 4px 12px rgba(0,0,0,.35); transition: opacity .18s ease; }
+.world-hero-card { position: absolute; right: 44px; bottom: 27px; z-index: 36; display: flex; align-items: center; gap: 10px; padding: 7px 12px 7px 9px; border: 1px solid rgba(226,188,127,.38); background: linear-gradient(180deg,rgba(27,26,29,.92),rgba(15,17,22,.94)); box-shadow: 0 4px 12px rgba(0,0,0,.35); transition: opacity .18s ease; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .world-hero-seal { width: 32px; height: 32px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid #d2a56e; background: radial-gradient(circle at 32% 28%,#8a382b,#451b18 68%); color: #fff0d6; font-family: var(--font-display); font-size: 17px; line-height: 1; }
 .world-hero-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .world-hero-copy b { color: #f6e6cc; font-family: var(--font-display); font-size: 16px; line-height: 1.1; letter-spacing: .06em; }
 .world-hero-copy small { color: #bca47e; font-size: 10px; line-height: 1.3; letter-spacing: .04em; white-space: nowrap; }
 .world-map[data-panel="open"] .world-hero-card { opacity: 0; pointer-events: none; }
-.wm-hero-card { display: flex; align-items: center; gap: 8px; margin: 0 12px 8px; padding: 7px 10px; border: 1px solid rgba(220,183,126,.22); background: rgba(18,24,34,.72); color: #ecd9b8; flex: 0 0 auto; }
+.wm-hero-card { display: flex; align-items: center; gap: 8px; margin: 0 12px 8px; padding: 7px 10px; border: 1px solid rgba(220,183,126,.22); background: rgba(18,24,34,.72); color: #ecd9b8; flex: 0 0 auto; font: inherit; text-align: left; cursor: pointer; }
 .wm-hero-card .world-hero-seal { width: 28px; height: 28px; font-size: 15px; }
 .wm-hero-card .world-hero-copy b { font-size: 15px; }
 .wm-hero-card .world-hero-copy small { font-size: 9px; }
@@ -1151,6 +1152,32 @@ kbd {
 .world-stage-chip:focus-visible { outline: 2px solid #8d4c34; outline-offset: 2px; }
 .world-stage-record { font-family: var(--font-ui); font-size: 10.5px; color: #6f5a45; margin-left: 2px; white-space: nowrap; }
 .world-stage-chip.is-done .world-stage-record { color: #3f6352; }
+
+/* CHAR-01：三行者选择屏 */
+.heroes-card { width: min(1080px, 100%); }
+.hero-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.hero-card { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 14px; text-align: left; border: 1px solid rgba(82,58,36,.28); border-radius: 3px; background: linear-gradient(180deg, rgba(255,250,238,.42), rgba(120,90,58,.06)); color: #332218; font-family: var(--font-serif); cursor: pointer; transition: transform .12s ease, border-color .12s ease, box-shadow .12s ease; }
+.hero-card:hover { border-color: rgba(138,73,54,.6); transform: translateY(-1px); }
+.hero-card:focus-visible { outline: 2px solid #8d4c34; outline-offset: 2px; }
+.hero-card.is-selected { border-color: #9b3d2e; box-shadow: 0 0 0 2px rgba(155,61,46,.16), inset 0 0 0 1px rgba(255,244,220,.5); background: linear-gradient(180deg, rgba(255,246,228,.72), rgba(155,61,46,.08)); }
+.hero-card-head { display: flex; align-items: center; gap: 10px; }
+.hero-card-seal { width: 42px; height: 42px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid #b9854f; background: radial-gradient(circle at 32% 28%,#8a382b,#451b18 68%); color: #fff0d6; font-family: var(--font-display); font-size: 22px; line-height: 1; }
+.hero-card[data-hero="wukong"] .hero-card-seal { background: radial-gradient(circle at 32% 28%,#b98a35,#6d3a1c 68%); }
+.hero-card[data-hero="bailong"] .hero-card-seal { background: radial-gradient(circle at 32% 28%,#3f8fa6,#1c4f7a 68%); }
+.hero-card-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.hero-card-title strong { font-family: var(--font-display); font-size: 22px; line-height: 1.1; }
+.hero-card-title small { font-size: 11px; color: #7d5a40; letter-spacing: .06em; }
+.hero-card-pick { flex: 0 0 auto; font-family: var(--font-display); font-size: 12px; padding: 3px 8px; border: 1px solid rgba(91,62,38,.28); color: #7d5a40; }
+.hero-card.is-selected .hero-card-pick { background: #983a2d; color: #f9e8c9; border-color: #983a2d; }
+.hero-card-role { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 12px; color: #5d4634; border-top: 1px dashed rgba(80,55,34,.22); border-bottom: 1px dashed rgba(80,55,34,.22); padding: 7px 0; }
+.hero-card-role em { font-style: normal; font-family: var(--font-ui); font-size: 10px; color: #8a4936; white-space: nowrap; }
+.hero-card-lines { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; line-height: 1.55; color: #3a2b1f; }
+.hero-card-lines b { display: inline-block; min-width: 34px; margin-right: 6px; color: #7d3d2d; font-family: var(--font-serif); }
+.hero-card-passive { font-size: 11.5px; color: #5f4a38; }
+@media (max-width: 760px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-card { padding: 12px; }
+}
 
 /* 移动端（仅竖屏）：地图缩略全览 + 2×3 章节卡 + 底部浮卷 */
 .world-mobile { display: none; }

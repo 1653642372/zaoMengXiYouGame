@@ -140,6 +140,22 @@
 
 ---
 
+## ADR-0012 · CHAR-01：三英雄数据先落库、HERO_HOOKS/HERO_ART 分派与选人屏
+
+- 日期：2026-12-28 · 状态：Accepted
+- 背景：M3 需要三角色；DATA-02 只有玄猿，`Player.ATTACKS/SKILL/DODGE` 仍是过渡静态别名，HUD/选人/地图角色卡未按角色切换。若等三人的战斗被动与美术全部完成再接框架，会阻塞后续 CHAR-02~05 并行与回归。
+- 决定：
+  1. `js/content/heroes.js` 一次补齐玄猿/孙悟空/小白龙完整数据（stats/四段/技能/闪避/被动/`comboName`），玄猿数值/时序保持 V0.2 基线；数值以 `characters.md` 为准。
+  2. `Player.reset` 按 `game.heroId` 读 hero def，初始化 `heroState` 并读取 `Z.HERO_HOOKS[heroId]`；`reset/prepareHit/afterHitLanded/afterPerfectDodge/beforeTakeHit/update` 分派接入 `Player`/`Game`；`beforeTakeHit` 返回 `{blocked:true}` 时通用处理短暂无敌/不扣血（供 CHAR-04 龙鳞使用）。`Player.ATTACKS/SKILL/DODGE` 静态别名在 CHAR-01 删除。
+  3. `Z.Actors.drawPlayer` 按 `Z.HERO_ART[p.heroId]` 分派；玄猿原绘制注册为 `xuanyuan`，`portrait` 复用 `drawXuanHead`；孙悟空/小白龙专属美术在 CHAR-03/05 注册，未注册前回退玄猿绘制（仅占位，不宣称美术完成）。
+  4. 新增 `screen-heroes` 选人屏（主菜单「角色」与大地图角色卡进入）：卡片由 `Z.HEROES` 动态生成，显示名称/称号/定位/难度/普攻/技能/闪避/被动/选中态；点击或键盘 Enter 选择，写 `lastHeroId`，刷新保持；战斗中/暂停中拒绝切换；Escape/返回回到来源屏并归还焦点。
+  5. HUD 按 `heroId` 动态渲染头像/名称/称号/配色、技能栏（普攻名/技能名/耗灵/冷却/闪避名）与被动区；悟空/小白龙在 hook 初始化 `heroState` 前只显示被动名，不伪造层数/护盾；关卡标题与开局提示改读关卡/角色数据。
+  6. `tests/heroes.mjs`（5 组）覆盖数据/校验/美术注册/别名移除、六类 hook 分派、切换/HUD/战斗锁定/玄猿回归、选人/焦点/刷新/地图/简报、手机竖屏；纳入 `test:all`。
+- 后果：三角色数据与选人/HUD 框架可独立验收，玄猿回归不变；CHAR-02/04 只需注册 hook 并扩展 `Enemy` 伤害公式/状态，CHAR-03/05 只需注册 `HERO_ART` 与音效。未注册美术的悟空/小白龙暂时显示玄猿占位，full 校验仍报缺英雄美术，属已知过渡。
+- 回滚 / 关联：CHAR-01；见 [characters.md](../design/characters.md)、[architecture.md](../tech/architecture.md) 5.3/5.6、[data-schema.md](../tech/data-schema.md) 2、[CHAR-01 材料](materials/2026-12-28-CHAR-01-hero-framework.md)。
+
+---
+
 ## 后续候选（不进本期范围，别插队）
 
 - 装备/等级/背包/商店（若做，另立 milestone + 归档迁移 ADR）。

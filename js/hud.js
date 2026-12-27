@@ -6,6 +6,11 @@
   var GOLD = '#e7ba78';
   var CN_NUMS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
   function cnNum(n) { return CN_NUMS[n] || String(n); }
+  var HERO_PALETTE = {
+    xuanyuan: { bg0: '#684255', bg1: '#283044', bg2: '#101725', glow: 'rgba(255, 179, 106, .40)', accent: '#fae1b7', tag: '#dcb47e' },
+    wukong: { bg0: '#7a4a2a', bg1: '#3a2a20', bg2: '#15110f', glow: 'rgba(255, 198, 90, .42)', accent: '#ffe3a3', tag: '#e7c07a' },
+    bailong: { bg0: '#2e5a78', bg1: '#1f334c', bg2: '#0d1726', glow: 'rgba(94, 215, 232, .38)', accent: '#e9f8ff', tag: '#9edbe8' }
+  };
 
   function Hud() {
     this.bossId = null;
@@ -36,7 +41,9 @@
   }
 
   /* PERF-08：头像面板的底图/头像/名号是静态的，按 2× 预渲染一次；每帧只贴图 + 画血条/数值。 */
-  Hud.prototype._playerPanelBase = function (g) {
+  Hud.prototype._playerPanelBase = function (g, hero) {
+    hero = hero || { id: 'xuanyuan', name: '玄猿', title: '巡山行者' };
+    var pal = HERO_PALETTE[hero.id] || HERO_PALETTE.xuanyuan;
     g.save();
     Z.roundRect(g, 18, 20, 364, 114, 11);
     g.fillStyle = 'rgba(8, 13, 22, .70)'; g.fill();
@@ -50,12 +57,14 @@
     g.save();
     g.beginPath(); g.arc(cx, cy, pr, 0, TAU); g.clip();
     var bg = g.createLinearGradient(cx, cy - pr, cx, cy + pr);
-    bg.addColorStop(0, '#684255'); bg.addColorStop(.52, '#283044'); bg.addColorStop(1, '#101725');
+    bg.addColorStop(0, pal.bg0); bg.addColorStop(.52, pal.bg1); bg.addColorStop(1, pal.bg2);
     g.fillStyle = bg; g.fillRect(cx - pr, cy - pr, pr * 2, pr * 2);
-    g.fillStyle = 'rgba(255, 179, 106, .40)'; g.beginPath(); g.arc(cx + 15, cy - 10, 21, 0, TAU); g.fill();
+    g.fillStyle = pal.glow; g.beginPath(); g.arc(cx + 15, cy - 10, 21, 0, TAU); g.fill();
     g.fillStyle = 'rgba(19, 25, 42, .78)'; g.beginPath(); g.moveTo(cx - 33, cy + 26); g.lineTo(cx - 24, cy + 11); g.lineTo(cx + 21, cy + 11); g.lineTo(cx + 33, cy + 31); g.closePath(); g.fill();
     g.translate(cx, cy + 4); g.scale(.92, .92);
-    Z.Actors.drawXuanHead(g);
+    var art = Z.HERO_ART && Z.HERO_ART[hero.id];
+    if (art && typeof art.portrait === 'function') art.portrait(g);
+    else Z.Actors.drawXuanHead(g);
     g.restore();
     g.strokeStyle = '#1b171f'; g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, pr, 0, TAU); g.stroke();
     g.strokeStyle = '#d7a862'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, pr + 1.5, 0, TAU); g.stroke();
@@ -63,22 +72,30 @@
 
     /* 名号 */
     font(g, 800, 25, Z.FONT_DISPLAY); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
-    g.fillStyle = '#fae1b7'; g.fillText('玄猿', 108, 49);
-    Z.roundRect(g, 173, 31, 68, 21, 6); g.fillStyle = 'rgba(215, 165, 101, .13)'; g.fill();
+    g.fillStyle = pal.accent; g.fillText(hero.name || '玄猿', 108, 49);
+    var nameW = g.measureText(hero.name || '玄猿').width;
+    var badgeX = 108 + nameW + 12;
+    font(g, 600, 11, Z.FONT_SERIF);
+    var titleW = g.measureText(hero.title || '').width;
+    var badgeW = Math.max(56, titleW + 18);
+    Z.roundRect(g, badgeX, 31, badgeW, 21, 6); g.fillStyle = 'rgba(215, 165, 101, .13)'; g.fill();
     g.strokeStyle = 'rgba(215, 165, 101, .4)'; g.lineWidth = 1; g.stroke();
-    font(g, 600, 11, Z.FONT_SERIF); g.fillStyle = '#dcb47e'; g.fillText('巡山行者', 182, 46);
+    g.fillStyle = pal.tag; g.fillText(hero.title || '', badgeX + 9, 46);
     g.restore();
   };
 
   Hud.prototype._playerPanel = function (g, game) {
     var p = game.player;
-    if (!this._panelCache) {
+    var hero = p.heroDef || (Z.HEROES && Z.HEROES[p.heroId]) || { id: 'xuanyuan', name: '玄猿', title: '巡山行者' };
+    var heroKey = hero.id || 'xuanyuan';
+    if (!this._panelCache || this._panelHero !== heroKey) {
       var S = 2, c = document.createElement('canvas');
       c.width = 364 * S; c.height = 114 * S;
       var x = c.getContext('2d');
       x.setTransform(S, 0, 0, S, -18 * S, -20 * S);
-      this._playerPanelBase(x);
+      this._playerPanelBase(x, hero);
       this._panelCache = c;
+      this._panelHero = heroKey;
     }
     g.drawImage(this._panelCache, 18, 20, 364, 114);
     g.save();
@@ -131,16 +148,21 @@
     }
     if (d.phase === 'boss') return { label: '第' + cnNum(n) + '阵 · 妖王亲临', step: n };
     if (d.phase === 'clear') return { label: '试炼完成', step: total };
-    return { label: '落霞谷试炼', step: 0 };
+    return { label: (stage && stage.name ? stage.name : '落霞谷') + '试炼', step: 0 };
   };
 
   Hud.prototype._stageHeader = function (g, game) {
     if (game.getBoss() || game.director.phase === 'boss' || game.director.phase === 'clear') return;
     var info = this._stageLabel(game);
+    var stage = Z.STAGE_BY_ID[game.director.stageId];
+    var chapter = stage && Z.CHAPTER_BY_ID && Z.CHAPTER_BY_ID[stage.chapterId];
+    var title = chapter && chapter.name
+      ? (chapter.name + ' · ' + (stage.name && stage.name !== chapter.name ? stage.name : '试炼'))
+      : ((stage && stage.name) || '落霞谷') + ' · 试炼';
     g.save();
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     font(g, 700, 21, Z.FONT_DISPLAY); g.fillStyle = '#f4d7a4';
-    g.fillText('落霞谷 · 第一幕', 640, 38);
+    g.fillText(title, 640, 38);
     font(g, 600, 11, Z.FONT_SERIF); g.fillStyle = 'rgba(242, 218, 179, .76)'; g.fillText(info.label, 640, 57);
     for (var i = 0; i < 3; i++) {
       var dx = 640 + (i - 1) * 19;
@@ -262,11 +284,17 @@
     g.restore();
   }
 
-  Hud.prototype._abilitySlots = function (touch) {
+  Hud.prototype._abilitySlots = function (touch, player) {
+    var hero = player ? (player.heroDef || (Z.HEROES && Z.HEROES[player.heroId])) : null;
+    var skill = (player && player.skill) || (hero && hero.skill) || {};
+    var dodge = (player && player.dodge) || (hero && hero.dodge) || {};
+    var attackName = (hero && hero.comboName) || (hero && hero.attacks && hero.attacks[0] && hero.attacks[0].name) || '四段连击';
+    var cdText = String(Math.round((skill.cooldown === undefined ? 5 : skill.cooldown) * 10) / 10).replace(/\.0$/, '');
+    var dcdText = String(Math.round((dodge.cooldown === undefined ? 0.75 : dodge.cooldown) * 100) / 100);
     return [
-      { title: '破军四式', sub: '四段连击', key: touch ? '击' : 'J', icon: iconAttack, kind: 'attack' },
-      { title: '流火棍', sub: touch ? '28灵力 · 冷5秒' : '28灵力 · 5秒', key: touch ? '术' : 'K', icon: iconSkill, kind: 'skill' },
-      { title: '踏云步', sub: '无敌 · 0.75秒', key: touch ? '闪' : 'Shift', icon: iconDodge, kind: 'dodge' }
+      { title: attackName, sub: '四段连击', key: touch ? '击' : 'J', icon: iconAttack, kind: 'attack' },
+      { title: skill.name || '技能', sub: (skill.cost || 0) + '灵力 · ' + (touch ? '冷' : '') + cdText + '秒', key: touch ? '术' : 'K', icon: iconSkill, kind: 'skill' },
+      { title: dodge.name || '闪避', sub: '无敌 · ' + dcdText + '秒', key: touch ? '闪' : 'Shift', icon: iconDodge, kind: 'dodge' }
     ];
   };
 
@@ -293,26 +321,27 @@
     g.restore();
   };
 
-  Hud.prototype._ensureAbilityCache = function (touch) {
-    if (this._abilityCache && this._abilityCacheTouch === touch) return;
+  Hud.prototype._ensureAbilityCache = function (touch, player) {
+    var heroKey = (player && player.heroId) || 'xuanyuan';
+    if (this._abilityCache && this._abilityCacheTouch === touch && this._abilityCacheHero === heroKey) return;
     var S = 2, sw = 128, gap = 9, total = sw * 3 + gap * 2, x0 = (1280 - total) / 2, y0 = 644, h = 64;
     var c = document.createElement('canvas'); c.width = total * S; c.height = h * S;
     var x = c.getContext('2d'); x.setTransform(S, 0, 0, S, -x0 * S, -y0 * S);
-    var slots = this._abilitySlots(touch);
+    var slots = this._abilitySlots(touch, player);
     for (var i = 0; i < slots.length; i++) this._abilityBase(x, x0 + i * (sw + gap), slots[i]);
-    this._abilityCache = c; this._abilityCacheTouch = touch;
+    this._abilityCache = c; this._abilityCacheTouch = touch; this._abilityCacheHero = heroKey;
   };
 
   Hud.prototype._abilities = function (g, game) {
     var p = game.player, touch = game.touchMode;
     var sw = 128, sh = 64, gap = 9, total = sw * 3 + gap * 2, x0 = (1280 - total) / 2, y0 = 644;
-    this._ensureAbilityCache(touch);
+    this._ensureAbilityCache(touch, p);
     g.drawImage(this._abilityCache, x0, y0, total, sh);
-    var slots = this._abilitySlots(touch);
+    var slots = this._abilitySlots(touch, p);
     for (var i = 0; i < slots.length; i++) {
       var s = slots[i], x = x0 + i * (sw + gap);
       g.save();
-      var warn = s.kind === 'skill' && p.skillCooldown <= 0 && p.mp < Z.Player.SKILL.cost;
+      var warn = s.kind === 'skill' && p.skillCooldown <= 0 && p.mp < p.skill.cost;
       font(g, 500, 10, Z.FONT_SERIF); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
       g.fillStyle = warn ? '#ff9e8b' : 'rgba(220, 204, 180, .64)';
       g.fillText(warn ? '灵力不足' : s.sub, x + 61, y0 + 40);
@@ -331,8 +360,8 @@
       }
       /* 冷却遮罩 */
       var cd = 0, maxCd = 1;
-      if (s.kind === 'skill') { cd = p.skillCooldown; maxCd = Z.Player.SKILL.cooldown; }
-      if (s.kind === 'dodge') { cd = p.dodgeCooldown; maxCd = Z.Player.DODGE.cooldown; }
+      if (s.kind === 'skill') { cd = p.skillCooldown; maxCd = p.skill.cooldown; }
+      if (s.kind === 'dodge') { cd = p.dodgeCooldown; maxCd = p.dodge.cooldown; }
       if (cd > 0.01) {
         var accent = s.kind === 'skill' ? '255, 177, 103' : s.kind === 'dodge' ? '120, 220, 206' : '231, 186, 120';
         g.save(); Z.roundRect(g, x, y0, sw, sh, 9); g.clip();
@@ -364,6 +393,38 @@
     g.strokeStyle = 'rgba(231, 186, 120, .26)'; g.lineWidth = 1; g.stroke();
     diamond(g, x + 16, y + 14, 3.2, '#e8b56e', null);
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f1dfc1'; g.fillText(h.text, 640, y + 14.5);
+    g.restore();
+  };
+
+  /* CHAR-01：被动区按 heroId 与 heroState 绘制；玄猿无额外被动不显示。斗势/龙鳞的状态由后续 hook 初始化。 */
+  Hud.prototype._passive = function (g, game) {
+    var p = game.player;
+    var hero = p.heroDef || (Z.HEROES && Z.HEROES[p.heroId]) || {};
+    var passive = hero.passive || p.passive;
+    if (!passive || !passive.id || passive.id === 'none') return;
+    var st = p.heroState || {};
+    var has = function (k) { return Object.prototype.hasOwnProperty.call(st, k); };
+    var x = 20, y = 142;
+    g.save();
+    Z.roundRect(g, x, y, 188, 30, 8);
+    g.fillStyle = 'rgba(8, 13, 22, .62)'; g.fill();
+    g.strokeStyle = 'rgba(231, 186, 120, .26)'; g.lineWidth = 1; g.stroke();
+    font(g, 700, 11, Z.FONT_SERIF); g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillStyle = '#e8c58e'; g.fillText('被动 · ' + passive.name, x + 10, y + 15.5);
+    if (passive.id === 'doushi' && has('stacks')) {
+      var stacks = Z.clamp(st.stacks || 0, 0, 3);
+      for (var i = 0; i < 3; i++) diamond(g, x + 118 + i * 16, y + 15.5, 4.6, i < stacks ? '#ffd27b' : 'rgba(235, 205, 162, .18)', i < stacks ? '#ffe9b5' : 'rgba(235, 205, 162, .35)');
+      if (st.stackTimer > 0) {
+        g.fillStyle = 'rgba(255, 210, 123, .85)';
+        g.fillRect(x + 106, y + 25, 68 * Z.clamp(st.stackTimer / 8, 0, 1), 2);
+      }
+    } else if (passive.id === 'longlin' && has('shield')) {
+      var hasShield = st.shield > 0;
+      diamond(g, x + 126, y + 15.5, 5, hasShield ? '#9fe8f2' : 'rgba(159, 232, 242, .16)', hasShield ? '#e9f8ff' : 'rgba(159, 232, 242, .4)');
+      font(g, 600, 9.5, Z.FONT_SERIF); g.textAlign = 'left';
+      g.fillStyle = hasShield ? '#c9f4fa' : 'rgba(201, 244, 250, .7)';
+      g.fillText(hasShield ? '护盾' : (st.shieldRecharge ? Math.max(0, st.shieldRecharge).toFixed(1) + 's' : '充能'), x + 137, y + 16);
+    }
     g.restore();
   };
 
@@ -422,6 +483,7 @@
       /* 结算面板覆盖后，HUD 只保留淡淡的底，不再抢视线 */
     }
     this._playerPanel(g, game);
+    this._passive(g, game);
     this._stageHeader(g, game);
     this._bossBar(g, game, dt || 0);
     this._combo(g, game);

@@ -11,6 +11,7 @@
     this.returnTo = 'menu';
     this.settingsReturn = 'menu';
     this.guideReturn = 'menu';
+    this.heroesReturn = 'menu';
     this.touchPointers = new Map();
     this.clearArmed = false;
     this.clearTimer = 0;
@@ -18,17 +19,18 @@
     this.nextStageId = null;
 
     this.el = {};
-    var ids = ['stage', 'overlay', 'pauseBtn', 'btnStart', 'btnGuide', 'btnSettings', 'btnIntroBackX', 'btnIntroBack', 'btnEnter',
+    var ids = ['stage', 'overlay', 'pauseBtn', 'btnStart', 'btnHeroes', 'btnGuide', 'btnSettings', 'btnIntroBackX', 'btnIntroBack', 'btnEnter',
       'btnGuideBackX', 'btnGuideBack', 'btnSettingsBackX', 'btnSettingsBack', 'optSound', 'optShake', 'optQuality', 'optHitstop', 'settingsSaveStatus',
       'btnClearRecord', 'menuRecord', 'btnResume', 'btnPauseRestart', 'btnPauseSettings', 'btnPauseMenu', 'pauseSummary',
       'resultRibbon', 'resultKicker', 'resultTitle', 'resultSub', 'resultSeal', 'resultStats', 'resultRecord', 'resultTip',
-      'btnRetry', 'btnResultMenu', 'btnNextStage', 'touchDock', 'screen-menu', 'screen-world', 'screen-intro', 'screen-guide', 'screen-settings', 'screen-pause', 'screen-result',
+      'btnRetry', 'btnResultMenu', 'btnNextStage', 'btnHeroesBackX', 'btnHeroesBack', 'heroCards', 'menuHeroLine',
+      'touchDock', 'screen-menu', 'screen-world', 'screen-heroes', 'screen-intro', 'screen-guide', 'screen-settings', 'screen-pause', 'screen-result',
       'introKicker', 'introTitle', 'introPoem', 'introCopy', 'introObjective', 'introBoss', 'introHeroLabel', 'introHeroPerk', 'introEnterStrong', 'introEnterSmall',
       'portraitStage', 'portraitCombo', 'portraitHp', 'portraitMp', 'portraitHpBar', 'portraitMpBar'];
     for (var i = 0; i < ids.length; i++) this.el[ids[i]] = document.getElementById(ids[i]);
     this.screens = {
       menu: this.el['screen-menu'], intro: this.el['screen-intro'], guide: this.el['screen-guide'],
-      world: this.el['screen-world'], settings: this.el['screen-settings'], pause: this.el['screen-pause'], result: this.el['screen-result']
+      world: this.el['screen-world'], heroes: this.el['screen-heroes'], settings: this.el['screen-settings'], pause: this.el['screen-pause'], result: this.el['screen-result']
     };
     this.saveDot = document.querySelector('#screen-settings .save-dot');
     this.stageShell = document.getElementById('stageShell');
@@ -39,6 +41,7 @@
     this._initTouch();
     this.refreshSettingsUI();
     this.refreshRecord();
+    this.refreshHeroUI();
     this.syncTouchMode();
     game.onStateChange = this._onStateChange.bind(this);
     this.showScreen('menu', null);
@@ -59,6 +62,7 @@
     var click = function (id, fn) { var el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
 
     on('btnStart', function () { self.audio.unlock(); self.audio.play('start'); self.openWorld(); });
+    on('btnHeroes', function () { self.openHeroes('menu'); });
     on('btnGuide', function () { self.guideReturn = 'menu'; self.showScreen('guide', 'btnGuideBack'); });
     on('btnSettings', function () { self.openSettings('menu'); });
     on('btnIntroBackX', function () { self.openWorld(); });
@@ -75,7 +79,17 @@
     on('btnRetry', function () { self.audio.unlock(); self.audio.play('start'); self._releaseTouches(); self.game.restartBattle(); });
     on('btnResultMenu', function () { self.openWorld(); });
     on('btnNextStage', function () { self._goNextStage(); });
+    on('btnHeroesBackX', function () { self.closeHeroes(); });
+    on('btnHeroesBack', function () { self.closeHeroes(); });
     on('pauseBtn', function () { self.game.pause(); });
+    if (this.el.heroCards) {
+      this.el.heroCards.addEventListener('click', function (ev) {
+        var card = ev.target && ev.target.closest ? ev.target.closest('[data-hero]') : null;
+        if (!card) return;
+        self._clickSound();
+        self._selectHero(card.getAttribute('data-hero'));
+      });
+    }
 
     this.el.optSound.addEventListener('change', function () {
       self.saveOk = self.game.setSetting('sound', self.el.optSound.checked);
@@ -136,6 +150,7 @@
       if (this.current === 'world') { e.preventDefault(); if (this.world && this.world.currentId) this.world.closePanel(); else this.closeWorld(); }
       else if (this.current === 'guide') { e.preventDefault(); this.showScreen(this.guideReturn, 'btnGuide'); }
       else if (this.current === 'settings') { e.preventDefault(); this.closeSettings(); }
+      else if (this.current === 'heroes') { e.preventDefault(); this.closeHeroes(); }
       else if (this.current === 'intro') { e.preventDefault(); this.openWorld(); }
       else if (this.current === 'pause') { e.preventDefault(); this.game.resume(); }
       else if (this.game.state === 'playing') { e.preventDefault(); this.game.pause(); }
@@ -167,6 +182,83 @@
     this.showScreen('world', null);
     this.world.fit();
     this.world.focusDefault();
+  };
+
+  UI.prototype.refreshHeroUI = function () {
+    var hero = Z.HEROES && Z.HEROES[this.game.heroId];
+    if (this.el.menuHeroLine && hero) this.el.menuHeroLine.textContent = '当前行者：' + (hero.name || '玄猿') + ' · ' + (hero.title || '');
+  };
+
+  UI.prototype._renderHeroes = function () {
+    if (!this.el.heroCards) return;
+    var esc = Z.escapeHtml;
+    var ids = (Z.CONTENT_TARGETS && Z.CONTENT_TARGETS.heroes) ? Z.CONTENT_TARGETS.heroes.slice() : [];
+    var keys = Object.keys(Z.HEROES || {});
+    for (var k = 0; k < keys.length; k++) if (ids.indexOf(keys[k]) === -1) ids.push(keys[k]);
+    var html = '';
+    for (var i = 0; i < ids.length; i++) {
+      var hero = Z.HEROES && Z.HEROES[ids[i]];
+      if (!hero) continue;
+      var selected = this.game.heroId === hero.id;
+      var diff = Math.max(1, Math.min(5, hero.difficulty || 1));
+      var stars = '';
+      for (var d = 0; d < 5; d++) stars += d < diff ? '★' : '☆';
+      var skill = hero.skill || {};
+      var dodge = hero.dodge || {};
+      var passive = hero.passive || {};
+      var comboName = hero.comboName || (hero.attacks && hero.attacks[0] && hero.attacks[0].name) || '四段连击';
+      var cd = String(Math.round((skill.cooldown === undefined ? 5 : skill.cooldown) * 10) / 10).replace(/\.0$/, '');
+      html += '<button type="button" class="hero-card' + (selected ? ' is-selected' : '') + '" data-hero="' + esc(hero.id) + '" aria-pressed="' + (selected ? 'true' : 'false') + '" aria-label="选择' + esc(hero.name) + '，' + esc(hero.role) + '">' +
+        '<span class="hero-card-head"><span class="hero-card-seal" aria-hidden="true">' + esc((hero.name || '行').charAt(0)) + '</span>' +
+        '<span class="hero-card-title"><strong>' + esc(hero.name) + '</strong><small>' + esc(hero.title || '') + '</small></span>' +
+        '<span class="hero-card-pick">' + (selected ? '已选' : '选择') + '</span></span>' +
+        '<span class="hero-card-role">' + esc(hero.role || '') + '<em>难度 ' + stars + '</em></span>' +
+        '<span class="hero-card-lines">' +
+        '<span><b>普攻</b>' + esc(comboName) + ' · ' + (hero.attacks ? hero.attacks.length : 4) + '段</span>' +
+        '<span><b>技能</b>' + esc(skill.name || '技能') + ' · ' + esc(String(skill.cost || 0)) + '灵力 · ' + esc(cd) + '秒</span>' +
+        '<span><b>闪避</b>' + esc(dodge.name || '闪避') + '</span>' +
+        '<span class="hero-card-passive"><b>被动</b>' + esc(passive.name || '无') + '：' + esc(passive.text || '') + '</span>' +
+        '</span></button>';
+    }
+    this.el.heroCards.innerHTML = html;
+  };
+
+  UI.prototype._focusSelectedHero = function () {
+    if (!this.el.heroCards) return;
+    var target = this.el.heroCards.querySelector('.hero-card[aria-pressed="true"]') || this.el.heroCards.querySelector('.hero-card');
+    if (target && target.focus) { try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); } }
+  };
+
+  UI.prototype.openHeroes = function (from) {
+    if (this.game.state === 'playing' || this.game.state === 'paused') return;
+    this.heroesReturn = from === 'world' ? 'world' : 'menu';
+    this._renderHeroes();
+    this.showScreen('heroes', null);
+    this._focusSelectedHero();
+  };
+
+  UI.prototype.closeHeroes = function () {
+    if (this.heroesReturn === 'world' && this.world) {
+      this.world.refresh();
+      this.showScreen('world', null);
+      this.world.fit();
+      this.world.focusDefault();
+    } else {
+      this.refreshRecord();
+      this.refreshHeroUI();
+      this.showScreen('menu', 'btnHeroes');
+    }
+  };
+
+  UI.prototype._selectHero = function (heroId) {
+    if (this.game.state === 'playing' || this.game.state === 'paused') return;
+    if (!Z.HEROES || !Object.prototype.hasOwnProperty.call(Z.HEROES, heroId)) return;
+    if (!this.game.setHero(heroId)) return;
+    this.storage.setLastHero(heroId);
+    this._renderHeroes();
+    this.refreshHeroUI();
+    this._focusSelectedHero();
+    if (this.world) this.world.refresh();
   };
 
   UI.prototype._cnNum = function (n) {
@@ -407,7 +499,8 @@
     else if (d.phase === 'intermission') label = d.waveIndex === 0 ? '第一阵已破' : '第二阵已破';
     else if (d.phase === 'boss') label = '妖王 · 赤魇';
     else if (d.phase === 'clear') label = '试炼已定';
-    var stage = '落霞谷 · ' + label;
+    var stageDef = Z.STAGE_BY_ID && Z.STAGE_BY_ID[d.stageId];
+    var stage = (stageDef ? stageDef.name : '落霞谷') + ' · ' + label;
     if (c.stage !== stage) { c.stage = stage; this.el.portraitStage.textContent = stage; }
     var combo = g.combo >= 2 ? '连击 ×' + g.combo : '';
     if (c.combo !== combo) { c.combo = combo; this.el.portraitCombo.textContent = combo; }
@@ -419,12 +512,13 @@
 
   UI.prototype._pauseSummary = function () {
     var g = this.game;
-    var d = g.director, label = '落霞谷';
+    var d = g.director, stageDef = Z.STAGE_BY_ID && Z.STAGE_BY_ID[d.stageId];
+    var stageName = stageDef ? stageDef.name : '落霞谷', label = '试炼';
     if (d.phase === 'wave') label = d.waveIndex === 0 ? '第一阵' : d.waveIndex === 1 ? '第二阵' : '第' + (d.waveIndex + 1) + '阵';
     else if (d.phase === 'intermission') label = d.waveIndex === 0 ? '第一阵已破' : '第二阵已破';
     else if (d.phase === 'boss') label = '妖王亲临';
     else if (d.phase === 'clear') label = '试炼已定';
-    this.el.pauseSummary.textContent = '落霞谷 · ' + label + ' · 已战 ' + Z.formatTime(g.battleTime) + ' · 气血 ' + Math.max(0, Math.ceil(g.player.hp)) + ' / ' + g.player.maxHp;
+    this.el.pauseSummary.textContent = stageName + ' · ' + label + ' · 已战 ' + Z.formatTime(g.battleTime) + ' · 气血 ' + Math.max(0, Math.ceil(g.player.hp)) + ' / ' + g.player.maxHp;
   };
 
   UI.prototype._onStateChange = function (state, result) {
@@ -434,6 +528,7 @@
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     } else if (state === 'menu') {
       this.refreshRecord();
+      this.refreshHeroUI();
       this.showScreen('menu', null);
     } else if (state === 'intro') {
       this._renderIntro(this.game.stageId);

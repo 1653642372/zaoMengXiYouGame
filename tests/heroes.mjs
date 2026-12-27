@@ -1,0 +1,275 @@
+/* CHAR-01：三英雄数据/框架、切换与 HUD、选人 UI/持久化/地图/简报、移动端与焦点。 */
+import { launchBrowser, openGame, waitForApp, waitState, makeReporter, check, assertNoErrors, sleep, openWorld, startPrologue } from './helpers.mjs';
+
+const reporter = makeReporter();
+let browser;
+
+async function reloadApp(page) {
+  await page.reload({ waitUntil: 'load' });
+  await waitForApp(page);
+  await sleep(140);
+}
+
+async function main() {
+  browser = await launchBrowser();
+  const opened = await openGame(browser, { width: 1440, height: 900, deviceScaleFactor: 1 }, { clearStorage: true });
+  const page = opened.page, errors = opened.errors;
+
+  /* ============================================================
+     1. 三英雄数据、校验、HERO_ART 注册与静态别名移除
+     ============================================================ */
+  await reporter.group('三英雄数据与注册：玄猿/孙悟空/小白龙 stats/四段/技能/闪避/被动，玄猿美术已注册', async () => {
+    const r = await page.evaluate(() => {
+      const Z = window.ZMXY;
+      const report = Z.validateContent();
+      const summary = {};
+      ['xuanyuan', 'wukong', 'bailong'].forEach(function (id) {
+        const h = Z.HEROES[id];
+        if (!h) { summary[id] = null; return; }
+        summary[id] = {
+          name: h.name, title: h.title, role: h.role, difficulty: h.difficulty, comboName: h.comboName,
+          stats: h.stats, damage: h.attacks.map(function (a) { return a.damage; }),
+          skill: { name: h.skill.name, cost: h.skill.cost, cooldown: h.skill.cooldown, damage: h.skill.damage },
+          dodge: h.dodge, passive: h.passive
+        };
+      });
+      return {
+        summary: summary, report: report,
+        artKeys: Object.keys(Z.HERO_ART || {}),
+        xuanArt: !!(Z.HERO_ART && Z.HERO_ART.xuanyuan && typeof Z.HERO_ART.xuanyuan.draw === 'function' && typeof Z.HERO_ART.xuanyuan.portrait === 'function'),
+        staticAliases: { attacks: Z.Player.ATTACKS, skill: Z.Player.SKILL, dodge: Z.Player.DODGE }
+      };
+    });
+    check(r.report.ok === true && r.report.errors.length === 0, '三英雄注册后默认内容校验应通过', r.report);
+    check(!r.report.warnings.some(function (w) { return w.indexOf('尚未注册英雄') >= 0; }), '三英雄应全部注册，不应再提示缺英雄', r.report.warnings);
+    check(r.summary.xuanyuan && r.summary.wukong && r.summary.bailong, '应注册 xuanyuan/wukong/bailong 三名英雄', Object.keys(r.summary));
+    check(r.summary.xuanyuan.stats.maxHp === 240 && r.summary.xuanyuan.stats.maxMp === 100 && r.summary.xuanyuan.stats.mpStart === 64 && r.summary.xuanyuan.stats.speed === 310 && r.summary.xuanyuan.stats.jumpVel === -930, '玄猿 stats 必须保持 V0.2', r.summary.xuanyuan.stats);
+    check(r.summary.xuanyuan.damage.join('/') === '20/23/29/45' && r.summary.xuanyuan.skill.name === '流火棍' && r.summary.xuanyuan.dodge.name === '踏云步' && r.summary.xuanyuan.comboName === '破军四式', '玄猿数据回归基线被改动', r.summary.xuanyuan);
+    check(r.summary.wukong.name === '孙悟空' && r.summary.wukong.title === '齐天大圣' && r.summary.wukong.stats.maxHp === 230 && r.summary.wukong.stats.speed === 330 && r.summary.wukong.stats.jumpVel === -960, '孙悟空 stats 错误', r.summary.wukong);
+    check(r.summary.wukong.damage.join('/') === '21/24/30/50' && r.summary.wukong.skill.name === '千钧一棒' && r.summary.wukong.skill.cost === 30 && r.summary.wukong.skill.cooldown === 6 && r.summary.wukong.dodge.name === '筋斗步' && r.summary.wukong.dodge.speed === 820 && r.summary.wukong.passive.id === 'doushi' && r.summary.wukong.comboName === '如意四式', '孙悟空四段/技能/闪避/被动数据错误', r.summary.wukong);
+    check(r.summary.bailong.name === '小白龙' && r.summary.bailong.title === '西海龙子' && r.summary.bailong.stats.maxHp === 205 && r.summary.bailong.stats.maxMp === 120 && r.summary.bailong.stats.mpStart === 72 && r.summary.bailong.stats.mpRegen === 2.8 && r.summary.bailong.stats.speed === 300, '小白龙 stats 错误', r.summary.bailong);
+    check(r.summary.bailong.damage.join('/') === '18/21/27/43' && r.summary.bailong.skill.name === '龙吟潮生' && r.summary.bailong.skill.cost === 32 && r.summary.bailong.skill.cooldown === 7 && r.summary.bailong.dodge.name === '游龙步' && r.summary.bailong.passive.id === 'longlin' && r.summary.bailong.comboName === '游龙四式', '小白龙四段/技能/闪避/被动数据错误', r.summary.bailong);
+    check(r.xuanArt && r.artKeys.indexOf('xuanyuan') !== -1, '玄猿原绘制应注册到 Z.HERO_ART.xuanyuan', r.artKeys);
+    check(r.staticAliases.attacks === undefined && r.staticAliases.skill === undefined && r.staticAliases.dodge === undefined, 'CHAR-01 后 Player.ATTACKS/SKILL/DODGE 静态别名应已移除', r.staticAliases);
+  });
+
+  /* ============================================================
+     2. HERO_HOOKS 分派框架（合成 hook 验证 reset/prepareHit/afterHitLanded/afterPerfectDodge/beforeTakeHit/update）
+     ============================================================ */
+  await reporter.group('HERO_HOOKS 框架：reset/prepareHit/afterHitLanded/afterPerfectDodge/beforeTakeHit/update 均被调用', async () => {
+    const r = await page.evaluate(() => {
+      const Z = window.ZMXY, A = window.ZMXY_APP, g = A.game, p = g.player;
+      const calls = [];
+      const hook = {
+        reset: function (pl) { calls.push('reset'); pl.heroState.test = { n: 0 }; },
+        update: function (pl, dt) { calls.push('update'); if (pl.heroState.test) pl.heroState.test.n += dt; },
+        prepareHit: function (pl, hit, def, opts) { calls.push('prepareHit'); hit.damage += 5; },
+        afterHitLanded: function (pl, hit, enemy, res, game) { calls.push('afterHitLanded'); },
+        afterPerfectDodge: function (pl, game) { calls.push('afterPerfectDodge'); },
+        beforeTakeHit: function (pl, amount, opts, game) { calls.push('beforeTakeHit'); return { blocked: true }; }
+      };
+      Z.registerHeroHooks('xuanyuan', hook);
+      g.setHero('xuanyuan');
+      const hp0 = p.hp;
+      p.invuln = 0; p.action = null;
+      const blocked = p.takeHit(10, p.x + 20, {}, g);
+      const hpAfterBlock = p.hp, invulnAfterBlock = p.invuln;
+      p.invuln = 0; p.action = null; p.dodgeRewarded = false;
+      p.onDodgeSuccess();
+      p.heroState.test.n = 0; p.update(0.016);
+      const updateN = p.heroState.test.n;
+      const fake = {
+        id: 99999, isAlive: function () { return true; }, invuln: 0, x: p.x + 50,
+        box: { x1: p.x - 40, x2: p.x + 160, y1: p.y - 220, y2: p.y + 30 },
+        takeHit: function (hit) { window.__hookHit = { damage: hit.damage, name: hit.name }; return { damage: hit.damage, died: false, bonus: false }; }
+      };
+      g.enemies.push(fake);
+      g.playerMeleeHit(p, p.attacks[0], new Set(), {});
+      g.enemies.pop();
+      delete Z.HERO_HOOKS.xuanyuan;
+      g.setHero('xuanyuan');
+      return {
+        calls: calls, hp0: hp0, hpAfterBlock: hpAfterBlock, blocked: blocked, invulnAfterBlock: invulnAfterBlock,
+        updateN: updateN, hit: window.__hookHit, heroState: p.heroState
+      };
+    });
+    check(r.calls.indexOf('reset') !== -1 && r.calls.indexOf('update') !== -1, 'reset/update hook 未被调用', r.calls);
+    check(r.calls.indexOf('prepareHit') !== -1 && r.calls.indexOf('afterHitLanded') !== -1 && r.hit && r.hit.damage === 25, 'prepareHit/afterHitLanded 未生效或未调用', r);
+    check(r.calls.indexOf('afterPerfectDodge') !== -1, 'afterPerfectDodge hook 未被调用', r.calls);
+    check(r.calls.indexOf('beforeTakeHit') !== -1 && r.blocked === 'blocked' && r.hpAfterBlock === r.hp0 && r.invulnAfterBlock >= 0.35, 'beforeTakeHit 格挡未阻止扣血/未给短暂无敌', r);
+    check(r.updateN > 0 && !r.heroState.test, 'update hook 未计时或清理后 heroState 未重置', r);
+  });
+
+  /* ============================================================
+     3. 切换角色：属性/攻击表/技能/闪避/HUD 动态；战斗中不可切
+     ============================================================ */
+  await reporter.group('切换角色：属性/攻击表/技能/闪避/HUD 同步；战斗中不可切；玄猿回归', async () => {
+    let r = await page.evaluate(() => {
+      const Z = window.ZMXY, A = window.ZMXY_APP, g = A.game, p = g.player;
+      const before = { hero: g.heroId, playerHero: p.heroId, maxHp: p.maxHp, skill: p.skill.name };
+      const okW = g.setHero('wukong');
+      const w = {
+        hero: g.heroId, playerHero: p.heroId, maxHp: p.maxHp, maxMp: p.maxMp, mpStart: p.mpStart, speed: p.speed, jumpVel: p.jumpVel,
+        atk0: p.attacks[0].damage, skill: p.skill.name, cost: p.skill.cost, cd: p.skill.cooldown, dodge: p.dodge.name, passive: p.passive.name,
+        slots: A.renderer.hud._abilitySlots(false, p).map(function (s) { return s.title + '|' + s.sub; })
+      };
+      const okB = g.setHero('bailong');
+      const b = {
+        hero: g.heroId, maxHp: p.maxHp, maxMp: p.maxMp, mpStart: p.mpStart, mpRegen: p.mpRegen, speed: p.speed,
+        atk0: p.attacks[0].damage, skill: p.skill.name, cost: p.skill.cost, cd: p.skill.cooldown, dodge: p.dodge.name, passive: p.passive.name,
+        slots: A.renderer.hud._abilitySlots(false, p).map(function (s) { return s.title + '|' + s.sub; })
+      };
+      const bad = g.setHero('nope');
+      const back = g.setHero('xuanyuan');
+      const x = { hero: g.heroId, maxHp: p.maxHp, atk0: p.attacks[0].damage, skill: p.skill.name, dodge: p.dodge.name, slots: A.renderer.hud._abilitySlots(false, p).map(function (s) { return s.title + '|' + s.sub; }) };
+      return { before, okW, w, okB, b, bad, back, x };
+    });
+    check(r.before.hero === 'xuanyuan' && r.before.maxHp === 240 && r.before.skill === '流火棍', '默认角色应为玄猿', r.before);
+    check(r.okW === true && r.w.hero === 'wukong' && r.w.playerHero === 'wukong' && r.w.maxHp === 230 && r.w.maxMp === 100 && r.w.mpStart === 64 && r.w.speed === 330 && r.w.jumpVel === -960 && r.w.atk0 === 21, '切换到孙悟空后属性/攻击表错误', r.w);
+    check(r.w.skill === '千钧一棒' && r.w.cost === 30 && r.w.cd === 6 && r.w.dodge === '筋斗步' && r.w.passive === '斗势', '孙悟空技能/闪避/被动未同步', r.w);
+    check(r.w.slots[0].includes('如意四式') && r.w.slots[1].includes('千钧一棒') && r.w.slots[1].includes('30灵力') && r.w.slots[2].includes('筋斗步'), 'HUD 技能槽未随孙悟空切换', r.w.slots);
+    check(r.okB === true && r.b.hero === 'bailong' && r.b.maxHp === 205 && r.b.maxMp === 120 && r.b.mpStart === 72 && r.b.mpRegen === 2.8 && r.b.speed === 300 && r.b.atk0 === 18, '切换到小白龙后属性/攻击表错误', r.b);
+    check(r.b.skill === '龙吟潮生' && r.b.cost === 32 && r.b.cd === 7 && r.b.dodge === '游龙步' && r.b.passive === '龙鳞', '小白龙技能/闪避/被动未同步', r.b);
+    check(r.b.slots[0].includes('游龙四式') && r.b.slots[1].includes('龙吟潮生') && r.b.slots[1].includes('32灵力') && r.b.slots[2].includes('游龙步'), 'HUD 技能槽未随小白龙切换', r.b.slots);
+    check(r.bad === false && r.back === true && r.x.hero === 'xuanyuan' && r.x.maxHp === 240 && r.x.atk0 === 20 && r.x.skill === '流火棍' && r.x.dodge === '踏云步', '切回玄猿后数据未恢复 V0.2 基线', r.x);
+    check(r.x.slots[0].includes('破军四式') && r.x.slots[1].includes('流火棍') && r.x.slots[1].includes('28灵力') && r.x.slots[2].includes('踏云步'), 'HUD 技能槽未随玄猿恢复', r.x.slots);
+
+    await page.evaluate(() => ZMXY_APP.game.setHero('wukong'));
+    await startPrologue(page);
+    await page.click('#btnEnter'); await waitState(page, 'playing'); await sleep(180);
+    r = await page.evaluate(() => {
+      const A = ZMXY_APP, g = A.game, p = g.player, h = A.renderer.hud;
+      return {
+        hero: g.heroId, panelHero: h._panelHero, abilityHero: h._abilityCacheHero,
+        setHeroPlaying: g.setHero('bailong'), setStagePlaying: g.setStage('0-1'),
+        afterHero: g.heroId, state: g.state
+      };
+    });
+    check(r.hero === 'wukong' && r.panelHero === 'wukong' && r.abilityHero === 'wukong', '战斗中 HUD 面板/技能槽未按孙悟空重建', r);
+    check(r.setHeroPlaying === false && r.setStagePlaying === false && r.afterHero === 'wukong', '战斗中不应允许 setHero/setStage', r);
+    await page.keyboard.press('Escape'); await waitState(page, 'paused'); await sleep(80);
+    r = await page.evaluate(() => ({ pausedHero: ZMXY_APP.game.setHero('bailong'), hero: ZMXY_APP.game.heroId }));
+    check(r.pausedHero === false && r.hero === 'wukong', '暂停中不应允许切换角色', r);
+    await page.keyboard.press('Escape'); await waitState(page, 'playing');
+    await page.keyboard.press('Escape'); await waitState(page, 'paused');
+    await page.click('#btnPauseMenu'); await waitState(page, 'menu'); await sleep(80);
+    r = await page.evaluate(() => ({ menuSet: ZMXY_APP.game.setHero('bailong'), hero: ZMXY_APP.game.heroId }));
+    check(r.menuSet === true && r.hero === 'bailong', '返回菜单后应可切换角色', r);
+    await page.evaluate(() => ZMXY_APP.game.setHero('xuanyuan'));
+  });
+
+  /* ============================================================
+     4. 选人 UI：主菜单/大地图入口、卡片信息、焦点/Escape、持久化、简报同步
+     ============================================================ */
+  await reporter.group('选人 UI：主菜单/地图入口、三张卡、键盘选择、Escape 归还焦点、刷新保持、简报同步', async () => {
+    await page.evaluate(() => ZMXY_APP.game.toMenu()); await waitState(page, 'menu'); await sleep(80);
+    await page.click('#btnHeroes'); await sleep(140);
+    let r = await page.evaluate(() => ({
+      ui: ZMXY_APP.ui.current, hidden: document.getElementById('screen-heroes').hidden,
+      cards: [...document.querySelectorAll('#heroCards .hero-card')].map((c) => ({ id: c.dataset.hero, text: c.innerText.replace(/\s+/g, ' '), pressed: c.getAttribute('aria-pressed'), cls: c.className })),
+      focus: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.hero : null,
+      overflowX: document.documentElement.scrollWidth - innerWidth
+    }));
+    check(r.ui === 'heroes' && r.hidden === false, '主菜单角色按钮未打开选人屏', r);
+    check(r.cards.length === 3 && r.cards.map((c) => c.id).join() === 'xuanyuan,wukong,bailong', '选人屏应展示三名行者', r.cards);
+    check(r.cards[0].pressed === 'true' && r.cards[1].pressed === 'false' && r.cards[2].pressed === 'false' && r.cards[0].cls.includes('is-selected'), '新档默认选中玄猿', r.cards);
+    check(r.cards[0].text.includes('破军四式') && r.cards[0].text.includes('流火棍') && r.cards[0].text.includes('踏云步') && r.cards[0].text.includes('巡山行者'), '玄猿卡片信息不完整', r.cards[0].text);
+    check(r.cards[1].text.includes('如意四式') && r.cards[1].text.includes('千钧一棒') && r.cards[1].text.includes('斗势') && r.cards[2].text.includes('龙吟潮生') && r.cards[2].text.includes('龙鳞'), '悟空/小白龙卡片信息不完整', r.cards);
+    check(r.focus === 'xuanyuan' && r.overflowX <= 1, '选人屏初始焦点应在当前行者或出现横向溢出', r);
+
+    await page.click('#heroCards [data-hero="wukong"]'); await sleep(120);
+    r = await page.evaluate(() => ({
+      hero: ZMXY_APP.game.heroId, playerHero: ZMXY_APP.game.player.heroId, stored: ZMXY_APP.storage.getProgress().lastHeroId,
+      pressed: [...document.querySelectorAll('#heroCards .hero-card')].map((c) => c.dataset.hero + ':' + c.getAttribute('aria-pressed')),
+      focus: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.hero : null
+    }));
+    check(r.hero === 'wukong' && r.playerHero === 'wukong' && r.stored === 'wukong', '点击悟空卡未切换并持久化', r);
+    check(r.pressed.includes('wukong:true') && r.pressed.includes('xuanyuan:false') && r.focus === 'wukong', '选人后选中态/焦点错误', r);
+    await page.keyboard.press('Escape'); await sleep(160);
+    r = await page.evaluate(() => ({ ui: ZMXY_APP.ui.current, focus: document.activeElement.id, heroLine: document.getElementById('menuHeroLine').textContent, hero: ZMXY_APP.game.heroId }));
+    check(r.ui === 'menu' && r.focus === 'btnHeroes' && r.heroLine.includes('孙悟空') && r.hero === 'wukong', '选人 Escape 未回主菜单/焦点未归还/行者行未更新', r);
+
+    await page.focus('#btnHeroes'); await page.keyboard.press('Enter'); await sleep(140);
+    check(await page.evaluate(() => ZMXY_APP.ui.current === 'heroes' && document.activeElement.dataset.hero === 'wukong'), '键盘打开选人屏应聚焦当前行者');
+    await page.focus('#heroCards [data-hero="bailong"]'); await page.keyboard.press('Enter'); await sleep(120);
+    check(await page.evaluate(() => ZMXY_APP.game.heroId === 'bailong' && ZMXY_APP.storage.getProgress().lastHeroId === 'bailong'), '键盘 Enter 未选择小白龙');
+    await page.click('#btnHeroesBack'); await sleep(140);
+    check(await page.evaluate(() => ZMXY_APP.ui.current === 'menu' && document.getElementById('menuHeroLine').textContent.includes('小白龙')), '选人返回按钮未回主菜单或未更新行者行');
+
+    await reloadApp(page);
+    r = await page.evaluate(() => ({
+      hero: ZMXY_APP.game.heroId, playerHero: ZMXY_APP.game.player.heroId, maxHp: ZMXY_APP.game.player.maxHp,
+      stored: ZMXY_APP.storage.getProgress().lastHeroId, heroLine: document.getElementById('menuHeroLine').textContent,
+      worldHero: document.getElementById('worldHeroCard').innerText.replace(/\s+/g, ' ')
+    }));
+    check(r.hero === 'bailong' && r.playerHero === 'bailong' && r.maxHp === 205 && r.stored === 'bailong' && r.heroLine.includes('小白龙'), '刷新后角色选择未保持', r);
+    check(r.worldHero.includes('小白龙') && r.worldHero.includes('西海龙子'), '刷新后大地图角色卡未同步小白龙', r.worldHero);
+
+    await openWorld(page);
+    await page.click('#worldHeroCard'); await sleep(160);
+    check(await page.evaluate(() => ZMXY_APP.ui.current === 'heroes' && document.activeElement.dataset.hero === 'bailong'), '点击大地图角色卡未打开选人屏并聚焦当前行者');
+    await page.click('#heroCards [data-hero="wukong"]'); await sleep(120);
+    await page.click('#btnHeroesBack'); await sleep(160);
+    r = await page.evaluate(() => ({ ui: ZMXY_APP.ui.current, hero: ZMXY_APP.game.heroId, worldHero: document.getElementById('worldHeroCard').innerText.replace(/\s+/g, ' ') }));
+    check(r.ui === 'world' && r.hero === 'wukong' && r.worldHero.includes('孙悟空'), '从地图选人返回后地图角色卡未更新', r);
+    await page.click('#worldNodes [data-world-chapter="prologue"]'); await sleep(220);
+    await page.click('#worldDossier [data-world-enter]'); await waitState(page, 'intro'); await sleep(120);
+    r = await page.evaluate(() => ({
+      heroLabel: document.getElementById('introHeroLabel').textContent, heroPerk: document.getElementById('introHeroPerk').textContent,
+      title: document.getElementById('introTitle').textContent, hero: ZMXY_APP.game.heroId
+    }));
+    check(r.title === '落霞谷' && r.heroLabel === '孙悟空底牌' && r.heroPerk.includes('千钧一棒') && r.heroPerk.includes('筋斗步') && r.hero === 'wukong', '选人后简报角色底牌未同步', r);
+    await page.keyboard.press('Escape'); await waitState(page, 'menu'); await sleep(160);
+    await page.keyboard.press('Escape'); await sleep(200);
+  });
+  assertNoErrors(errors, '桌面角色测试页');
+  await page.close();
+
+  /* ============================================================
+     5. 手机竖屏：角色按钮/卡片/选择/返回/地图角色卡/无溢出
+     ============================================================ */
+  const mobile = await openGame(browser, { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, { clearStorage: true });
+  const mp = mobile.page, mErrors = mobile.errors;
+  await reporter.group('手机竖屏：选人屏三卡可触控、无横向溢出、选择持久化、地图角色卡同步', async () => {
+    await mp.tap('#btnHeroes'); await sleep(180);
+    let r = await mp.evaluate(() => ({
+      ui: ZMXY_APP.ui.current, hidden: document.getElementById('screen-heroes').hidden,
+      cards: [...document.querySelectorAll('#heroCards .hero-card')].map((c) => { const b = c.getBoundingClientRect(); return { id: c.dataset.hero, x: b.x, y: b.y, w: b.width, h: b.height, right: b.right, bottom: b.bottom }; }),
+      overflowX: document.documentElement.scrollWidth - innerWidth,
+      focus: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.hero : null
+    }));
+    check(r.ui === 'heroes' && r.hidden === false && r.cards.length === 3, '手机角色按钮未打开三卡选人屏', r);
+    check(r.cards.every((c) => c.w >= 300 && c.h >= 60 && c.x >= 0 && c.right <= 390), '手机选人卡尺寸/边界错误', r.cards);
+    check(r.overflowX <= 1 && r.focus === 'xuanyuan', '手机选人屏出现横向溢出或初始焦点错误', r);
+    await mp.tap('#heroCards [data-hero="wukong"]'); await sleep(160);
+    r = await mp.evaluate(() => ({ hero: ZMXY_APP.game.heroId, stored: ZMXY_APP.storage.getProgress().lastHeroId, pressed: document.querySelector('#heroCards [data-hero="wukong"]').getAttribute('aria-pressed') }));
+    check(r.hero === 'wukong' && r.stored === 'wukong' && r.pressed === 'true', '手机触屏选择孙悟空失败', r);
+    await mp.evaluate(() => { const b = document.getElementById('btnHeroesBack'); if (b) b.scrollIntoView({ block: 'center' }); }); await sleep(80);
+    await mp.tap('#btnHeroesBack'); await sleep(160);
+    r = await mp.evaluate(() => ({ ui: ZMXY_APP.ui.current, line: document.getElementById('menuHeroLine').textContent }));
+    check(r.ui === 'menu' && r.line.includes('孙悟空'), '手机选人返回主菜单失败或行者行未更新', r);
+    await openWorld(mp, { touch: true });
+    r = await mp.evaluate(() => ({ hero: document.getElementById('wmHeroCard').innerText.replace(/\s+/g, ' '), overflowX: document.documentElement.scrollWidth - innerWidth }));
+    check(r.hero.includes('孙悟空') && r.hero.includes('齐天大圣') && r.overflowX <= 1, '手机大地图角色卡未同步孙悟空或出现溢出', r);
+    await mp.tap('#wmHeroCard'); await sleep(180);
+    check(await mp.evaluate(() => ZMXY_APP.ui.current === 'heroes' && document.activeElement.dataset.hero === 'wukong'), '手机点击大地图角色卡未打开选人屏');
+    await mp.tap('#heroCards [data-hero="bailong"]'); await sleep(160);
+    await mp.evaluate(() => { const b = document.getElementById('btnHeroesBack'); if (b) b.scrollIntoView({ block: 'center' }); }); await sleep(80);
+    await mp.tap('#btnHeroesBack'); await sleep(180);
+    r = await mp.evaluate(() => ({ ui: ZMXY_APP.ui.current, hero: ZMXY_APP.game.heroId, heroCard: document.getElementById('wmHeroCard').innerText.replace(/\s+/g, ' ') }));
+    check(r.ui === 'world' && r.hero === 'bailong' && r.heroCard.includes('小白龙'), '手机从地图选小白龙返回后角色卡未更新', r);
+  });
+  assertNoErrors(mErrors, '手机角色测试页');
+  await mp.close();
+
+  console.log('\n角色框架测试通过：' + reporter.passed.length + ' 项，0 失败。');
+  await browser.close();
+}
+
+try { await main(); }
+catch (err) {
+  console.error('\n角色框架测试失败。');
+  if (err && err.stack) console.error(err.stack);
+  process.exitCode = 1;
+  if (browser) await browser.close();
+}

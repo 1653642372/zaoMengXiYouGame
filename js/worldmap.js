@@ -121,8 +121,13 @@
   WorldMap.prototype._bind = function () {
     var self = this;
     this.root.addEventListener('click', function (ev) {
-      var el = ev.target && ev.target.closest ? ev.target.closest('[data-world-stage], [data-world-chapter], [data-world-close], [data-world-enter], [data-world-back]') : null;
+      var el = ev.target && ev.target.closest ? ev.target.closest('[data-open-heroes], [data-world-stage], [data-world-chapter], [data-world-close], [data-world-enter], [data-world-back]') : null;
       if (!el) return;
+      if (el.hasAttribute('data-open-heroes')) {
+        self.ui._clickSound();
+        self.ui.openHeroes('world');
+        return;
+      }
       if (el.hasAttribute('data-world-stage')) {
         if (el.disabled) return;
         self.ui._clickSound();

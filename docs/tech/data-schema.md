@@ -1,7 +1,7 @@
 # 数据 Schema 与校验规则
 
-> 状态：已批准 · 实施中（**M2 内容地基 DATA-01~04、SAVE-01/02、UI-MAP-01、UI-01、QLT-01 已实现**；下一步 M3 CHAR-01）
-> 最后更新：2026-12-27
+> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 CHAR-01 三英雄数据/选人/HUD 框架已实现**；下一步 CHAR-02）
+> 最后更新：2026-12-28
 > 关联任务：DATA-01 ~ DATA-03、SAVE-01、CHAR-01、CH1-01 ~ CH5-01
 > 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)
 
@@ -59,11 +59,14 @@
 | `id` | string | 上表三值之一；与 `Z.HERO_HOOKS`/`Z.HERO_ART` 注册 key 相同 |
 | `name` / `title` / `role` | string | UI 展示；不可空 |
 | `difficulty` | int 1–5 | 卡片/提示展示，不参与战斗 |
+| `comboName` | string? | 四段普攻连招展示名（如「破军四式」）；缺省回退首段名（CHAR-01 增补，可选） |
 | `stats.maxHp,maxMp,mpStart,mpRegen,speed,jumpVel` | number | `maxHp>0`、`maxMp>0`、`0≤mpStart≤maxMp`、`mpRegen≥0`、`speed>0`、`jumpVel<0` |
 | `attacks` | AttackDef[4] | 四段；`attacks[i].damage` 为原始伤害（对 1 防会 −1） |
 | `skill` | AttackDef + `cost`, `cooldown` | 可额外 `applyStatus`（如 `'wet'`） |
 | `dodge` | object | `duration>invulnEnd>0`、`cooldown≥0`、`speed>0`、`name` 非空 |
 | `passive` | `{id,name,text}` | `text` 给玩家看的规则；具体行为由 hook 实现（见 architecture 5.3） |
+
+- CHAR-01 已注册 `xuanyuan/wukong/bailong` 三名英雄数据；`Z.HERO_ART` 当前只注册 `xuanyuan`（悟空/小白龙美术待 CHAR-03/05，未注册前绘制回退玄猿），`HERO_HOOKS` 分派框架已接入但斗势/潮湿/龙鳞 hook 待 CHAR-02/04。full 校验仍会报缺悟空/小白龙英雄美术。
 
 ### 2.1 AttackDef（普攻/技能共用字段）
 
@@ -308,3 +311,4 @@
 - 2026-12-26：SAVE-01 实现 `Z.Storage` 进度 v2 结构与 API；设置 `quality/hitstopScale` 旧数据补默认；`Game.finish` 改调 `submitStageResult`。
 - 2026-12-27：SAVE-02 明确存档边界口径（ADR-0010）：有效 v2 清洗；显式非 2 版本锁定不覆盖；缺失 version 按损坏 v2 清洗；无效 v2 回退可解析旧档；旧档损坏不写新键；清档删 progress/backup/records、保留 settings；`isProgressLocked()`/`getResumeStage()`；schema 字段本身未变。
 - 2026-12-27：UI-01 大地图/动态简报/结算改读 v2 与 `Z.CHAPTERS`/`Z.STAGES`/`Z.HEROES`；`Z.WORLD_CHAPTERS` 保留为展示元数据（未注册章节旧志/地貌/人物与关卡名）；序章结算保留 V0.2 文案兼容；内容 schema 未变。
+- 2026-12-28：CHAR-01 注册孙悟空/小白龙完整数据（stats/四段/技能/闪避/被动）；Hero 新增可选 `comboName` 展示字段；`HERO_HOOKS`/`HERO_ART` 分派与选人屏/HUD 框架接入；斗势/潮湿/龙鳞行为与悟空/小白龙美术仍待 CHAR-02~05。

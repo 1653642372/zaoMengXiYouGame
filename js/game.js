@@ -73,10 +73,17 @@
   Game.prototype.setTouchMode = function (on) {
     this.touchMode = !!on;
     if (this.state === 'playing' && this.hint.time > 6.2) {
-      this.hint.text = this.touchMode
-        ? '点按【击】可连四段 · 【术】流火棍 · 【闪】踏云步无敌'
-        : 'J 连按四段普攻 · K 流火棍 · Shift 踏云步（无敌帧）';
+      this.hint.text = this._hintText();
     }
+  };
+
+  Game.prototype._hintText = function () {
+    var hero = Z.HEROES && Z.HEROES[this.heroId];
+    var skillName = (hero && hero.skill && hero.skill.name) || '流火棍';
+    var dodgeName = (hero && hero.dodge && hero.dodge.name) || '踏云步';
+    return this.touchMode
+      ? ('点按【击】可连四段 · 【术】' + skillName + ' · 【闪】' + dodgeName + '无敌')
+      : ('J 连按四段普攻 · K ' + skillName + ' · Shift ' + dodgeName + '（无敌帧）');
   };
 
   /* UI-01：UI 负责解锁校验与持久化；Game 只校验 stage/hero 是否存在，战斗/暂停中不可切换。 */
@@ -184,7 +191,7 @@
       waveSpawned: false, delay: 0.68, bossId: null, clearDelay: 0
     };
     this.hint = {
-      text: this.touchMode ? '点按【击】可连四段 · 【术】流火棍 · 【闪】踏云步无敌' : 'J 连按四段普攻 · K 流火棍 · Shift 踏云步（无敌帧）',
+      text: this._hintText(),
       time: 9.0, max: 9.0
     };
     this.audio.setMusicMode('battle');
@@ -355,13 +362,16 @@
       damage: def.damage, poise: def.poise || 0, knockX: def.knockX || 0, lift: def.lift || 0,
       hitstop: def.hitstop || 0.035, heavy: !!def.heavy, isSkill: !!opts.skill, name: def.name || ''
     };
+    var hooks = player.heroHooks;
+    if (hooks && typeof hooks.prepareHit === 'function') hooks.prepareHit(player, hit, def, opts);
     for (var i = 0; i < this.enemies.length; i++) {
       var e = this.enemies[i];
       if (!e.isAlive() || hitIds.has(e.id) || e.invuln > 0) continue;
       if (!Z.overlap(box, e.box)) continue;
       hitIds.add(e.id);
       var dir = Z.sign(e.x - player.x) || player.face;
-      e.takeHit(hit, dir, this);
+      var res = e.takeHit(hit, dir, this);
+      if (res && hooks && typeof hooks.afterHitLanded === 'function') hooks.afterHitLanded(player, hit, e, res, this);
     }
   };
 

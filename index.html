@@ -38,6 +38,7 @@
               </div>
 
               <p class="lede">暮色燃尽群山，妖雾封锁古道。巡山行者玄猿提棍入谷，要在这赤霞落尽之前，问一问妖王的斤两。</p>
+              <div id="menuHeroLine" class="menu-hero-line" aria-live="polite">当前行者：玄猿 · 巡山行者</div>
 
               <div class="menu-actions">
                 <button id="btnStart" class="btn btn-primary btn-wide" type="button">
@@ -46,6 +47,7 @@
                   <span class="btn-arrow" aria-hidden="true">→</span>
                 </button>
                 <div class="menu-secondary">
+                  <button id="btnHeroes" class="btn btn-ghost" type="button">角色</button>
                   <button id="btnGuide" class="btn btn-ghost" type="button">战斗指南</button>
                   <button id="btnSettings" class="btn btn-ghost" type="button">设置</button>
                 </div>
@@ -96,7 +98,7 @@
 
                   <div class="world-hint"><span class="world-hint-seal">点</span><span>轻点章节印记，展开旧志 <em>点击任意章节</em></span></div>
                   <div class="world-motto" aria-hidden="true">山河万里 · 问心一程</div>
-                  <div id="worldHeroCard" class="world-hero-card" aria-label="当前行者"></div>
+                  <button id="worldHeroCard" class="world-hero-card" type="button" data-open-heroes aria-label="当前行者"></button>
                   <section id="worldDossier" class="world-dossier" role="dialog" aria-label="章节旧志" aria-hidden="true" hidden></section>
                   <div class="world-toast" id="worldToast" role="status" aria-live="polite"></div>
                   <div class="world-frame" aria-hidden="true"></div>
@@ -109,7 +111,7 @@
                   <div class="wm-title"><span>造梦西游 · 六章行迹</span><h2>山河问心图</h2></div>
                   <span class="wm-count" id="wmProgress">已启 1 / 6</span>
                 </header>
-                <div id="wmHeroCard" class="wm-hero-card" aria-label="当前行者"></div>
+                <button id="wmHeroCard" class="wm-hero-card" type="button" data-open-heroes aria-label="当前行者"></button>
                 <div class="wm-map-wrap" aria-hidden="true">
                   <svg id="wmArt" class="wm-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet"></svg>
                 </div>
@@ -118,6 +120,19 @@
                 <p class="wm-foot">山河万里 · 问心一程</p>
               </div>
               <section id="wmSheet" class="wm-sheet world-dossier is-mobile" role="dialog" aria-label="章节旧志" aria-hidden="true" hidden></section>
+            </div>
+          </section>
+
+          <section id="screen-heroes" class="screen modal-screen" data-screen="heroes" aria-label="选择行者" hidden>
+            <div class="paper-card heroes-card">
+              <button id="btnHeroesBackX" class="icon-close" type="button" aria-label="关闭角色选择">×</button>
+              <div class="card-kicker">三界行者</div>
+              <h2 class="card-title card-title-small">选择行者</h2>
+              <p class="card-copy card-copy-tight">三名行者共用同一套操作，差异在普攻节奏、技能与一个被动。战斗中不可更换，选择会记入本地进度。</p>
+              <div id="heroCards" class="hero-grid" role="group" aria-label="可选行者"></div>
+              <div class="card-actions card-actions-end">
+                <button id="btnHeroesBack" class="btn btn-primary" type="button">完成 · 返回</button>
+              </div>
             </div>
           </section>
 
