@@ -17,6 +17,15 @@
 
 ---
 
+### 2026-12-27 · QLT-01 · content/progression 纳入 test:all + 旧测试迁新 API（done）
+
+- 提交 / 推送：`main`（本提交，哈希与推送结果见随后的 docs 提交回填）。
+- 做了什么：`package.json` 的 `test:all` 改为 `npm test && test:content && test:progression && test:worldmap && test:mobile && test:playthrough`（perf 仍独立）。`tests/smoke.mjs` 用 `submitStageResult('0-1',{win:true,...})`、`getStageRecord('0-1')` 替换 `submitWin/getRecords`；`tests/playthrough.mjs` 通关记录改 `getStageRecord('0-1')`；`tests/worldmap.mjs` 的 `seedRecord` 改用 `resetProgress + submitStageResult` 后刷新验证 v2 持久化；`tests/progression.mjs` 主流程清 `getRecords` 改 `getStageRecord`，仅在明确的兼容层/旧档迁移断言（组 2/4/8）保留 `getRecords/submitWin/clearRecords`。旧断言未删减。
+- 验证（Windows + Chrome 159.0.8154.113 Headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、大地图 8/8、移动 6/6、自动通关 1/1**（51.7s、甲、最高连击 19、承伤 10、命中 64、技能 8、拾取 4）；`node --check` 24 个 js 文件通过；`git diff --check` 通过。
+- 数据/材料：[QLT-01 材料](../process/materials/2026-12-27-QLT-01-test-scripts.md)、[原始输出](../process/materials/2026-12-27-QLT-01-test-output.txt)；同步 status/testing/architecture/master-plan/docs README/根 README/AGENTS 页脚。
+- 未完成 / 风险：`test:all` 耗时增加（新增 content/progression）属预期；perf 仍不进 `test:all`；兼容层保留供旧脚本/迁移过渡，新代码统一用 v2 API。
+- 下一步：**M3 三角色 CHAR-01 角色框架/选人 UI/HUD**；随后 CHAR-02/03 孙悟空、CHAR-04/05 小白龙、QLT-02。M2 内容地基（v0.3.0）全部收口。
+
 ### 2026-12-27 · UI-01 · 大地图接 v2 + 动态简报/结算/下一关/角色卡 + 导航（done）
 
 - 提交 / 推送：`ca59615 feat(UI-01): 大地图接 v2 并实现动态简报结算与下一关` → `origin/main`（2026-12-27 已推送）。

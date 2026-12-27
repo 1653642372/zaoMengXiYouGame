@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-27（M2 内容地基进行中：DATA-01~04、SAVE-01/02、UI-MAP-01、UI-01 完成；下一项 QLT-01）
+> 最后更新：2026-12-27（M2 内容地基完成：DATA-01~04、SAVE-01/02、UI-MAP-01、UI-01、QLT-01 全部 done；下一项 M3 CHAR-01）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -18,7 +18,8 @@
 - **SAVE-01 完成**（2026-12-26）：`Z.Storage` 进度 v2 API（`getProgress/getStageRecord/isStageUnlocked/getNextStage/submitStageResult/setLastHero/setLastStage/resetProgress`）、读-合并-写、旧 records 基础迁移、`Game.finish` 接 `submitStageResult`；新增 `tests/progression.mjs` 4 组、`test:progression`；`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（47.9s）、progression 4/4。材料：[SAVE-01](../process/materials/2026-12-26-SAVE-01-progress-v2.md)。
 - **SAVE-02 完成（2026-12-27）**：`Z.Storage` 加固（显式未知版本锁定不覆盖、缺失 version 按损坏 v2 清洗、损坏 v2 回退可解析旧档、旧档损坏不写新键、原型键拒绝、`isProgressLocked()`、`getResumeStage()`、并发快照未知版本保护）；`Game.finish` 标记 `saved/locked` 并容错，`Game.update` 返回步数修复慢帧/高刷新率输入丢失；设置/结算增加未知版本与写入失败提示，清档文案改为本地进度；`tests/progression.mjs` 扩为 11 组（第 8 节 1–12 + 80 组 fuzz + 存储不可用/写入失败）；`test:progression` 11/11、`test:content` 7/7、`test:all` 桌面 19/19、大地图 6/6、移动 6/6、自动通关 1/1（51.3s、甲、最高连击 34、承伤 20、命中 65、技能 8、拾取 2）。材料：[SAVE-02](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)、ADR-0010。
 - **UI-01 完成（2026-12-27）**：大地图接 v2 进度（`getProgress/isStageUnlocked/getStageRecord/getResumeStage`）、动态章节/关卡/最佳成绩与「待开放」诚实态；动态简报（`stage.intro`/章节/Boss/英雄数据）、动态结算（关卡/章节/角色/击败总数/解锁提示，序章保留 V0.2 文案兼容）、下一关与跨章「解锁第X章」、角色卡（桌面/手机）、简报/结算返回大地图与 Esc 逐层返回；`Game#setStage/setHero`、`Game.finish` 记录改当前关卡；`tests/worldmap.mjs` 扩为 8 组（含合成 1-1/1-2 验证下一关/跨章解锁）；smoke/progression/mobile 对应导航断言等价更新。验证：`test:progression` 11/11、`test:content` 7/7、`test:all` 桌面 19/19、大地图 8/8、移动 6/6、自动通关 1/1（46.6s、甲、连击 39、承伤 0、命中 63、技能 7、拾取 2）。材料：[UI-01](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)、ADR-0011。
-- **下一步：QLT-01 content/progression 测试与 npm scripts**（把 `test:content`/`test:progression` 纳入 `test:all`、旧测试迁新 API、整理脚本）；随后 M3 CHAR-01 选人/三角色。
+- **QLT-01 完成（2026-12-27）**：`package.json` 的 `test:all` 纳入 `test:content`/`test:progression`；smoke/playthrough/worldmap/progression 主流程迁 `submitStageResult/getStageRecord`（worldmap 的 seedRecord 改 v2 API；兼容层断言保留在 progression 组 2/4/8）；`npm run test:all` 依次通过桌面 19/19、内容 7/7、进度 11/11、大地图 8/8、移动 6/6、自动通关 1/1（51.7s、甲、连击 19、承伤 10、命中 64、技能 8、拾取 4）；`node --check` 24 文件通过。材料：[QLT-01](../process/materials/2026-12-27-QLT-01-test-scripts.md)。**M2 内容地基（v0.3.0）全部任务收口。**
+- **下一步：M3 三角色（v0.4.0）CHAR-01 角色框架/选人 UI/HUD**（`heroId/setHero/HERO_HOOKS/HERO_ART`、`screen-heroes`、HUD 扩展、三人数据；随后 CHAR-02/03 孙悟空、CHAR-04/05 小白龙、QLT-02）。
 - 当前阻塞：无。
 
 ## M0 文档（已完成）
@@ -57,7 +58,7 @@
 | SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | done | lead | `dd1aeba` → `03d73b0`（已推送 origin/main） | [材料](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)；`test:progression` 11/11（第 8 节 1–12 + 80 组 fuzz）、`test:content` 7/7、`test:all` 19/19、6/6、6/6、1/1（51.3s、甲、连击 34、承伤 20）；ADR-0010 |
 | UI-01 | 大地图/选关/动态简报结算/导航/响应式 | done | lead | `ca59615`（已推送 origin/main） | [材料](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)；`test:worldmap` 8/8、`test:progression` 11/11、`test:content` 7/7、`test:all` 19/19、8/8、6/6、1/1（46.6s）；ADR-0011 |
 | UI-MAP-01 | 先行切片：六章全屏「山河问心图」+ 情报浮窗 + 精修地图（重点三星洞）+ 主菜单入口 | done | lead | da4bcae → 99bcd56 → e07eb36（合并 DATA-01/02，已推送 origin/main） | [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)；`tests/worldmap.mjs` 6/6；最终回归 19/19、6/6、6/6、1/1；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png` |
-| QLT-01 | content/progression 测试与 npm scripts | todo | 待认领 | — | — |
+| QLT-01 | content/progression 测试与 npm scripts | done | lead | main（本提交，待回填哈希） | [材料](../process/materials/2026-12-27-QLT-01-test-scripts.md)；`test:all` 19/7/11/8/6/1；`node --check` 24 文件 |
 
 ## M3 三角色（v0.4.0）
 
@@ -168,3 +169,4 @@
 | 2026-12-27 | lead | 认领 UI-01：状态改 doing，直接在 main 开发；下一步大地图接 v2 进度、动态简报/结算、角色卡、下一关与导航。 |
 | 2026-12-27 | lead | UI-01 done：大地图接 v2 进度/最佳成绩/角色卡；动态简报/结算/下一关/跨章解锁/返回大地图；`Game#setStage/setHero`、`finish` 当前关卡记录；`tests/worldmap.mjs` 扩为 8 组（合成 1-1/1-2 验证下一关），smoke/progression/mobile 导航断言等价更新；`test:progression` 11/11、`test:content` 7/7、`test:all` 19/19、8/8、6/6、1/1（46.6s、甲、连击 39、承伤 0）；下一步 QLT-01。 |
 | 2026-12-27 | lead | 已提交并推送 GitHub：`ca59615 feat(UI-01): 大地图接 v2 并实现动态简报结算与下一关` → origin/main；下一步 QLT-01。 |
+| 2026-12-27 | lead | QLT-01 done：`test:all` 纳入 content/progression；旧测试主流程迁 `submitStageResult/getStageRecord`，兼容层断言保留；`npm run test:all` 通过 19/7/11/8/6/1（51.7s、甲、连击 19、承伤 10）；M2 内容地基收口；下一步 M3 CHAR-01。 |

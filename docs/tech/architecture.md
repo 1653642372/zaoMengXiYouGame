@@ -1,6 +1,6 @@
 # 技术架构：从 V0.2 到 V1.0
 
-> 状态：已批准 · 实施中（**DATA-01~04、SAVE-01/02 进度 v2 存储、UI-MAP-01 先行切片、UI-01 大地图/动态简报结算已实现**；下一步 QLT-01）
+> 状态：已批准 · 实施中（**M2 内容地基 DATA-01~04、SAVE-01/02、UI-MAP-01、UI-01、QLT-01 已实现**；下一步 M3 CHAR-01）
 > 最后更新：2026-12-27
 > 关联任务：DATA-01 ~ DATA-04、SAVE-01/02、UI-01、CHAR-01、CH1~CH5
 > 配套阅读：[data-schema.md](data-schema.md)、[performance.md](performance.md)、[testing.md](testing.md)
@@ -125,7 +125,7 @@ Z.CONTENT_TARGETS              // 最终 id 表（heroes/chapters/enemies/bosses
 - `registerChapter(def)` 接收的数据包含 `stages[]`，每项必须有 `id`（如 `1-1`）、`chapterId`、`index`、`kind`、`waves`；`Z.STAGES` 按 `chapter.order` 再按 `stage.index`（或数组顺序）展开并断言全表 id 唯一。
 - **分阶段校验口径（DATA-01）**：默认模式检查已注册条目的字段/范围/唯一性/引用闭合（hero 4 段 AttackDef/技能/闪避/被动；敌人 classId/artId；章节主题/波次/敌人 type；stage id/kind/parTime/波数等），未注册的目标阵容只进 `warnings`，让 M2 可以逐项搬数据且 boot 仍可启动。`{full:true}` 额外要求 3 英雄、6 章、15 关、6 主题、6 Boss、英雄美术与章节/关卡顺序；最终验收必须跑 full 模式。错误列出具体 id/字段（如 `stages.0-1.waves[0].enemies[0].type`），不能静默。
 - `Z.resetContent()` 只供测试/热重载；`Z.register*` 的重复 key 进入注册错误，`validateContent()` 会把它们带出。
-- 测试 `tests/content.mjs`（现 7 组）直接验证注册表、初始 DATA-02/03 内容默认 ok + 覆盖度 warnings、DATA-02 玄猿/Player、DATA-03 序章数据、最小合法内容、错误定位、full 缺阵容、boot 失败显示 bootNotice；`npm run test:content` 可单独跑（QLT-01 再纳入 test:all）。
+- 测试 `tests/content.mjs`（现 7 组）直接验证注册表、初始 DATA-02/03 内容默认 ok + 覆盖度 warnings、DATA-02 玄猿/Player、DATA-03 序章数据、最小合法内容、错误定位、full 缺阵容、boot 失败显示 bootNotice；`npm run test:content` 可单独跑，已由 QLT-01 纳入 `test:all`。
 - 旧代码使用 `Z.spawnEnemy(game, type, x)`——保留签名与 `Z.Actors.drawEnemy` 等入口，内部改为查表。
 
 ## 5. 游戏流程与数据流
@@ -255,7 +255,7 @@ game.result = base;  // UI 读此渲染
 ## 8. 校验与开发钩子
 
 - `Z.validateContent()` 在 `main.boot()` 开头调用（DATA-01 已接）；失败显示 `bootNotice` 并 `console.error` 具体 errors；不创建半初始化的 Game。tests/content.mjs 用请求拦截注入非法 hero 验证了该路径。
-- `tests/content.mjs`（现 7 组）验证注册表/英雄/序章数据；`tests/progression.mjs`（现 11 组）验证存档/迁移/损坏/未知版本/fuzz/清档/存储不可用；`tests/worldmap.mjs`（现 8 组）验证大地图/键盘/手机/UI-01 动态简报/下一关/跨章解锁；`tests/perf.mjs` 验证帧预算；测试清单见 [testing.md](testing.md)。
+- `tests/content.mjs`（现 7 组）验证注册表/英雄/序章数据；`tests/progression.mjs`（现 11 组）验证存档/迁移/损坏/未知版本/fuzz/清档/存储不可用；`tests/worldmap.mjs`（现 8 组）验证大地图/键盘/手机/UI-01 动态简报/下一关/跨章解锁；`npm run test:all` 已统一运行 smoke/content/progression/worldmap/mobile/playthrough（QLT-01）；`tests/perf.mjs` 仍独立验证帧预算；测试清单见 [testing.md](testing.md)。
 - 调试钩子仍用 `window.ZMXY_APP`；不要新增全局业务变量；性能统计/开关通过 `data-*`/查询参数（若加）并在文档说明。
 - 任何改变数据 schema 的提交必须更新 `data-schema.md` 和本文件；任何改变模块划分的提交同理。
 
@@ -284,3 +284,4 @@ game.result = base;  // UI 读此渲染
 - 2026-12-26：SAVE-01 实现 `Z.Storage` 进度 v2 API（读/写/合并/解锁推导/最后角色关卡/基础旧档迁移/兼容层）、`Game.finish` 接 `submitStageResult`、设置旧数据默认；新增 `tests/progression.mjs` 4 组与 `test:progression`；见 [SAVE-01 材料](../process/materials/2026-12-26-SAVE-01-progress-v2.md)。
 - 2026-12-27：SAVE-02 加固 `Z.Storage`（未知版本锁定/损坏回退旧档/原型键拒绝/`isProgressLocked`/`getResumeStage`/并发快照保护）、UI 未知版本与写入失败提示、`Game.finish` 容错、`Game.update` 返回步数修复输入丢失；`tests/progression.mjs` 11 组 + fuzz；`test:progression` 11/11、`test:content` 7/7、`test:all` 19/19、6/6、6/6、1/1；见 [SAVE-02 材料](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)、ADR-0010。
 - 2026-12-27：UI-01 大地图接 v2（解锁/记录/续玩回退/角色卡）、动态简报/结算、下一关与跨章解锁、返回大地图与 Esc 层级、`Game#setStage/setHero`、`finish` 当前关卡记录；`tests/worldmap.mjs` 扩为 8 组（合成 1-1/1-2 验证下一关），smoke/progression/mobile 导航断言等价更新；`test:all` 19/19、8/8、6/6、1/1（46.6s）；见 [UI-01 材料](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)、ADR-0011。
+- 2026-12-27：QLT-01 将 `test:content`/`test:progression` 纳入 `test:all`，旧测试主流程迁 `submitStageResult/getStageRecord`（兼容层/旧档迁移断言保留）；`npm run test:all` 19/7/11/8/6/1（51.7s、甲、连击 19、承伤 10）；见 [QLT-01 材料](../process/materials/2026-12-27-QLT-01-test-scripts.md)。M2 内容地基收口。

@@ -438,7 +438,7 @@ async function main() {
     await waitState(page, 'victory'); await sleep(100);
     r = await page.evaluate(() => {
       const A = ZMXY_APP;
-      return { state: A.game.state, ui: A.ui.current, saved: A.game.result.saved, locked: A.game.result.locked, firstClear: A.game.result.firstClear, clears: A.storage.getRecords().clears, progress: A.storage.getProgress() };
+      return { state: A.game.state, ui: A.ui.current, saved: A.game.result.saved, locked: A.game.result.locked, firstClear: A.game.result.firstClear, clears: (A.storage.getStageRecord('0-1') || { clears: 0 }).clears, progress: A.storage.getProgress() };
     });
     check(r.state === 'victory' && r.ui === 'result' && r.saved === true && r.locked === false && r.firstClear === true && r.clears === 1 && r.progress.stages['0-1'].clears === 1, '首次 finish 未正确写入进度', r);
 
@@ -449,7 +449,7 @@ async function main() {
       document.dispatchEvent(new Event('visibilitychange'));
     });
     await sleep(100);
-    r = await page.evaluate(() => ({ state: ZMXY_APP.game.state, clears: ZMXY_APP.storage.getRecords().clears, record: document.getElementById('resultRecord').textContent }));
+    r = await page.evaluate(() => ({ state: ZMXY_APP.game.state, clears: (ZMXY_APP.storage.getStageRecord('0-1') || { clears: 0 }).clears, record: document.getElementById('resultRecord').textContent }));
     check(r.state === 'victory' && r.clears === 1, '重复 finish/切后台导致重复记账', r);
     await page.evaluate(() => { window.__forceHidden = false; document.dispatchEvent(new Event('visibilitychange')); });
 
@@ -458,7 +458,7 @@ async function main() {
     await waitState(page, 'defeat'); await sleep(80);
     r = await page.evaluate(() => {
       const A = ZMXY_APP;
-      return { state: A.game.state, ui: A.ui.current, win: A.game.result.win, clears: A.storage.getRecords().clears, saved: A.game.result.saved, locked: A.game.result.locked };
+      return { state: A.game.state, ui: A.ui.current, win: A.game.result.win, clears: (A.storage.getStageRecord('0-1') || { clears: 0 }).clears, saved: A.game.result.saved, locked: A.game.result.locked };
     });
     check(r.state === 'defeat' && r.ui === 'result' && r.win === false && r.clears === 1 && r.saved !== true, '失败不应写进度', r);
     await page.click('#btnRetry'); await waitState(page, 'playing'); await sleep(60);
@@ -485,14 +485,14 @@ async function main() {
       return {
         before, reset, progress: s.getProgress(), settings: s.getSettings(),
         keys: { p: localStorage.getItem('zmxy.progress.v2'), b: localStorage.getItem('zmxy.progress.v2.backup'), r: localStorage.getItem('zmxy.records.v1'), s: localStorage.getItem('zmxy.settings.v1') },
-        records: s.getRecords(), unlocked: s.isStageUnlocked('0-1')
+        record: s.getStageRecord('0-1'), unlocked: s.isStageUnlocked('0-1')
       };
     });
     check(r.before.progress.stages['0-1'].clears === 3 && r.before.progress.lastHeroId === 'wukong', '清档前种子进度错误', r.before);
     check(isDefaultProgress(r.reset) && isDefaultProgress(r.progress), 'resetProgress 未回落默认进度', r);
     check(r.keys.p === null && r.keys.b === null && r.keys.r === null, '清档未删除进度/备份/旧 records 键', r.keys);
     check(r.keys.s !== null && r.settings.sound === false && r.settings.quality === 'low' && r.settings.hitstopScale === 0.5, '清档不应重置设置', r);
-    check(r.records.clears === 0 && r.unlocked === true, '清档后旧记录/解锁状态错误', r);
+    check(r.record === null && r.unlocked === true, '清档后旧记录/解锁状态错误', r);
 
     await reloadApp(page);
     r = await page.evaluate(() => ({
@@ -503,6 +503,7 @@ async function main() {
     check(r.keys.p === null && r.keys.r === null && r.keys.b === null, '清档后刷新旧键复活', r.keys);
     check(r.settings.sound === false && r.settings.quality === 'low', '清档后设置丢失', r.settings);
 
+    /* 兼容层专项：旧 submitWin/getRecords/clearRecords 仍指向 0-1 记录/resetProgress。 */
     r = await page.evaluate(() => {
       const s = ZMXY_APP.storage;
       s.submitWin({ elapsed: 60, maxCombo: 10, grade: '乙' });
@@ -546,7 +547,7 @@ async function main() {
     await page.evaluate(() => ZMXY_APP.game.finish(true)); await waitState(page, 'victory'); await sleep(100);
     r = await page.evaluate(() => {
       const A = ZMXY_APP;
-      return { record: document.getElementById('resultRecord').textContent, locked: A.game.result.locked, saved: A.game.result.saved, clears: A.storage.getRecords().clears, raw: localStorage.getItem('zmxy.progress.v2'), progress: A.storage.getProgress() };
+      return { record: document.getElementById('resultRecord').textContent, locked: A.game.result.locked, saved: A.game.result.saved, clears: (A.storage.getStageRecord('0-1') || { clears: 0 }).clears, raw: localStorage.getItem('zmxy.progress.v2'), progress: A.storage.getProgress() };
     });
     check(r.record.includes('存档版本不兼容') && r.locked === true && r.saved === false, '未知版本结算缺少不保存提示', r);
     check(r.raw === raw3 && r.clears === 0 && isDefaultProgress(r.progress), '未知版本下结算不应写入/覆盖进度', r);
@@ -555,7 +556,7 @@ async function main() {
     await page.click('.world-back'); await waitState(page, 'menu'); await sleep(80);
     await page.click('#btnSettings'); await sleep(100);
     await page.click('#btnClearRecord'); await sleep(60);
-    r = await page.evaluate(() => ({ label: document.getElementById('btnClearRecord').textContent, clears: ZMXY_APP.storage.getRecords().clears, locked: ZMXY_APP.storage.isProgressLocked(), raw: localStorage.getItem('zmxy.progress.v2') }));
+    r = await page.evaluate(() => ({ label: document.getElementById('btnClearRecord').textContent, clears: (ZMXY_APP.storage.getStageRecord('0-1') || { clears: 0 }).clears, locked: ZMXY_APP.storage.isProgressLocked(), raw: localStorage.getItem('zmxy.progress.v2') }));
     check(r.label.includes('再次点击') && r.clears === 0 && r.locked === true && r.raw === raw3, '未知版本首次清档点击不应直接删除', r);
     await page.click('#btnClearRecord'); await sleep(100);
     r = await page.evaluate(() => ({
@@ -605,7 +606,7 @@ async function main() {
       await startPrologue(bp);
       await bp.click('#btnEnter'); await waitState(bp, 'playing'); await sleep(60);
       await bp.evaluate(() => ZMXY_APP.game.finish(true)); await waitState(bp, 'victory'); await sleep(100);
-      r = await bp.evaluate(() => ({ record: document.getElementById('resultRecord').textContent, saved: ZMXY_APP.game.result.saved, clears: ZMXY_APP.storage.getRecords().clears, progress: ZMXY_APP.storage.getProgress() }));
+      r = await bp.evaluate(() => ({ record: document.getElementById('resultRecord').textContent, saved: ZMXY_APP.game.result.saved, clears: (ZMXY_APP.storage.getStageRecord('0-1') || { clears: 0 }).clears, progress: ZMXY_APP.storage.getProgress() }));
       check(r.record.includes('浏览器禁用了本地存储') && r.saved === false && r.clears === 1 && r.progress.stages['0-1'].clears === 1, '存储不可用结算提示/内存战绩错误', r);
 
       await reloadApp(bp);
@@ -632,7 +633,7 @@ async function main() {
     await page.evaluate(() => ZMXY_APP.game.finish(true)); await waitState(page, 'victory'); await sleep(100);
     let r = await page.evaluate(() => {
       const A = ZMXY_APP;
-      return { saved: A.game.result.saved, locked: A.game.result.locked, clears: A.storage.getRecords().clears, record: document.getElementById('resultRecord').textContent, raw: localStorage.getItem('zmxy.progress.v2'), mem: A.storage.getStageRecord('0-1') };
+      return { saved: A.game.result.saved, locked: A.game.result.locked, clears: (A.storage.getStageRecord('0-1') || { clears: 0 }).clears, record: document.getElementById('resultRecord').textContent, raw: localStorage.getItem('zmxy.progress.v2'), mem: A.storage.getStageRecord('0-1') };
     });
     const rawAfterFail = r.raw ? JSON.parse(r.raw) : null;
     check(r.saved === false && r.locked === false && r.clears === 1 && r.record.includes('未能写入本地存档') && (!rawAfterFail || !rawAfterFail.stages['0-1']) && r.mem && r.mem.clears === 1, '写入失败结算/内存状态错误', r);

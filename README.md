@@ -31,9 +31,9 @@ python3 -m http.server 8080
 
 ```bash
 npm install          # 仅安装测试用 puppeteer-core，对游戏运行无影响
-npm run test:all     # 桌面冒烟 + 大地图 + 移动端 + 输入闭环自动通关
-npm run test:content # 内容注册表/校验/序章数据（DATA-01~04；当前独立，QLT-01 再纳入 test:all）
-npm run test:progression # 进度 v2 存储 API/迁移/损坏/清档/存储不可用（SAVE-01/02；当前独立，QLT-01 再纳入 test:all）
+npm run test:all     # 桌面冒烟 + 内容校验 + 进度存储 + 大地图 + 移动端 + 输入闭环自动通关
+npm run test:content # 内容注册表/校验/序章数据（DATA-01~04；已纳入 test:all）
+npm run test:progression # 进度 v2 存储 API/迁移/损坏/清档/存储不可用（SAVE-01/02；已纳入 test:all）
 ```
 
 如果找不到浏览器，可指定：`CHROME_PATH="/path/to/chrome" npm run test:all`。
@@ -210,7 +210,7 @@ npm run test:progression # 进度 v2 存储 API/迁移/损坏/清档/存储不�
 | 手机端（竖屏/横屏布局、弹层遮挡、真实 CDP 触摸按住/连点/跳跃/技能/闪避、暂停继续） | `npm run test:mobile` | **6 / 6 通过** |
 | 输入闭环自动通关（机器人只通过 `input.setVirtual` 发操作，不修改任何数值/位置/波次） | `npm run test:playthrough` | **1 / 1 通过**，46.6s、评级「甲」、最高连击 39、承伤 0 |
 
-最新回归数字：**桌面 19/19、内容校验 7/7、进度存储 11/11、大地图 8/8、移动端 6/6、输入闭环 1/1（46.6s、甲、最高连击 39、承伤 0、命中 63、技能 7、拾取 2）**；`test:content` / `test:progression` 仍按计划独立运行。旧测试只把「主菜单 → 简报」的导航改为经大地图（`tests/helpers.mjs` 的 `startPrologue`），原有战斗/数值/暂停等断言未删减；UI-01 将简报/结算返回路径改为大地图并等价更新旧断言（简报→大地图→主菜单），新增角色卡/动态简报/合成 1-1/1-2 下一关与跨章解锁。DATA-02 的玄猿数据由 `Player.reset` 读取 `Z.HEROES[heroId]`，DATA-03 的序章波次/回息/横幅/导演由 `js/content/*.js` 数据驱动，DATA-04 的赤魇由 `ChiyanBoss` 继承 `BossEnemyBase` 且行为/数值不变，SAVE-01/02 的进度 v2 API/加固由 `Z.Storage` 提供并保留旧 records 只读迁移/兼容层，UI-01 的大地图/动态简报/结算/下一关/角色卡由 `js/worldmap.js`/`js/ui.js` 实现。最终回归与截图见 [UI-MAP-01 验收材料](docs/process/materials/2026-12-26-UI-MAP-01-world-map.md)、[UI-01 材料](docs/process/materials/2026-12-27-UI-01-v2-map-intro-result.md)、[DATA-03 材料](docs/process/materials/2026-12-26-DATA-03-chapters-director.md)、[DATA-04 材料](docs/process/materials/2026-12-26-DATA-04-boss-base.md)、[SAVE-01 材料](docs/process/materials/2026-12-26-SAVE-01-progress-v2.md)、[SAVE-02 材料](docs/process/materials/2026-12-27-SAVE-02-storage-hardening.md)、[合并材料](docs/process/materials/2026-12-26-UI-MAP-01-data-merge.md) 与 [日志](docs/process/development-log.md)。历史记录：V0.2 初版 49.2s/甲/连击 30；DATA-02 后 Windows 46.4s/甲/连击 31/承伤 15；PERF-06 Windows 50.2s/甲/连击 34/承伤 0；DATA-03 合并后 Windows 47.3s/甲/连击 31/承伤 15；DATA-04 后 Windows 51.3s/甲/连击 34/承伤 0；SAVE-01 后 Windows 47.9s/甲/连击 31/承伤 15；SAVE-02 后 Windows 51.3s/甲/连击 34/承伤 20；UI-01 后 Windows 46.6s/甲/连击 39/承伤 0；不同随机掉落与 AI 冷却会带来正常波动。
+最新回归数字（`npm run test:all`，QLT-01 后）：**桌面 19/19、内容校验 7/7、进度存储 11/11、大地图 8/8、移动端 6/6、输入闭环 1/1（51.7s、甲、最高连击 19、承伤 10、命中 64、技能 8、拾取 4）**；`test:content`/`test:progression` 已纳入 `test:all`，`test:perf` 仍独立。旧测试只把「主菜单 → 简报」的导航改为经大地图（`tests/helpers.mjs` 的 `startPrologue`），原有战斗/数值/暂停等断言未删减；smoke/playthrough/worldmap/progression 主流程已迁 `submitStageResult/getStageRecord`（兼容层与旧档迁移断言保留）；UI-01 将简报/结算返回路径改为大地图并等价更新旧断言（简报→大地图→主菜单），新增角色卡/动态简报/合成 1-1/1-2 下一关与跨章解锁。DATA-02 的玄猿数据由 `Player.reset` 读取 `Z.HEROES[heroId]`，DATA-03 的序章波次/回息/横幅/导演由 `js/content/*.js` 数据驱动，DATA-04 的赤魇由 `ChiyanBoss` 继承 `BossEnemyBase` 且行为/数值不变，SAVE-01/02 的进度 v2 API/加固由 `Z.Storage` 提供并保留旧 records 只读迁移/兼容层，UI-01 的大地图/动态简报/结算/下一关/角色卡由 `js/worldmap.js`/`js/ui.js` 实现。最终回归与截图见 [UI-MAP-01 验收材料](docs/process/materials/2026-12-26-UI-MAP-01-world-map.md)、[UI-01 材料](docs/process/materials/2026-12-27-UI-01-v2-map-intro-result.md)、[QLT-01 材料](docs/process/materials/2026-12-27-QLT-01-test-scripts.md)、[DATA-03 材料](docs/process/materials/2026-12-26-DATA-03-chapters-director.md)、[DATA-04 材料](docs/process/materials/2026-12-26-DATA-04-boss-base.md)、[SAVE-01 材料](docs/process/materials/2026-12-26-SAVE-01-progress-v2.md)、[SAVE-02 材料](docs/process/materials/2026-12-27-SAVE-02-storage-hardening.md)、[合并材料](docs/process/materials/2026-12-26-UI-MAP-01-data-merge.md) 与 [日志](docs/process/development-log.md)。历史记录：V0.2 初版 49.2s/甲/连击 30；DATA-02 后 Windows 46.4s/甲/连击 31/承伤 15；PERF-06 Windows 50.2s/甲/连击 34/承伤 0；DATA-03 合并后 Windows 47.3s/甲/连击 31/承伤 15；DATA-04 后 Windows 51.3s/甲/连击 34/承伤 0；SAVE-01 后 Windows 47.9s/甲/连击 31/承伤 15；SAVE-02 后 Windows 51.3s/甲/连击 34/承伤 20；UI-01 后 Windows 46.6s/甲/连击 39/承伤 0；QLT-01 后 Windows 51.7s/甲/连击 19/承伤 10；不同随机掉落与 AI 冷却会带来正常波动。
 
 测试覆盖的关键事实：
 
@@ -250,7 +250,7 @@ npm run test:progression # 进度 v2 存储 API/迁移/损坏/清档/存储不�
 - [性能：命中卡顿的调查与优化记录](docs/tech/performance.md)（**M1 已完成，最终统一组 p95 16.8ms**）
 - [开发过程与协作规范](docs/process/README.md)、[开发日志](docs/process/development-log.md)、[决策记录](docs/process/decisions.md)
 
-计划顺序：**M1 性能优化（已完成）** → M2 数据化/存档/大地图（**DATA-01~04、SAVE-01/02、UI-MAP-01、UI-01 完成；下一步 QLT-01**）→ M3 三角色 → M4–M8 花果山、斜月三星洞、天庭、灵山、玉虚宫 → M9 发布。其它 M2+ 内容仍为计划内容，尚未实现；当前可玩内容与测试结果以本节为准。
+计划顺序：**M1 性能优化（已完成）** → **M2 数据化/存档/大地图（已完成：DATA-01~04、SAVE-01/02、UI-MAP-01、UI-01、QLT-01）** → M3 三角色（**下一步 CHAR-01**）→ M4–M8 花果山、斜月三星洞、天庭、灵山、玉虚宫 → M9 发布。其它 M2+ 内容仍为计划内容，尚未实现；当前可玩内容与测试结果以本节为准。
 
 ## 本次交付清单
 

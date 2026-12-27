@@ -97,15 +97,15 @@ async function main() {
   });
 
   await reporter.group('本地战绩：两段确认清除，菜单同步刷新', async () => {
-    await page1.evaluate(() => { const A = ZMXY_APP; A.storage.submitWin({ maxCombo: 18, elapsed: 101.2, grade: '乙' }); A.ui.refreshRecord(); });
+    await page1.evaluate(() => { const A = ZMXY_APP; A.storage.submitStageResult('0-1', { win: true, maxCombo: 18, elapsed: 101.2, grade: '乙' }); A.ui.refreshRecord(); });
     check((await page1.evaluate(() => document.getElementById('menuRecord').innerText)).includes('已通关 1 次'), '主菜单未展示已有战绩');
     await page1.click('#btnSettings'); await sleep(100);
     await page1.click('#btnClearRecord'); await sleep(40);
-    let r = await page1.evaluate(() => ({ clears: ZMXY_APP.storage.getRecords().clears, label: document.getElementById('btnClearRecord').textContent }));
+    let r = await page1.evaluate(() => ({ clears: (ZMXY_APP.storage.getStageRecord('0-1') || { clears: 0 }).clears, label: document.getElementById('btnClearRecord').textContent }));
     check(r.clears === 1, '首次点击不应直接清除战绩', r);
     check(r.label.includes('再次点击'), '首次点击后应提示再次确认', r);
     await page1.click('#btnClearRecord'); await sleep(40);
-    r = await page1.evaluate(() => ({ clears: ZMXY_APP.storage.getRecords().clears, label: document.getElementById('btnClearRecord').textContent, record: document.getElementById('menuRecord').innerText }));
+    r = await page1.evaluate(() => ({ clears: (ZMXY_APP.storage.getStageRecord('0-1') || { clears: 0 }).clears, label: document.getElementById('btnClearRecord').textContent, record: document.getElementById('menuRecord').innerText }));
     check(r.clears === 0, '第二次点击后战绩未清除', r);
     check(r.label.includes('已清除'), '清除后的按钮反馈缺失', r);
     check(r.record.includes('尚无通关记录'), '清除后主菜单战绩文案未刷新', r);
@@ -422,7 +422,7 @@ async function main() {
         record: document.getElementById('resultRecord').textContent,
         retryLabel: document.querySelector('#btnRetry .btn-label strong').textContent,
         focus: document.activeElement.id,
-        clears: A.storage.getRecords().clears
+        clears: (A.storage.getStageRecord('0-1') || { clears: 0 }).clears
       };
     });
     check(r.justDead.action === 'dead' && r.justDead.gameState === 'playing', '致命伤害后应立即进入死亡动作', r.justDead);

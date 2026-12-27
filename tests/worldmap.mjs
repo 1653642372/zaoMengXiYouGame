@@ -6,7 +6,9 @@ let browser;
 
 async function seedRecord(page, clears) {
   await page.evaluate((n) => {
-    localStorage.setItem('zmxy.records.v1', JSON.stringify({ clears: n, bestCombo: 34, bestTime: 47.8, bestGrade: '甲' }));
+    const s = ZMXY_APP.storage;
+    s.resetProgress();
+    for (let i = 0; i < n; i++) s.submitStageResult('0-1', { win: true, elapsed: 47.8, maxCombo: 34, damageTaken: 0, grade: '甲' });
   }, clears);
   await page.reload({ waitUntil: 'load' });
   await waitForApp(page);

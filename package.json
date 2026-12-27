@@ -12,7 +12,7 @@
     "test:mobile": "node tests/mobile.mjs",
     "test:playthrough": "node tests/playthrough.mjs",
     "test:perf": "node tests/perf.mjs",
-    "test:all": "npm test && npm run test:worldmap && npm run test:mobile && npm run test:playthrough"
+    "test:all": "npm test && npm run test:content && npm run test:progression && npm run test:worldmap && npm run test:mobile && npm run test:playthrough"
   },
   "devDependencies": {
     "puppeteer-core": "^26.3.0"

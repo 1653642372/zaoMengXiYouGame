@@ -108,7 +108,8 @@ async function main() {
     return {
       frames: frame, state: g.state, time: +g.battleTime.toFixed(1), stats: g.stats,
       result: g.result ? { win: g.result.win, grade: g.result.grade, elapsed: g.result.elapsed, kills: g.result.kills, maxCombo: g.result.maxCombo, damageTaken: g.result.damageTaken, perfectDodges: g.result.perfectDodges } : null,
-      records: A.storage.getRecords(), trace: trace.filter((x) => x.hurt || x.wave === 'boss').slice(0, 40)
+      records: A.storage.getStageRecord('0-1') || { clears: 0, bestCombo: 0, bestTime: null, bestGrade: '' },
+      trace: trace.filter((x) => x.hurt || x.wave === 'boss').slice(0, 40)
     };
   });
 

@@ -1,6 +1,6 @@
 # 数据 Schema 与校验规则
 
-> 状态：已批准 · 实施中（**DATA-01~04、SAVE-01/02 进度 v2 存储、UI-01 大地图/动态简报结算已实现**；下一步 QLT-01）
+> 状态：已批准 · 实施中（**M2 内容地基 DATA-01~04、SAVE-01/02、UI-MAP-01、UI-01、QLT-01 已实现**；下一步 M3 CHAR-01）
 > 最后更新：2026-12-27
 > 关联任务：DATA-01 ~ DATA-03、SAVE-01、CHAR-01、CH1-01 ~ CH5-01
 > 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)
