@@ -19,7 +19,7 @@
 
 ### 2026-12-28 · CHAR-01 · 角色框架 + 三英雄数据 + 选人 UI + HUD 扩展（done）
 
-- 提交 / 推送：`main`（本提交，哈希与推送结果见随后的 docs 提交回填）。
+- 提交 / 推送：`01c756c feat(CHAR-01): 补齐三英雄数据并实现角色框架、选人屏与动态 HUD` → `origin/main`（2026-12-28 已推送）。
 - 做了什么：
   - `js/content/heroes.js`：补齐孙悟空/小白龙 stats/四段/技能/闪避/被动与 `comboName`；玄猿数值/时序保持 V0.2；新增数据与 `characters.md` 一致（悟空 230/100/64/330/-960、千钧一棒 30/6s；小白龙 205/120/72/300/-930、龙吟潮生 32/7s）。
   - `js/player.js`：`heroHooks/heroState` 与 `reset` hook；`beforeTakeHit` 通用格挡（blocked → 0.35s 无敌/不扣血）；`afterPerfectDodge`/`update` 分派；闪避残影快照带 `heroId`；技能拒绝提示用 `this.skill.name`；删除 `Player.ATTACKS/SKILL/DODGE` 静态别名。

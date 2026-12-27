@@ -1,6 +1,6 @@
 # 2026-12-28 · CHAR-01 · 角色框架 + 三英雄数据 + 选人 UI + HUD 扩展
 
-> 任务：CHAR-01 · 状态：done（依赖 DATA-02、UI-01） · 直接在 `main` 开发
+> 任务：CHAR-01 · 状态：done（依赖 DATA-02、UI-01） · 提交：`01c756c`（已推送 `origin/main`；直接在 `main` 开发）
 > 关联：[characters.md](../../design/characters.md)、[architecture.md](../../tech/architecture.md) 5.1/5.3/5.6、[data-schema.md](../../tech/data-schema.md) 2、[testing.md](../../tech/testing.md)、[status.md](../../plans/status.md)、[development-log.md](../development-log.md)、ADR-0012
 
 ## 1. 结论

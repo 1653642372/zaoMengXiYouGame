@@ -65,7 +65,7 @@
 
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| CHAR-01 | 角色框架/hook/注册/选人 UI/HUD | done | lead | main（本提交，待回填哈希） | [材料](../process/materials/2026-12-28-CHAR-01-hero-framework.md)；`test:heroes` 5/5、`test:all` 19/7/11/5/8/6/1（47.3s）；ADR-0012 |
+| CHAR-01 | 角色框架/hook/注册/选人 UI/HUD | done | lead | `01c756c`（已推送 origin/main） | [材料](../process/materials/2026-12-28-CHAR-01-hero-framework.md)；`test:heroes` 5/5、`test:all` 19/7/11/5/8/6/1（47.3s）；ADR-0012 |
 | CHAR-02 | 孙悟空战斗实现（斗势） | todo | 待认领 | — | — |
 | CHAR-03 | 孙悟空程序化美术/音效 | todo | 待认领 | — | — |
 | CHAR-04 | 小白龙战斗实现（潮湿/龙鳞） | todo | 待认领 | — | — |
@@ -173,3 +173,4 @@
 | 2026-12-27 | lead | QLT-01 done：`test:all` 纳入 content/progression；旧测试主流程迁 `submitStageResult/getStageRecord`，兼容层断言保留；`npm run test:all` 通过 19/7/11/8/6/1（51.7s、甲、连击 19、承伤 10）；M2 内容地基收口；下一步 M3 CHAR-01。 |
 | 2026-12-27 | lead | 已提交并推送 GitHub：`3a1bc8c test(QLT-01): 将 content/progression 纳入 test:all 并迁移旧测试到 v2 API` → origin/main；M2 内容地基全部收口。 |
 | 2026-12-28 | lead | CHAR-01 done：三英雄数据、HERO_HOOKS/HERO_ART 分派、静态别名移除、screen-heroes 三卡选人/持久化/焦点/移动端、HUD 动态化与被动区；`tests/heroes.mjs` 5 组纳入 `test:all`；`test:all` 19/7/11/5/8/6/1（47.3s、甲、连击 31、承伤 15）；下一步 CHAR-02。 |
+| 2026-12-28 | lead | 已提交并推送 GitHub：`01c756c feat(CHAR-01): 补齐三英雄数据并实现角色框架、选人屏与动态 HUD` → origin/main；下一步 CHAR-02 孙悟空战斗。 |
