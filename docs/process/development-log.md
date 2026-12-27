@@ -17,6 +17,17 @@
 
 ---
 
+### 2026-12-27 · SAVE-02 · 进度存档迁移/损坏/清档/存储不可用加固与测试（done）
+
+- 提交 / 推送：`feat/SAVE-02-storage-hardening`（本提交，哈希与推送结果见随后的 docs 提交回填）→ 合并 `origin/main`。
+- 做了什么：`js/core.js` 的 `Z.Storage` 加固——`validStageId/validHeroId` 改 `hasOwnProperty` 拒绝原型键；`_loadProgress` 区分有效 v2（清洗）、显式非 2 版本（锁定不读不覆盖）、缺少 version（按损坏 v2 清洗保留合法字段）、无效 JSON/非对象（回退可解析旧档，旧档损坏不写新键；旧档 clears=0 仍建空 v2；v2 有效含空时不读旧档）；`_readProgressSnapshot` 发现并发未知版本即锁定；`submitStageResult` 增加 `locked`；新增 `isProgressLocked()` 与 `getResumeStage()`（lastStageId 未解锁回退首个已解锁关）；`resetProgress` 删 progress/backup/records、保留 settings、解除锁定。`js/game.js` 的 `finish` 容错 null 并写入 `result.saved/locked`；`Game.update` 返回实际步数，`js/main.js` 仅执行步后 `input.endFrame()`，修复帧间隔不足 1/60s 时 pressed 被提前清空（高刷新率/慢帧输入丢失）。`js/ui.js` 设置/结算增加未知版本与写入失败提示，清档改为“本地进度”两次确认并保留设置；`index.html` 同步区块/按钮文案。
+- 测试：`tests/progression.mjs` 扩为 11 组（新档/解锁、写入合并、lastHero/lastStage/getResumeStage、旧档迁移、迁移边界、损坏/未知版本/原型键/80 组 fuzz、失败/暂停/设置/返回/切后台/重复 finish、清档、未知版本 UI 与清档恢复、存储不可用、写入失败恢复）；`tests/mobile.mjs` 稳定无头触控时序（长按位移改 `waitForFunction` >55px/2.5s、`touchTap` 按住下限 90ms、首次普攻等待起手），断言阈值未降低。
+- 验证（Windows + Chrome 159.0.8154.113 Headless，file://）：`npm run test:progression` **11/11**；`npm run test:content` **7/7**；`npm run test:all` **桌面 19/19、大地图 6/6、移动 6/6、自动通关 1/1**（51.3s、甲、最高连击 34、承伤 20、命中 65、技能 8、拾取 2）；`node --check` 全部 24 个 js 文件通过；`git diff --check` 通过。原始输出见 [SAVE-02 测试输出](../process/materials/2026-12-27-SAVE-02-test-output.txt)。
+- 移动端排查：`test:mobile` 首轮在“按住右移 520ms 位移 >55px”失败（53.9px，复跑 34.3px）；`git stash` 对比干净基线同样失败（49.8px），确认非 SAVE-02 回归。根因是固定墙钟等待、26–30ms 短触控小于帧间隔，以及 `input.endFrame()` 在 0 步模拟帧提前清 pressed。已用测试时序稳定化 + 输入修复解决，不改变战斗数值/时序。
+- 数据/材料：[SAVE-02 材料](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)、[原始输出](../process/materials/2026-12-27-SAVE-02-test-output.txt)；ADR-0010；同步 status/data-schema/architecture/testing/progression-save/master-plan/docs README/根 README/AGENTS 页脚。
+- 未完成 / 风险：UI-01 尚未把大地图/选角/动态简报/结算/下一关切到 v2 API（`getResumeStage()` 已备好）；多标签页仅做读-合并-写 + 未知版本保护；`version` 缺失按损坏 v2 清洗、显式非 2 锁定，口径见 ADR-0010。
+- 下一步：**UI-01 大地图/选关/动态简报结算/导航/响应式**；随后 QLT-01 把 content/progression 纳入 `test:all`。
+
 ### 2026-12-26 · SAVE-01 · 进度 v2 存储 API + 设置新字段（done）
 
 - 提交 / 推送：`9e002d2 feat(SAVE-01): 实现进度 v2 存储 API` → `origin/main`（2026-12-26，经 api.github.com 上传并本地对齐）。

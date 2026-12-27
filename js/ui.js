@@ -93,19 +93,20 @@
         clearTimeout(self.clearTimer);
         self.clearTimer = setTimeout(function () {
           self.clearArmed = false;
-          self.el.btnClearRecord.textContent = '清除最佳战绩';
+          self.refreshSettingsUI();
         }, 3200);
         return;
       }
       clearTimeout(self.clearTimer);
       self.clearArmed = false;
-      self.storage.clearRecords();
-      self.el.btnClearRecord.textContent = '战绩已清除';
-      self.refreshRecord();
-      self.el.settingsSaveStatus.textContent = '最佳战绩已清除';
+      self.storage.resetProgress();
       self.saveOk = true;
+      self.refreshRecord();
+      self.refreshSettingsUI();
+      self.el.btnClearRecord.textContent = '本地进度已清除';
+      self.el.settingsSaveStatus.textContent = '本地进度已清除 · 设置保留';
       setTimeout(function () {
-        if (self.current === 'settings') self.el.btnClearRecord.textContent = '清除最佳战绩';
+        if (self.current === 'settings') self.refreshSettingsUI();
       }, 1800);
     });
 
@@ -173,17 +174,24 @@
     this.el.optShake.checked = !!s.shake;
     if (this.el.optQuality) this.el.optQuality.value = s.quality;
     if (this.el.optHitstop) this.el.optHitstop.value = String(s.hitstopScale);
-    if (this.saveDot) this.saveDot.classList.toggle('is-offline', !this.storage.available || !this.saveOk);
+    var locked = !!(this.storage.isProgressLocked && this.storage.isProgressLocked());
+    if (this.saveDot) this.saveDot.classList.toggle('is-offline', !this.storage.available || !this.saveOk || locked);
     if (!this.storage.available) {
       this.el.settingsSaveStatus.textContent = '浏览器禁用了本地存储 · 本次改动仅在当前会话生效';
       this.el.btnClearRecord.disabled = true;
       this.el.btnClearRecord.textContent = '本地存档不可用';
+    } else if (locked) {
+      this.el.settingsSaveStatus.textContent = '存档版本不兼容，本次进度不保存 · 设置仍可保存，可清除本地进度后重新开始';
+      this.el.btnClearRecord.disabled = false;
+      if (!this.clearArmed) this.el.btnClearRecord.textContent = '清除本地进度与战绩';
     } else if (!this.saveOk) {
       this.el.settingsSaveStatus.textContent = '写入本地存档失败 · 本次改动仅在当前会话生效';
+      this.el.btnClearRecord.disabled = false;
+      if (!this.clearArmed) this.el.btnClearRecord.textContent = '清除本地进度与战绩';
     } else {
       this.el.settingsSaveStatus.textContent = '本地存档可用 · 改动即时保存';
       this.el.btnClearRecord.disabled = false;
-      if (!this.clearArmed) this.el.btnClearRecord.textContent = '清除最佳战绩';
+      if (!this.clearArmed) this.el.btnClearRecord.textContent = '清除本地进度与战绩';
     }
   };
 
@@ -367,6 +375,12 @@
     } else if (!this.storage.available) {
       record.hidden = false;
       record.textContent = '浏览器禁用了本地存储，本次战绩只保留在当前页面，关闭后不会写入最佳纪录。';
+    } else if (r.locked) {
+      record.hidden = false;
+      record.textContent = '存档版本不兼容，本次进度不保存；可在设置中清除本地进度后重新开始。';
+    } else if (r.saved === false) {
+      record.hidden = false;
+      record.textContent = '本次战绩未能写入本地存档，仅在当前会话生效；请检查浏览器存储空间后重试。';
     } else {
       var bits = [];
       if (r.firstClear) bits.push('首次通关落霞谷');

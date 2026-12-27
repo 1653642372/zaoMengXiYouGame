@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-26（M2 内容地基进行中：DATA-01~04、SAVE-01 与 UI-MAP-01 大地图先行切片完成；下一项 SAVE-02）
+> 最后更新：2026-12-27（M2 内容地基进行中：DATA-01~04、SAVE-01、SAVE-02 与 UI-MAP-01 完成；下一项 UI-01）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -16,7 +16,8 @@
 - **DATA-03 完成**（2026-12-26）：`js/content/enemies.js`（4 敌人 + `chiyan`）、`chapters.js`（0-1 三波/回息/横幅）、`themes.js`；`Game` 通用导演读 `stage.waves`（phase `wave|boss|intermission|clear` + `waveIndex` 0-based），旧 `_spawnBoss` 删除；旧 `boss` id 改 `chiyan`；旧断言等价迁移；`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（47.3s）。材料：[DATA-03](../process/materials/2026-12-26-DATA-03-chapters-director.md)。
 - **DATA-04 完成**（2026-12-26）：`js/bossbase.js` 的 `BossEnemyBase`（阶段阈值/转场无敌/破绽/displayName/钩子）+ `js/bosses/chiyan.js` 的 `ChiyanBoss`；赤魇状态机原样迁移；`js/enemies.js` 移除 BossEnemy；`index.html` 顺序 `enemies → bossbase → bosses/chiyan`；`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（51.3s）。材料：[DATA-04](../process/materials/2026-12-26-DATA-04-boss-base.md)。
 - **SAVE-01 完成**（2026-12-26）：`Z.Storage` 进度 v2 API（`getProgress/getStageRecord/isStageUnlocked/getNextStage/submitStageResult/setLastHero/setLastStage/resetProgress`）、读-合并-写、旧 records 基础迁移、`Game.finish` 接 `submitStageResult`；新增 `tests/progression.mjs` 4 组、`test:progression`；`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（47.9s）、progression 4/4。材料：[SAVE-01](../process/materials/2026-12-26-SAVE-01-progress-v2.md)。
-- **下一步：SAVE-02 迁移/损坏/清档/存储不可用 + 测试**（补齐 progression-save 第 8 节 1–12 条用例、fuzz/异常/并发合并加固）。
+- **SAVE-02 完成（2026-12-27）**：`Z.Storage` 加固（显式未知版本锁定不覆盖、缺失 version 按损坏 v2 清洗、损坏 v2 回退可解析旧档、旧档损坏不写新键、原型键拒绝、`isProgressLocked()`、`getResumeStage()`、并发快照未知版本保护）；`Game.finish` 标记 `saved/locked` 并容错，`Game.update` 返回步数修复慢帧/高刷新率输入丢失；设置/结算增加未知版本与写入失败提示，清档文案改为本地进度；`tests/progression.mjs` 扩为 11 组（第 8 节 1–12 + 80 组 fuzz + 存储不可用/写入失败）；`test:progression` 11/11、`test:content` 7/7、`test:all` 桌面 19/19、大地图 6/6、移动 6/6、自动通关 1/1（51.3s、甲、最高连击 34、承伤 20、命中 65、技能 8、拾取 2）。材料：[SAVE-02](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)、ADR-0010。
+- **下一步：UI-01 大地图/选关/动态简报结算/导航/响应式**（接 `getProgress/isStageUnlocked/getResumeStage`、角色卡、下一关与手机/键盘）；随后 QLT-01 把 content/progression 纳入 `test:all`。
 - 当前阻塞：无。
 
 ## M0 文档（已完成）
@@ -52,7 +53,7 @@
 | DATA-03 | 章节/关卡/波次数据 + 导演改造 + 序章适配 | done | lead | aec6c4b（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-03-chapters-director.md)；`test:content` 7/7；旧回归 19/19、大地图 6/6、6/6、1/1（47.3s）；序章波次/回息/横幅/chiyan 等价 |
 | DATA-04 | BossEnemyBase + chiyan 拆分迁移 | done | lead | 7eae9a7（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-04-boss-base.md)；`test:content` 7/7；旧回归 19/19、大地图 6/6、6/6、1/1（51.3s）；ChiyanBoss 继承 Base、赤魇等价 |
 | SAVE-01 | 进度 v2 存储 API + 设置新字段 | done | lead | 9e002d2（已推送 origin/main） | [材料](../process/materials/2026-12-26-SAVE-01-progress-v2.md)；`test:progression` 4/4、`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（47.9s）；v2 API/合并/迁移/设置默认 |
-| SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | todo | 待认领 | — | — |
+| SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | done | lead | feat/SAVE-02-storage-hardening（本提交，待回填哈希） | [材料](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)；`test:progression` 11/11（第 8 节 1–12 + 80 组 fuzz）、`test:content` 7/7、`test:all` 19/19、6/6、6/6、1/1（51.3s、甲、连击 34、承伤 20）；ADR-0010 |
 | UI-01 | 大地图/选关/动态简报结算/导航/响应式 | todo | 待认领 | — | — |
 | UI-MAP-01 | 先行切片：六章全屏「山河问心图」+ 情报浮窗 + 精修地图（重点三星洞）+ 主菜单入口 | done | lead | da4bcae → 99bcd56 → e07eb36（合并 DATA-01/02，已推送 origin/main） | [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)；`tests/worldmap.mjs` 6/6；最终回归 19/19、6/6、6/6、1/1；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png` |
 | QLT-01 | content/progression 测试与 npm scripts | todo | 待认领 | — | — |
@@ -157,3 +158,5 @@
 | 2026-12-26 | lead | 已提交并推送 GitHub：`7eae9a7 feat(DATA-04): 拆分 BossEnemyBase 与 ChiyanBoss` → origin/main；本记录随附文档提交；下一步 SAVE-01。 |
 | 2026-12-26 | lead | SAVE-01 done：`Z.Storage` 进度 v2 API（读/写/合并/解锁推导/最后角色关卡/基础旧档迁移/兼容层），`Game.finish` 接 `submitStageResult`；设置旧数据补默认；新增 `tests/progression.mjs` 4 组与 `test:progression`；`test:progression` 4/4、`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（47.9s）；下一步 SAVE-02。 |
 | 2026-12-26 | lead | 已提交并推送 GitHub：`9e002d2 feat(SAVE-01): 实现进度 v2 存储 API` → origin/main；本记录随附文档提交；下一步 SAVE-02。 |
+| 2026-12-27 | lead | 认领 SAVE-02：状态改 doing，分支 `feat/SAVE-02-storage-hardening`（未提交）；下一步实现存储加固、UI 提示与第 8 节 1–12/fuzz 测试。 |
+| 2026-12-27 | lead | SAVE-02 done：`Z.Storage` 未知版本锁定/损坏回退旧档/原型键拒绝/`isProgressLocked`/`getResumeStage`/并发快照保护；UI 未知版本与写入失败提示、本地进度清档文案；`Game.finish` 容错、`Game.update` 返回步数修复输入丢失；`tests/progression.mjs` 11 组（第 8 节 1–12 + 80 组 fuzz + 存储不可用/写入失败）；移动端旧触控用例因无头时序失败经基线对比确认非回归并稳定化；`test:progression` 11/11、`test:content` 7/7、`test:all` 19/19、6/6、6/6、1/1（51.3s、甲、连击 34、承伤 20）；下一步 UI-01。 |

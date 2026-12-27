@@ -1,7 +1,7 @@
 # 进度、解锁、存档与设置
 
-> 状态：已批准 · SAVE-01 进度 v2 存储 API 已实现；SAVE-02 迁移/损坏/清档/存储不可用测试与加固进行中
-> 最后更新：2026-12-26
+> 状态：已批准 · SAVE-01/02 进度 v2 存储 API、迁移/损坏/清档/存储不可用加固与测试已实现；UI-01 尚未把大地图/选角/简报结算切到 v2 API
+> 最后更新：2026-12-27
 > 关联任务：SAVE-01、SAVE-02、UI-01、DATA-03
 > 字段级 schema 见 [../tech/data-schema.md](../tech/data-schema.md)；接口见 [../tech/architecture.md](../tech/architecture.md)
 
@@ -126,7 +126,7 @@ score = 100
 
 ## 6. Storage 接口（行为约定）
 
-> SAVE-01 已实现 `Z.Storage` 的 v2 API（`getProgress/getStageRecord/isStageUnlocked/getNextStage/submitStageResult/setLastHero/setLastStage/resetProgress`）与旧 `getRecords/submitWin/clearRecords` 兼容层；`Game.finish` 已接 `submitStageResult`，`tests/progression.mjs` 4 组通过。UI-01 尚未改用 `getProgress/isStageUnlocked`；SAVE-02 继续补损坏/未知版本/存储不可用/清档完整用例与加固。
+> SAVE-01/02 已实现 `Z.Storage` 的 v2 API（`getProgress/getStageRecord/isStageUnlocked/getNextStage/submitStageResult/setLastHero/setLastStage/resetProgress`、`isProgressLocked()`、`getResumeStage()`）与旧 `getRecords/submitWin/clearRecords` 兼容层；`Game.finish` 已接 `submitStageResult` 并输出 `saved/locked`，`tests/progression.mjs` 11 组通过（第 8 节 1–12 + 80 组 fuzz + 存储不可用/写入失败）。未知版本锁定、损坏/旧档边界口径见 ADR-0010；UI-01 尚未改用 `getProgress/isStageUnlocked/getResumeStage`。
 
 保持现有 `Z.Storage` 结构，新增/调整（名字可微调，但行为一致；最终以 architecture 文档为准）：
 
@@ -160,7 +160,7 @@ score = 100
 - 章节默认选中：上次 `lastStageId` 所在章；若未解锁则选第一个已解锁章。焦点放当前可玩关卡；`Esc` 返回主菜单（如现有弹层行为一致）。
 - 首通/刷新/返回后都会重新渲染状态，不缓存旧 DOM。
 
-> **先行切片 UI-MAP-01（2026-12-26，临时接线）**：主菜单主按钮现在会打开 `screen-world`；地图只用 `getRecords()`（旧接口/兼容层）的 `0-1.clears > 0` 推导「序章已通 + 第一章已解锁」，暂不读 `getProgress()`/v2 解锁 API。因 1-1..5-3 尚未实现，解锁章节的关卡标「待开放」且进入按钮禁用；第二至五章锁定。SAVE-01 已提供 v2 API，完整 v2 推导、角色卡、动态简报、下一关仍由 UI-01 后续替换。详见 [decisions.md](../process/decisions.md) ADR-0009。
+> **先行切片 UI-MAP-01（2026-12-26，临时接线）**：主菜单主按钮现在会打开 `screen-world`；地图只用 `getRecords()`（旧接口/兼容层）的 `0-1.clears > 0` 推导「序章已通 + 第一章已解锁」，暂不读 `getProgress()`/v2 解锁 API。因 1-1..5-3 尚未实现，解锁章节的关卡标「待开放」且进入按钮禁用；第二至五章锁定。SAVE-01/02 已提供 v2 API、未知版本锁定状态与 `getResumeStage()` 续玩回退，完整 v2 推导、角色卡、动态简报、下一关仍由 UI-01 后续替换。详见 [decisions.md](../process/decisions.md) ADR-0009/0010。
 
 ### 7.3 角色选择（`screen-heroes`）
 
@@ -177,10 +177,12 @@ score = 100
 ### 7.5 设置
 
 - 增加「画质」三选一（流畅/均衡/高清，默认均衡）与「顿帧强度」三选一（标准/减弱/关闭，默认标准）；切换立即生效并写入 `zmxy.settings.v1`。
-- 战绩区改名为「本地进度」；按钮「清除本地进度与战绩」→ 第一次点击变为「再次点击 · 确认清除」（3.2s 内有效，沿用现有两次确认逻辑）→ 第二次调用 `resetProgress`；提示「本地进度已清除」；不动设置。
-- 保存状态仍在：`本地存档可用` / 不可用提示 / 版本不兼容提示。`prefers-reduced-motion` 默认仍关震动。
+- 战绩区已改名「本地进度」；按钮「清除本地进度与战绩」→ 第一次点击变为「再次点击 · 确认清除」（3.2s 内有效）→ 第二次调用 `resetProgress`；提示「本地进度已清除 · 设置保留」；不动设置（SAVE-02 已落地）。
+- 保存状态：`本地存档可用` / 存储不可用提示 / 写入失败提示 / 未知版本「存档版本不兼容，本次进度不保存」提示；未知版本下清档入口保持可用，清档后解除锁定并可重新保存。`prefers-reduced-motion` 默认仍关震动。
 
 ## 8. 边界情况清单（必须写测试）
+
+> 以下 1–12 已由 `tests/progression.mjs` 11 组覆盖（2026-12-27 SAVE-02）；第 11 条“UI 回退”已提供 `Z.Storage#getResumeStage()`（lastStageId 未解锁时回退首个已解锁关），UI-01 接入地图时直接使用。证据见 [SAVE-02 材料](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)。
 
 1. 新玩家：仅 `0-1` 可玩；通关前不能选 `1-1`；`0-1` 胜利后 `1-1`、`1-2` 顺序开放。
 2. 旧档 `clears=3, bestCombo=40, bestTime=48.1, bestGrade='乙'` → 新进度有 `0-1` 记录且解锁 `1-1`；旧键仍在；刷新不再重复迁移。

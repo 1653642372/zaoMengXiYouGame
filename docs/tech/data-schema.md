@@ -1,7 +1,7 @@
 # 数据 Schema 与校验规则
 
-> 状态：已批准 · 实施中（**DATA-01~04、SAVE-01 进度 v2 存储已实现**；M2 数据迁移中）
-> 最后更新：2026-12-26
+> 状态：已批准 · 实施中（**DATA-01~04、SAVE-01/02 进度 v2 存储已实现**；下一步 UI-01）
+> 最后更新：2026-12-27
 > 关联任务：DATA-01 ~ DATA-03、SAVE-01、CHAR-01、CH1-01 ~ CH5-01
 > 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)
 
@@ -257,8 +257,8 @@
 
 - 解锁**不存储**，由 `Z.STAGES` 顺序 + 前一关 `clears>0` 推导；`0-1` 恒解锁。
 - 旧 `zmxy.records.v1` 的形状：`{clears, bestCombo, bestTime, bestGrade}`；迁移规则见 [../design/progression-save.md](../design/progression-save.md) 5.1。
-- 所有值写入前过清洗器；`lastStageId` 即使指向未解锁关也只用于“回到上次”，UI 负责回退到可玩关。`version !== 2` 的原始字符串不覆盖（可选备份到 `zmxy.progress.v2.backup`）。
-- SAVE-01 已在 `js/core.js` 的 `Z.Storage` 实现上述 v2 结构、清洗与读-合并-写；旧 `zmxy.records.v1` 基础只读迁移，`getRecords/submitWin/clearRecords` 保留兼容适配；SAVE-02 继续补损坏/未知版本/存储不可用/清档完整用例。
+- 所有值写入前过清洗器；`lastStageId` 即使指向未解锁关也只用于“回到上次”，UI 负责回退到可玩关（`Z.Storage#getResumeStage()` 已提供该回退）。显式存在 `version` 且 !== 2 的原始字符串不覆盖（未知/未来版本锁定，见 ADR-0010）；缺少 `version` 的对象按损坏 v2 清洗合法字段。
+- SAVE-01/02 已在 `js/core.js` 的 `Z.Storage` 实现上述 v2 结构、清洗与读-合并-写；旧 `zmxy.records.v1` 只读迁移（有效 v2 存在时不读旧键；旧档损坏不写新键；clears=0 仍创建空 v2），`getRecords/submitWin/clearRecords` 保留兼容适配。SAVE-02 补齐未知版本锁定/损坏/原型键/清档/存储不可用/fuzz 与 `isProgressLocked()`/`getResumeStage()`；`tests/progression.mjs` 11 组。
 
 ## 8. 校验清单（`Z.validateContent()` 的 acceptance）
 
@@ -269,7 +269,7 @@
 - [ ] 每个 enemy def 的 `classId` 有注册类，`artId` 有注册美术；Boss def 有阶段阈值/名称、poise>0、armor/boss 标记；普通小怪可被硬直（除非设计是精英）。
 - [ ] 关卡顺序首项 `0-1`；新关 `kind`/波数符合设计（mob/elite=3、boss=1、trial=3）；`parTime>0`。
 - [ ] 15 关链可推导解锁；`0-1` 无前置；其他每关都有前一关。
-- [ ] 保存/迁移 fuzz 测试（progression）通过：旧档、损坏、未知版本、未知 id、类型错误。
+- [x] 保存/迁移 fuzz 测试（progression）通过：旧档、损坏、未知版本、未知 id、类型错误（SAVE-02：`tests/progression.mjs` 组 6 含 80 组 fuzz；材料见 [SAVE-02](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)）。
 - [ ] 注册表一旦有 errors：`main.boot()` 显示 `bootNotice` 且不创建 Game（不能半启动）。
 
 ## 9. 示例（最小可行数据依赖）
@@ -306,3 +306,4 @@
 - 2026-12-26：DATA-03 实现序章 `chapters.js`/`enemies.js`/`themes.js` 与通用波次导演；`waves[].banner.duration`、`waves[].clearBanner` 为兼容 V0.2 文案新增的可选字段；Boss id 由 `boss` 规范为 `chiyan`。
 - 2026-12-26：DATA-04 拆分 `BossEnemyBase` + `ChiyanBoss`；`chiyan` 的 `classId` 仍为 `chiyan`，数据 schema 不变，旧 `BossEnemy` 名称由 `ChiyanBoss` 取代（兼容别名暂留）。
 - 2026-12-26：SAVE-01 实现 `Z.Storage` 进度 v2 结构与 API；设置 `quality/hitstopScale` 旧数据补默认；`Game.finish` 改调 `submitStageResult`。
+- 2026-12-27：SAVE-02 明确存档边界口径（ADR-0010）：有效 v2 清洗；显式非 2 版本锁定不覆盖；缺失 version 按损坏 v2 清洗；无效 v2 回退可解析旧档；旧档损坏不写新键；清档删 progress/backup/records、保留 settings；`isProgressLocked()`/`getResumeStage()`；schema 字段本身未变。

@@ -33,7 +33,7 @@ python3 -m http.server 8080
 npm install          # 仅安装测试用 puppeteer-core，对游戏运行无影响
 npm run test:all     # 桌面冒烟 + 大地图 + 移动端 + 输入闭环自动通关
 npm run test:content # 内容注册表/校验/序章数据（DATA-01~04；当前独立，QLT-01 再纳入 test:all）
-npm run test:progression # 进度 v2 存储 API（SAVE-01；当前独立，QLT-01 再纳入 test:all）
+npm run test:progression # 进度 v2 存储 API/迁移/损坏/清档/存储不可用（SAVE-01/02；当前独立，QLT-01 再纳入 test:all）
 ```
 
 如果找不到浏览器，可指定：`CHROME_PATH="/path/to/chrome" npm run test:all`。
@@ -195,18 +195,18 @@ npm run test:progression # 进度 v2 存储 API（SAVE-01；当前独立，QLT-0
 - 游戏采用 1/60 秒固定步长；顿帧只冻结模拟，HUD 横幅与震屏仍平滑衰减。
 - 所有角色、怪物、地图、特效均由代码原创绘制；所有音频由 Web Audio 合成，不复制任何已有游戏素材。
 
-## 测试结果（2026-12-26，合并 DATA-01~04 + SAVE-01 + UI-MAP-01 后，Windows + Chrome Headless / macOS + Chrome 159 Headless，file:// 直开）
+## 测试结果（2026-12-27，合并 DATA-01~04 + SAVE-01/02 + UI-MAP-01 后，Windows + Chrome 159 Headless，file:// 直开）
 
 | 测试 | 命令 | 结果 |
 | --- | --- | --- |
 | 桌面端冒烟（界面、设置/战绩、输入、四段连击、技能冷却、无敌帧、波次、Boss 三阶段、结算、暂停、失败重试；新增命中闪白/衰减、画质档/DPR、顿帧强度断言） | `npm test` | **19 / 19 通过** |
 | 大地图（六章一屏、五段道路首尾相连、六种主题地貌/三星洞细节、浮窗情报/遮蔽、v1 解锁→筹备态、键盘/触屏、手机竖横屏） | `npm run test:worldmap` | **6 / 6 通过** |
 | 内容注册表/校验（DATA-01~04：初始内容 ok+警告、最小合法内容、错误字段定位、full 缺阵容、boot 失败提示、Player 读取 hero def、序章波次/回息/横幅/chiyan、BossEnemyBase/ChiyanBoss） | `npm run test:content` | **7 / 7 通过** |
-| 进度 v2 存储（SAVE-01：新档/解锁链、写入合并与深拷贝、lastHero/lastStage、旧 records 迁移与旧设置默认） | `npm run test:progression` | **4 / 4 通过** |
+| 进度 v2 存储（SAVE-01/02：新档/解锁链、写入合并与深拷贝、lastHero/lastStage/续玩回退、旧 records 迁移与旧设置默认、迁移边界、损坏/未知版本/原型键/80 组 fuzz、失败/暂停/后台/重复 finish、清档、未知版本 UI、存储不可用、写入失败恢复） | `npm run test:progression` | **11 / 11 通过** |
 | 手机端（竖屏/横屏布局、弹层遮挡、真实 CDP 触摸按住/连点/跳跃/技能/闪避、暂停继续） | `npm run test:mobile` | **6 / 6 通过** |
-| 输入闭环自动通关（机器人只通过 `input.setVirtual` 发操作，不修改任何数值/位置/波次） | `npm run test:playthrough` | **1 / 1 通过**，47.9s、评级「甲」、最高连击 31、承伤 15 |
+| 输入闭环自动通关（机器人只通过 `input.setVirtual` 发操作，不修改任何数值/位置/波次） | `npm run test:playthrough` | **1 / 1 通过**，51.3s、评级「甲」、最高连击 34、承伤 20 |
 
-合并后最终回归数字：**桌面 19/19、内容校验 7/7、进度存储 4/4、大地图 6/6、移动端 6/6、输入闭环 1/1（47.9s、甲、最高连击 31、承伤 15）**；`test:content` / `test:progression` 仍按计划独立运行。旧测试只把「主菜单 → 简报」的导航改为经大地图（`tests/helpers.mjs` 的 `startPrologue`），原有战斗/数值/暂停等断言未删减；DATA-02 的玄猿数据由 `Player.reset` 读取 `Z.HEROES[heroId]`，DATA-03 的序章波次/回息/横幅/导演由 `js/content/*.js` 数据驱动，DATA-04 的赤魇由 `ChiyanBoss` 继承 `BossEnemyBase` 且行为/数值不变，SAVE-01 的进度 v2 API 由 `Z.Storage` 提供并保留旧 records 只读迁移/兼容层。合并后的最终回归与截图见 [UI-MAP-01 验收材料](docs/process/materials/2026-12-26-UI-MAP-01-world-map.md)、[DATA-03 材料](docs/process/materials/2026-12-26-DATA-03-chapters-director.md)、[DATA-04 材料](docs/process/materials/2026-12-26-DATA-04-boss-base.md)、[SAVE-01 材料](docs/process/materials/2026-12-26-SAVE-01-progress-v2.md)、[合并材料](docs/process/materials/2026-12-26-UI-MAP-01-data-merge.md) 与 [日志](docs/process/development-log.md)。历史记录：V0.2 初版 49.2s/甲/连击 30；DATA-02 后 Windows 复跑 46.4s/甲/连击 31/承伤 15；PERF-06 Windows 复跑 50.2s/甲/连击 34/承伤 0；DATA-03 合并后 Windows 47.3s/甲/连击 31/承伤 15；DATA-04 后 Windows 51.3s/甲/连击 34/承伤 0；SAVE-01 后 Windows 47.9s/甲/连击 31/承伤 15；不同随机掉落与 AI 冷却会带来正常波动。
+最新回归数字：**桌面 19/19、内容校验 7/7、进度存储 11/11、大地图 6/6、移动端 6/6、输入闭环 1/1（51.3s、甲、最高连击 34、承伤 20、命中 65、技能 8、拾取 2）**；`test:content` / `test:progression` 仍按计划独立运行。旧测试只把「主菜单 → 简报」的导航改为经大地图（`tests/helpers.mjs` 的 `startPrologue`），原有战斗/数值/暂停等断言未删减；DATA-02 的玄猿数据由 `Player.reset` 读取 `Z.HEROES[heroId]`，DATA-03 的序章波次/回息/横幅/导演由 `js/content/*.js` 数据驱动，DATA-04 的赤魇由 `ChiyanBoss` 继承 `BossEnemyBase` 且行为/数值不变，SAVE-01 的进度 v2 API 由 `Z.Storage` 提供并保留旧 records 只读迁移/兼容层，SAVE-02 加固未知版本/损坏/迁移/清档/存储不可用并修复慢帧输入丢失（移动端旧固定墙钟断言经干净基线对比确认非回归后改为等待实际位移/按住下限 90ms）。合并后的最终回归与截图见 [UI-MAP-01 验收材料](docs/process/materials/2026-12-26-UI-MAP-01-world-map.md)、[DATA-03 材料](docs/process/materials/2026-12-26-DATA-03-chapters-director.md)、[DATA-04 材料](docs/process/materials/2026-12-26-DATA-04-boss-base.md)、[SAVE-01 材料](docs/process/materials/2026-12-26-SAVE-01-progress-v2.md)、[SAVE-02 材料](docs/process/materials/2026-12-27-SAVE-02-storage-hardening.md)、[合并材料](docs/process/materials/2026-12-26-UI-MAP-01-data-merge.md) 与 [日志](docs/process/development-log.md)。历史记录：V0.2 初版 49.2s/甲/连击 30；DATA-02 后 Windows 46.4s/甲/连击 31/承伤 15；PERF-06 Windows 50.2s/甲/连击 34/承伤 0；DATA-03 合并后 Windows 47.3s/甲/连击 31/承伤 15；DATA-04 后 Windows 51.3s/甲/连击 34/承伤 0；SAVE-01 后 Windows 47.9s/甲/连击 31/承伤 15；SAVE-02 后 Windows 51.3s/甲/连击 34/承伤 20；不同随机掉落与 AI 冷却会带来正常波动。
 
 测试覆盖的关键事实：
 
@@ -246,7 +246,7 @@ npm run test:progression # 进度 v2 存储 API（SAVE-01；当前独立，QLT-0
 - [性能：命中卡顿的调查与优化记录](docs/tech/performance.md)（**M1 已完成，最终统一组 p95 16.8ms**）
 - [开发过程与协作规范](docs/process/README.md)、[开发日志](docs/process/development-log.md)、[决策记录](docs/process/decisions.md)
 
-计划顺序：**M1 性能优化（已完成）** → M2 数据化/存档/大地图（**DATA-01/02 完成；UI-MAP-01 大地图先行切片已完成；下一步 DATA-03**）→ M3 三角色 → M4–M8 花果山、斜月三星洞、天庭、灵山、玉虚宫 → M9 发布。其它 M2+ 内容仍为计划内容，尚未实现；当前可玩内容与测试结果以本节为准。
+计划顺序：**M1 性能优化（已完成）** → M2 数据化/存档/大地图（**DATA-01~04、SAVE-01/02 完成；UI-MAP-01 大地图先行切片已完成；下一步 UI-01**）→ M3 三角色 → M4–M8 花果山、斜月三星洞、天庭、灵山、玉虚宫 → M9 发布。其它 M2+ 内容仍为计划内容，尚未实现；当前可玩内容与测试结果以本节为准。
 
 ## 本次交付清单
 
@@ -254,6 +254,6 @@ npm run test:progression # 进度 v2 存储 API（SAVE-01；当前独立，QLT-0
 - **UI-MAP-01 新增**：六章全屏「山河问心图」、精修内联 SVG 地貌（重点三星洞）、章节旧志/封存浮窗、v1 解锁→筹备态、主菜单入口、桌面+手机竖横屏、键盘与读屏标签、`tests/worldmap.mjs`（6 项）。
 - **新增/修改文件**：全部为本次新建（`index.html`、`css/game.css`、`js/*.js`、`tests/*.mjs`、`README.md`、`package.json`、`docs/screenshots/*`）；旧文件 `yunhai_fuyao_demo.html` 未改动。
 - **运行方法**：双击 `index.html`；或 `python3 -m http.server 8080` 后访问 `http://localhost:8080`。
-- **测试结果**：桌面 19/19、内容校验 7/7、进度存储 4/4、大地图 6/6、移动端 6/6、输入闭环自动通关 1/1（详见上表；DATA-01~04 + SAVE-01 + UI-MAP-01 合并后最终回归）。
+- **测试结果**：桌面 19/19、内容校验 7/7、进度存储 11/11、大地图 6/6、移动端 6/6、输入闭环自动通关 1/1（详见上表；DATA-01~04 + SAVE-01/02 + UI-MAP-01 合并后最终回归）。
 - **已知问题**：见上节。
 - **开发文档与下一步**：见 [文档索引](docs/README.md) 与 [V1.0 开发计划](docs/plans/v1.0-master-plan.md)（V1.0 规划中，尚未实现）。

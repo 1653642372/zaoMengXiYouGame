@@ -224,14 +224,14 @@
   };
 
   Game.prototype.update = function (dtRaw) {
-    if (this.state === 'paused') return;
+    if (this.state === 'paused') return 0;
     var dt = Math.max(0, Math.min(dtRaw || 0, 0.08));
+    var steps = 0;
     if (this.state === 'playing') {
       this.ambientTime += dt;
       this.accumulator += dt;
       /* PERF-04：慢帧时最多追 2 步（正常帧率仍最多 4 步），避免在一帧里把逻辑雪球越滚越大。 */
       var maxSteps = dtRaw > 0.05 ? 2 : 4;
-      var steps = 0;
       while (this.accumulator >= Z.STEP && steps < maxSteps && this.state === 'playing') {
         this.accumulator -= Z.STEP;
         this.step(Z.STEP);
@@ -242,6 +242,7 @@
       this.ambientTime += dt;
       this.player.animTime += dt;
     }
+    return steps;
   };
 
   Game.prototype.step = function (dt) {
@@ -657,16 +658,32 @@
       var score = 100 - Math.floor(base.damageTaken / 4.5) - Math.max(0, Math.floor((base.elapsed - 160) / 6)) + Math.min(10, Math.floor(base.maxCombo / 3));
       base.grade = score >= 88 ? '甲' : score >= 68 ? '乙' : '丙';
       var info = this.storage.submitStageResult(this.stageId, base);
-      base.newRecord = info.firstClear || info.newBestCombo || info.newBestTime || info.newBestGrade;
-      base.newBestCombo = info.newBestCombo;
-      base.newBestTime = info.newBestTime;
-      base.newBestGrade = info.newBestGrade;
-      base.firstClear = info.firstClear;
-      base.unlockedStageId = info.unlockedStageId;
-      base.unlockedChapterId = info.unlockedChapterId;
-      base.nextStageId = info.nextStageId;
-      base.progress = info.progress;
-      base.saved = info.saved;
+      if (info) {
+        base.newRecord = info.firstClear || info.newBestCombo || info.newBestTime || info.newBestGrade;
+        base.newBestCombo = info.newBestCombo;
+        base.newBestTime = info.newBestTime;
+        base.newBestGrade = info.newBestGrade;
+        base.firstClear = info.firstClear;
+        base.unlockedStageId = info.unlockedStageId;
+        base.unlockedChapterId = info.unlockedChapterId;
+        base.nextStageId = info.nextStageId;
+        base.progress = info.progress;
+        base.saved = info.saved;
+        base.locked = !!info.locked;
+      } else {
+        /* 存储层拒绝写入（例如 stageId 失效）：仍给出结算结果，但明确标记未保存。 */
+        base.newRecord = false;
+        base.newBestCombo = false;
+        base.newBestTime = false;
+        base.newBestGrade = false;
+        base.firstClear = false;
+        base.unlockedStageId = null;
+        base.unlockedChapterId = null;
+        base.nextStageId = this.storage.getNextStage(this.stageId);
+        base.progress = this.storage.getProgress();
+        base.saved = false;
+        base.locked = !!(this.storage.isProgressLocked && this.storage.isProgressLocked());
+      }
       base.records = this.storage.getRecords();
     } else {
       base.grade = '';

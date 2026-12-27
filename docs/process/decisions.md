@@ -105,6 +105,24 @@
 
 ---
 
+## ADR-0010 · 存档损坏/未知版本/旧档迁移的边界口径（SAVE-02）
+
+- 日期：2026-12-27 · 状态：Accepted
+- 背景：SAVE-01 已实现进度 v2 读写、基础清洗与旧档迁移，但“损坏的 v2 是否回退旧档”“缺少 version 算损坏还是未知版本”“显式未来版本如何不覆盖”“清档如何解除锁定”等边界未定；SAVE-02 需给出可测试口径并补齐 UI 提示。
+- 选项：所有非 v2 一律丢弃并覆盖；所有非 v2 一律锁定；按“是否显式声明版本”区分损坏与未知版本，并在损坏时回退可解析旧档。
+- 决定：
+  1. `version===2`：逐字段清洗，未知 stage/非法字段丢弃或回落。
+  2. 显式存在 `version` 且不等于 2（含 1、3、字符串 `'2'`、`null`）：视为未知/未来版本，锁定本次会话，不读字段、不写进度、不覆盖原值；设置页/结算页提示，用户二次确认清档后解除锁定。
+  3. 缺少 `version` 的普通对象：视为损坏的 v2，清洗并保留合法字段，不锁定。
+  4. v2 不存在，或为无效 JSON/非对象：视为读不到有效 v2，若旧 `zmxy.records.v1` 可解析则迁移（`clears>0` 写 `0-1`；`clears=0` 创建空 v2；旧键保留）；旧档不可解析时不写新键。v2 有效（含空对象）时不读旧键，避免已清档被旧档复活。
+  5. 清档删除 `zmxy.progress.v2`、`zmxy.progress.v2.backup`、`zmxy.records.v1`，重置内存、解除未知版本锁定，保留 `zmxy.settings.v1`。
+  6. 提供 `Z.Storage#isProgressLocked()` 与 `getResumeStage()`（lastStageId 合法且已解锁则用，否则回退首个已解锁关）；结算读-合并-写前若发现其他标签页写入显式未知版本，则锁定并放弃覆盖。
+  7. 写入失败（存储满/禁用）保留内存会话进度并返回 `saved:false`；UI 明示未保存，恢复后可继续合并写入。
+- 后果：损坏与未来版本行为可区分、可测试；旧档迁移与清档边界闭合；UI-01 可直接复用 `isProgressLocked()`/`getResumeStage()`。多标签页仍不做完整冲突协调（读-合并-写 + 未知版本保护）。
+- 回滚 / 关联：SAVE-02；见 [progression-save.md](../design/progression-save.md) 5/6/8、[data-schema.md](../tech/data-schema.md) 7、[architecture.md](../tech/architecture.md) 6、[SAVE-02 材料](materials/2026-12-27-SAVE-02-storage-hardening.md)。
+
+---
+
 ## 后续候选（不进本期范围，别插队）
 
 - 装备/等级/背包/商店（若做，另立 milestone + 归档迁移 ADR）。
