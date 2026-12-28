@@ -1,6 +1,6 @@
 # 2026-12-28 · CH1-04 · 花果山主题：朝霞桃林/水帘/山巅落日背景 + 主题配乐
 
-> 任务：CH1-04 · 状态：**本地已完成（仅本地提交，不推送 GitHub；等待用户指令）**
+> 任务：CH1-04 · 状态：**本地提交 dd5fd1c，未推送 GitHub（等待用户指令）**
 > 关联：[chapters.md](../../design/chapters.md) 4、[architecture.md](../../tech/architecture.md) 5.5、[data-schema.md](../../tech/data-schema.md) 5、[status.md](../../plans/status.md)、[development-log.md](../development-log.md)
 
 ## 1. 做了什么

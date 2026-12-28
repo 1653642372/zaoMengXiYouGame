@@ -84,7 +84,7 @@
 | CH1-01 | 花果山 1-1/1-2 波次数据/文案 | done | lead | fdea046（已推送 origin/main） | [材料](../process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)；波次/文案/地图入口/可进关占位；`test:worldmap` 8/8、`test:content` 7/7、`test:all` 19/7/11/5/8/6/1（46.5s）；正式 AI/美术/主题留 CH1-02~04 |
 | CH1-02 | 石甲猴/灵桃精 AI/美术/预警 | done | lead | b25180f（本地提交，未推送 GitHub） | [材料](../process/materials/2026-12-28-CH1-02-enemies.md)；专属类/美术/预警、桃核弹；`test:chapters` 3/3、`test:all` 19/7/11/5/3/8/6/1（47.2s） |
 | CH1-03 | 巨灵神 2 阶段 Boss | done | lead | b25180f（本地提交，未推送 GitHub） | [材料](../process/materials/2026-12-28-CH1-03-juling.md)；`test:chapters` 6/6、`test:all` 19/7/11/5/6/8/6/1（50.0s）；JulingBoss 4 招式/2 阶段/专属美术预警 |
-| CH1-04 | 花果山主题背景/音乐 | done | lead | 本地提交（待回填 hash；未推送 GitHub） | [材料](../process/materials/2026-12-28-CH1-04-huaguoshan-theme.md)；`test:chapters` 7/7、`test:all` 19/7/11/5/7/8/6/1（47.5s）；花果山朝霞水帘桃林+104/124 tempo |
+| CH1-04 | 花果山主题背景/音乐 | done | lead | dd5fd1c（本地提交，未推送 GitHub） | [材料](../process/materials/2026-12-28-CH1-04-huaguoshan-theme.md)；`test:chapters` 7/7、`test:all` 19/7/11/5/7/8/6/1（47.5s）；花果山朝霞水帘桃林+104/124 tempo |
 | CH1-05 | 内容/通关/移动/性能测试与记录 | todo | 待认领 | — | — |
 
 ## M5 第二章 · 斜月三星洞（v0.6.0）
@@ -184,3 +184,4 @@
 | 2026-12-28 | lead | CH1-02 完成（**工作区未提交，等待用户指令**）：`js/chapters/huaguoshan.js` 正式 `ShijiahouEnemy`/`LingtaojingEnemy` AI、专属绘制、楔形/虚线预警、`peachPit` 弹道；`content/enemies.js` classId/artId 去占位；`tests/chapters.mjs` 3 组纳入 `test:all`；`test:all` 19/7/11/5/3/8/6/1（47.2s、甲、连击 31、承伤 15）；下一步 CH1-03 巨灵神。 |
 | 2026-12-28 | lead | CH1-03 done（**本轮只本地提交，不推送 GitHub**）：`js/bosses/juling.js` 巨灵神 4 招式/2 阶段/50% 转场；`js/chapters/huaguoshan.js` 专属美术/预警；`Game.onBossPhase` 泛化、`content/enemies.js` juling 去占位；`tests/chapters.mjs` 6 组；`test:all` 19/7/11/5/6/8/6/1（50.0s、甲、连击 34、承伤 10）；`origin/main` 保持 `2c3aae8`；下一步 CH1-04。 |
 | 2026-12-28 | lead | 已本地提交：`b25180f feat(CH1-02/CH1-03): 花果山小怪正式化与巨灵神 Boss`（CH1-02/03 合并本地提交；**未推送 GitHub**，`origin/main` 仍 `2c3aae8`）；下一步 CH1-04。 |
+| 2026-12-28 | lead | 已本地提交：`dd5fd1c feat(CH1-04): 接入花果山主题背景与配乐`（**未推送 GitHub**，`origin/main` 仍 `2c3aae8`）；CH1-04 完成、`test:chapters` 7/7、`test:all` 19/7/11/5/7/8/6/1；下一步 CH1-05。 |

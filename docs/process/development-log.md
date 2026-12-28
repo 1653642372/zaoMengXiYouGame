@@ -19,7 +19,7 @@
 
 ### 2026-12-28 · CH1-04 · 花果山主题背景 + 主题配乐（本地完成，不推送 GitHub）
 
-- 状态：**按用户指令只做本地提交，不推送 GitHub；`origin/main` 保持 `2c3aae8`。**
+- 提交：本地提交 `dd5fd1c feat(CH1-04): 接入花果山主题背景与配乐`；**按用户指令不推送 GitHub，`origin/main` 保持 `2c3aae8`。**
 - 做了什么：`js/content/themes.js` huaguoshan 补 palette（`ridge/water/petal/blossom`）与 `music.battle tempo104` / `music.boss tempo124`（16 步旋律/低音；`menu` 不覆盖，回退旧曲）；`js/backdrop.js` `Backdrop` 增 `themeId`/18 桃花瓣（种子）与 `build(ctx, themeId)` 主题分派；新增 `_buildHuaguoshan`（朝霞渐变天空/朝日/祥云/远山/水帘洞崖壁+瀑布/两棵大桃树+两棵小桃树/石阶山道/草地）与 `_drawHuaguoshanAmbient`（水帘流光/薄雾/低空云带/18 桃花瓣飘落旋转），静态层建一次缓存、不逐帧建渐变；`drawAmbient` 按 themeId 分派，旧 prologue 分支逐行保留。`js/renderer.js` resize/draw 按 `game.themeId` 构/切背景并记录 `_backdropTheme`；背景仍是独立底层 canvas。`js/game.js` 增 `themeId`（默认 prologue）与 `stageThemeId`；`setStage`/`enterIntro`/`_startBattle` 切当前章主题、`toMenu` 回 prologue，并调 `audio.setTheme`；`js/audio.js` 增 `themeId`/`setTheme`/`_patternFor`，battle/boss 读主题 music，未配置回退旧 `_patterns`。`tests/chapters.mjs` 增 CH1-04 组（7 组：主题数据、setStage/intro/beginBattle 切主题与音频、104/124、renderer/backdrop huaguoshan、18 花瓣、回菜单 prologue/66）；`tests/smoke.mjs` P 恢复、`tests/heroes.mjs` HUD 切换改 `waitForFunction` 等实际条件，避免固定 sleep 时序误报（断言未弱化）。
 - 验证：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、输入闭环 1/1**（47.5s、甲、连击 31、承伤 15、命中 63、技能 8、拾取 1）；`npm test` 19/19、`test:chapters` 7/7、`test:content` 7/7、`test:worldmap` 8/8；`node --check` 通过。临时截图 1-1 显示花果山朝霞/水帘/桃林/石阶/花瓣，无错误。
 - 材料：[CH1-04 材料](../process/materials/2026-12-28-CH1-04-huaguoshan-theme.md)。边界：旧序章画面/配乐不改；CH1-05 测试与记录待做；多轮剧情对话 UI/结构未实现；CHAR-02~05 顺延；**本轮不推送 GitHub**。下一步 **CH1-05 第一章内容/通关/移动端/性能测试与记录**。
