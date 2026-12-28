@@ -1,6 +1,6 @@
 # 2026-12-28 · CHAR-02 · 孙悟空战斗实现：斗势与千钧一棒
 
-> 任务：CHAR-02 · 状态：**本地提交 `0c334ba`（仅本地提交，不推送 GitHub；等待用户指令）**
+> 任务：CHAR-02 · 状态：**已推送 `origin/main` `efafd04`**（功能提交 `0c334ba`、文档回填 `efafd04`；推送后本地与远端一致）
 > 关联：[characters.md](../../design/characters.md) 4.2/5/6.4、[architecture.md](../../tech/architecture.md) 角色钩子、[data-schema.md](../../tech/data-schema.md)、[testing.md](../../tech/testing.md)、[status.md](../../plans/status.md)、[development-log.md](../development-log.md)
 
 ## 1. 做了什么
@@ -39,7 +39,7 @@
 
 ## 3. 边界与残余
 
-- **按用户指令只做本地提交，不推送 GitHub**；`origin/main` 保持 `056e3af`（已推送的 CH1-02~05 + UI-MAP-02 合并 + 推送记录）。
+- **已按用户指令推送 GitHub**：`git push origin main` 将 `056e3af..efafd04`（CHAR-02 功能 `0c334ba` 与回填 `efafd04`）推送到 `origin/main`；未强推，推送后本地与远端一致；随后状态回填提交亦已推送。
 - 小白龙潮湿/龙鳞行为与专属美术音效仍待 CHAR-04/05；悟空专属美术/音效待 CHAR-03；多轮剧情对话 UI 未实现。
 - CHAR-02 未新增渲染热路径；本次未重跑 `test:perf`，不声明性能改善或新性能验收（QLT-02 再做三角色性能/回归记录）。
 - HUD 在 0 层时显示 3 个未点亮菱形（保留容量提示），3 层时为火金高亮；计时条仅在 `stackTimer > 0` 时显示。

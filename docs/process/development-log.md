@@ -17,13 +17,13 @@
 
 ---
 
-### 2026-12-28 · CHAR-02 · 孙悟空战斗实现：斗势与千钧一棒（本地完成，不推送 GitHub）
+### 2026-12-28 · CHAR-02 · 孙悟空战斗实现：斗势与千钧一棒（完成并推送 GitHub）
 
-- 状态：本地提交 `0c334ba feat(CHAR-02): 实现孙悟空斗势与千钧一棒`；**按用户指令不推送 GitHub**，`origin/main` 保持 `056e3af`（已推送的 CH1-02~05 + UI-MAP-02 合并 + 推送记录）。
+- 状态：本地提交 `0c334ba feat(CHAR-02): 实现孙悟空斗势与千钧一棒` + 文档回填 `efafd04 docs(CHAR-02): 回填本地提交与验证记录`；**已按用户指令推送 `origin/main`（`056e3af..efafd04`）**，未强推，推送后本地与远端一致。
 - 做了什么：新增 `js/heroes/wukong.js` 注册 `Z.HERO_HOOKS.wukong`——`reset` 初始化 `stacks/stackTimer` 与起手快照；`prepareHit` 按起手层数写 `hit.extraMul=1+0.04×层数`，技能另写 `hit.flat=8×层数`；`afterHitLanded` 让第 4 段按 `attackSerial` 去重 +1、技能首次成功命中清层（同次多目标仍按旧层数）；`afterPerfectDodge` +1 层并刷新 8 秒；`update` 8 秒倒计时/归零、角色死亡清层。`js/player.js` 增 `attackSerial/skillSerial` 并在 `startAttack`/`_tryStartSkill` 起手递增；`js/game.js` 的 `hit` 增 `stage`；`js/enemies.js` 的 `Enemy.takeHit` 统一公式扩展为 `max(1, round((hit.damage+hit.flat)×breakMul×wetMul×hit.extraMul−defense))`（`wetMul` 预留 CHAR-04）；`index.html` 在 content 之后、player 之前加载 `js/heroes/wukong.js`。HUD 既有 `doushi` pips/计时条接真实 `heroState`。`tests/heroes.mjs` 由 5 组扩为 7 组：C-WK-01/02 斗势（四段 20/23/29/49、第4段+1/多目标去重、完美闪避+6灵/+1层、上限3/满层刷新/8s归零、受伤不清零、重置/死亡清零、每层+4%、HUD 绘制）与 C-WK-03 千钧一棒（3层对4防=81、首次命中清层、同次双目标均81、未命中不消耗、清层后48、跨帧第二目标仍81）。
 - 验证：`npm run test:heroes` **7/7**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 7/7、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（50.7s、甲、连击 34、承伤 10、命中 64、技能 8、拾取 1）、第一章自动通关 2/2（1-1 28.3s/甲/10 杀、连击 9、承伤 45、命中 34、技能 4；1-2 26.8s/乙/1 杀、连击 13、承伤 88、命中 32、技能 4）**；`node --check` 通过。视觉截图 `2026-12-28-CHAR-02-wukong-doushi.png`（斗势 3 pips 全亮）与 `2026-12-28-CHAR-02-wukong-skill-81.png`（千钧一棒命中 4 防目标飘字 81、pips 清空、冷却 6.0s），无 console error。
 - 改动文件：`js/heroes/wukong.js`、`js/player.js`、`js/game.js`、`js/enemies.js`、`index.html`、`tests/heroes.mjs`、`docs/process/materials/2026-12-28-CHAR-02-wukong-doushi.md`、两张截图、`docs/design/characters.md`、`docs/tech/architecture.md`、`docs/tech/data-schema.md`、`docs/tech/testing.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`README.md`、`AGENTS.md`、本日志。
-- 材料：[CHAR-02 材料](../process/materials/2026-12-28-CHAR-02-wukong-doushi.md)。边界：孙悟空专属美术/音效待 CHAR-03；小白龙潮湿/龙鳞与专属美术音效待 CHAR-04/05；玄猿/小白龙数值保持 V0.2；未新增渲染热路径、未重跑 `test:perf`；**本轮不推送 GitHub**。
+- 材料：[CHAR-02 材料](../process/materials/2026-12-28-CHAR-02-wukong-doushi.md)。边界：孙悟空专属美术/音效待 CHAR-03；小白龙潮湿/龙鳞与专属美术音效待 CHAR-04/05；玄猿/小白龙数值保持 V0.2；未新增渲染热路径、未重跑 `test:perf`。已推送 `origin/main` `efafd04`（随后状态回填提交亦已推送）。
 - 下一步：**CHAR-03 孙悟空程序化美术/音效**。
 
 ### 2026-12-28 · CH1-02~05 + UI-MAP-02 · 按用户指令推送 GitHub（完成）

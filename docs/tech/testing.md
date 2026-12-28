@@ -1,6 +1,6 @@
 # 测试策略、命令与验收矩阵
 
-> 最后更新：2026-12-28（CHAR-02 孙悟空斗势/千钧一棒回归；本地提交，不推送 GitHub） · 关联：[performance.md](performance.md) · [AGENTS.md](../../AGENTS.md) · [协作规范](../process/README.md)
+> 最后更新：2026-12-28（CHAR-02 孙悟空斗势/千钧一棒回归；已推送 GitHub `efafd04`） · 关联：[performance.md](performance.md) · [AGENTS.md](../../AGENTS.md) · [协作规范](../process/README.md)
 
 ## 1. 当前测试与命令
 
@@ -35,7 +35,7 @@
 - 2026-12-28（CH1-04 后，Windows + Chrome headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、输入闭环 1/1**（47.5s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 1）；`node --check` 通过。CH1-04：花果山朝霞/水帘/桃林/石阶/桃花瓣背景、battle tempo104/boss tempo124 主题配乐、切关切主题、回菜单恢复 prologue；`smoke` P 恢复与 `heroes` HUD 切换等待改为 waitForFunction 稳定时序。**本轮只做本地提交，不推送 GitHub**。
 - 2026-12-28（CH1-05 后，Windows + Chrome headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1、第一章自动通关 2/2**；合并前序章通关 49.9s/甲/连击 27/承伤 10/命中 63/技能 8/拾取 2；第一章 1-1 29.1s/甲/10 杀，1-2 29.2s/乙/1 杀。性能复测见 `docs/process/materials/2026-12-28-CH1-05-perf*.json`：首次 A/B/C p95 49.33/33.5/30.2/33.29，A/B 复测 p95 33.4/33.4，未复现 M1 16.8 基线（残余风险）。**本轮只本地提交，不推送 GitHub**。
 - 2026-12-28（本地合入 origin/main UI-MAP-02 后，Windows + Chrome 159 Headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（50.8s、甲、连击 34、承伤 10、命中 64、技能 8、拾取 3）、第一章自动通关 2/2（1-1 29.3s/甲/10 杀、连击 9、承伤 45、命中 35、技能 5；1-2 26.9s/乙/1 杀、连击 13、承伤 88、命中 32、技能 4）**；`node --check` 通过。UI-MAP-02 玉璧徽章/古籍卷轴/手机通栏玉牌与 CH1-02~05 花果山内容、主题、自动通关/手机端均通过；冲突仅 README/performance/testing 文档，已合并保留双方记录。**已按用户指令推送 `origin/main` `15c03cc`（未强推，推送后本地与远端一致）**。
-- 2026-12-28（CHAR-02 后，Windows + Chrome 159 Headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 7/7、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（50.7s、甲、连击 34、承伤 10、命中 64、技能 8、拾取 1）、第一章自动通关 2/2（1-1 28.3s/甲/10 杀、连击 9、承伤 45、命中 34、技能 4；1-2 26.8s/乙/1 杀、连击 13、承伤 88、命中 32、技能 4）**；`node --check` 通过。CHAR-02：`js/heroes/wukong.js` 注册斗势钩子；`Enemy.takeHit` 统一公式扩展 `flat/extraMul/wetMul`；C-WK-01~03、多目标/未命中/重置/死亡边界与 HUD 绘制通过；玄猿/小白龙数值不变。截图见 [CHAR-02 材料](../process/materials/2026-12-28-CHAR-02-wukong-doushi.md)。**本轮只本地提交，不推送 GitHub**。
+- 2026-12-28（CHAR-02 后，Windows + Chrome 159 Headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 7/7、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（50.7s、甲、连击 34、承伤 10、命中 64、技能 8、拾取 1）、第一章自动通关 2/2（1-1 28.3s/甲/10 杀、连击 9、承伤 45、命中 34、技能 4；1-2 26.8s/乙/1 杀、连击 13、承伤 88、命中 32、技能 4）**；`node --check` 通过。CHAR-02：`js/heroes/wukong.js` 注册斗势钩子；`Enemy.takeHit` 统一公式扩展 `flat/extraMul/wetMul`；C-WK-01~03、多目标/未命中/重置/死亡边界与 HUD 绘制通过；玄猿/小白龙数值不变。截图见 [CHAR-02 材料](../process/materials/2026-12-28-CHAR-02-wukong-doushi.md)。**已推送 `origin/main` `efafd04`（未强推，随后状态回填提交亦已推送）**。
 - `npm run test:all` = smoke + content + progression + heroes + chapters + worldmap + mobile + chapter1-mobile + playthrough + chapter1（QLT-01/CHAR-01/CH1-05）；性能测试不默认放进去（硬件相关、耗时）。
 - 2026-12-28（UI-MAP-02 视觉重构 + CH1-01 合并后，macOS + Chrome 159 headless）：`npm run test:all` → **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、大地图 8/8、手机 6/6、输入闭环 1/1**（48.9s、甲、最高连击 25、承伤 24、命中 62、技能 8、拾取 2）。玉璧徽章/古籍卷轴面板正文不越界、六章一屏、真实 1-1/1-2 跨章解锁与 UI-01 角色卡/动态简报/下一关全部通过；原始输出见 [UI-MAP-02 材料](../process/materials/2026-12-26-UI-MAP-02-world-map.md)。
 - 需要 Node 18+、Chrome/Edge 与 `npm install` 的 `puppeteer-core`（仅开发依赖，装 D 盘 `node_modules`；npm cache 在 D 盘）。可用 `CHROME_PATH` 指定浏览器。
