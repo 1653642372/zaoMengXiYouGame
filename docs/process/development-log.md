@@ -17,6 +17,15 @@
 
 ---
 
+### 2026-12-28 · STORY-01（修复） · 对话框不再遮挡立绘（done）
+
+- 背景：用户反馈「修复对话框挡住立绘的问题」。根因是 `.dlg-portrait` 底边停在舞台底部/面板后方（`bottom:0` 或 `max(19%,150px)`），z-index 5 的面板覆盖立绘下半身；桌面端面板上沿 642.8px 对立绘底边 865px，手机竖屏 642px 对 684px，横屏 274px 对 390px。
+- 修复：`css/game.css` 用 `--dlg-panel-bottom`/`--dlg-panel-h` 统一面板定位与高度（桌面 `max(23%,142px)`、竖屏 `188px`、横屏 `108px`），立绘 `bottom: calc(...)` 与面板上沿齐平，不再被面板遮挡；立绘去掉起始 `translateY(10px)` 下沉，淡入期间也在面板之上；`js/dialogue.js` 写入 `data-side`，姓名牌按说话人侧别避让（桌面/横屏主角 `left:27%`，竖屏主角靠右 `right:12px`、老人靠左并隐藏姓名牌短线），确保姓名牌也不压当前立绘。
+- 测试/验证：`tests/story.mjs` 增补桌面主角/老人、竖屏主角、横屏主角的 `portrait.bottom <= panel.top + 1.5` 与姓名牌/立绘不相交断言；`npm run test:story` 14/14；`npm run test:all` **19/7/11/14/5/7/8/6/1/1/2**（playthrough 46.7s、甲、连击 31、承伤 15、命中 63、技能 8、拾取 4；第一章 1-1 31.7s/甲/10 杀、1-2 29.3s/乙/1 杀）；截图重拍并更新 STORY-01 材料第 7 节。
+- 改动文件：`css/game.css`、`js/dialogue.js`、`tests/story.mjs`、STORY-01 截图/测试日志/材料、`docs/plans/status.md`、`docs/process/development-log.md`、`docs/tech/{architecture,testing}.md`、`README.md`、`docs/README.md`、`docs/plans/v1.0-master-plan.md`（数据口径同步）。
+- 残余/下一步：仅对话层样式与属性改动，未触及战斗热路径，性能数据未重测；无头环境未做人耳听音；下一步仍为 CHAR-02。
+
+
 ### 2026-12-28 · STORY-01 · 序章关卡内剧情对话系统与全剧本完成（done）
 
 - 提交 / 推送：在 `origin/main` `056e3af`（含 CH1-02~05 + UI-MAP-02 合并）之上合入；已本地提交 `35c3015 feat(STORY-01): 新增序章关卡内剧情对话、镜头演出与测试`（45 文件）。`git push origin main` 报 `HTTP 408` / `send-pack: unexpected disconnect`，**未推送，本地 main ahead 1，待网络恢复后重推**；本记录回填提交随文档提交。
@@ -31,7 +40,7 @@
   - 测试：新增 `tests/story.mjs`（14 组）；`tests/helpers.mjs` 增 `waitDialogue/skipDialogue/enterPrologueBattle/finishPrologue`；smoke/progression/heroes/worldmap/mobile/playthrough/perf 只把入口/战后断言迁到真实对话与跳过确认路径，旧断言均保留；合并 `package.json` 时保留上游 `test:chapters`/`test:chapter1`/`test:chapter1-mobile` 脚本，`test:all` 纳入 `test:story`。
 - 改动文件：`index.html`、`css/game.css`、`js/content/registry.js`、`js/content/dialogues.js`(新)、`js/dialogue.js`(新)、`js/game.js`、`js/ui.js`、`js/main.js`、`js/renderer.js`、`js/audio.js`、`tests/helpers.mjs`、`tests/story.mjs`(新)、`tests/smoke.mjs`、`tests/progression.mjs`、`tests/heroes.mjs`、`tests/worldmap.mjs`、`tests/mobile.mjs`、`tests/playthrough.mjs`、`tests/perf.mjs`、`package.json`、`docs/tech/{data-schema,architecture,testing,performance}.md`、`docs/design/chapters.md`、`docs/process/decisions.md`、`docs/plans/{status,v1.0-master-plan}.md`、`docs/README.md`、`README.md`、材料。
 - 合并冲突处理：`git fetch origin` 发现远端前进至 `056e3af`（CH1-02~05 + UI-MAP-02 合并）；将 STORY-01 工作暂存后在最新 `origin/main` 上恢复。冲突仅 `package.json`、`tests/heroes.mjs` 与 README/docs 文档；代码文件（`js/game.js`/`js/renderer.js`/`js/audio.js`/`index.html` 等）自动合并后逐项检查语义并保留双方功能；文档以远端为基重放 STORY-01 记录并保留 CH1-02~05 全部记录。
-- 验证（命令/结果）：`npm run test:all` → **桌面 19/19、内容 7/7、进度 11/11、剧情 14/14、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（45.5s、甲、最高连击 39、承伤 0、命中 63、技能 7、拾取 1）、第一章自动通关 2/2（1-1 29.5s/甲/10 杀、1-2 29.1s/乙/1 杀）**；`node --check` 核心 JS 通过；`npm run test:perf -- --runs=1 --scenarios=A,C-battle --out=docs/process/materials/2026-12-28-STORY-01-perf.json` → 合入 CH1-02~05 后测得 A p50 16.7 / p95 16.71 / p99 16.8 / max 16.8 / >50ms 0 / longtask 0 / 命中 48，C-battle p50 16.7 / p95 16.8 / p99 16.8 / max 16.8 / >50ms 0 / longtask 0。原始输出 [test-all log](../process/materials/2026-12-28-STORY-01-test-all.log)、[perf JSON](../process/materials/2026-12-28-STORY-01-perf.json)、[perf log](../process/materials/2026-12-28-STORY-01-perf.log)。
+- 验证（命令/结果）：`npm run test:all` → **桌面 19/19、内容 7/7、进度 11/11、剧情 14/14、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（46.7s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 4）、第一章自动通关 2/2（1-1 31.7s/甲/10 杀、1-2 29.3s/乙/1 杀）**；`node --check` 核心 JS 通过；`npm run test:perf -- --runs=1 --scenarios=A,C-battle --out=docs/process/materials/2026-12-28-STORY-01-perf.json` → 合入 CH1-02~05 后测得 A p50 16.7 / p95 16.71 / p99 16.8 / max 16.8 / >50ms 0 / longtask 0 / 命中 48，C-battle p50 16.7 / p95 16.8 / p99 16.8 / max 16.8 / >50ms 0 / longtask 0。原始输出 [test-all log](../process/materials/2026-12-28-STORY-01-test-all.log)、[perf JSON](../process/materials/2026-12-28-STORY-01-perf.json)、[perf log](../process/materials/2026-12-28-STORY-01-perf.log)。
 - 数据/材料：[STORY-01 材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)（桌面/手机截图与逐条验收）、[ADR-0014](decisions.md)、[data-schema §3.2](../tech/data-schema.md)、[architecture §5.7](../tech/architecture.md)。
 - 未完成 / 风险：headless 静音环境未做人耳听感验收（仅验证配乐模式切换与合成调用无报错）；立绘为通用「主角/守谷老人」SVG，不随三英雄切换；手机为 Chrome 模拟 + CDP 真实触摸，未做 iOS/Android 真机；仅 `0-1` 配置剧情，`1-1/1-2` 暂无对话脚本；CH1-05 性能复测残余（合并前 A/B 3× p95 33.4ms）继续保留记录，本次 A/C-battle 单轮当前版本回归 16.7/16.8ms。
 - 下一步：**CHAR-02 孙悟空战斗实现（斗势）**（随后 CHAR-03~05、QLT-02）。

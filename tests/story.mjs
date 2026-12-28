@@ -61,6 +61,10 @@ async function restartStory(page) {
   await sleep(360);
 }
 
+function overlaps(a, b, eps = 0.75) {
+  return a.left < b.right - eps && a.right > b.left + eps && a.top < b.bottom - eps && a.bottom > b.top + eps;
+}
+
 /* 仅用于测试快速赶到某一句；每一阶段仍调用公开 advance()（等价一次点击/按键）。 */
 const installGoto = () => {
   window.__storyGo = function (i, keepTyping) {
@@ -318,23 +322,28 @@ async function main() {
     await restartStory(page);
 
     await reporter.group('人物切换：主角左/老人右半身立绘 260ms 淡入淡出，切换时面板稳定且输入不被动画阻塞', async () => {
-      const r = await page.evaluate(() => {
+      const r = await page.evaluate(async () => {
         const A = window.ZMXY_APP, d = A.ui.dialogue;
+        const settle = () => new Promise(function (resolve) { setTimeout(resolve, 320); });
         window.__storyGo(4, false);
+        await settle();
         const hero = document.getElementById('dlgPortraitHero'), elder = document.getElementById('dlgPortraitElder');
         const panelBefore = document.getElementById('dlgPanel');
         const sHero = d.state();
         const heroNow = { hero: hero.classList.contains('is-active'), elder: elder.classList.contains('is-active'), panelClass: panelBefore.className, panelRect: panelBefore.getBoundingClientRect().toJSON() };
+        const heroCast = { portrait: hero.getBoundingClientRect().toJSON(), panel: panelBefore.getBoundingClientRect().toJSON(), name: document.getElementById('dlgNameplate').getBoundingClientRect().toJSON(), side: document.getElementById('dialogueLayer').getAttribute('data-side') };
         window.__storyGo(5, false);
         const scene = { hero: hero.classList.contains('is-active'), elder: elder.classList.contains('is-active'), side: d.state().side, seal: document.getElementById('dlgSeal').textContent, name: document.getElementById('dlgName').textContent };
         window.__storyGo(6, true);
+        await settle();
         const elderNow = { elder: elder.classList.contains('is-active'), hero: hero.classList.contains('is-active'), side: d.state().side, seal: document.getElementById('dlgSeal').textContent, name: document.getElementById('dlgName').textContent };
+        const elderCast = { portrait: elder.getBoundingClientRect().toJSON(), panel: panelBefore.getBoundingClientRect().toJSON(), name: document.getElementById('dlgNameplate').getBoundingClientRect().toJSON(), side: document.getElementById('dialogueLayer').getAttribute('data-side') };
         const heroRect = hero.getBoundingClientRect().toJSON(), elderRect = elder.getBoundingClientRect().toJSON();
         /* 立绘刚开始淡入时立刻点两次：补全 + 下一句，仍不等待 260ms 过渡 */
         const layer = document.getElementById('dialogueLayer'); layer.click(); const beforeNext = d.state(); layer.click(); const afterNext = d.state();
         const afterHero = { hero: hero.classList.contains('is-active'), elder: elder.classList.contains('is-active'), side: d.state().side, name: document.getElementById('dlgName').textContent };
         const pr = panelBefore.getBoundingClientRect().toJSON();
-        return { sHero, heroNow, scene, beforeNext, afterNext, elderNow, heroRect, elderRect, pr, afterHero, panelNotReopened: panelBefore.classList.contains('is-open') === false && panelBefore.isConnected };
+        return { sHero, heroNow, heroCast, elderCast, scene, beforeNext, afterNext, elderNow, heroRect, elderRect, pr, afterHero, panelNotReopened: panelBefore.classList.contains('is-open') === false && panelBefore.isConnected };
       });
       check(r.sHero.kind === 'line' && r.sHero.speaker === '主角' && r.sHero.seal === '行' && r.sHero.side === 'left', '主角句元数据错误', r.sHero);
       check(r.heroNow.hero === true && r.heroNow.elder === false, '主角说话时只应点亮主角立绘', r.heroNow);
@@ -345,6 +354,9 @@ async function main() {
       check(r.heroRect.left < 300 && r.elderRect.right > 1100 && r.heroRect.left >= 0 && r.elderRect.right <= 1440, '立绘应分置左右且不越界', { h: r.heroRect, e: r.elderRect });
       check(r.heroRect.top > 0 && r.heroRect.height > 350, '立绘尺寸异常', r.heroRect);
       check(r.panelNotReopened && r.pr.height / 810 >= .2 && r.pr.height / 810 <= .25, '人物切换时面板不应重弹或改高', r.pr);
+      check(r.heroCast.side === 'left' && r.elderCast.side === 'right', '对话层侧别标记错误', { hero: r.heroCast.side, elder: r.elderCast.side });
+      check(r.heroCast.portrait.bottom <= r.heroCast.panel.top + 1.5 && r.elderCast.portrait.bottom <= r.elderCast.panel.top + 1.5, '桌面对话框挡住了立绘底部', { hero: { p: r.heroCast.portrait.bottom, panel: r.heroCast.panel.top }, elder: { p: r.elderCast.portrait.bottom, panel: r.elderCast.panel.top } });
+      check(!overlaps(r.heroCast.portrait, r.heroCast.name) && !overlaps(r.elderCast.portrait, r.elderCast.name), '桌面姓名牌压住了当前说话人立绘', { hero: { h: r.heroCast.portrait, n: r.heroCast.name }, elder: { e: r.elderCast.portrait, n: r.elderCast.name } });
     });
 
     await reporter.group('妖影惊现：镜头压暗 + 风线掠影 + 低沉配乐；尔后回到战前对话再开战', async () => {
@@ -527,10 +539,13 @@ async function main() {
       await page.evaluate(() => window.__storyGo(4, false)); await sleep(560);
       r = await page.evaluate(() => {
         const hero = document.getElementById('dlgPortraitHero').getBoundingClientRect(), panel = document.getElementById('dlgPanel').getBoundingClientRect(), textEl = document.getElementById('dlgText'), tr = textEl.getBoundingClientRect(), layer = document.getElementById('dialogueLayer');
-        return { hero: hero.toJSON(), panel: panel.toJSON(), text: tr.toJSON(), scrollH: textEl.scrollHeight, clientH: textEl.clientHeight, heroActive: document.getElementById('dlgPortraitHero').classList.contains('is-active'), heroOpacity: parseFloat(getComputedStyle(document.getElementById('dlgPortraitHero')).opacity), dlg: window.ZMXY_APP.ui.dialogue.state(), panelOverflow: { sh: document.getElementById('dlgPanel').scrollHeight, ch: document.getElementById('dlgPanel').clientHeight } };
+        const name = document.getElementById('dlgNameplate').getBoundingClientRect();
+        return { hero: hero.toJSON(), panel: panel.toJSON(), name: name.toJSON(), side: layer.getAttribute('data-side'), text: tr.toJSON(), scrollH: textEl.scrollHeight, clientH: textEl.clientHeight, heroActive: document.getElementById('dlgPortraitHero').classList.contains('is-active'), heroOpacity: parseFloat(getComputedStyle(document.getElementById('dlgPortraitHero')).opacity), dlg: window.ZMXY_APP.ui.dialogue.state(), panelOverflow: { sh: document.getElementById('dlgPanel').scrollHeight, ch: document.getElementById('dlgPanel').clientHeight } };
       });
       check(r.dlg.index === 4 && r.heroActive && r.heroOpacity > .9, '竖屏主角立绘未点亮', r);
       check(r.hero.right > 80 && r.hero.height > 250 && r.hero.top >= 0, '竖屏主角立绘尺寸/位置异常', r.hero);
+      check(r.hero.bottom <= r.panel.top + 1.5 && r.side === 'left', '竖屏对话框挡住了主角立绘', { hero: r.hero, panel: r.panel, side: r.side });
+      check(!overlaps(r.hero, r.name), '竖屏姓名牌压住了主角立绘', { hero: r.hero, name: r.name });
       check(r.text.bottom <= r.panel.bottom && r.scrollH <= r.clientH + 2 && r.panelOverflow.sh <= r.panelOverflow.ch + 1, '竖屏主角句正文被裁切或溢出面板', r);
       /* 真实触摸点按面板推进：第一次补全/推进，第二次继续；连续点按不丢输入 */
       const i0 = r.dlg.index;
@@ -561,14 +576,17 @@ async function main() {
       await page.evaluate(() => window.ZMXY_APP.game.finish(true)); await waitDialogue(page, 'after');
       await page.setViewport({ width: 844, height: 390, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
       await sleep(620);
+      await page.evaluate(() => window.__storyGo(2, false)); await sleep(420);
       let r = await page.evaluate(() => {
-        const layer = document.getElementById('dialogueLayer').getBoundingClientRect(), stage = document.getElementById('stage').getBoundingClientRect(), panel = document.getElementById('dlgPanel').getBoundingClientRect(), skip = document.getElementById('dlgSkipBtn').getBoundingClientRect(), textEl = document.getElementById('dlgText'), tr = textEl.getBoundingClientRect();
-        return { vp: { w: innerWidth, h: innerHeight }, state: window.ZMXY_APP.game.state, phase: window.ZMXY_APP.ui.dialogue.state().phase, layer: layer.toJSON(), stage: stage.toJSON(), panel: panel.toJSON(), skip: skip.toJSON(), text: tr.toJSON(), ratio: panel.height / innerHeight, fontSize: parseFloat(getComputedStyle(textEl).fontSize), textFit: textEl.scrollHeight <= textEl.clientHeight + 2, panelOverflow: { sw: document.getElementById('dlgPanel').scrollWidth, cw: document.getElementById('dlgPanel').clientWidth, sh: document.getElementById('dlgPanel').scrollHeight, chh: document.getElementById('dlgPanel').clientHeight }, scroll: [document.documentElement.scrollWidth, document.documentElement.scrollHeight], dock: getComputedStyle(document.getElementById('touchDock')).display };
+        const layerEl = document.getElementById('dialogueLayer'), layer = layerEl.getBoundingClientRect(), stage = document.getElementById('stage').getBoundingClientRect(), panel = document.getElementById('dlgPanel').getBoundingClientRect(), skip = document.getElementById('dlgSkipBtn').getBoundingClientRect(), textEl = document.getElementById('dlgText'), tr = textEl.getBoundingClientRect(), hero = document.getElementById('dlgPortraitHero').getBoundingClientRect(), name = document.getElementById('dlgNameplate').getBoundingClientRect();
+        return { vp: { w: innerWidth, h: innerHeight }, state: window.ZMXY_APP.game.state, phase: window.ZMXY_APP.ui.dialogue.state().phase, layer: layer.toJSON(), stage: stage.toJSON(), panel: panel.toJSON(), skip: skip.toJSON(), text: tr.toJSON(), hero: hero.toJSON(), name: name.toJSON(), side: layerEl.getAttribute('data-side'), heroActive: document.getElementById('dlgPortraitHero').classList.contains('is-active'), ratio: panel.height / innerHeight, fontSize: parseFloat(getComputedStyle(textEl).fontSize), textFit: textEl.scrollHeight <= textEl.clientHeight + 2, panelOverflow: { sw: document.getElementById('dlgPanel').scrollWidth, cw: document.getElementById('dlgPanel').clientWidth, sh: document.getElementById('dlgPanel').scrollHeight, chh: document.getElementById('dlgPanel').clientHeight }, scroll: [document.documentElement.scrollWidth, document.documentElement.scrollHeight], dock: getComputedStyle(document.getElementById('touchDock')).display };
       });
       check(r.vp.w === 844 && r.vp.h === 390 && r.state === 'dialogue' && r.phase === 'after', '横屏未进入战后对话', r);
       check(Math.abs(r.stage.width - 844) < 1 && Math.abs(r.stage.height - 390) < 1 && Math.abs(r.layer.width - 844) < 1 && Math.abs(r.layer.height - 390) < 1, '横屏对话未铺满视口', { s: r.stage, l: r.layer });
       check(r.dock === 'none' && r.panel.left >= 8 && r.panel.right <= 836 && r.panel.top >= 0 && r.panel.bottom <= 390 && r.panel.height >= 100, '横屏面板越界或过小', r.panel);
       check(r.skip.height >= 40 && r.skip.right <= 844 && r.skip.top >= 0 && r.fontSize >= 14 && r.textFit && r.panelOverflow.sw <= r.panelOverflow.cw + 1 && r.panelOverflow.sh <= r.panelOverflow.chh + 1 && r.scroll[0] <= 844 && r.scroll[1] <= 390, '横屏对话可读性/溢出/滚动异常', r);
+      check(r.heroActive && r.side === 'left' && r.hero.top >= 0 && r.hero.bottom <= r.panel.top + 1.5, '横屏对话框挡住了主角立绘', { hero: r.hero, panel: r.panel, side: r.side });
+      check(!overlaps(r.hero, r.name), '横屏姓名牌压住了主角立绘', { hero: r.hero, name: r.name });
       await page.tap('#dlgSkipBtn'); await page.waitForFunction(() => !document.getElementById('dlgConfirm').hidden); await sleep(80);
       r = await page.evaluate(() => { const card = document.querySelector('.dlg-confirm-card').getBoundingClientRect(), stay = document.getElementById('dlgSkipStay').getBoundingClientRect(), skip = document.getElementById('dlgSkipConfirm').getBoundingClientRect(); return { card: card.toJSON(), stay: stay.toJSON(), skip: skip.toJSON() }; });
       check(r.card.left >= 0 && r.card.right <= 844 && r.card.top >= 0 && r.card.bottom <= 390 && r.stay.height >= 44 && r.skip.height >= 44, '横屏跳过确认框/按钮越界', r);

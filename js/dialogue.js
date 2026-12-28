@@ -180,6 +180,7 @@
     void this.root.offsetWidth;
     this.root.classList.add('is-entering');
     this.root.setAttribute('data-mood', 'calm');
+    this.root.setAttribute('data-side', 'none');
     this.root.setAttribute('aria-label', (def.title || '剧情') + ' 对话');
     this.confirmEl.hidden = true;
     this.chapterEl.hidden = true;
@@ -270,6 +271,7 @@
     this.kind = kind;
     var sp = this._speakerOf(beat);
     this.speaker = sp;
+    if (this.root) this.root.setAttribute('data-side', sp ? sp.side : 'none');
     this._applyMood(beat, immediate);
 
     if (kind === 'chapter') {

@@ -142,15 +142,15 @@
 
 自动通关摘要：
 {
-  "time": "45.5s",
+  "time": "46.7s",
   "grade": "甲",
   "kills": 6,
-  "maxCombo": 39,
-  "perfectDodges": 7,
-  "damageTaken": 0,
+  "maxCombo": 31,
+  "perfectDodges": 5,
+  "damageTaken": 15,
   "hits": 63,
-  "skillsUsed": 7,
-  "pickups": 1
+  "skillsUsed": 8,
+  "pickups": 4
 }
 
 自动通关测试通过：1 项，0 失败。
@@ -164,17 +164,17 @@
 第一章自动通关摘要：
 {
   "stage1": {
-    "time": "29.5s",
+    "time": "31.7s",
     "grade": "甲",
     "kills": 10,
     "maxCombo": 11,
     "perfectDodges": 3,
-    "damageTaken": 45,
-    "hits": 36,
+    "damageTaken": 54,
+    "hits": 34,
     "skillsUsed": 5
   },
   "stage2": {
-    "time": "29.1s",
+    "time": "29.3s",
     "grade": "乙",
     "kills": 1,
     "maxCombo": 12,
