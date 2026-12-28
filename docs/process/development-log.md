@@ -17,6 +17,16 @@
 
 ---
 
+### 2026-12-28 · CH1-05 · 第一章自动通关/移动端/性能复测与记录（本地完成，不推送 GitHub）
+
+- 状态：**按用户指令只做本地提交，不推送 GitHub；`origin/main` 保持 `2c3aae8`。** 本地提交 hash 待回填。
+- 做了什么：新增 `tests/chapter1-playthrough.mjs`（2 组，`npm run test:chapter1`）——v2 进度种子 0-1 已通后，从大地图/章节入口进 1-1 简报并开战，机器人只用 `input.setVirtual` 发移动/四段/技能/闪避、固定 60Hz 驱动真实游戏（不改数值/坐标/波次/冷却），自动清 1-1 三波→结算下一关→1-2 巨灵神二阶段→结算；断言 10 杀/解锁 1-2/1 杀/记录写入/“巨灵神伏诛”结算 UI。新增 `tests/chapter1-mobile.mjs`（1 组，`npm run test:chapter1-mobile`）——手机竖屏 390×844、0-1 已通，章节卡→1-1 浮窗/简报→战斗，校验主题 huaguoshan、16:9 画布、竖屏信息板、6 个 ≥60px 无越界触控按钮、首波两只专属 `ShijiahouEnemy`。`package.json` 将 `test:chapter1-mobile`、`test:chapter1` 追加到 `test:all`。
+- 验证：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（49.9s、甲、连击 27、承伤 10、命中 63、技能 8、拾取 2）、第一章自动通关 2/2（1-1 29.1s/甲/10 杀/连击 11/承伤 45/命中 34/技能 5；1-2 29.2s/乙/1 杀/连击 12/承伤 88/命中 34/技能 4）**；`node --check` 通过。截图 `docs/process/materials/2026-12-28-CH1-05-huaguoshan.png` 确认 1-1 花果山朝霞/水帘/桃林/石阶/花瓣 + 石甲猴 + HUD/波次横幅可见、无错误。
+- 性能复测：首次 4 场景 3×（`2026-12-28-CH1-05-perf.json`）A p50 33.3/p95 49.33、>50ms 11、run1 longtask 10；B p95 33.5、>50ms 8；C-menu p95 30.2；C-battle p95 33.29。A/B 复测 3×（`2026-12-28-CH1-05-perf-ab-retest.json`）A/B p95 均 33.4、>50ms 0（longTasks 中位 A 1/B 0）。**未复现 M1 p95 16.8ms 基线**，作为残余风险记录在 [performance.md](../tech/performance.md) 3.4；未声明性能改善，`test:perf` 仍不进 `test:all`；夹具仍为 A/B/C 固定场景，未新增花果山专属性能夹具。
+- 改动文件：`tests/chapter1-playthrough.mjs`、`tests/chapter1-mobile.mjs`、`package.json`、`docs/process/materials/2026-12-28-CH1-05-testing.md`、`2026-12-28-CH1-05-huaguoshan.png`、`2026-12-28-CH1-05-perf.json`、`2026-12-28-CH1-05-perf-ab-retest.json`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`docs/tech/testing.md`、`docs/tech/performance.md`、`docs/design/chapters.md`、`README.md`、`AGENTS.md`、本日志。
+- 材料：[CH1-05 材料](../process/materials/2026-12-28-CH1-05-testing.md)。边界：人工长时试玩/真机触控与音频听感未做（自动化输入闭环/移动端模拟/截图/性能记录已完成）；性能复测残余风险已记录；多轮剧情对话 UI/结构未实现；CHAR-02~05 顺延；**本轮不推送 GitHub**。
+- 下一步：**CHAR-02 孙悟空战斗实现（斗势）**，随后 CHAR-03~05、QLT-02 等。
+
 ### 2026-12-28 · CH1-04 · 花果山主题背景 + 主题配乐（本地完成，不推送 GitHub）
 
 - 提交：本地提交 `dd5fd1c feat(CH1-04): 接入花果山主题背景与配乐`；**按用户指令不推送 GitHub，`origin/main` 保持 `2c3aae8`。**

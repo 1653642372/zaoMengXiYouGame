@@ -1,6 +1,6 @@
 # 测试策略、命令与验收矩阵
 
-> 最后更新：2026-12-28（CH1-04 花果山主题/背景/配乐回归，本轮不推送 GitHub） · 关联：[performance.md](performance.md) · [AGENTS.md](../../AGENTS.md) · [协作规范](../process/README.md)
+> 最后更新：2026-12-28（CH1-05 第一章自动通关/移动端/性能复测，本轮不推送 GitHub） · 关联：[performance.md](performance.md) · [AGENTS.md](../../AGENTS.md) · [协作规范](../process/README.md)
 
 ## 1. 当前测试与命令
 
@@ -14,6 +14,8 @@
 | `tests/chapters.mjs`（**7 项**） | CH1-02 石甲猴/灵桃精专属类/美术/预警、AI 状态与桃核；CH1-03 巨灵神专属类/美术/预警、50% 转场/两阶段招式池、开山斧 18/20、力拔山 22/24 与落点 170/180、双斧连扫两段 20、5 落石 0.18s/16、破绽 1.5s/+25%；CH1-04 花果山主题数据/切关切主题/切配乐/回菜单恢复/18 花瓣背景 | `npm run test:chapters`（CH1-02~04，已纳入 `test:all`） |
 | `tests/mobile.mjs`（6 项） | 竖/横屏布局、弹层遮挡、真实触摸输入（长按位移用 `waitForFunction` 等实际位移，`touchTap` 按住下限 90ms）、暂停继续 | `npm run test:mobile` |
 | `tests/playthrough.mjs`（1 项） | 只用 `input.setVirtual` 的机器人打通序章 | `npm run test:playthrough` |
+| `tests/chapter1-mobile.mjs`（1 项） | CH1-05 手机竖屏：0-1 已通→章节卡→1-1 简报/战斗→16:9 画布/信息板/6 触控按钮→首波两只石甲猴 | `npm run test:chapter1-mobile`（已纳入 `test:all`） |
+| `tests/chapter1-playthrough.mjs`（2 项） | CH1-05 第一章输入闭环：1-1 三波（10 杀/解锁 1-2）→1-2 巨灵神；只发 `input.setVirtual`，不改数值/坐标/波次 | `npm run test:chapter1`（已纳入 `test:all`） |
 | `tests/perf.mjs` | rAF 帧间隔 p50/p95/p99、>50ms 帧、longtask、CDP、CPU profile；`--quality` 等 | `npm run test:perf -- --runs=3 …`（见脚本头注释） |
 | 计划中：`heroes.mjs` / `chapters.mjs` | 角色、章节；M3/M4 起落地 | 对应 `npm run test:*` |
 
@@ -31,7 +33,8 @@
 - 2026-12-28（CH1-02 后，Windows + Chrome headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 3/3、大地图 8/8、移动 6/6、输入闭环 1/1**（47.2s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 2）；`node --check` 通过。CH1-02：石甲猴/灵桃精专属类+美术预警、桃核弹；临时截图两敌可见无错误。**本轮未提交（等待用户指令）**。
 - 2026-12-28（CH1-03 后，Windows + Chrome headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 6/6、大地图 8/8、移动 6/6、输入闭环 1/1**（50.0s、甲、最高连击 34、承伤 10、命中 64、技能 8、拾取 3）；`npm test` 19/19、`test:content` 7/7、`test:worldmap` 8/8。CH1-03：巨灵神 4 招式/2 阶段/专属美术预警；临时截图二阶段可见无错误。**本轮只做本地提交，不推送 GitHub**。
 - 2026-12-28（CH1-04 后，Windows + Chrome headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、输入闭环 1/1**（47.5s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 1）；`node --check` 通过。CH1-04：花果山朝霞/水帘/桃林/石阶/桃花瓣背景、battle tempo104/boss tempo124 主题配乐、切关切主题、回菜单恢复 prologue；`smoke` P 恢复与 `heroes` HUD 切换等待改为 waitForFunction 稳定时序。**本轮只做本地提交，不推送 GitHub**。
-- `npm run test:all` = smoke + content + progression + heroes + chapters + worldmap + mobile + playthrough（CH1-02 纳入 chapters）；性能测试不默认放进去（硬件相关、耗时）。
+- 2026-12-28（CH1-05 后，Windows + Chrome headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1、第一章自动通关 2/2**；序章通关 49.9s/甲/连击 27/承伤 10/命中 63/技能 8/拾取 2；第一章 1-1 29.1s/甲/10 杀/连击 11/承伤 45，1-2 29.2s/乙/1 杀/连击 12/承伤 88。性能复测见 `docs/process/materials/2026-12-28-CH1-05-perf*.json`：首次 A/B/C p95 49.33/33.5/30.2/33.29，A/B 复测 p95 33.4/33.4，未复现 M1 16.8 基线（残余风险）。**本轮只本地提交，不推送 GitHub**。
+- `npm run test:all` = smoke + content + progression + heroes + chapters + worldmap + mobile + chapter1-mobile + playthrough + chapter1（QLT-01/CHAR-01/CH1-05）；性能测试不默认放进去（硬件相关、耗时）。
 - 需要 Node 18+、Chrome/Edge 与 `npm install` 的 `puppeteer-core`（仅开发依赖，装 D 盘 `node_modules`；npm cache 在 D 盘）。可用 `CHROME_PATH` 指定浏览器。
 - 旧 smoke/mobile/playthrough 的 16/6/1 数字是 V0.2 初版记录；当前以 19/6/1 为准（见根 README、[日志](../process/development-log.md)）。
 

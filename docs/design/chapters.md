@@ -1,6 +1,6 @@
 # 章节、关卡、敌人与 Boss 设计
 
-> 状态：已批准 · 序章落霞谷数据化与 BossEnemyBase/ChiyanBoss 拆分完成（DATA-03/04）；第一章 CH1-01~04 完成（CH1-02~04 只做本地提交，不推送 GitHub）；CH1-05 测试待做
+> 状态：已批准 · 序章落霞谷数据化与 BossEnemyBase/ChiyanBoss 拆分完成（DATA-03/04）；第一章 CH1-01~05 完成（CH1-02~05 只做本地提交，不推送 GitHub；性能复测残余风险已记录）
 > 最后更新：2026-12-28
 > 关联任务：CH1-01 ~ CH5-05、DATA-03、QLT-01
 > 所有数值为**初版设计值**，落数据文件前不得当作已测试结果；调参按 [characters.md](characters.md) 第 6.1 节流程记录。
@@ -44,7 +44,7 @@
 
 ## 4. 第一章 · 花果山「齐天旧梦」
 
-> **实现状态（CH1-01~04，2026-12-28）**：`chapters.js` 已注册 `huaguoshan`、`1-1 水帘洞外`（3 波）与 `1-2 花果山巅`（`juling` 1 波）；`intro` 诗句/引言/关卡文案已落；`shijiahou/lingtaojing/juling` 数值与正式 AI/美术/预警已实现。`huaguoshan` 主题已补 palette（ridge/water/petal/blossom）与 `music.battle/boss`（104/124 tempo），`Backdrop` 已实现朝霞/祥云/远山/水帘洞崖壁+瀑布/桃林/石阶/18 桃花瓣/水帘流光薄雾，`Game.themeId`/`Renderer`/`SoundSystem` 切关切换，回菜单恢复 prologue；CH1-02~04 只做本地提交、不推送 GitHub。剧情多轮对话 UI/结构尚未实现，`chapter.intro`/`stage.intro` 为文案入口；CH1-05 测试待做。
+> **实现状态（CH1-01~05，2026-12-28）**：`chapters.js` 已注册 `huaguoshan`、`1-1 水帘洞外`（3 波）与 `1-2 花果山巅`（`juling` 1 波）；`intro` 诗句/引言/关卡文案已落；`shijiahou/lingtaojing/juling` 数值与正式 AI/美术/预警已实现。`huaguoshan` 主题已补 palette（ridge/water/petal/blossom）与 `music.battle/boss`（104/124 tempo），`Backdrop` 已实现朝霞/祥云/远山/水帘洞崖壁+瀑布/桃林/石阶/18 桃花瓣/水帘流光薄雾，`Game.themeId`/`Renderer`/`SoundSystem` 切关切换，回菜单恢复 prologue；CH1-02~04 只做本地提交、不推送 GitHub。CH1-05 已补第一章输入闭环自动通关（1-1 三波→1-2 巨灵神）、第一章手机端用例、截图与性能复测原始 JSON；测试记录见 [CH1-05 材料](../process/materials/2026-12-28-CH1-05-testing.md)，性能复测未复现 M1 16.8ms 基线、作为残余风险记录。剧情多轮对话 UI/结构尚未实现，`chapter.intro`/`stage.intro` 为文案入口。
 
 - 主题：朝霞桃林、水帘、山巅落日；主色桃绿/暖金；飘落桃花瓣。
 - 诗句/引言（可写入关卡简报）：*“桃熟千年，水帘未卷，旧梦却先醒了。”*

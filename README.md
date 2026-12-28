@@ -204,7 +204,7 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 - 游戏采用 1/60 秒固定步长；顿帧只冻结模拟，HUD 横幅与震屏仍平滑衰减。
 - 所有角色、怪物、地图、特效均由代码原创绘制；所有音频由 Web Audio 合成，不复制任何已有游戏素材。
 
-## 测试结果（2026-12-28，DATA-01~04 + SAVE-01/02 + UI-MAP-01 + UI-01 + QLT-01 + CHAR-01 + CH1-01~04 后，Windows + Chrome 159 Headless，file:// 直开）
+## 测试结果（2026-12-28，DATA-01~04 + SAVE-01/02 + UI-MAP-01 + UI-01 + QLT-01 + CHAR-01 + CH1-01~05 后，Windows + Chrome 159 Headless，file:// 直开）
 
 | 测试 | 命令 | 结果 |
 | --- | --- | --- |
@@ -215,9 +215,11 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 | 角色框架（CHAR-01：三英雄数据/校验/玄猿美术注册/静态别名移除、HERO_HOOKS 六类分派、切换属性/技能/闪避/HUD/战斗锁定/玄猿回归、选人 UI/键盘/焦点/刷新/地图/简报、手机竖屏选人/触控/无溢出） | `npm run test:heroes` | **5 / 5 通过** |
 | 章节敌人/Boss/主题（CH1-02~04：石甲猴/灵桃精、巨灵神专属类/美术/预警与 2 阶段招式、花果山主题数据/切切主题/切配乐/回菜单/18 花瓣背景） | `npm run test:chapters` | **7 / 7 通过** |
 | 手机端（竖屏/横屏布局、弹层遮挡、真实 CDP 触摸按住/连点/跳跃/技能/闪避、暂停继续） | `npm run test:mobile` | **6 / 6 通过** |
-| 输入闭环自动通关（机器人只通过 `input.setVirtual` 发操作，不修改任何数值/位置/波次） | `npm run test:playthrough` | **1 / 1 通过**，47.5s、评级「甲」、最高连击 31、承伤 15 |
+| 第一章手机端（0-1 已通→章节卡→1-1 简报/战斗→16:9 画布/信息板/6 触控按钮/首波两只石甲猴） | `npm run test:chapter1-mobile` | **1 / 1 通过** |
+| 输入闭环自动通关：序章（机器人只通过 `input.setVirtual` 发操作，不修改任何数值/位置/波次） | `npm run test:playthrough` | **1 / 1 通过**，49.9s、评级「甲」、最高连击 27、承伤 10 |
+| 第一章输入闭环自动通关：1-1 三波→1-2 巨灵神 | `npm run test:chapter1` | **2 / 2 通过**，1-1 29.1s/甲/10 杀，1-2 29.2s/乙/1 杀 |
 
-最新回归数字（`npm run test:all`，CH1-04 后，**本轮只做本地提交、不推送 GitHub**）：**桌面 19/19、内容校验 7/7、进度存储 11/11、角色 5/5、章节 7/7、大地图 8/8、移动端 6/6、输入闭环 1/1（47.5s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 1）**；`test:content`/`test:progression`/`test:heroes`/`test:chapters` 已纳入 `test:all`，`test:perf` 仍独立。旧测试只把「主菜单 → 简报」的导航改为经大地图（`tests/helpers.mjs` 的 `startPrologue`），原有战斗/数值/暂停等断言未删减；smoke/playthrough/worldmap/progression 主流程已迁 `submitStageResult/getStageRecord`（兼容层与旧档迁移断言保留）；UI-01 将简报/结算返回路径改为大地图并等价更新旧断言；CHAR-01 新增三英雄数据、HERO_HOOKS/HERO_ART 分派、选人屏与 HUD 动态化，玄猿回归不变；CH1-01~04 新增花果山数据/文案、正式小怪/巨灵神、朝霞水帘桃林背景与 104/124 tempo 主题配乐。最终回归与截图见 [UI-MAP-01 验收材料](docs/process/materials/2026-12-26-UI-MAP-01-world-map.md)、[UI-01 材料](docs/process/materials/2026-12-27-UI-01-v2-map-intro-result.md)、[QLT-01 材料](docs/process/materials/2026-12-27-QLT-01-test-scripts.md)、[CHAR-01 材料](docs/process/materials/2026-12-28-CHAR-01-hero-framework.md)、[CH1-01 材料](docs/process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)、[CH1-02 材料](docs/process/materials/2026-12-28-CH1-02-enemies.md)、[CH1-03 材料](docs/process/materials/2026-12-28-CH1-03-juling.md)、[CH1-04 材料](docs/process/materials/2026-12-28-CH1-04-huaguoshan-theme.md)、[DATA-03 材料](docs/process/materials/2026-12-26-DATA-03-chapters-director.md)、[DATA-04 材料](docs/process/materials/2026-12-26-DATA-04-boss-base.md)、[SAVE-01 材料](docs/process/materials/2026-12-26-SAVE-01-progress-v2.md)、[SAVE-02 材料](docs/process/materials/2026-12-27-SAVE-02-storage-hardening.md) 与 [日志](docs/process/development-log.md)。历史记录：V0.2 初版 49.2s/甲/连击 30；DATA-02 后 Windows 46.4s/甲/连击 31/承伤 15；PERF-06 Windows 50.2s/甲/连击 34/承伤 0；DATA-03 合并后 Windows 47.3s/甲/连击 31/承伤 15；DATA-04 后 Windows 51.3s/甲/连击 34/承伤 0；SAVE-01 后 Windows 47.9s/甲/连击 31/承伤 15；SAVE-02 后 Windows 51.3s/甲/连击 34/承伤 20；UI-01 后 Windows 46.6s/甲/连击 39/承伤 0；QLT-01 后 Windows 51.7s/甲/连击 19/承伤 10；CHAR-01 后 Windows 47.3s/甲/连击 31/承伤 15；CH1-01 后 Windows 46.5s/甲/连击 31/承伤 15；CH1-02 后 Windows 47.2s/甲/连击 31/承伤 15；CH1-03 后 Windows 50.0s/甲/连击 34/承伤 10；CH1-04 后 Windows 47.5s/甲/连击 31/承伤 15；不同随机掉落与 AI 冷却会带来正常波动。
+最新回归数字（`npm run test:all`，CH1-05 后，**本轮只做本地提交、不推送 GitHub**）：**桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章输入闭环 1/1（49.9s、甲、最高连击 27、承伤 10）、第一章输入闭环 2/2（1-1 29.1s/甲/10 杀，1-2 29.2s/乙/1 杀）**；`test:all` 现包含 `test:chapter1-mobile`/`test:chapter1`；`test:perf` 仍独立。性能复测（A/B 3× 复测 p95 33.4ms、未复现 M1 16.8ms 基线）作为残余风险记录，详见 [CH1-05 材料](docs/process/materials/2026-12-28-CH1-05-testing.md)；新材料/截图 `2026-12-28-CH1-05-huaguoshan.png`、`2026-12-28-CH1-05-perf*.json`。旧测试与输入/结算/存档/主题断言均保留；CH1-01~05 花果山数据/文案、正式小怪/巨灵神、朝霞水帘桃林背景与 104/124 tempo 主题配乐、第一章自动通关与手机端已接入。
 
 测试覆盖的关键事实：
 
@@ -243,7 +245,7 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 - **音乐/音效听感未在本环境人工监听**：Web Audio 节点、调度与无报错已验证，但无声设备环境无法评价合成音色与最终混音响度，建议在真实扬声器/耳机上再听一遍后微调音量。
 - **真机触控未做实物验收**：已做 Chrome 设备模拟 + CDP 真实触摸事件的多指/按住/连点测试；不同 iOS/Android 浏览器对 Pointer Capture 与安全区域的细微差异仍需真机验证。
 - **竖屏战斗画布较小**：已提供独立的竖屏信息板和大号触控按钮，并提示“横过屏幕，山谷更辽阔”；追求更清晰的战斗画面请横屏游玩。
-- **范围边界**：当前可进关为「落霞谷」序章 0-1 + 第一章 1-1/1-2（1-1 正式石甲猴/灵桃精 AI/美术/预警 CH1-02；1-2 正式巨灵神 2 阶段/4 招式/专属美术预警 CH1-03；花果山朝霞/水帘/桃林/石阶/18 桃花瓣背景与 104/124 tempo 主题配乐 CH1-04；CH1-05 测试与记录待做）；CHAR-01 起可选玄猿/孙悟空/小白龙并切换基础四段/技能/闪避/HUD，但斗势/潮湿/龙鳞被动行为与悟空/小白龙专属美术音效待 CHAR-02~05（当前模型/HUD 头像暂回退玄猿占位）；没有等级/经验、装备/背包或中途存档。六章大地图/动态简报结算/下一关/角色卡已在 UI-01 落地并接 v2 进度；第一章 1-1/1-2 可进，第二至五章保持锁定；不伪造后续可玩关卡。
+- **范围边界**：当前可进关为「落霞谷」序章 0-1 + 第一章 1-1/1-2（1-1 正式石甲猴/灵桃精 AI/美术/预警 CH1-02；1-2 正式巨灵神 2 阶段/4 招式/专属美术预警 CH1-03；花果山朝霞/水帘/桃林/石阶/18 桃花瓣背景与 104/124 tempo 主题配乐 CH1-04；第一章自动通关/手机端/性能复测与记录 CH1-05 完成；性能复测 p95 33.4ms 残余风险已记录）；CHAR-01 起可选玄猿/孙悟空/小白龙并切换基础四段/技能/闪避/HUD，但斗势/潮湿/龙鳞被动行为与悟空/小白龙专属美术音效待 CHAR-02~05（当前模型/HUD 头像暂回退玄猿占位）；没有等级/经验、装备/背包或中途存档。六章大地图/动态简报结算/下一关/角色卡已在 UI-01 落地并接 v2 进度；第一章 1-1/1-2 可进，第二至五章保持锁定；不伪造后续可玩关卡。
 - **游戏难度偏向动作游戏新手可通关**：输入闭环机器人能以甲评通关；如需要更硬核的 Boss，可在 V0.2.x 增加“夜战”难度或调整 Boss 血量/攻击频率。
 - **Chrome/Edge 目标**：不支持 Internet Explorer；较旧浏览器若不支持 Canvas 2D、Pointer Events 或 ES6 class 会有兼容性问题。
 - 旧原型文件 `yunhai_fuyao_demo.html` 未被修改，也不是新项目的运行入口；请使用新的 `index.html`。
@@ -267,6 +269,6 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 - **CHAR-01 新增**：三英雄数据（玄猿 V0.2 不变）、HERO_HOOKS/HERO_ART 分派、`heroState`、移除静态别名；`screen-heroes` 三卡选人（主菜单「角色」/大地图角色卡、键盘/触屏/Escape/焦点、`lastHeroId` 持久化）；HUD 动态名称/称号/配色/技能栏/被动区；`tests/heroes.mjs` 5 项并纳入 `test:all`。
 - **新增/修改文件**：全部为本次新建（`index.html`、`css/game.css`、`js/*.js`、`tests/*.mjs`、`README.md`、`package.json`、`docs/screenshots/*`）；旧文件 `yunhai_fuyao_demo.html` 未改动。
 - **运行方法**：双击 `index.html`；或 `python3 -m http.server 8080` 后访问 `http://localhost:8080`。
-- **测试结果**：桌面 19/19、内容校验 7/7、进度存储 11/11、角色 5/5、章节 7/7、大地图 8/8、移动端 6/6、输入闭环自动通关 1/1（详见上表；DATA-01~04 + SAVE-01/02 + UI-MAP-01 + UI-01 + QLT-01 + CHAR-01 + CH1-01~04 最终回归，**仅本地、未推送 GitHub**）。
+- **测试结果**：桌面 19/19、内容校验 7/7、进度存储 11/11、角色 5/5、章节 7/7、大地图 8/8、移动端 6/6、第一章移动 1/1、序章自动通关 1/1、第一章自动通关 2/2（详见上表；DATA-01~04 + SAVE-01/02 + UI-MAP-01 + UI-01 + QLT-01 + CHAR-01 + CH1-01~05 最终回归，**仅本地、未推送 GitHub**）。
 - **已知问题**：见上节。
 - **开发文档与下一步**：见 [文档索引](docs/README.md) 与 [V1.0 开发计划](docs/plans/v1.0-master-plan.md)（V1.0 规划中，尚未实现）。
