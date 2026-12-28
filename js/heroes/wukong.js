@@ -9,12 +9,13 @@
   var STACK_BONUS = 0.04;
   var SKILL_FLAT_PER_STACK = 8;
 
-  function addStack(player) {
+  function addStack(player, game) {
     var st = player.heroState;
     if (!st) return;
     st.stacks = Math.min(MAX_STACKS, (st.stacks || 0) + 1);
     /* 获得任一层时刷新；满层再获得也刷新 8 秒。 */
     st.stackTimer = STACK_DURATION;
+    if (game && game.audio && typeof game.audio.play === 'function') game.audio.play('doushiUp');
   }
 
   Z.registerHeroHooks('wukong', {
@@ -58,6 +59,7 @@
         if ((st.stacks || 0) > 0) {
           st.stacks = 0;
           st.stackTimer = 0;
+          if (game && game.audio && typeof game.audio.play === 'function') game.audio.play('doushiConsume');
         }
         return;
       }
@@ -65,13 +67,13 @@
         /* 同一次第 4 段最多 +1；跨帧命中多个目标也由 attackSerial 去重。 */
         if (st.stage4Serial !== player.attackSerial) {
           st.stage4Serial = player.attackSerial;
-          addStack(player);
+          addStack(player, game);
         }
       }
     },
 
-    afterPerfectDodge: function (player) {
-      addStack(player);
+    afterPerfectDodge: function (player, game) {
+      addStack(player, game);
     },
 
     update: function (player, dt) {

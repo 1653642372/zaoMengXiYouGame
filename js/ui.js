@@ -208,8 +208,12 @@
       var passive = hero.passive || {};
       var comboName = hero.comboName || (hero.attacks && hero.attacks[0] && hero.attacks[0].name) || '四段连击';
       var cd = String(Math.round((skill.cooldown === undefined ? 5 : skill.cooldown) * 10) / 10).replace(/\.0$/, '');
+      var art = Z.HERO_ART && Z.HERO_ART[hero.id];
+      var seal = (art && typeof art.portrait === 'function')
+        ? '<canvas class="hero-card-canvas" width="84" height="84" data-hero-portrait="' + esc(hero.id) + '" aria-hidden="true"></canvas>'
+        : esc((hero.name || '行').charAt(0));
       html += '<button type="button" class="hero-card' + (selected ? ' is-selected' : '') + '" data-hero="' + esc(hero.id) + '" aria-pressed="' + (selected ? 'true' : 'false') + '" aria-label="选择' + esc(hero.name) + '，' + esc(hero.role) + '">' +
-        '<span class="hero-card-head"><span class="hero-card-seal" aria-hidden="true">' + esc((hero.name || '行').charAt(0)) + '</span>' +
+        '<span class="hero-card-head"><span class="hero-card-seal" aria-hidden="true">' + seal + '</span>' +
         '<span class="hero-card-title"><strong>' + esc(hero.name) + '</strong><small>' + esc(hero.title || '') + '</small></span>' +
         '<span class="hero-card-pick">' + (selected ? '已选' : '选择') + '</span></span>' +
         '<span class="hero-card-role">' + esc(hero.role || '') + '<em>难度 ' + stars + '</em></span>' +
@@ -221,6 +225,26 @@
         '</span></button>';
     }
     this.el.heroCards.innerHTML = html;
+    this._paintHeroPortraits();
+  };
+
+  UI.prototype._paintHeroPortraits = function () {
+    if (!this.el.heroCards) return;
+    var list = this.el.heroCards.querySelectorAll('canvas[data-hero-portrait]');
+    for (var i = 0; i < list.length; i++) {
+      var canvas = list[i];
+      var id = canvas.getAttribute('data-hero-portrait');
+      var art = Z.HERO_ART && Z.HERO_ART[id];
+      if (!art || typeof art.portrait !== 'function') continue;
+      var ctx = canvas.getContext('2d');
+      if (!ctx) continue;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.save();
+      ctx.translate(canvas.width / 2, canvas.height / 2 + 4);
+      ctx.scale(1.75, 1.75);
+      art.portrait(ctx);
+      ctx.restore();
+    }
   };
 
   UI.prototype._focusSelectedHero = function () {

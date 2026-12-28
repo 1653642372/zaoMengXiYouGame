@@ -121,7 +121,7 @@
     if (stage === 4) this.slamFxDone = false;
     this.vx = this.face * def.lunge;
     this.dustTimer = 0.08;
-    this.game.audio.play('swing', { stage: stage });
+    this.game.audio.play('swing', { stage: stage, heroId: this.heroId });
     if (stage === 4) {
       this.game.fx.dust(this.x, Z.GROUND, this.face, 4, '#cfae91');
     }
@@ -175,7 +175,7 @@
     this.skillBuffer = 0;
     this.attackStage = 0;
     this.comboGrace = 0;
-    this.game.audio.play('dodge');
+    this.game.audio.play('dodge', { heroId: this.heroId });
     this.game.fx.dust(this.x, this.y > Z.GROUND - 3 ? Z.GROUND : this.y, actualDir, 5, '#c9c1b5');
     this._spawnDodgeGhost();
   };
@@ -196,7 +196,7 @@
     this.coyote = 0;
     this.airDodges = 1;
     this.dustTimer = 0.08;
-    this.game.audio.play('jump');
+    this.game.audio.play('jump', { heroId: this.heroId });
     this.game.fx.dust(this.x, Z.GROUND, this.face, 4, '#d2b294');
     return true;
   };
@@ -337,7 +337,7 @@
       fx.dust(sx, Z.GROUND, this.face, 9, '#d3b193');
       fx.burst(sx, Z.GROUND - 10, { count: 18, colors: ['#f4d3a2', '#ba9c80', '#ffbd71', '#766b68'], angle: -Math.PI / 2, spread: 1.25, speed: 310, minSpeed: 45, life: [0.3, 0.65], size: 6, gravity: 860, drag: 1.5, shape: 'shard', glow: false, jitter: 18 });
       this.game.shake = Math.max(this.game.shake, 9);
-      this.game.audio.play('land');
+      this.game.audio.play('land', { heroId: this.heroId });
     }
 
     if (t >= def.cancelAt) {
@@ -465,7 +465,7 @@
       if (!prevGround && this.vy > 320) {
         if (this.action !== 'dead') {
           this.game.fx.dust(this.x, Z.GROUND, this.face, 6, '#cbb096');
-          this.game.audio.play('land');
+          this.game.audio.play('land', { heroId: this.heroId });
         }
       }
       this.y = Z.GROUND;

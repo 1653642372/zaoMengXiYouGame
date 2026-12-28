@@ -395,7 +395,7 @@
     var fx = this.fx;
     fx.addRing({ x: player.x + player.face * 12, y: player.y - 76, r0: 8, r1: 106, life: 0.26, color: '#ffc372', width: 5, aspect: 0.72, fill: false, add: true });
     fx.burst(player.x + player.face * 18, player.y - 70, { count: 16, colors: ['#fff0c2', '#ffb05e', '#ef5e3f'], speed: 330, minSpeed: 50, angle: player.face > 0 ? 0 : Math.PI, spread: 1.4, life: [0.25, 0.52], size: 6, gravity: -30, drag: 2, shape: 'ember', glow: true });
-    this.audio.play('skill');
+    this.audio.play('skill', { heroId: player.heroId });
   };
 
   Game.prototype.registerHit = function (enemy, dmg, hit, meta) {
@@ -420,7 +420,7 @@
     this.fx.hitSpark(hx, hy, dir, { heavy: !!hit.heavy, slash: !!hit.isSkill || !!hit.heavy, colors: hit.isSkill ? ['#fff1c4', '#ffbb62', '#ff6e46', '#ffe0a0'] : null });
     this._addHitstop(meta.died ? Math.max(hit.hitstop || 0.035, 0.075) : (hit.hitstop || 0.035));
     this.shake = Math.max(this.shake, hit.heavy ? 9 : 4);
-    this.audio.play('hit', { heavy: !!hit.heavy });
+    this.audio.play('hit', { heavy: !!hit.heavy, heroId: this.heroId });
 
     if (meta.died) {
       this.stats.kills++;
@@ -454,7 +454,7 @@
     this.fx.floater(player.x, player.y - player.h - 15, '踏云 · 闪避', { color: '#b6f5ed', size: 21, life: 0.7, vy: -65 });
     this.fx.addRing({ x: player.x, y: player.y - 62, r0: 8, r1: 64, life: 0.24, color: '#baf5ed', width: 3, aspect: 0.68, fill: false, add: true });
     this.fx.burst(player.x, player.y - 62, { count: 10, colors: ['#c8fbf3', '#72ded2', '#e1fff9'], speed: 220, minSpeed: 40, life: [0.22, 0.45], size: 4.5, gravity: -80, drag: 2.2, shape: 'spark', glow: true });
-    this.audio.play('dodgePerfect');
+    this.audio.play('dodgePerfect', { heroId: player.heroId });
   };
 
   Game.prototype.tryHitPlayer = function (box, damage, opts) {

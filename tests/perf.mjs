@@ -13,6 +13,7 @@
  *   B         Boss 高压：把赤魇妖王血量设为 25%，触发三阶段并持续对打
  *   C-menu    菜单空闲 5s
  *   C-battle  战斗空闲 5s（不进输入、不接敌）
+ *   D-wukong  孙悟空命中密集：A 夹具 + 悟空程序化美术/四段（CHAR-03 角色美术回归）
  *
  * 场景夹具只设置测试状态（血量/位置/冷却/输入）来稳定产生目标负载，
  * 不替换 render/update/step，也不修改游戏代码。基线/优化后必须同机、同浏览器、
@@ -25,7 +26,7 @@ import { execFileSync } from 'node:child_process';
 import puppeteer from 'puppeteer-core';
 import { ROOT, GAME_URL, findBrowser, waitForApp, waitState, sleep, startPrologue } from './helpers.mjs';
 
-const ALL_SCENARIOS = ['A', 'B', 'C-menu', 'C-battle'];
+const ALL_SCENARIOS = ['A', 'B', 'C-menu', 'C-battle', 'D-wukong'];
 const DEFAULT_SEED = 20261225;
 const VIEWPORT = { width: 1280, height: 720, deviceScaleFactor: 2, isMobile: false, hasTouch: false };
 const LAUNCH_ARGS = [
@@ -225,10 +226,13 @@ async function waitForWave(page) {
 
 async function prepareScenario(page, scenario) {
   if (scenario === 'C-menu') { await sleep(250); return; }
+  if (scenario === 'D-wukong') {
+    await page.evaluate(() => window.ZMXY_APP.game.setHero('wukong'));
+  }
   await startBattle(page);
   if (scenario === 'C-battle') { await waitForWave(page); return; }
   await waitForWave(page);
-  if (scenario === 'A') {
+  if (scenario === 'A' || scenario === 'D-wukong') {
     await page.evaluate(fixtureA);
   } else if (scenario === 'B') {
     await page.evaluate(fixtureB);

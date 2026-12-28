@@ -1,6 +1,6 @@
 # 角色设计：玄猿 / 孙悟空 / 小白龙
 
-> 状态：已批准 · 玄猿数据化（DATA-02）与 CHAR-01 三英雄数据/选人/HUD 框架已实现；CHAR-02 孙悟空斗势/千钧一棒/伤害公式扩展已实现；潮湿/龙鳞行为待 CHAR-04，悟空/小白龙专属美术音效待 CHAR-03/05
+> 状态：已批准 · 玄猿数据化（DATA-02）与 CHAR-01 三英雄数据/选人/HUD 框架已实现；CHAR-02 孙悟空斗势/千钧一棒/伤害公式扩展、CHAR-03 孙悟空程序化美术/音效已实现；潮湿/龙鳞行为待 CHAR-04，小白龙专属美术音效待 CHAR-05
 > 最后更新：2026-12-28
 > 关联任务：CHAR-01 ~ CHAR-05、QLT-02
 > 数值均为**初版设计值**，实现时写入 `js/content/heroes.js`；试玩调参按第 6 节流程记录。
@@ -68,7 +68,7 @@
 
 ### 4.2 孙悟空（`wukong`）
 
-> **实现状态（CHAR-02，2026-12-28）**：stats/四段/千钧一棒/筋斗步/斗势描述在 `js/content/heroes.js`；`js/heroes/wukong.js` 已注册 `Z.HERO_HOOKS.wukong`，实现斗势叠层/8 秒/上限 3/满层刷新、完美闪避 +1、第 4 段最多 +1、千钧一棒按层数加算与首次命中清层；`Enemy.takeHit` 已接入统一公式的 `flat`/`extraMul`/`wetMul` 乘区；HUD 3 个火金 pips 与计时条读取真实 `heroState.stacks/stackTimer`。**专属美术/音效待 CHAR-03**（当前模型/HUD 头像仍回退玄猿占位）。
+> **实现状态（CHAR-02/03，2026-12-28）**：stats/四段/千钧一棒/筋斗步/斗势描述在 `js/content/heroes.js`；`js/heroes/wukong.js` 已注册 `Z.HERO_HOOKS.wukong`，实现斗势叠层/8 秒/上限 3/满层刷新、完美闪避 +1、第 4 段最多 +1、千钧一棒按层数加算与首次命中清层；`Enemy.takeHit` 已接入统一公式的 `flat`/`extraMul`/`wetMul` 乘区；HUD 3 个火金 pips 与计时条读取真实 `heroState.stacks/stackTimer`。`js/heroart-wukong.js` 已实现全套状态/残影/如意金箍棒/金箍翎羽/千钧一棒金白光效，HUD 头像与选人卡改用程序化悟空头像；`js/audio.js` 新增悟空专属棍击/技能/闪避/完美闪避与斗势提示音。玄猿美术/数值保持不变；小白龙仍回退玄猿占位。
 
 **普攻「如意四式」**（比玄猿略快、略长；伤害 21 / 24 / 30 / 50）
 
@@ -198,3 +198,4 @@ final     = max(1, round(base × mult − 目标防御))
 - 2026-12-26：DATA-02 把玄猿 stats/四段/流火棍/踏云步落入 `js/content/heroes.js`；本文数值仍是设计口径，数据文件为运行时数值来源；孙悟空/小白龙尚未实现。
 - 2026-12-28：CHAR-01 把孙悟空/小白龙 stats/四段/技能/闪避/被动描述落入 `js/content/heroes.js`；新增 `HERO_HOOKS`/`HERO_ART` 分派、`heroState`、选人屏 `screen-heroes` 与 HUD 动态化；玄猿 V0.2 不变。斗势/潮湿/龙鳞行为与悟空/小白龙美术音效仍待 CHAR-02~05。
 - 2026-12-28：CHAR-02 实现孙悟空斗势/千钧一棒：`js/heroes/wukong.js` 注册钩子，`Player` 增加攻击/技能起手序号，`Enemy.takeHit` 扩展统一公式（`flat`/`extraMul`/`wetMul`），HUD pips 接真实状态；`tests/heroes.mjs` 扩为 7 组（C-WK-01~03、多目标/未命中/重置边界）；玄猿/小白龙数值不变。专属美术/音效待 CHAR-03，潮湿/龙鳞待 CHAR-04。
+- 2026-12-28：CHAR-03 实现孙悟空程序化美术/音效：`js/heroart-wukong.js` 注册 `HERO_ART.wukong`（全套姿态/残影/HUD 头像/选人卡），选人卡 canvas 头像与悟空专属音效（棍击/技能/闪避/完美闪避/斗势提示）接入；`tests/heroes.mjs` 扩为 8 组，`tests/perf.mjs` 增 `D-wukong` 场景；未改战斗数值。潮湿/龙鳞待 CHAR-04，小白龙美术待 CHAR-05。

@@ -316,6 +316,83 @@ async function main() {
     check(r.repeat.dmg1 === 81 && r.repeat.dmg2 === 81 && r.repeat.stacks === 0, 'C-WK-03：同一技能跨帧多目标仍应按旧层数 81', r.repeat);
   });
 
+  /* ============================================================
+     CHAR-03 · 孙悟空程序化美术/音效：HERO_ART、全套状态、残影、头像、音效分支
+     ============================================================ */
+  await reporter.group('CHAR-03 悟空美术/音效：HERO_ART 注册、全套状态与残影绘制无错、头像像素非空、悟空专属音效与斗势提示音', async () => {
+    const r = await page.evaluate(() => {
+      const Z = window.ZMXY, A = window.ZMXY_APP, g = A.game, p = g.player;
+      const art = Z.HERO_ART && Z.HERO_ART.wukong;
+      const out = {
+        hasArt: !!(art && typeof art.draw === 'function' && typeof art.portrait === 'function'),
+        hasHead: typeof Z.Actors.drawWukongHead === 'function',
+        errors: [], states: [], portraitPixels: 0, calls: [], hookCalls: []
+      };
+      g.enemies.length = 0;
+      const canvas = document.createElement('canvas');
+      canvas.width = 520; canvas.height = 440;
+      const ctx = canvas.getContext('2d');
+      function drawState(name, patch) {
+        p.x = 240; p.y = 300; p.face = 1; p.vx = 0; p.vy = 0; p.onGround = true;
+        p.action = null; p.actionTime = 0; p.attackStage = 0; p.deadTime = 0; p.animTime = 1; p.runTime = .5; p.invuln = 0;
+        p.heroState.stacks = 3; p.heroState.stackTimer = 8;
+        if (patch) for (const k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) p[k] = patch[k];
+        try { art.draw(ctx, p, {}); out.states.push(name); } catch (err) { out.errors.push(name + ': ' + err.message); }
+      }
+      try {
+        drawState('idle');
+        drawState('run', { vx: 320 });
+        drawState('jump', { onGround: false, vy: -400 });
+        drawState('fall', { onGround: false, vy: 400 });
+        for (let s = 1; s <= 4; s++) drawState('attack' + s, { action: 'attack', attackStage: s, actionTime: (p.attacks[s - 1].hitStart + p.attacks[s - 1].hitEnd) / 2 });
+        drawState('skill', { action: 'skill', actionTime: (p.skill.hitStart + p.skill.hitEnd) / 2 });
+        drawState('dodge', { action: 'dodge', actionTime: .12 });
+        drawState('hurt', { action: 'hurt', actionTime: .12 });
+        drawState('dead', { action: 'dead', deadTime: .25 });
+        p.action = 'dodge'; p.actionTime = .12; p.deadTime = 0; p.onGround = true; p.y = 300;
+        try { art.draw(ctx, p, { ghost: true, alpha: .3 }); out.states.push('ghost'); } catch (err) { out.errors.push('ghost: ' + err.message); }
+      } catch (err) { out.errors.push('setup: ' + err.message); }
+      const pc = document.createElement('canvas'); pc.width = 128; pc.height = 128;
+      const pctx = pc.getContext('2d');
+      try {
+        pctx.save(); pctx.translate(64, 68); pctx.scale(2, 2); art.portrait(pctx); pctx.restore();
+        const data = pctx.getImageData(0, 0, 128, 128).data;
+        for (let i = 3; i < data.length; i += 4) if (data[i] > 0) out.portraitPixels++;
+      } catch (err) { out.errors.push('portrait: ' + err.message); }
+
+      const origPlay = g.audio.play;
+      g.audio.play = function (name, opts) { out.calls.push(name); return origPlay.apply(this, arguments); };
+      try {
+        g.audio.play('swing', { stage: 4, heroId: 'wukong' });
+        g.audio.play('hit', { heavy: true, heroId: 'wukong' });
+        g.audio.play('skill', { heroId: 'wukong' });
+        g.audio.play('dodge', { heroId: 'wukong' });
+        g.audio.play('dodgePerfect', { heroId: 'wukong' });
+        g.audio.play('doushiUp');
+        g.audio.play('doushiConsume');
+      } catch (err) { out.errors.push('audio: ' + err.message); }
+
+      try {
+        p.heroState.stacks = 0; p.heroState.stackTimer = 0; p.action = null; p.dodgeRewarded = false; p.invuln = 0;
+        p.onDodgeSuccess();
+        const t = Z.spawnEnemy(g, 'scout', p.x + 80);
+        t.x = p.x + 80; t.y = Z.GROUND; t.maxHp = 9999; t.hp = 9999; t.defense = 4; t.invuln = 0; t.state = 'idle'; t.cooldown = 999; t.idleDuration = 999; t.armor = true; t.dropChance = 0; t.poise = 0;
+        g.enemies.push(t);
+        p.y = Z.GROUND; p.heroState.stacks = 3; p.heroState.stackTimer = 8; p.action = null; p.actionTime = 0; p.mp = 100; p.skillCooldown = 0; p.skillBuffer = 0;
+        p._tryStartSkill(false);
+        g.playerMeleeHit(p, p.skill, new Set(), { skill: true });
+      } catch (err) { out.errors.push('hook-audio: ' + err.message); }
+      g.audio.play = origPlay;
+      return out;
+    });
+    check(r.hasArt && r.hasHead, 'CHAR-03：应注册 Z.HERO_ART.wukong.draw/portrait 与 Actors.drawWukongHead', r);
+    check(r.errors.length === 0 && r.states.length === 13, 'CHAR-03：悟空全套状态/残影绘制报错或遗漏', { states: r.states, errors: r.errors });
+    check(r.portraitPixels > 100, 'CHAR-03：悟空 HUD 头像绘制为空', r.portraitPixels);
+    const need = ['swing', 'hit', 'skill', 'dodge', 'dodgePerfect', 'doushiUp', 'doushiConsume'];
+    check(need.every(function (n) { return r.calls.indexOf(n) !== -1; }), 'CHAR-03：悟空专属/斗势音效分支未触发', r.calls);
+    check(r.calls.filter(function (n) { return n === 'doushiUp'; }).length >= 2 && r.calls.filter(function (n) { return n === 'doushiConsume'; }).length >= 2, 'CHAR-03：完美闪避/技能清层应触发斗势提示音', r.calls);
+  });
+
   await page.evaluate(() => {
     const A = window.ZMXY_APP, g = A.game;
     g.toMenu();
@@ -333,11 +410,13 @@ async function main() {
     let r = await page.evaluate(() => ({
       ui: ZMXY_APP.ui.current, hidden: document.getElementById('screen-heroes').hidden,
       cards: [...document.querySelectorAll('#heroCards .hero-card')].map((c) => ({ id: c.dataset.hero, text: c.innerText.replace(/\s+/g, ' '), pressed: c.getAttribute('aria-pressed'), cls: c.className })),
+      portraits: [...document.querySelectorAll('#heroCards canvas[data-hero-portrait]')].map((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return { id: c.dataset.heroPortrait, w: c.width, h: c.height, pixels: n }; }),
       focus: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.hero : null,
       overflowX: document.documentElement.scrollWidth - innerWidth
     }));
     check(r.ui === 'heroes' && r.hidden === false, '主菜单角色按钮未打开选人屏', r);
     check(r.cards.length === 3 && r.cards.map((c) => c.id).join() === 'xuanyuan,wukong,bailong', '选人屏应展示三名行者', r.cards);
+    check(r.portraits.some((c) => c.id === 'xuanyuan' && c.w === 84 && c.h === 84 && c.pixels > 100) && r.portraits.some((c) => c.id === 'wukong' && c.w === 84 && c.h === 84 && c.pixels > 100), '选人卡未绘制玄猿/悟空程序化头像', r.portraits);
     check(r.cards[0].pressed === 'true' && r.cards[1].pressed === 'false' && r.cards[2].pressed === 'false' && r.cards[0].cls.includes('is-selected'), '新档默认选中玄猿', r.cards);
     check(r.cards[0].text.includes('破军四式') && r.cards[0].text.includes('流火棍') && r.cards[0].text.includes('踏云步') && r.cards[0].text.includes('巡山行者'), '玄猿卡片信息不完整', r.cards[0].text);
     check(r.cards[1].text.includes('如意四式') && r.cards[1].text.includes('千钧一棒') && r.cards[1].text.includes('斗势') && r.cards[2].text.includes('龙吟潮生') && r.cards[2].text.includes('龙鳞'), '悟空/小白龙卡片信息不完整', r.cards);
