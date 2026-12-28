@@ -19,7 +19,7 @@
 
 ### 2026-12-28 · CHAR-03 · 孙悟空程序化美术/音效（本地完成，不推送 GitHub）
 
-- 状态：**按用户指令只做本地提交，不推送 GitHub**；`origin/main` 保持 `f2bae7f`（CHAR-02 已推送状态）。本地提交 hash 待回填。
+- 状态：本地提交 `cdfa9fb feat(CHAR-03): 接入孙悟空程序化美术与专属音效`；**按用户指令不推送 GitHub**，`origin/main` 保持 `f2bae7f`（CHAR-02 已推送状态）。
 - 做了什么：新增 `js/heroart-wukong.js` 并注册 `Z.HERO_ART.wukong = {draw, portrait, card}`——待机/跑动/起跳/下落/四段/技能/闪避/受击/倒地全套姿态、残影、金毛桃心脸谱+金箍红宝石+凤翅翎羽+米白/金色锁子甲+红披巾、朱红金箍云纹如意金箍棒、四段/千钧一棒金白+朱红棍影与技能下砸金白光柱；无 `ctx.filter`/`shadowBlur`/逐帧大渐变。`js/ui.js` + `css/game.css` 选人卡支持 canvas 头像（玄猿/悟空），`_paintHeroPortraits` 绘制；`js/audio.js` 按 `opts.heroId` 提供悟空专属棍击/命中/技能/闪避/完美闪避与 `doushiUp`/`doushiConsume`，`js/player.js`/`js/game.js` 透传 `heroId`；`js/heroes/wukong.js` 触发斗势提示音；`tests/heroes.mjs` 增 CHAR-03 组（8 组）与选人卡 canvas 头像断言；`tests/perf.mjs` 新增 `D-wukong` 场景。
 - 验证：`npm run test:heroes` **8/8**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 8/8、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（50.0s、甲、连击 34、承伤 10、命中 64、技能 8、拾取 1）、第一章自动通关 2/2（1-1 32.9s/甲/10 杀、连击 9、承伤 63、命中 35、技能 5；1-2 27.0s/乙/1 杀、连击 13、承伤 88、命中 32、技能 4）**；`node --check` 通过。视觉截图：选人卡、战斗待机、千钧一棒 81、筋斗步 3 残影，无 console error。
 - 性能：`npm run test:perf -- --runs=3 --scenarios=A,B,D-wukong`（首轮）A p95 50.2/B 50.2/D-wukong 33.5；`--scenarios=A,D-wukong` 同窗口复测 A p95 50.0、D-wukong 33.4（>50ms 5、longtask 0、命中 52）。**未复现 M1 16.8ms 基线**；D-wukong 不差于同窗口 A，未发现悟空美术额外退化，不声明整体性能改善，残余风险继续记录；QLT-02 统一验收。原始 JSON：`docs/process/materials/2026-12-28-CHAR-03-wukong-perf.json`、`2026-12-28-CHAR-03-wukong-perf-retest.json`。

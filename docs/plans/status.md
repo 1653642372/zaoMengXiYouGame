@@ -76,7 +76,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CHAR-01 | 角色框架/hook/注册/选人 UI/HUD | done | lead | `01c756c`（已推送 origin/main） | [材料](../process/materials/2026-12-28-CHAR-01-hero-framework.md)；`test:heroes` 5/5、`test:all` 19/7/11/5/8/6/1（47.3s）；ADR-0012 |
 | CHAR-02 | 孙悟空战斗实现（斗势） | done | lead | 0c334ba + efafd04（已推送 origin/main） | [材料](../process/materials/2026-12-28-CHAR-02-wukong-doushi.md)；`test:heroes` 7/7、`test:all` 19/7/11/7/7/8/6/1/1/2；C-WK-01~03/多目标/未命中/重置边界；HUD pips 与 81 伤害截图 |
-| CHAR-03 | 孙悟空程序化美术/音效 | done | lead | 本地提交（待回填 hash；未推送 GitHub） | [材料](../process/materials/2026-12-28-CHAR-03-wukong-art-audio.md)；`test:heroes` 8/8、`test:all` 19/7/11/8/7/8/6/1/1/2；D-wukong p95 33.4ms；4 张截图 |
+| CHAR-03 | 孙悟空程序化美术/音效 | done | lead | cdfa9fb（本地提交，未推送 GitHub） | [材料](../process/materials/2026-12-28-CHAR-03-wukong-art-audio.md)；`test:heroes` 8/8、`test:all` 19/7/11/8/7/8/6/1/1/2；D-wukong p95 33.4ms；4 张截图 |
 | CHAR-04 | 小白龙战斗实现（潮湿/龙鳞） | todo | 待认领 | — | — |
 | CHAR-05 | 小白龙程序化美术/音效 | todo | 待认领 | — | — |
 | QLT-02 | 三角色回归/移动端/性能/试玩 | todo | 待认领 | — | — |

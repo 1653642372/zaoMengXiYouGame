@@ -1,6 +1,6 @@
 # 2026-12-28 · CHAR-03 · 孙悟空程序化美术/音效
 
-> 任务：CHAR-03 · 状态：**本地完成（仅本地提交，不推送 GitHub；等待用户指令）**
+> 任务：CHAR-03 · 状态：**本地提交 `cdfa9fb`（仅本地提交，不推送 GitHub；等待用户指令）**
 > 关联：[characters.md](../../design/characters.md) 4.2/6.2/6.3、[architecture.md](../../tech/architecture.md) 5.3/5.5、[data-schema.md](../../tech/data-schema.md)、[testing.md](../../tech/testing.md)、[performance.md](../../tech/performance.md)、[status.md](../../plans/status.md)、[development-log.md](../development-log.md)
 
 ## 1. 做了什么
