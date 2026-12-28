@@ -94,7 +94,7 @@
 
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| STORY-01 | 关卡内剧情对话系统 + 序章全剧本（数据/UI/镜头/音频/测试） | done | lead | main（随本次提交） | [材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)；`test:all` 19/7/11/14/5/7/8/6/1/1/2；`test:perf` A p95 16.71、C-battle p95 16.8 |
+| STORY-01 | 关卡内剧情对话系统 + 序章全剧本（数据/UI/镜头/音频/测试） | done | lead | `35c3015`（本地 main；`git push origin main` HTTP 408 失败，待重推） | [材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)；`test:all` 19/7/11/14/5/7/8/6/1/1/2；`test:perf` A p95 16.71、C-battle p95 16.8 |
 
 ## M5 第二章 · 斜月三星洞（v0.6.0）
 
@@ -200,3 +200,4 @@
 | 2026-12-28 | lead | 按用户指令推送 GitHub：`git push origin main` 将 `0a4c231..15c03cc`（7 个本地提交：CH1-02/03、CH1-04、CH1-05、UI-MAP-02 合并与文档回填）推送到 `origin/main`；未使用强推。代码推送后本地 `main` = `origin/main` = `15c03cc`；随后状态回填提交 `138a87e` 也已推送。工作区干净；`test:all` 合并后最终回归已通过（19/7/11/5/7/8/6/1/1/2）。下一步 CHAR-02。 |
 | 2026-12-28 | lead | 认领 STORY-01（用户指定先行）：序章关卡内剧情对话；已更新 schema/architecture/ADR-0014，开始实现。 |
 | 2026-12-28 | lead | STORY-01 done：fetch 发现 `origin/main` 前进至 `056e3af`（CH1-02~05 + UI-MAP-02 合并），以 stash/pop 方式在最新 `origin/main` 上合入；冲突仅 `package.json`/`tests/heroes.mjs` 与文档，全部合并双方功能与记录。序章两段式剧情对话（17+19 句）、立绘/逐字/跳过确认/章节卡、妖影与山河之始镜头、story/omen/hope 配乐；`test:all` 19/7/11/14/5/7/8/6/1/1/2（序章通关 45.5s 甲 连击39 承伤0；1-1 29.5s/甲、1-2 29.1s/乙），`test:perf` A p95 16.71、C-battle p95 16.8；材料已归档。下一步 CHAR-02。 |
+| 2026-12-28 | lead | 已本地提交 `35c3015 feat(STORY-01): 新增序章关卡内剧情对话、镜头演出与测试`（45 文件；基于 `origin/main` `056e3af`）；`git push origin main` 报 HTTP 408 / send-pack unexpected disconnect（未推送，本地 ahead 1），待网络恢复后重推；记录回填随文档提交。 |

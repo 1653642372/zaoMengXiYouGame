@@ -19,7 +19,7 @@
 
 ### 2026-12-28 · STORY-01 · 序章关卡内剧情对话系统与全剧本完成（done）
 
-- 提交 / 推送：在 `origin/main` `056e3af`（含 CH1-02~05 + UI-MAP-02 合并）之上合入；`main` 本地提交待回填/推送（工作区随本次改动提交；按 AGENTS 先 `git fetch origin` 并以 stash/pop 重放到最新远端）。
+- 提交 / 推送：在 `origin/main` `056e3af`（含 CH1-02~05 + UI-MAP-02 合并）之上合入；已本地提交 `35c3015 feat(STORY-01): 新增序章关卡内剧情对话、镜头演出与测试`（45 文件）。`git push origin main` 报 `HTTP 408` / `send-pack: unexpected disconnect`，**未推送，本地 main ahead 1，待网络恢复后重推**；本记录回填提交随文档提交。
 - 背景/范围：用户指定先做序章《落霞谷·故人何处》关卡内剧情对话，按「东方古典 RPG 对话表现规范」实现；不改既有三阵/赤魇数值与手感，也不改 CH1-02~05 的敌人/Boss/主题。
 - 做了什么：
   - 新增 `js/content/dialogues.js`（`prologue-0-1`）：用户原文 36 句完整保留（战前 17 句=第一幕至第三幕「轻敌」；战后 19 句=妖物退去、好身手、山河之始、老人离场、三段旁白、章节卡「花果山 / 解锁第一章：花果山」）；`registry.js` 增 `dialogues` map、`Z.registerDialogue`、`Z.DIALOGUES`、`Z.DIALOGUE_BY_STAGE`、`validateDialogue`（未知说话人/关卡、空文本、非法 shot/mood/fx、重复 stage 绑定等报错）。
