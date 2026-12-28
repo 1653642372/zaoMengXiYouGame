@@ -62,7 +62,7 @@
 | SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | done | lead | `dd1aeba` → `03d73b0`（已推送 origin/main） | [材料](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)；`test:progression` 11/11（第 8 节 1–12 + 80 组 fuzz）、`test:content` 7/7、`test:all` 19/19、6/6、6/6、1/1（51.3s、甲、连击 34、承伤 20）；ADR-0010 |
 | UI-01 | 大地图/选关/动态简报结算/导航/响应式 | done | lead | `ca59615`（已推送 origin/main） | [材料](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)；`test:worldmap` 8/8、`test:progression` 11/11、`test:content` 7/7、`test:all` 19/19、8/8、6/6、1/1（46.6s）；ADR-0011 |
 | UI-MAP-01 | 先行切片：六章全屏「山河问心图」+ 情报浮窗 + 精修地图（重点三星洞）+ 主菜单入口 | done | lead | da4bcae → 99bcd56 → e07eb36（合并 DATA-01/02，已推送 origin/main） | [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)；`tests/worldmap.mjs` 6/6；最终回归 19/19、6/6、6/6、1/1；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png` |
-| UI-MAP-02 | 大地图视觉重构：东方幻想长卷构图、六章环境重绘、玉牌徽章/金线灵脉入口、古籍卷轴面板 | done | lead | feat/UI-MAP-02-visual-redesign（见日志；最终合入 main） | [材料](../process/materials/2026-12-26-UI-MAP-02-world-map.md)；与 UI-01/CHAR-01/CH1-01 合并后最终回归 19/7/11/5/8/6/1（48.9s、甲）；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png`、`11-world-map-scroll.png` |
+| UI-MAP-02 | 大地图视觉重构：东方幻想长卷构图、六章环境重绘、玉牌徽章/金线灵脉入口、古籍卷轴面板 | done | lead | `a2d5e21` → `db3e928`（main 已推送 origin/main） | [材料](../process/materials/2026-12-26-UI-MAP-02-world-map.md)；与 UI-01/CHAR-01/CH1-01 合并后最终回归 19/7/11/5/8/6/1（48.9s、甲）；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png`、`11-world-map-scroll.png` |
 | QLT-01 | content/progression 测试与 npm scripts | done | lead | `3a1bc8c`（已推送 origin/main） | [材料](../process/materials/2026-12-27-QLT-01-test-scripts.md)；`test:all` 19/7/11/8/6/1；`node --check` 24 文件 |
 
 ## M3 三角色（v0.4.0）

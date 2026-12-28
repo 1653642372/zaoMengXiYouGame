@@ -3,7 +3,7 @@
 - 日期：2026-12-26
 - 任务：UI-MAP-02（用户要求不局限原 UI 排版，重做构图/场景/入口/信息层级；保留六章世界观、名称、解锁与探索）
 - 分支：feat/UI-MAP-02-visual-redesign（基于已推送的 e71d457）
-- 提交 / 合并（待回填）：UI-MAP-02 功能提交 `a2d5e21`；已合并 `origin/main` 的 DATA-03（`c3c4633`，合并提交 `2c374ef`）、SAVE-02/UI-01/QLT-01/CHAR-01（`e7b6f0b`，合并提交 `8a3fa99`）与 CH1-01 花果山先行切片（`2c3aae8`）；最终合并提交与 main 推送哈希在文件中回填。
+- 提交 / 合并：UI-MAP-02 功能提交 `a2d5e21`；已合并 `origin/main` 的 DATA-03（`c3c4633`，合并提交 `2c374ef`）、SAVE-02/UI-01/QLT-01/CHAR-01（`e7b6f0b`，合并提交 `8a3fa99`）与 CH1-01 花果山先行切片（`2c3aae8`，最终合并提交 `db3e928`）；**已推送 `origin/main`**（2026-12-28）。
 - 环境：macOS，Chrome 159.0.8154.113 headless，file:// 直开；测试 `TMPDIR="$PWD/.tmp"`
 
 ## 交付摘要
