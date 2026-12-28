@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-28（M3 三角色进行中：CHAR-01 角色框架/三英雄数据/选人/HUD 完成；下一项 CHAR-02 孙悟空战斗）
+> 最后更新：2026-12-28（M4 第一章先行切片：CH1-01 花果山 1-1/1-2 数据与文案完成、可进关占位；下一项 CH1-02 正式敌人 AI/美术；CHAR-02~05 顺延）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -20,6 +20,8 @@
 - **UI-01 完成（2026-12-27）**：大地图接 v2 进度（`getProgress/isStageUnlocked/getStageRecord/getResumeStage`）、动态章节/关卡/最佳成绩与「待开放」诚实态；动态简报（`stage.intro`/章节/Boss/英雄数据）、动态结算（关卡/章节/角色/击败总数/解锁提示，序章保留 V0.2 文案兼容）、下一关与跨章「解锁第X章」、角色卡（桌面/手机）、简报/结算返回大地图与 Esc 逐层返回；`Game#setStage/setHero`、`Game.finish` 记录改当前关卡；`tests/worldmap.mjs` 扩为 8 组（含合成 1-1/1-2 验证下一关/跨章解锁）；smoke/progression/mobile 对应导航断言等价更新。验证：`test:progression` 11/11、`test:content` 7/7、`test:all` 桌面 19/19、大地图 8/8、移动 6/6、自动通关 1/1（46.6s、甲、连击 39、承伤 0、命中 63、技能 7、拾取 2）。材料：[UI-01](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)、ADR-0011。
 - **QLT-01 完成（2026-12-27）**：`package.json` 的 `test:all` 纳入 `test:content`/`test:progression`；smoke/playthrough/worldmap/progression 主流程迁 `submitStageResult/getStageRecord`（worldmap 的 seedRecord 改 v2 API；兼容层断言保留在 progression 组 2/4/8）；`npm run test:all` 依次通过桌面 19/19、内容 7/7、进度 11/11、大地图 8/8、移动 6/6、自动通关 1/1（51.7s、甲、连击 19、承伤 10、命中 64、技能 8、拾取 4）；`node --check` 24 文件通过。材料：[QLT-01](../process/materials/2026-12-27-QLT-01-test-scripts.md)。**M2 内容地基（v0.3.0）全部任务收口。**
 - **CHAR-01 完成（2026-12-28）**：`js/content/heroes.js` 补齐孙悟空/小白龙数据（玄猿 V0.2 不变）；`Player` 读 hero def、`heroState/heroHooks`、`HERO_HOOKS` 六类分派（reset/prepareHit/afterHitLanded/afterPerfectDodge/beforeTakeHit/update）、`beforeTakeHit` 通用格挡；`HERO_ART` 分派（玄猿原绘制注册，悟空/小白龙未注册前回退占位）；移除 `Player.ATTACKS/SKILL/DODGE` 静态别名；新增 `screen-heroes` 三卡选人（主菜单「角色」/大地图角色卡入口、键盘/触屏/Escape/焦点、`lastHeroId` 持久化、刷新保持、简报/地图同步）；HUD 按 heroId 动态名称/称号/配色/技能栏/被动区，提示与阶段名读数据；`tests/heroes.mjs` 5 组并纳入 `test:all`。验证：`npm run test:all` 桌面 19/19、内容 7/7、进度 11/11、角色 5/5、大地图 8/8、移动 6/6、自动通关 1/1（47.3s、甲、连击 31、承伤 15、命中 63、技能 8、拾取 3）；`node --check` 24 文件通过。材料：[CHAR-01](../process/materials/2026-12-28-CHAR-01-hero-framework.md)、ADR-0012。残余：斗势/潮湿/龙鳞行为与悟空/小白龙专属美术音效待 CHAR-02~05。
+- **CH1-01 先行切片完成（2026-12-28，用户指定先做新地图）**：`js/content/chapters.js` 注册 `huaguoshan`（order 1）与 `1-1 水帘洞外`/`1-2 花果山巅` 波次/文案；`js/content/enemies.js` 落 `shijiahou/lingtaojing/juling` 数据（数值按设计）；`themes.js` 注册 `huaguoshan` 调色板占位；`enemies.js` 增 `artId`，`enemyart/renderer` 按 `artId` 回退绘制，阵型/占位美术暂映射序章 `scout/archer/chiyan`。**可进关验证**：0-1 首通→1-1 可挑战→1-1 第一波石甲猴生成；1-2 生成 `juling` 900 血。正式敌人 AI/美术、巨灵神招式/美术、花果山背景/音乐仍待 **CH1-02~04**；剧情对话 UI 仍未实现（`chapter.intro`/`stage.intro` 已提供文案入口）。验证：`npm run test:all` 桌面 19/19、内容 7/7、进度 11/11、角色 5/5、大地图 8/8、移动 6/6、通关 1/1（46.5s、甲、连击 31、承伤 15）；`test:worldmap` 8/8。材料：[CH1-01](../process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)。
+- **下一步：CH1-02 石甲猴/灵桃精正式 AI/美术/预警**（替换现有序章占位映射）；随后 CH1-03 巨灵神、CH1-04 花果山主题、CH1-05 测试；CHAR-02~05 顺延。
 - **下一步：M3 CHAR-02 孙悟空战斗实现**（斗势层数/8s/上限3、技能加算消耗、伤害公式扩展、HUD pips；C-WK-01~03）；随后 CHAR-03 美术音效、CHAR-04 小白龙、CHAR-05、QLT-02。
 - 当前阻塞：无。
 
@@ -76,7 +78,7 @@
 
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| CH1-01 | 花果山 1-1/1-2 波次数据/文案 | todo | 待认领 | — | — |
+| CH1-01 | 花果山 1-1/1-2 波次数据/文案 | done | lead | main（2026-12-28） | [材料](../process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)；波次/文案/地图入口/可进关占位；`test:worldmap` 8/8、`test:content` 7/7、`test:all` 19/7/11/5/8/6/1（46.5s）；正式 AI/美术/主题留 CH1-02~04 |
 | CH1-02 | 石甲猴/灵桃精 AI/美术/预警 | todo | 待认领 | — | — |
 | CH1-03 | 巨灵神 2 阶段 Boss | todo | 待认领 | — | — |
 | CH1-04 | 花果山主题背景/音乐 | todo | 待认领 | — | — |
@@ -174,3 +176,4 @@
 | 2026-12-27 | lead | 已提交并推送 GitHub：`3a1bc8c test(QLT-01): 将 content/progression 纳入 test:all 并迁移旧测试到 v2 API` → origin/main；M2 内容地基全部收口。 |
 | 2026-12-28 | lead | CHAR-01 done：三英雄数据、HERO_HOOKS/HERO_ART 分派、静态别名移除、screen-heroes 三卡选人/持久化/焦点/移动端、HUD 动态化与被动区；`tests/heroes.mjs` 5 组纳入 `test:all`；`test:all` 19/7/11/5/8/6/1（47.3s、甲、连击 31、承伤 15）；下一步 CHAR-02。 |
 | 2026-12-28 | lead | 已提交并推送 GitHub：`01c756c feat(CHAR-01): 补齐三英雄数据并实现角色框架、选人屏与动态 HUD` → origin/main；下一步 CHAR-02 孙悟空战斗。 |
+| 2026-12-28 | lead | CH1-01 先行切片 done（用户指定先做新地图）：`huaguoshan` 章节 + `1-1/1-2` 数据/文案/波次；`shijiahou/lingtaojing/juling` 数值与 `huaguoshan` 主题占位；`Enemy.artId` + 绘制/预警回退映射；1-1 可进关生成石甲猴、1-2 可生成 juling；正式 AI/美术/巨灵神招式/主题留 CH1-02~04；`test:all` 19/7/11/5/8/6/1（46.5s）；CHAR-02~05 顺延；下一步 CH1-02。 |

@@ -80,7 +80,7 @@ async function main() {
     window.__CF = { attack, hero, enemyDef, theme, stage, chapter, registerMinimal };
   });
 
-  await reporter.group('注册表/校验器已加载：初始 DATA-02/03 内容默认校验 ok，其余只报覆盖度警告', async () => {
+  await reporter.group('注册表/校验器已加载：初始 DATA-02~04/CH1-01 内容默认校验 ok，其余只报覆盖度警告', async () => {
     const r = await page.evaluate(() => {
       const Z = window.ZMXY;
       const report = Z.validateContent();
@@ -92,6 +92,13 @@ async function main() {
         report: report,
         counts: { heroes: Object.keys(Z.HEROES).length, chapters: Z.CHAPTERS.length, stages: Z.STAGES.length, enemies: Object.keys(Z.ENEMY_DEFS).length, themes: Object.keys(Z.THEMES).length },
         hero: Z.HEROES.xuanyuan && Z.HEROES.xuanyuan.name,
+        ch1: Z.CHAPTER_BY_ID.huaguoshan && {
+          order: Z.CHAPTER_BY_ID.huaguoshan.order, subtitle: Z.CHAPTER_BY_ID.huaguoshan.subtitle, theme: Z.CHAPTER_BY_ID.huaguoshan.themeId,
+          stages: Z.CHAPTER_BY_ID.huaguoshan.stages.map(function (s) {
+            return { id: s.id, name: s.name, kind: s.kind, parTime: s.parTime, waves: s.waves.map(function (w) { return w.enemies.map(function (e) { return e.type; }); }) };
+          })
+        },
+        ch1Enemies: { shijiahou: Z.ENEMY_DEFS.shijiahou && { hp: Z.ENEMY_DEFS.shijiahou.hp, attack: Z.ENEMY_DEFS.shijiahou.attack, defense: Z.ENEMY_DEFS.shijiahou.defense }, lingtaojing: Z.ENEMY_DEFS.lingtaojing && { hp: Z.ENEMY_DEFS.lingtaojing.hp, attack: Z.ENEMY_DEFS.lingtaojing.attack }, juling: Z.ENEMY_DEFS.juling && { hp: Z.ENEMY_DEFS.juling.hp, boss: Z.ENEMY_DEFS.juling.boss, phaseThresholds: Z.ENEMY_DEFS.juling.phaseThresholds, phaseNames: Z.ENEMY_DEFS.juling.phaseNames } },
         target: { heroes: Z.CONTENT_TARGETS.heroes.length, chapters: Z.CONTENT_TARGETS.chapters.length, stages: Z.CONTENT_TARGETS.stages.length }
       };
     });
@@ -99,9 +106,13 @@ async function main() {
     check(['heroes', 'chapters', 'enemyDefs', 'themes', 'enemyClasses', 'enemyArt', 'bossArt', 'heroArt', 'heroHooks']
       .every(function (k) { return r.keys.indexOf(k) !== -1; }), 'Z.CONTENT 缺少 map', r.keys);
     check(r.report.ok === true && r.report.errors.length === 0, '初始内容默认校验应 ok', r.report);
-    check(r.report.warnings.some(function (w) { return w.indexOf('尚未注册章节') >= 0 && w.indexOf('huaguoshan') >= 0; }), '应提示尚未注册其余章节（分阶段迁移）', r.report);
+    check(r.report.warnings.some(function (w) { return w.indexOf('尚未注册章节') >= 0 && w.indexOf('xianyue') >= 0 && w.indexOf('huaguoshan') === -1; }), '应提示尚未注册其余章节（分阶段迁移）', r.report);
     check(!r.report.warnings.some(function (w) { return w.indexOf('尚未注册英雄') >= 0; }), '三名英雄已由 CHAR-01 注册，不应再提示缺英雄', r.report);
-    check(r.counts.heroes === 3 && r.counts.chapters === 1 && r.counts.stages === 1 && r.counts.enemies === 4 && r.counts.themes === 1 && r.hero === '玄猿', '初始应已注册三名英雄与 DATA-02/03 序章内容', r);
+    check(r.counts.heroes === 3 && r.counts.chapters === 2 && r.counts.stages === 3 && r.counts.enemies === 7 && r.counts.themes === 2 && r.hero === '玄猿', '初始应已注册三名英雄、序章与 CH1-01 花果山内容', r);
+    check(r.ch1 && r.ch1.order === 1 && r.ch1.subtitle === '齐天旧梦' && r.ch1.theme === 'huaguoshan' && r.ch1.stages.length === 2, 'CH1-01 花果山章节元数据错误', r.ch1);
+    check(r.ch1.stages[0].id === '1-1' && r.ch1.stages[0].name === '水帘洞外' && r.ch1.stages[0].kind === 'mob' && r.ch1.stages[0].parTime === 100 && r.ch1.stages[0].waves.length === 3 && r.ch1.stages[1].id === '1-2' && r.ch1.stages[1].name === '花果山巅' && r.ch1.stages[1].kind === 'boss' && r.ch1.stages[1].parTime === 160 && r.ch1.stages[1].waves.length === 1, 'CH1-01 两张关卡/波次数错误', r.ch1.stages);
+    check(JSON.stringify(r.ch1.stages[0].waves) === '[["shijiahou","shijiahou"],["shijiahou","shijiahou","lingtaojing"],["shijiahou","shijiahou","shijiahou","lingtaojing","lingtaojing"]]' && JSON.stringify(r.ch1.stages[1].waves) === '[["juling"]]', 'CH1-01 波次敌人构成错误', r.ch1.stages);
+    check(r.ch1Enemies.shijiahou.hp === 92 && r.ch1Enemies.shijiahou.attack === 13 && r.ch1Enemies.shijiahou.defense === 2 && r.ch1Enemies.lingtaojing.hp === 56 && r.ch1Enemies.lingtaojing.attack === 9 && r.ch1Enemies.juling.hp === 900 && r.ch1Enemies.juling.boss === true && JSON.stringify(r.ch1Enemies.juling.phaseThresholds) === '[0.5]' && JSON.stringify(r.ch1Enemies.juling.phaseNames) === '["开山","法天象地"]', 'CH1-01 敌人/巨灵神数据错误', r.ch1Enemies);
     check(r.target.heroes === 3 && r.target.chapters === 6 && r.target.stages === 15, '目标 id 表应为 3/6/15', r.target);
   });
 

@@ -164,7 +164,7 @@ async function main() {
   await seedRecord(page, 1);
   await openWorld(page);
 
-  await reporter.group('序章通关后：第一章解锁显示完整旧志，但试炼筹备中按钮不可进入', async () => {
+  await reporter.group('序章通关后：第一章解锁为可挑战，1-1 可进入 1-2 未解锁，刷新保持', async () => {
     let r = await page.evaluate(() => ({
       progress: document.getElementById('worldProgressText').innerText.replace(/\s+/g, ' '),
       pips: [...document.querySelectorAll('#worldPips i')].map((x) => x.className),
@@ -180,17 +180,21 @@ async function main() {
         intel: d.querySelectorAll('.world-intel:not(.is-sealed)').length, sealed: d.querySelectorAll('.world-intel.is-sealed').length,
         lock: d.querySelectorAll('.world-lock-hint').length, chips: [...d.querySelectorAll('.world-stage-chip')].map((x) => x.innerText.replace(/\s+/g, ' ')),
         text: d.innerText.replace(/\s+/g, ' '), primary: b ? { disabled: b.disabled, enter: b.hasAttribute('data-world-enter'), text: b.innerText.replace(/\s+/g, ' ') } : null,
-        overflow: d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1, focus: document.activeElement && document.activeElement.hasAttribute('data-world-close')
+        overflow: d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1, focus: document.activeElement && document.activeElement.hasAttribute('data-world-close'),
+        primaryFocus: !!(b && document.activeElement === b)
       };
     });
     check(r.intel === 3 && r.sealed === 0 && r.lock === 0, '已解锁章节应显示完整三类情报', r);
-    check(r.chips.length === 2 && r.chips[0].includes('1-1') && r.chips[0].includes('水帘洞外') && r.chips[0].includes('待开放') && r.chips[1].includes('1-2') && r.chips[1].includes('花果山巅'), '花果山关卡/筹备标签错误', r.chips);
-    check(r.text.includes('已解锁') && r.text.includes('试炼筹备中') && r.text.includes('东胜神洲') && r.text.includes('巨灵神'), '已解锁章节文案不完整', r.text.slice(0, 260));
-    check(r.primary && r.primary.disabled === true && r.primary.enter === false, '其它章节尚无战斗内容，进入按钮必须禁用，不能伪造可玩关卡', r.primary);
-    check(!r.overflow && r.focus === true, '花果山浮窗溢出或焦点错误', r);
-    await page.evaluate(() => { const b = document.querySelector('#worldDossier [data-world-primary]'); if (b) b.click(); });
-    await sleep(120);
-    check(await page.evaluate(() => ZMXY_APP.ui.current === 'world' && ZMXY_APP.game.state === 'menu' && document.getElementById('worldMap').dataset.panel === 'open'), '禁用按钮被触发后不应离开地图或进入战斗');
+    check(r.chips.length === 2 && r.chips[0].includes('1-1') && r.chips[0].includes('水帘洞外') && r.chips[0].includes('可挑战') && r.chips[1].includes('1-2') && r.chips[1].includes('花果山巅') && r.chips[1].includes('未解锁'), '花果山关卡可挑战/未解锁标签错误', r.chips);
+    check(r.text.includes('可挑战') && r.text.includes('东胜神洲') && r.text.includes('巨灵神') && !r.text.includes('试炼筹备中'), '已解锁章节文案不完整', r.text.slice(0, 260));
+    check(r.primary && r.primary.disabled === false && r.primary.enter === true && r.primary.text.includes('踏入水帘洞外'), '第一章 1-1 应可进入且主按钮文案正确', r.primary);
+    check(!r.overflow && (r.focus === true || r.primaryFocus === true), '花果山浮窗溢出或焦点错误', r);
+    await page.click('#worldDossier [data-world-primary]'); await waitState(page, 'intro'); await sleep(120);
+    check(await page.evaluate(() => ZMXY_APP.ui.current === 'intro' && ZMXY_APP.game.stageId === '1-1' && document.getElementById('introTitle').textContent === '水帘洞外'), '第一章可挑战但未进入 1-1 简报');
+    await page.click('#btnEnter'); await waitState(page, 'playing');
+    await page.waitForFunction(() => ZMXY_APP.game.enemies.filter((e) => e.state !== 'dead').length === 2, { timeout: 2000 }).catch(() => {});
+    r = await page.evaluate(() => ({ state: ZMXY_APP.game.state, stage: ZMXY_APP.game.stageId, types: ZMXY_APP.game.enemies.filter((e) => e.state !== 'dead').map((e) => e.type) }));
+    check(r.state === 'playing' && r.stage === '1-1' && r.types.length === 2 && r.types.every((t) => t === 'shijiahou'), '1-1 应能进入战斗并生成第一波石甲猴', r);
     await page.reload({ waitUntil: 'load' }); await waitForApp(page); await sleep(140);
     await openWorld(page);
     r = await page.evaluate(() => ({ progress: document.getElementById('worldProgressText').innerText.replace(/\s+/g, ' '), ch1: document.querySelector('#worldNodes [data-world-chapter="huaguoshan"]').className }));
@@ -340,36 +344,20 @@ async function main() {
   await page.close();
 
   /* ============================================================
-     6. UI-01 下一关/跨章解锁/结算返回大地图：合成 1-1/1-2 验证 v2 解锁链
+ 6. UI-01 下一关/跨章解锁/结算返回大地图：真实 CH1-01 花果山 1-1/1-2 验证 v2 解锁链
      ============================================================ */
   opened = await openGame(browser, { width: 1440, height: 900, deviceScaleFactor: 1 }, { clearStorage: true });
   page = opened.page;
   const errors6 = opened.errors;
   await page.evaluate(() => {
     const Z = window.ZMXY;
-    const s11 = {
-      id: '1-1', chapterId: 'huaguoshan', index: 1, name: '水帘洞外', kind: 'mob', parTime: 100,
-      intro: { poem: '桃熟千年，水帘未卷，旧梦却先醒了。', copy: '花果山桃林深处，巨灵神奉旨镇山，守着一场不肯醒的齐天旧梦。穿水帘、上巅顶，让他看清眼前的路。', objective: '清理三波妖物' },
-      waves: [{ banner: { title: '第一波 · 石甲猴', sub: '石甲猴拳风沉猛', style: 'gold' }, enemies: [{ type: 'scout', x: 900 }] }]
-    };
-    const s12 = {
-      id: '1-2', chapterId: 'huaguoshan', index: 2, name: '花果山巅', kind: 'boss', parTime: 160,
-      intro: { poem: '水帘尽处，山巅落日正红。', copy: '巨灵神守在山巅，齐天旧梦未醒。', objective: '击败巨灵神' },
-      waves: [{ banner: { title: '花果山巅 · 巨灵神', sub: '法天象地', style: 'danger' }, enemies: [{ type: 'chiyan', x: 1118 }] }]
-    };
-    const ch = {
-      id: 'huaguoshan', order: 1, name: '花果山', subtitle: '齐天旧梦', themeId: 'huaguoshan',
-      intro: { poem: '桃熟千年，水帘未卷，旧梦却先醒了。', copy: '花果山桃林深处，巨灵神奉旨镇山，守着一场不肯醒的齐天旧梦。' },
-      stages: [s11, s12]
-    };
-    Z.CHAPTERS.push(ch); Z.CHAPTER_BY_ID.huaguoshan = ch;
-    Z.STAGES.push(s11, s12); Z.STAGE_BY_ID['1-1'] = s11; Z.STAGE_BY_ID['1-2'] = s12;
+    if (!Z.CHAPTER_BY_ID.huaguoshan || !Z.STAGE_BY_ID['1-1'] || !Z.STAGE_BY_ID['1-2']) throw new Error('CH1-01 花果山未注册');
   });
   await openWorld(page);
 
-  await reporter.group('UI-01 下一关与跨章解锁：0-1 首通解锁第一章，1-1→1-2 同章下一关，结算返回大地图', async () => {
+  await reporter.group('CH1-01 + UI-01 下一关与跨章解锁：0-1 首通解锁第一章，1-1→1-2 同章下一关，结算返回大地图', async () => {
     let r = await page.evaluate(() => ({ hua: document.querySelector('#worldNodes [data-world-chapter="huaguoshan"]').className, prog: document.getElementById('worldProgressText').innerText.replace(/\s+/g, ' ') }));
-    check(r.hua.includes('is-locked') && r.prog.includes('已启 1 / 6 章'), '未通序章时合成第一章应保持锁定', r);
+    check(r.hua.includes('is-locked') && r.prog.includes('已启 1 / 6 章'), '未通序章时第一章应保持锁定', r);
     await page.click('#worldNodes [data-world-chapter="prologue"]'); await sleep(220);
     await page.click('#worldDossier [data-world-enter]'); await waitState(page, 'intro'); await sleep(100);
     await page.click('#btnEnter'); await waitState(page, 'playing'); await sleep(80);

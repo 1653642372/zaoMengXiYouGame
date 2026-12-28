@@ -17,6 +17,14 @@
 
 ---
 
+### 2026-12-28 · CH1-01 · 花果山先行切片：1-1/1-2 数据、文案与可进关地图（done）
+
+- 背景/范围：用户指定先做一张新地图给剧情成员先用，暂缓 CHAR-02；按最低风险先落 **CH1-01 数据/文案**，并用现有 `scout/archer/chiyan` 行为与 `artId` 回退美术做可进关占位（不冒充正式 CH1-02~04）。
+- 做了什么：`js/content/chapters.js` 注册 `huaguoshan`（order 1、theme huaguoshan、诗句/引言）与 `1-1 水帘洞外`（3 波：2 石甲猴 → 2 石甲猴+1 灵桃精 → 3 石甲猴+2 灵桃精，16/16 回息、横幅/站位）、`1-2 花果山巅`（`juling@1118`）；两关 intro poem/copy/objective。`js/content/enemies.js` 落 `shijiahou 92/13/2/150`、`lingtaojing 56/9/0/130`、`juling 900/18/3/126/poise110/boss/阈值0.5/开山·法天象地`（classId/artId 暂映射 scout/archer/chiyan）。`js/content/themes.js` 注册 `huaguoshan` 调色板占位。`js/enemies.js` 增 `artId`，`js/enemyart.js`/`js/renderer.js` 绘制/预警按 `artId` 回退，旧序章不变。
+- 测试迁移：`tests/content.mjs` 初始计数 3/2/3/7/2 + CH1-01 章节/波次/敌人断言，缺章节警告改查 xianyue；`tests/worldmap.mjs` 第一章改真实可挑战，0-1 首通→1-1 简报→开战生成两只 shijiahou，移除合成 1-1/1-2 注入，真实数据跑 1-1→1-2/跨章/结算；`tests/smoke.mjs` 序章首通结算焦点改 btnNextStage。
+- 验证：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、大地图 8/8、移动 6/6、输入闭环 1/1**（46.5s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 1）；临时冒烟直接进 `1-2` 生成 `juling`（巨灵神、boss、hp 900），无页面错误；`node --check` 全通过。
+- 材料：[CH1-01 材料](../process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)。已知占位/未完成：CH1-02 正式石甲猴/灵桃精 AI/美术/预警；CH1-03 巨灵神正式招式/美术；CH1-04 花果山主题背景/音乐（当前战斗仍序章 Backdrop，主题仅调色板）；CH1-05 测试；多轮剧情对话 UI/结构仍未实现（`chapter.intro`/`stage.intro` 为文案入口）；CHAR-02~05 顺延。下一步 **CH1-02 石甲猴/灵桃精正式 AI/美术/预警**。
+
 ### 2026-12-28 · CHAR-01 · 角色框架 + 三英雄数据 + 选人 UI + HUD 扩展（done）
 
 - 提交 / 推送：`01c756c feat(CHAR-01): 补齐三英雄数据并实现角色框架、选人屏与动态 HUD` → `origin/main`（2026-12-28 已推送）。
