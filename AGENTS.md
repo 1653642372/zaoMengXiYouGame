@@ -58,4 +58,4 @@
 - 协作流程：`docs/process/README.md` · 日志：`docs/process/development-log.md` · 决策：`docs/process/decisions.md`
 - 性能：`docs/tech/performance.md` · 测试：`docs/tech/testing.md` · 架构：`docs/tech/architecture.md` · schema：`docs/tech/data-schema.md`
 
-> 当前进度以 `status.md` 为准（本文件不重复硬编码状态）。最后更新：2026-12-28（M1 已收口；M2 内容地基完成；M4 第一章 CH1-01~05 功能完成；本地 main 已合入 origin/main `0a4c231` 的 UI-MAP-02 视觉重构但未推送；M3 CHAR-01 完成、CHAR-02~05 续做；下一步 CHAR-02）。
+> 当前进度以 `status.md` 为准（本文件不重复硬编码状态）。最后更新：2026-12-28（M1 已收口；M2 内容地基完成；M4 第一章 CH1-01~05 功能完成；CH1-02~05 与 UI-MAP-02 合并已推送 `origin/main` `15c03cc`；M3 CHAR-01 完成、CHAR-02~05 续做；下一步 CHAR-02）。

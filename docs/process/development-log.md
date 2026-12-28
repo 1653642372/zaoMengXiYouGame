@@ -17,13 +17,20 @@
 
 ---
 
+### 2026-12-28 · CH1-02~05 + UI-MAP-02 · 按用户指令推送 GitHub（完成）
+
+- 状态：**已推送 `origin/main`**，推送范围 `0a4c231..15c03cc`（7 个本地提交：CH1-02/03、CH1-04、CH1-05、UI-MAP-02 本地合并、文档回填）。普通推送，未使用强推。
+- 经过：`git fetch origin` 后确认 `origin/main` 为 `0a4c231`，本地 `main` 领先 7、落后 0；按用户“拉下最新代码合并然后推送”的指令先确认与远端同步，再执行 `git push origin main`。推送成功；本地 `main` = `origin/main` = `15c03cc`，工作区干净。此前一次 `git pull --rebase` 因本地已包含远端合并历史而尝试重放旧提交并产生文档冲突，已 `git rebase --abort` 恢复；实际推送内容为本地已验证的 `15c03cc`，无冲突残留。
+- 验证：推送前后均确认 `origin/main` 指向 `15c03cc`（`git ls-remote origin refs/heads/main` 一致）；合并后最终 `npm run test:all` 已通过（19/7/11/5/7/8/6/1/1/2；序章 50.8s/甲/连击 34/承伤 10；第一章 1-1 29.3s/甲/10 杀、1-2 26.9s/乙/1 杀）；仅文档回填后未改运行时代码。
+- 材料：[CH1-05 材料](../process/materials/2026-12-28-CH1-05-testing.md)、[UI-MAP-02 材料](../process/materials/2026-12-26-UI-MAP-02-world-map.md)。下一步：**CHAR-02 孙悟空战斗实现（斗势）**。
+
 ### 2026-12-28 · UI-MAP-02 + CH1-05 · 本地合入远端视觉重构并完成第一章测试收口（不推送 GitHub）
 
 - 状态：**只做本地提交/本地合并，不推送 GitHub**；`origin/main` 为 `0a4c231`（UI-MAP-02 合并提交 + 回填哈希），本地 `main` 已包含其全部历史并保留 CH1-02~05 本地提交。本地合并提交 `6385e1f merge: 合入 origin/main UI-MAP-02 视觉重构并保留 CH1-02~05`。
 - 经过：CH1-05 先本地提交 `80721a6 feat(CH1-05): 增加第一章自动通关、移动端与性能复测记录`；随后按 AGENTS 第 6 条 `git fetch origin`，发现远端已从 `2c3aae8` 前进到 `0a4c231`（`a2d5e21 feat(UI-MAP-02)` + `2c374ef`/`8a3fa99`/`db3e928` 三次合并 + `0a4c231` 文档回填），而本地 `main` 有 CH1-02~04 四个并行提交。因工作区已提交但分支分叉，采用 `git merge origin/main`（AGENTS 允许 merge）本地合入，未推送。
 - 冲突：仅 `README.md`、`docs/tech/performance.md`、`docs/tech/testing.md` 三份文档冲突；均保留 UI-MAP-02 视觉重构记录与 CH1-05 测试/性能记录。`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`docs/process/development-log.md`、`docs/tech/architecture.md`、`docs/design/chapters.md` 自动合并后已人工复核并去除重复的“下一步”条目。运行时代码无冲突（远端改 `js/worldmap-art.js`/`js/worldmap.js`/`css/game.css`/`index.html`/`tests/worldmap.mjs`，本地改战斗/章节/主题相关文件）。
 - 合并后验证（Windows + Chrome 159 Headless，file://）：`npm run test:all` 通过——**桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（50.8s、甲、连击 34、承伤 10、命中 64、技能 8、拾取 3）、第一章自动通关 2/2（1-1 29.3s/甲/10 杀/连击 9/承伤 45/命中 35/技能 5；1-2 26.9s/乙/1 杀/连击 13/承伤 88/命中 32/技能 4）**；`node --check` 全部 js/mjs 通过；UI-MAP-02 玉璧徽章/古籍卷轴边界断言与 CH1-05 新用例同时通过。性能复测仍为合并前 CH1-04 基线数据（p95 33.4ms 残余风险），合并后未重测，已在 [performance.md](../tech/performance.md) 说明。
-- 材料：[CH1-05 材料](../process/materials/2026-12-28-CH1-05-testing.md)、[UI-MAP-02 材料](../process/materials/2026-12-26-UI-MAP-02-world-map.md)。下一步：**CHAR-02 孙悟空战斗实现（斗势）**；继续保持不推送直到用户指令。
+- 材料：[CH1-05 材料](../process/materials/2026-12-28-CH1-05-testing.md)、[UI-MAP-02 材料](../process/materials/2026-12-26-UI-MAP-02-world-map.md)。下一步：**CHAR-02 孙悟空战斗实现（斗势）**；后按用户指令已推送（见上条）。
 
 ### 2026-12-28 · CH1-05 · 第一章自动通关/移动端/性能复测与记录（本地完成，不推送 GitHub）
 
