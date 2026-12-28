@@ -19,14 +19,14 @@
 
 ### 2026-12-28 · CH1-03 · 巨灵神正式 2 阶段 Boss（开发完成；本轮只本地提交，不推送 GitHub）
 
-- 状态：**按用户指令，本轮不推送到 GitHub；CH1-02/03 一起做本地提交，`origin/main` 保持 `2c3aae8`。**
+- 提交：CH1-02/03 一起本地提交 `b25180f feat(CH1-02/CH1-03): 花果山小怪正式化与巨灵神 Boss`；**按用户指令不推送到 GitHub，`origin/main` 保持 `2c3aae8`。**
 - 做了什么：新增 `js/bosses/juling.js` 的 `JulingBoss extends BossEnemyBase`（`index.html` 在 bosses/chiyan 后加载）：一阶段开山斧（0.62s，扇形 210/0.80，18 伤害/击退 360/挑飞 220，收招 0.55s）与力拔山（0.48s 下蹲→0.55s 跃斩，落点圈 170，22 伤害/击退 520/挑飞 380，收招 0.70s）；≤50% 转场 `startRoar`（`_onPhaseChanged` 设 invuln 1.10、速度 145；`roar` 状态）；二阶段开山斧 20、力拔山 24/落点 180、双斧连扫（0.52s+0.30s 两段，扇形 220/0.90，各 20 伤害/击退 380/挑飞 160，收招 0.50s）、落石（0.75s 预警后 5 圈/半径 70/0.18s 间隔/各 16 伤害/击退 240），二阶段池 sweep/leap/rocks/axe；破绽继承 Base 1.5s/+25%。`js/chapters/huaguoshan.js` 增巨灵神专属 `drawJuling`/`julingTelegraph` 并注册 `Z.BOSS_ART.juling`（巨灵神石绿铜甲双斧、2 阶段视觉放大、楔形/落点圈/落石 5 圈预警）。`content/enemies.js` juling classId/artId 改专属、chiyan/juling 加 `phaseHints`；`Game.onBossPhase` 泛化为 `phaseNames+phaseHints`（赤魇旧文案保持）；`enemyart/renderer` Boss 优先 `BOSS_ART.drawFull/telegraph`，旧赤魇回退保持；`tests/chapters.mjs` 扩为 6 组（巨灵神注册/两阶段池/转场、双斧 18/20、力拔 22/24 与 170/180、双斧连扫、5 落石、破绽 1.5s/+25%）。
 - 验证：`npm run test:chapters` **6/6**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 6/6、大地图 8/8、移动 6/6、输入闭环 1/1**（50.0s、甲、最高连击 34、承伤 10、命中 64、技能 8、拾取 3）；`npm test` 19/19、`test:content` 7/7、`test:worldmap` 8/8；`node --check` 通过；临时截图巨灵神二阶段可见无错误。
 - 材料：[CH1-03 材料](../process/materials/2026-12-28-CH1-03-juling.md)。边界：CH1-04 花果山主题背景/音乐未做（当前战斗背景仍落霞谷）；多轮剧情对话 UI/结构未实现；CHAR-02~05 顺延。下一步 **CH1-04 花果山主题**；**不推送 GitHub，等待用户指令**。
 
-### 2026-12-28 · CH1-02 · 石甲猴/灵桃精正式 AI、美术、预警（工作区完成，未提交）
+### 2026-12-28 · CH1-02 · 石甲猴/灵桃精正式 AI、美术、预警（本地提交 b25180f，未推送 GitHub）
 
-- 状态：**按用户要求，本轮全部改动留在工作区，未 commit / 未 push，等待提交指令。**
+- 状态：**已随 CH1-03 一起本地提交 `b25180f`；按用户要求未 push GitHub（`origin/main` 仍 `2c3aae8`）。**
 - 做了什么：新增 `js/chapters/huaguoshan.js`（在 `index.html` actors/enemyart/bossart 后、hud 前加载）：`ShijiahouEnemy extends Z.Enemy`（chase→windup 0.42s→attack 扇形 135/0.62、13 伤害/击退 200→recover 0.35s，冷却 0.85~1.25s）；`LingtaojingEnemy extends Z.Enemy`（中距浮空，蓄力 0.55s，两枚 `peachPit` 间隔 0.14s、420 速/12 半径/9 伤害/120 击退、recover 0.40s）；专属程序化美术（石甲猴岩甲/拳套/尾、灵桃精桃形/叶翼/发光桃核）与专属 `telegraph`（楔形/虚线瞄准）；注册 `Z.ShijiahouEnemy/Z.LingtaojingEnemy`、`ENEMY_CLASSES`、`ENEMY_ART`（drawFull+telegraph）。`content/enemies.js` 的 shijiahou/lingtaojing classId/artId 改专属（去掉 scout/archer 占位；juling 仍待 CH1-03）。`enemyart/renderer` 优先自定义 drawFull/telegraph；新增 `peachPit` 弹道绘制。
 - 测试：新增 `tests/chapters.mjs` 3 组（注册/专属类与美术；石甲猴 AI 状态循环+13 伤害；灵桃精双桃核/速度/伤害/半径/击退），`package.json` 新增 `test:chapters` 并纳入 `test:all`；视觉自查临时截图两敌可见、无错误（.tmp 未入库）。
 - 验证：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 3/3、大地图 8/8、移动 6/6、输入闭环 1/1**（47.2s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 2）；`test:content` 7/7、`test:worldmap` 8/8、`node --check` 通过。
