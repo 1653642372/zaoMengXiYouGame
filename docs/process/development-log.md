@@ -19,6 +19,7 @@
 
 ### 2026-12-28 · CH1-01 · 花果山先行切片：1-1/1-2 数据、文案与可进关地图（done）
 
+- 提交 / 推送：`fdea046 feat(CH1-01): 新增花果山 1-1/1-2 先行切片与文案` → `origin/main`（2026-12-28，已推送）。
 - 背景/范围：用户指定先做一张新地图给剧情成员先用，暂缓 CHAR-02；按最低风险先落 **CH1-01 数据/文案**，并用现有 `scout/archer/chiyan` 行为与 `artId` 回退美术做可进关占位（不冒充正式 CH1-02~04）。
 - 做了什么：`js/content/chapters.js` 注册 `huaguoshan`（order 1、theme huaguoshan、诗句/引言）与 `1-1 水帘洞外`（3 波：2 石甲猴 → 2 石甲猴+1 灵桃精 → 3 石甲猴+2 灵桃精，16/16 回息、横幅/站位）、`1-2 花果山巅`（`juling@1118`）；两关 intro poem/copy/objective。`js/content/enemies.js` 落 `shijiahou 92/13/2/150`、`lingtaojing 56/9/0/130`、`juling 900/18/3/126/poise110/boss/阈值0.5/开山·法天象地`（classId/artId 暂映射 scout/archer/chiyan）。`js/content/themes.js` 注册 `huaguoshan` 调色板占位。`js/enemies.js` 增 `artId`，`js/enemyart.js`/`js/renderer.js` 绘制/预警按 `artId` 回退，旧序章不变。
 - 测试迁移：`tests/content.mjs` 初始计数 3/2/3/7/2 + CH1-01 章节/波次/敌人断言，缺章节警告改查 xianyue；`tests/worldmap.mjs` 第一章改真实可挑战，0-1 首通→1-1 简报→开战生成两只 shijiahou，移除合成 1-1/1-2 注入，真实数据跑 1-1→1-2/跨章/结算；`tests/smoke.mjs` 序章首通结算焦点改 btnNextStage。

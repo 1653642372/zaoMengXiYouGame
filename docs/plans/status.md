@@ -78,7 +78,7 @@
 
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| CH1-01 | 花果山 1-1/1-2 波次数据/文案 | done | lead | main（2026-12-28） | [材料](../process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)；波次/文案/地图入口/可进关占位；`test:worldmap` 8/8、`test:content` 7/7、`test:all` 19/7/11/5/8/6/1（46.5s）；正式 AI/美术/主题留 CH1-02~04 |
+| CH1-01 | 花果山 1-1/1-2 波次数据/文案 | done | lead | fdea046（已推送 origin/main） | [材料](../process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)；波次/文案/地图入口/可进关占位；`test:worldmap` 8/8、`test:content` 7/7、`test:all` 19/7/11/5/8/6/1（46.5s）；正式 AI/美术/主题留 CH1-02~04 |
 | CH1-02 | 石甲猴/灵桃精 AI/美术/预警 | todo | 待认领 | — | — |
 | CH1-03 | 巨灵神 2 阶段 Boss | todo | 待认领 | — | — |
 | CH1-04 | 花果山主题背景/音乐 | todo | 待认领 | — | — |
@@ -177,3 +177,4 @@
 | 2026-12-28 | lead | CHAR-01 done：三英雄数据、HERO_HOOKS/HERO_ART 分派、静态别名移除、screen-heroes 三卡选人/持久化/焦点/移动端、HUD 动态化与被动区；`tests/heroes.mjs` 5 组纳入 `test:all`；`test:all` 19/7/11/5/8/6/1（47.3s、甲、连击 31、承伤 15）；下一步 CHAR-02。 |
 | 2026-12-28 | lead | 已提交并推送 GitHub：`01c756c feat(CHAR-01): 补齐三英雄数据并实现角色框架、选人屏与动态 HUD` → origin/main；下一步 CHAR-02 孙悟空战斗。 |
 | 2026-12-28 | lead | CH1-01 先行切片 done（用户指定先做新地图）：`huaguoshan` 章节 + `1-1/1-2` 数据/文案/波次；`shijiahou/lingtaojing/juling` 数值与 `huaguoshan` 主题占位；`Enemy.artId` + 绘制/预警回退映射；1-1 可进关生成石甲猴、1-2 可生成 juling；正式 AI/美术/巨灵神招式/主题留 CH1-02~04；`test:all` 19/7/11/5/8/6/1（46.5s）；CHAR-02~05 顺延；下一步 CH1-02。 |
+| 2026-12-28 | lead | 已提交并推送 GitHub：`fdea046 feat(CH1-01): 新增花果山 1-1/1-2 先行切片与文案` → origin/main；本记录随附文档提交；下一步 CH1-02。 |
