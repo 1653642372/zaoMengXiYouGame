@@ -1,7 +1,7 @@
 # 《造梦西游》开发文档入口
 
 > 最后更新：2026-12-28
-> 进度：**M0 文档完成；M1 性能优化完成；M2 内容地基完成（v0.3.0）；M4 第一章 CH1-01~05 完成（CH1-02~05 只做本地提交，不推送 GitHub；性能复测残余风险已记录）；M3 三角色进行中（CHAR-01 完成，CHAR-02~05 顺延）**。`npm run test:all`：桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、手机 6/6、第一章移动 1/1、序章通关 1/1、第一章通关 2/2；M1 最终统一组 p95 16.8ms 记录保留在 performance.md；下一步 **CHAR-02 孙悟空战斗实现（斗势）**。当前可进关：序章 0-1 + 第一章 1-1/1-2；正式小怪/Boss、花果山朝霞桃林水帘背景与主题配乐已接入；三英雄斗势/潮湿/龙鳞待 CHAR-02/04。
+> 进度：**M0 文档完成；M1 性能优化完成；M2 内容地基完成（v0.3.0）；M4 第一章 CH1-01~05 完成（CH1-02~05 只做本地提交，不推送 GitHub；已合入 origin/main UI-MAP-02 视觉重构；性能复测残余风险已记录）；M3 三角色进行中（CHAR-01 完成，CHAR-02~05 顺延）**。`npm run test:all`（合并 UI-MAP-02 后）：桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、手机 6/6、第一章移动 1/1、序章通关 1/1（50.8s、甲、连击 34、承伤 10）、第一章通关 2/2（1-1 29.3s/甲/10 杀、1-2 26.9s/乙/1 杀）；M1 最终统一组 p95 16.8ms 记录保留在 performance.md；下一步 **CHAR-02 孙悟空战斗实现（斗势）**。当前可进关：序章 0-1 + 第一章 1-1/1-2；正式小怪/Boss、花果山朝霞桃林水帘背景与主题配乐已接入；三英雄斗势/潮湿/龙鳞待 CHAR-02/04。
 > **开工前必读 [AGENTS.md](../AGENTS.md)**：每一步完成必须同步进度，下载/缓存只放 D 盘。日常只看 [status.md](plans/status.md) + [最新日志](process/development-log.md) 就够；不必通读全部设计。
 
 ## 文档地图（按需查，不必全读）
@@ -23,7 +23,7 @@
 | 实测/试玩原始材料 | [process/materials/](process/materials/) |
 
 - V0.2 的实机截图在 [screenshots/](screenshots/)；入口/操作说明以根 [README.md](../README.md) 为准。
-- 六章大地图「山河问心图」（UI-MAP-01 先行切片，2026-12-26）：实现说明与截图见 [chapters.md §11](design/chapters.md) 与 [材料](process/materials/2026-12-26-UI-MAP-01-world-map.md)。
+- 六章大地图「山河问心图」（UI-MAP-01 先行切片 + UI-MAP-02 视觉重构，2026-12-26）：实现说明与截图见 [chapters.md §11](design/chapters.md) 与 [UI-MAP-02 材料](process/materials/2026-12-26-UI-MAP-02-world-map.md)（旧版见 [UI-MAP-01 材料](process/materials/2026-12-26-UI-MAP-01-world-map.md)）。
 - 历史流水都在 [development-log.md](process/development-log.md)；已完成的旧审计/模板已合并进本文件集，不单独保留。
 
 ## 文档精简约定（2026-12-26 DOC-06）
@@ -45,7 +45,7 @@
 
 ## 里程碑
 
-`M0 文档` → **`M1 性能`（完成）** → **`M2 内容地基/存档/大地图`（完成）** → **`M3 三角色`（进行中：CHAR-01 完成，CHAR-02~05 顺延）** → **`M4 花果山`（完成：CH1-01~05）** → `M5 斜月三星洞` → `M6 天庭` → `M7 灵山` → `M8 玉虚宫` → `M9 v1.0 发布`。DATA-01~04、SAVE-01/02、UI-MAP-01、UI-01、QLT-01、CHAR-01、**CH1-01~05 花果山数据/文案/正式小怪/巨灵神 Boss/主题背景与配乐/自动通关与测试**已完成（`npm run test:all`：19/7/11/5/7/8/6/1/1/2）；下一步 **CHAR-02 孙悟空战斗实现（斗势）**。M1 最终统一组 A/B/C-menu/C-battle p95 16.8ms 的记录保留在 performance.md；CH1-05 性能复测 p95 33.4ms 残余风险见 [CH1-05 材料](process/materials/2026-12-28-CH1-05-testing.md)。
+`M0 文档` → **`M1 性能`（完成）** → **`M2 内容地基/存档/大地图`（完成）** → **`M3 三角色`（进行中：CHAR-01 完成，CHAR-02~05 顺延）** → **`M4 花果山`（完成：CH1-01~05）** → `M5 斜月三星洞` → `M6 天庭` → `M7 灵山` → `M8 玉虚宫` → `M9 v1.0 发布`。DATA-01~04、SAVE-01/02、UI-MAP-01/02、UI-01、QLT-01、CHAR-01、**CH1-01~05 花果山数据/文案/正式小怪/巨灵神 Boss/主题背景与配乐/自动通关与测试**已完成（`npm run test:all`：19/7/11/5/7/8/6/1/1/2）；下一步 **CHAR-02 孙悟空战斗实现（斗势）**。M1 最终统一组 A/B/C-menu/C-battle p95 16.8ms 的记录保留在 performance.md；CH1-05 性能复测 p95 33.4ms 残余风险见 [CH1-05 材料](process/materials/2026-12-28-CH1-05-testing.md)。
 
 ## 变更记录
 
@@ -69,4 +69,4 @@
 - 2026-12-28：CH1-02 工作区完成（**未提交，等待用户指令**）：`js/chapters/huaguoshan.js` 石甲猴/灵桃精正式 AI、专属美术与预警；`peachPit` 弹道；`content/enemies.js` 去占位；`tests/chapters.mjs` 3 组纳入 `test:all`；`test:all` 19/7/11/5/3/8/6/1（47.2s）；下一步 CH1-03。
 - 2026-12-28：CH1-03 完成（**只本地提交，不推送 GitHub**）：`js/bosses/juling.js` 巨灵神 4 招式/2 阶段/≤50% 转场；`js/chapters/huaguoshan.js` 专属美术/预警；`Game.onBossPhase` 泛化、`content/enemies.js` juling 去占位；`tests/chapters.mjs` 扩为 6 组；回归 19/7/11/5/6/8/6/1（50.0s、甲、连击 34、承伤 10）；下一步 CH1-04。
 - 2026-12-28：CH1-04 完成（**只本地提交，不推送 GitHub**）：`content/themes.js` 花果山 palette/music；`js/backdrop.js` 朝霞/水帘/桃林/石阶/桃花瓣背景；`Renderer` 主题切换重建背景；`Game` themeId/stageThemeId + `Audio` setTheme/_patternFor；`tests/chapters.mjs` 7 组；回归 19/7/11/5/7/8/6/1（47.5s、甲、连击 31、承伤 15）；下一步 CH1-05。
-- 2026-12-28：CH1-05 完成（**只本地提交，不推送 GitHub**）：第一章自动通关（1-1 29.1s/甲、1-2 29.2s/乙）、第一章手机端 1/1、性能复测原始 JSON/截图；最终回归 19/7/11/5/7/8/6/1/1/2；M4 第一章功能完成、性能复测残余风险记录；下一步 CHAR-02。
+- 2026-12-28：CH1-05 完成（**只本地提交，不推送 GitHub**）：第一章自动通关（合并后 1-1 29.3s/甲/10 杀、1-2 26.9s/乙/1 杀）、第一章手机端 1/1、性能复测原始 JSON/截图；合并 origin/main UI-MAP-02 后最终回归 19/7/11/5/7/8/6/1/1/2（序章通关 50.8s/甲/连击 34/承伤 10）；M4 第一章功能完成、性能复测残余风险记录；下一步 CHAR-02。

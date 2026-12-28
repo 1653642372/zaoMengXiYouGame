@@ -1,13 +1,13 @@
 # 测试策略、命令与验收矩阵
 
-> 最后更新：2026-12-28（CH1-05 第一章自动通关/移动端/性能复测，本轮不推送 GitHub） · 关联：[performance.md](performance.md) · [AGENTS.md](../../AGENTS.md) · [协作规范](../process/README.md)
+> 最后更新：2026-12-28（CH1-05 收口 + 本地合入 origin/main UI-MAP-02 后全量回归，本轮不推送 GitHub） · 关联：[performance.md](performance.md) · [AGENTS.md](../../AGENTS.md) · [协作规范](../process/README.md)
 
 ## 1. 当前测试与命令
 
 | 文件 | 覆盖 | 命令 |
 | --- | --- | --- |
 | `tests/smoke.mjs`（**19 项**） | 界面/设置/战绩、输入、四段连击、技能冷却、无敌帧、波次/Boss 三阶段、结算、暂停/失败重试、PERF-02 闪白/衰减、PERF-04 画质/DPR、PERF-05 顿帧强度 | `npm test` |
-| `tests/worldmap.mjs`（**8 项**） | 六章一屏/五段道路首尾相连、六种主题地貌与三星洞细节、旧志/地貌/人物浮窗与封存信息、v2 解锁→可挑战/待开放、键盘焦点/ESC 逐层返回（简报→大地图→主菜单）、触屏、手机竖屏及横屏浮卷；UI-01：角色卡/动态简报（数据驱动）、CH1-01 真实 1-1/1-2 跨章解锁/下一关/动态结算/返回大地图，1-1 进入战斗生成石甲猴 | `npm run test:worldmap` |
+| `tests/worldmap.mjs`（**8 项**） | 六章一屏/五段道路首尾相连、六种主题地貌与三星洞细节、玉璧徽章/古籍卷轴面板正文不越界、旧志/地貌/人物浮窗与封存信息、v2 解锁→可挑战/待开放、键盘焦点/ESC 逐层返回（简报→大地图→主菜单）、触屏、手机竖屏及横屏浮卷；UI-01：角色卡/动态简报（数据驱动）、CH1-01 真实 1-1/1-2 跨章解锁/下一关/动态结算/返回大地图，1-1 进入战斗生成石甲猴 | `npm run test:worldmap` |
 | `tests/content.mjs`（**7 项**） | 注册表 API/派生索引；初始 DATA-02~04/CH1-01 内容默认校验 ok + warnings；DATA-02 玄猿/CHAR-01 静态别名移除；DATA-03 序章章节/波次/回息/横幅/chiyan；DATA-04 BossEnemyBase/ChiyanBoss 继承与合成 Boss 阶段/转场/破绽；CH1-01 花果山章节/1-1/1-2 波次与 shijiahou/lingtaojing/juling 数据；最小合法内容；重复 id/非法区间/未知 type/缺 class/art 错误路径；full 缺阵容；boot 失败 bootNotice 且不创建 Game | `npm run test:content`（已纳入 `test:all`） |
 | `tests/progression.mjs`（**11 项**） | 新档/解锁链；写入/合并/深拷贝；lastHeroId/lastStageId 校验、未知值回落、`getResumeStage()` 未解锁回退；旧 records.v1 只读迁移与旧设置默认；迁移边界（clears=0、空 v2 不复活、损坏旧档、非法字段、损坏 v2 回退旧档）；损坏/未知版本/原型键/80 组 fuzz；失败不写进度、暂停/设置/返回/切后台/重复 finish 幂等；清档（删 progress/backup/records、保留设置、刷新不复活）；未知版本 UI 提示与清档恢复；存储不可用（内存会话、提示、刷新丢失）；写入失败保留内存并恢复合并 | `npm run test:progression`（已纳入 `test:all`） |
 | `tests/heroes.mjs`（**5 项**） | 三英雄数据/校验/玄猿美术注册/静态别名移除；HERO_HOOKS 六类分派（合成 hook）；切换属性/攻击表/技能/闪避/HUD/战斗锁定/玄猿回归；选人 UI/键盘/焦点/刷新/地图/简报；手机竖屏选人/触控/无溢出/地图角色卡 | `npm run test:heroes`（已纳入 `test:all`） |
@@ -33,8 +33,10 @@
 - 2026-12-28（CH1-02 后，Windows + Chrome headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 3/3、大地图 8/8、移动 6/6、输入闭环 1/1**（47.2s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 2）；`node --check` 通过。CH1-02：石甲猴/灵桃精专属类+美术预警、桃核弹；临时截图两敌可见无错误。**本轮未提交（等待用户指令）**。
 - 2026-12-28（CH1-03 后，Windows + Chrome headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 6/6、大地图 8/8、移动 6/6、输入闭环 1/1**（50.0s、甲、最高连击 34、承伤 10、命中 64、技能 8、拾取 3）；`npm test` 19/19、`test:content` 7/7、`test:worldmap` 8/8。CH1-03：巨灵神 4 招式/2 阶段/专属美术预警；临时截图二阶段可见无错误。**本轮只做本地提交，不推送 GitHub**。
 - 2026-12-28（CH1-04 后，Windows + Chrome headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、输入闭环 1/1**（47.5s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 1）；`node --check` 通过。CH1-04：花果山朝霞/水帘/桃林/石阶/桃花瓣背景、battle tempo104/boss tempo124 主题配乐、切关切主题、回菜单恢复 prologue；`smoke` P 恢复与 `heroes` HUD 切换等待改为 waitForFunction 稳定时序。**本轮只做本地提交，不推送 GitHub**。
-- 2026-12-28（CH1-05 后，Windows + Chrome headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1、第一章自动通关 2/2**；序章通关 49.9s/甲/连击 27/承伤 10/命中 63/技能 8/拾取 2；第一章 1-1 29.1s/甲/10 杀/连击 11/承伤 45，1-2 29.2s/乙/1 杀/连击 12/承伤 88。性能复测见 `docs/process/materials/2026-12-28-CH1-05-perf*.json`：首次 A/B/C p95 49.33/33.5/30.2/33.29，A/B 复测 p95 33.4/33.4，未复现 M1 16.8 基线（残余风险）。**本轮只本地提交，不推送 GitHub**。
+- 2026-12-28（CH1-05 后，Windows + Chrome headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1、第一章自动通关 2/2**；合并前序章通关 49.9s/甲/连击 27/承伤 10/命中 63/技能 8/拾取 2；第一章 1-1 29.1s/甲/10 杀，1-2 29.2s/乙/1 杀。性能复测见 `docs/process/materials/2026-12-28-CH1-05-perf*.json`：首次 A/B/C p95 49.33/33.5/30.2/33.29，A/B 复测 p95 33.4/33.4，未复现 M1 16.8 基线（残余风险）。**本轮只本地提交，不推送 GitHub**。
+- 2026-12-28（本地合入 origin/main UI-MAP-02 后，Windows + Chrome 159 Headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（50.8s、甲、连击 34、承伤 10、命中 64、技能 8、拾取 3）、第一章自动通关 2/2（1-1 29.3s/甲/10 杀、连击 9、承伤 45、命中 35、技能 5；1-2 26.9s/乙/1 杀、连击 13、承伤 88、命中 32、技能 4）**；`node --check` 通过。UI-MAP-02 玉璧徽章/古籍卷轴/手机通栏玉牌与 CH1-02~05 花果山内容、主题、自动通关/手机端均通过；冲突仅 README/performance/testing 文档，已合并保留双方记录。**本地合并未推送 GitHub，`origin/main` 为 `0a4c231`**。
 - `npm run test:all` = smoke + content + progression + heroes + chapters + worldmap + mobile + chapter1-mobile + playthrough + chapter1（QLT-01/CHAR-01/CH1-05）；性能测试不默认放进去（硬件相关、耗时）。
+- 2026-12-28（UI-MAP-02 视觉重构 + CH1-01 合并后，macOS + Chrome 159 headless）：`npm run test:all` → **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、大地图 8/8、手机 6/6、输入闭环 1/1**（48.9s、甲、最高连击 25、承伤 24、命中 62、技能 8、拾取 2）。玉璧徽章/古籍卷轴面板正文不越界、六章一屏、真实 1-1/1-2 跨章解锁与 UI-01 角色卡/动态简报/下一关全部通过；原始输出见 [UI-MAP-02 材料](../process/materials/2026-12-26-UI-MAP-02-world-map.md)。
 - 需要 Node 18+、Chrome/Edge 与 `npm install` 的 `puppeteer-core`（仅开发依赖，装 D 盘 `node_modules`；npm cache 在 D 盘）。可用 `CHROME_PATH` 指定浏览器。
 - 旧 smoke/mobile/playthrough 的 16/6/1 数字是 V0.2 初版记录；当前以 19/6/1 为准（见根 README、[日志](../process/development-log.md)）。
 
@@ -70,6 +72,7 @@
 - **每角色**：选人卡与切换/刷新保持；对 1 防小妖的四段数字；技能耗蓝/冷却/提示；被动；死亡/重开/切关后状态重置；HUD 与角色名一致。
 - **UI/无障碍**：Tab/Shift+Tab 可达新屏全部按钮、焦点可见、Esc 逐层返回、Enter 主按钮；`aria-label`/`aria-pressed` 可读；`prefers-reduced-motion` 默认关震动；Chrome/Edge 稳定版 + `file://` + 手机 390×844 / 844×390 至少各一次。
 - **UI-MAP-01**：主菜单 → 山河问心图；新档只开序章，点锁定章节看问号/封存条与解锁条件；序章旧志→旧简报→迎战；用 `zmxy.records.v1` 写入 `clears:1` 后刷新，确认序章已通、第一章解锁显示完整旧志但按钮为「试炼筹备中」；手机竖屏六张章节卡同屏、横屏返回/浮卷关闭/进入按钮均 ≥44px。
+- **UI-MAP-02**：桌面 1600×900 看六章长卷、玉璧徽章/玉牌标签与五个金线路段；点序章与锁定章看古籍卷轴（卷轴杆/卷扣/纸纹/首字/水印/问号封存）且不遮住六个印记；手机竖屏六张通栏玉牌同屏、无省略号，横屏无图例遮挡；四项视口截图见 [UI-MAP-02 材料](../process/materials/2026-12-26-UI-MAP-02-world-map.md)。
 - **性能**：同机同设置跑 A/B/C；记录环境与 `quality`；不得只报平均或删特效。
 
 ## 5. 测试与记录规则
@@ -81,3 +84,4 @@
 - 完成定义（DoD）见 [AGENTS.md](../../AGENTS.md) 第 5 节与 [process/README.md](../process/README.md)；任务标 `done` 前必须测试、手工验收、性能数据（如有）、文档/日志/状态/材料全部齐。
 - 变更记录：2026-12-25 建立并随 PERF/文档重写；2026-12-26 合并重复叙述、模板内联；PERF-06 后更新至 19/6/1；DATA-01 加 `tests/content.mjs`（5 项，独立 `test:content`）；DATA-02 第 6 组；DATA-03 第 7 组；DATA-04 在 DATA-03 组内增加 Base/Chiyan 继承断言；UI-MAP-01 新增 `tests/worldmap.mjs`（6 项）并接入 `test:all`；SAVE-01 新增 `tests/progression.mjs`（4 项，独立 `test:progression`）；合并后 19/内容 7/进度 4/大地图 6/手机 6/通关 1。2026-12-27 SAVE-02 扩 `tests/progression.mjs` 至 11 项（含 fuzz/存储不可用/写入失败/未知版本 UI），稳定 `tests/mobile.mjs` 触控时序并修复输入 0 步清 pressed；回归 19/内容 7/进度 11/大地图 6/手机 6/通关 1。2026-12-27 UI-01 扩 `tests/worldmap.mjs` 至 8 项（角色卡/动态简报/合成下一关/跨章解锁/返回大地图），smoke/progression/mobile 导航断言等价更新；回归 19/内容 7/进度 11/大地图 8/手机 6/通关 1。2026-12-27 QLT-01 将 content/progression 纳入 `test:all`，旧测试主流程迁新 API；统一回归 19/7/11/8/6/1（51.7s、甲、连击 19、承伤 10）。2026-12-28 CHAR-01 新增 `tests/heroes.mjs`（5 项）并纳入 `test:all`；回归 19/内容 7/进度 11/角色 5/大地图 8/手机 6/通关 1（47.3s、甲、连击 31、承伤 15）。
 - 变更记录（续）：2026-12-28 CH1-01 在 content 初始组加花果山/1-1/1-2 断言，worldmap 用真实章节验证 1-1 可进关并生成 shijiahou、移除合成 1-1/1-2 注入，smoke 序章首通焦点改 btnNextStage；回归 19/内容 7/进度 11/角色 5/大地图 8/手机 6/通关 1（46.5s、甲、连击 31、承伤 15）。
+- 附：UI-MAP-02 视觉重构后的 worldmap 溢出断言以 `.world-dossier-inner` 的内容边界替代整卷 scrollHeight（卷轴杆/卷扣为装饰性绝对定位）；CH1-01 后 8 组全过。

@@ -6,7 +6,7 @@
   /* 本轮只落地图展示层；正式 DATA-03 落地后由 Z.CHAPTERS 接管这些字段。 */
   var WORLD_CHAPTERS = [
     {
-      id: 'prologue', order: 0, numeral: '序', kicker: '序章', name: '落霞谷', x: 138, y: 414,
+      id: 'prologue', order: 0, numeral: '序', kicker: '序章', name: '落霞谷', x: 150, y: 488,
       quote: '赤霞尽处，古道问心。',
       history: '西行古道穿谷而过，旧时行旅在此燃灯问路。后来赤魇盘踞谷中，霞光被染成一片不散的暮色。',
       terrain: '赤岭夹道，残阳长照；谷风卷起落霞与枫叶，断桥、古亭和蜿蜒石阶一路通向雾里的深处。',
@@ -14,7 +14,7 @@
       stages: [{ id: '0-1', name: '落霞谷' }]
     },
     {
-      id: 'huaguoshan', order: 1, numeral: '壹', kicker: '第一章 · 齐天旧梦', name: '花果山', x: 402, y: 232,
+      id: 'huaguoshan', order: 1, numeral: '壹', kicker: '第一章 · 齐天旧梦', name: '花果山', x: 330, y: 328,
       quote: '桃熟千年，水帘未卷，旧梦却先醒了。', lockHint: '通关「落霞谷」后解封', prevNote: '先完成序章「落霞谷」',
       history: '东胜神洲傲来国界，女娲遗石受日月精华，化生石猴。此处是灵猴称王的旧地；千年桃熟，水帘未卷，齐天旧梦却先醒了。',
       terrain: '丹崖怪石，削壁奇峰；飞瀑自水帘洞垂下，桃林沿溪铺展，山巅落日台正对群峰。',
@@ -22,7 +22,7 @@
       stages: [{ id: '1-1', name: '水帘洞外' }, { id: '1-2', name: '花果山巅' }]
     },
     {
-      id: 'xianyue', order: 2, numeral: '贰', kicker: '第二章 · 三星问心', name: '斜月三星洞', x: 667, y: 414,
+      id: 'xianyue', order: 2, numeral: '贰', kicker: '第二章 · 三星问心', name: '斜月三星洞', x: 648, y: 396,
       quote: '夜色深处，星屑落了一地；余卷被月雾封存。', lockHint: '通关「花果山巅」后解封', prevNote: '先完成「花果山巅」试炼',
       history: '菩提祖师的道场隐在星雾之间，洞中不知岁月。旧志说，斜月照见三星，便是问心人来时。',
       terrain: '靛青夜色里星河倒悬，松影薄雾缭绕；石阶盘上听道崖，洞门只向月明时开。',
@@ -30,7 +30,7 @@
       stages: [{ id: '2-1', name: '三星坪' }, { id: '2-2', name: '听道崖' }, { id: '2-3', name: '三星殿前' }]
     },
     {
-      id: 'tianting', order: 3, numeral: '叁', kicker: '第三章 · 南天问法', name: '天庭', x: 958, y: 187,
+      id: 'tianting', order: 3, numeral: '叁', kicker: '第三章 · 南天问法', name: '天庭', x: 926, y: 334, tagUnder: true,
       quote: '云海之上，似有金阙千重；余卷被云印封存。', lockHint: '通关「三星殿前」后解封', prevNote: '先完成「三星殿前」试炼',
       history: '南天门外，金阙千重；旧时仙官在此朝会，云路本无尘。如今金云被执念染红，问法之阶不再平静。',
       terrain: '金云托起玉柱天阶，朝日光晕漫过云海；南天门、通明殿一路向上，直抵灵霄殿外。',
@@ -38,7 +38,7 @@
       stages: [{ id: '3-1', name: '南天门' }, { id: '3-2', name: '通明殿' }, { id: '3-3', name: '灵霄殿外' }]
     },
     {
-      id: 'lingshan', order: 4, numeral: '肆', kicker: '第四章 · 灵山问禅', name: '灵山', x: 1120, y: 421,
+      id: 'lingshan', order: 4, numeral: '肆', kicker: '第四章 · 灵山问禅', name: '灵山', x: 1094, y: 438,
       quote: '水雾之间，似有莲香；余卷被莲印封存。', lockHint: '通关「灵霄殿外」后解封', prevNote: '先完成「灵霄殿外」试炼',
       history: '灵山脚下莲香如海，旧时行脚僧渡凌云之水，到金顶听经。降龙罗汉在大雷音寺前设下禅关：降的不是龙，是心里那口气。',
       terrain: '佛光浮在金顶与远山之间，莲池水雾漫过凌云渡；一叶渡船，一条莲间石径，引向大雷音寺。',
@@ -46,7 +46,7 @@
       stages: [{ id: '4-1', name: '凌云渡' }, { id: '4-2', name: '罗汉堂' }, { id: '4-3', name: '大雷音寺前' }]
     },
     {
-      id: 'yuxugong', order: 5, numeral: '伍', kicker: '第五章 · 玉虚问道', name: '玉虚宫', x: 1438, y: 256, tagLeft: true,
+      id: 'yuxugong', order: 5, numeral: '伍', kicker: '第五章 · 玉虚问道', name: '玉虚宫', x: 1390, y: 348, tagUnder: true,
       quote: '雪线尽头，星斗低垂；余卷被冰印封存。', lockHint: '通关「大雷音寺前」后解封', prevNote: '先完成「大雷音寺前」试炼',
       history: '昆仑雪尽，玉京星沉。玉虚宫是仙真问道之所，三宝齐鸣时，阴阳镜里照得见每个挑战者的执念。',
       terrain: '雪峰如刃，玉阶通天；白鹤掠过松影，星斗倒悬在冰青色的山巅，麒麟崖下云海无声。',
@@ -61,6 +61,13 @@
   };
 
   function esc(value) { return Z.escapeHtml(String(value == null ? '' : value)); }
+
+  var SEAL_ORNAMENT = '<span class="world-seal-orn" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false">' +
+    '<circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="1.1"/>' +
+    '<circle cx="50" cy="50" r="39" fill="none" stroke="currentColor" stroke-width=".7" stroke-dasharray="1 4"/>' +
+    '<path d="M50 3 L55 10 L50 17 L45 10Z M50 97 L55 90 L50 83 L45 90Z M3 50 L10 45 L17 50 L10 55Z M97 50 L90 45 L83 50 L90 55Z" fill="currentColor"/>' +
+    '<g fill="none" stroke="currentColor" stroke-width=".9" opacity=".7"><path d="M18 31 C23 26 29 23 36 21 M82 31 C77 26 71 23 64 21 M18 69 C23 74 29 77 36 79 M82 69 C77 74 71 77 64 79"/></g>' +
+    '<g fill="currentColor" opacity=".72"><circle cx="28" cy="23" r="1.3"/><circle cx="72" cy="23" r="1.3"/><circle cx="28" cy="77" r="1.3"/><circle cx="72" cy="77" r="1.3"/></g></svg></span>';
 
   function intelArticle(glyph, title, body, sealed) {
     if (sealed) {
@@ -318,12 +325,12 @@
       var ch = WORLD_CHAPTERS[i], st = this.states[ch.id];
       var word = this._stateWord(st);
       var aria = ch.kicker + '，' + ch.name + '，' + word + '，点按查看' + (st.locked ? '封存旧志' : '章节旧志');
-      dhtml += '<button type="button" class="world-node is-' + st.key + (ch.tagLeft ? ' tag-left' : '') + '" data-world-chapter="' + ch.id + '" style="left:' + (ch.x - 34) + 'px;top:' + (ch.y - 34) + 'px" aria-label="' + esc(aria) + '">' +
+      dhtml += '<button type="button" class="world-node is-' + st.key + (ch.tagLeft ? ' tag-left' : '') + (ch.tagUnder ? ' tag-under' : '') + '" data-world-chapter="' + ch.id + '" style="left:' + (ch.x - 42) + 'px;top:' + (ch.y - 42) + 'px" aria-label="' + esc(aria) + '">' +
         '<span class="world-node-halo" aria-hidden="true"></span>' +
-        '<span class="world-seal"><span class="world-numeral">' + esc(ch.numeral) + '</span><span class="world-badge">' + esc(st.badge) + '</span></span>' +
+        '<span class="world-seal">' + SEAL_ORNAMENT + '<span class="world-numeral">' + esc(ch.numeral) + '</span><span class="world-badge">' + esc(st.badge) + '</span></span>' +
         '<span class="world-tag"><span class="world-tag-kicker">' + esc(ch.kicker) + '</span><span class="world-tag-name">' + esc(ch.name) + '</span></span></button>';
       var mword = st.key === 'done' ? '已通关' : st.key === 'unlocked' ? '已解锁' : '未解锁';
-      mhtml += '<button type="button" class="wm-card is-' + st.key + '" data-world-chapter="' + ch.id + '" aria-label="' + esc(aria) + '">' +
+      mhtml += '<button type="button" class="wm-card is-' + st.key + (ch.name.length >= 5 ? ' is-long' : '') + '" data-world-chapter="' + ch.id + '" aria-label="' + esc(aria) + '">' +
         '<span class="wm-card-seal" aria-hidden="true">' + esc(ch.numeral) + '</span>' +
         '<span class="wm-card-copy"><strong>' + esc(ch.name) + '</strong><small>' + esc(ch.kicker) + '</small></span>' +
         '<span class="wm-card-state"><b>' + esc(st.badge) + '</b><em>' + mword + '</em></span></button>';
@@ -378,11 +385,14 @@
     var primary = '<button class="world-primary-btn' + (st.playable ? '' : ' is-disabled') + '" type="button" data-world-primary' +
       (st.playable ? ' data-world-enter data-world-stage="' + esc(st.primaryStageId) + '"' : ' disabled aria-disabled="true"') + '><span>' + esc(st.primaryText) +
       '</span><span class="world-cta-arrow" aria-hidden="true">' + st.arrow + '</span></button>';
-    return '<button class="world-dossier-close" type="button" data-world-close aria-label="关闭章节旧志">×</button>' +
+    return '<span class="world-scroll-pole world-scroll-pole-left" aria-hidden="true"></span><span class="world-scroll-pole world-scroll-pole-right" aria-hidden="true"></span>' +
+      '<span class="world-scroll-clasp" aria-hidden="true"></span>' +
+      '<button class="world-dossier-close" type="button" data-world-close aria-label="关闭章节旧志">×</button>' +
       '<div class="world-dossier-inner">' +
       '<div class="world-dossier-lead"><p class="world-dossier-kicker">' + esc(ch.kicker) + '</p><h3 class="world-dossier-title' + (ch.name.length >= 5 ? ' is-long' : '') + '">' + esc(ch.name) + '</h3>' +
+      '<span class="world-dossier-orn" aria-hidden="true"></span>' +
       '<div class="world-state-line"><span class="world-state-seal' + (st.locked ? ' is-locked' : '') + '">' + esc(st.statusLabel) + '</span><span>' + esc(st.stateCopy) + '</span></div>' +
-      '<p class="world-dossier-quote">“' + esc(ch.quote) + '”</p></div>' +
+      '<p class="world-dossier-quote">“' + esc(ch.quote) + '”</p><span class="world-dossier-watermark" aria-hidden="true">' + esc(ch.numeral) + '</span></div>' +
       '<div class="world-dossier-main"><div class="world-intel-grid' + (st.locked ? ' is-masked' : '') + '">' + g + '</div>' +
       '<div class="world-stages-row">' + row + '</div></div>' +
       '<div class="world-dossier-cta"><span class="world-cta-rune" aria-hidden="true">' + esc(st.rune) + '</span>' + primary +

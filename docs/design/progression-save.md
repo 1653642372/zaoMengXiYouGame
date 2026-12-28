@@ -160,7 +160,7 @@ score = 100
 - 章节默认选中：上次 `lastStageId` 所在章；若未解锁则选第一个已解锁章。焦点放当前可玩关卡；`Esc` 返回主菜单（如现有弹层行为一致）。
 - 首通/刷新/返回后都会重新渲染状态，不缓存旧 DOM。
 
-> **UI-01 已落地（2026-12-27）**：大地图状态源改为 `getProgress()/isStageUnlocked()/getStageRecord()/getResumeStage()`；注册章节按 `Z.CHAPTERS`/`Z.STAGES` 生成关卡、解锁与最佳成绩，未注册章节保留 `Z.WORLD_CHAPTERS` 展示元数据并标「待开放」不可进入（当前正式内容仍只有 0-1）。关卡 chip/主按钮选关进入简报；桌面/手机角色卡显示 `Z.HEROES[game.heroId]`（选人屏与切换仍归 CHAR-01）；简报/结算返回大地图，Esc 层级为简报→大地图→主菜单。详见 ADR-0009/0010/0011 与 [UI-01 材料](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)。
+> **UI-01 已落地（2026-12-27）**：大地图状态源改为 `getProgress()/isStageUnlocked()/getStageRecord()/getResumeStage()`；注册章节按 `Z.CHAPTERS`/`Z.STAGES` 生成关卡、解锁与最佳成绩，未注册章节保留 `Z.WORLD_CHAPTERS` 展示元数据并标「待开放」不可进入（当前正式内容仍只有 0-1）。关卡 chip/主按钮选关进入简报；桌面/手机角色卡显示 `Z.HEROES[game.heroId]`（选人屏与切换仍归 CHAR-01）；简报/结算返回大地图，Esc 层级为简报→大地图→主菜单。UI-MAP-02 只重做地图视觉（深色云海长卷、玉璧徽章/玉牌、古籍卷轴面板），以上 v2 接线与解锁边界不变。详见 ADR-0009/0010/0011/0013 与 [UI-01 材料](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)。
 
 ### 7.3 角色选择（`screen-heroes`）
 

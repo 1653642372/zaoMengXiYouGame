@@ -135,7 +135,8 @@ async function main() {
         chapter: d.dataset.chapter, intel: d.querySelectorAll('.world-intel:not(.is-sealed)').length, sealed: d.querySelectorAll('.world-intel.is-sealed').length,
         notes: [...d.querySelectorAll('.world-sealed-note')].map((x) => x.textContent.trim()), lock: d.querySelector('.world-lock-hint') ? d.querySelector('.world-lock-hint').innerText.replace(/\s+/g, ' ') : '',
         text: d.innerText.replace(/\s+/g, ' '), primary: b ? { disabled: b.disabled, enter: b.hasAttribute('data-world-enter') } : null,
-        nodesAbove: nodes.every((n) => n <= dr.top + 1), panel: dr.toJSON(), scroll: [d.scrollWidth, d.clientWidth, d.scrollHeight, d.clientHeight],
+        nodesAbove: nodes.every((n) => n <= dr.top + 1), panel: dr.toJSON(),
+        contentOut: (() => { const ib = d.querySelector('.world-dossier-inner').getBoundingClientRect(); return [...d.querySelectorAll('.world-intel, .world-dossier-lead, .world-stages-row, .world-dossier-cta, .world-dossier-close')].some((e) => { const x = e.getBoundingClientRect(); return x.left < ib.left - 1 || x.right > ib.right + 1 || x.top < ib.top - 1 || x.bottom > ib.bottom + 1; }); })(),
         focusClose: document.activeElement && document.activeElement.hasAttribute('data-world-close'),
         sheetDisplay: getComputedStyle(document.getElementById('wmSheet')).display, panelState: document.getElementById('worldMap').dataset.panel
       };
@@ -145,7 +146,7 @@ async function main() {
     check(r.text.includes('未解锁') && r.text.includes('通关「花果山巅」后解封') && r.text.includes('斜月三星洞'), '未解锁浮窗缺少状态/解锁条件/章名', r.text.slice(0, 220));
     check(r.primary && r.primary.disabled === true && r.primary.enter === false, '未解锁章节的主按钮应禁用且不可进入', r.primary);
     check(r.nodesAbove, '浮窗打开时仍有章节印记被遮挡', r.panel);
-    check(r.scroll[0] <= r.scroll[1] + 1 && r.scroll[2] <= r.scroll[3] + 1, '未解锁浮窗内容溢出面板', r.scroll);
+    check(r.contentOut === false, '未解锁浮窗内容溢出面板', r.contentOut);
     check(r.focusClose && r.panelState === 'open' && r.sheetDisplay === 'none', '未解锁浮窗的初始焦点/打开状态错误', r);
     await page.click('#worldDossier [data-world-close]'); await sleep(230);
     check(await page.evaluate(() => ZMXY_APP.ui.current === 'world' && document.getElementById('worldMap').dataset.panel === 'closed' && document.activeElement.dataset.worldChapter === 'xianyue'), '关闭按钮未关闭浮窗并还焦点');
@@ -180,7 +181,7 @@ async function main() {
         intel: d.querySelectorAll('.world-intel:not(.is-sealed)').length, sealed: d.querySelectorAll('.world-intel.is-sealed').length,
         lock: d.querySelectorAll('.world-lock-hint').length, chips: [...d.querySelectorAll('.world-stage-chip')].map((x) => x.innerText.replace(/\s+/g, ' ')),
         text: d.innerText.replace(/\s+/g, ' '), primary: b ? { disabled: b.disabled, enter: b.hasAttribute('data-world-enter'), text: b.innerText.replace(/\s+/g, ' ') } : null,
-        overflow: d.scrollHeight > d.clientHeight + 1 || d.scrollWidth > d.clientWidth + 1, focus: document.activeElement && document.activeElement.hasAttribute('data-world-close'),
+        contentOut: (() => { const ib = d.querySelector('.world-dossier-inner').getBoundingClientRect(); return [...d.querySelectorAll('.world-intel, .world-dossier-lead, .world-stages-row, .world-dossier-cta, .world-dossier-close')].some((e) => { const x = e.getBoundingClientRect(); return x.left < ib.left - 1 || x.right > ib.right + 1 || x.top < ib.top - 1 || x.bottom > ib.bottom + 1; }); })(), focus: document.activeElement && document.activeElement.hasAttribute('data-world-close'),
         primaryFocus: !!(b && document.activeElement === b)
       };
     });
@@ -188,7 +189,7 @@ async function main() {
     check(r.chips.length === 2 && r.chips[0].includes('1-1') && r.chips[0].includes('水帘洞外') && r.chips[0].includes('可挑战') && r.chips[1].includes('1-2') && r.chips[1].includes('花果山巅') && r.chips[1].includes('未解锁'), '花果山关卡可挑战/未解锁标签错误', r.chips);
     check(r.text.includes('可挑战') && r.text.includes('东胜神洲') && r.text.includes('巨灵神') && !r.text.includes('试炼筹备中'), '已解锁章节文案不完整', r.text.slice(0, 260));
     check(r.primary && r.primary.disabled === false && r.primary.enter === true && r.primary.text.includes('踏入水帘洞外'), '第一章 1-1 应可进入且主按钮文案正确', r.primary);
-    check(!r.overflow && (r.focus === true || r.primaryFocus === true), '花果山浮窗溢出或焦点错误', r);
+    check(r.contentOut === false && (r.focus === true || r.primaryFocus === true), '花果山浮窗内容溢出或焦点错误', r);
     await page.click('#worldDossier [data-world-primary]'); await waitState(page, 'intro'); await sleep(120);
     check(await page.evaluate(() => ZMXY_APP.ui.current === 'intro' && ZMXY_APP.game.stageId === '1-1' && document.getElementById('introTitle').textContent === '水帘洞外'), '第一章可挑战但未进入 1-1 简报');
     await page.click('#btnEnter'); await waitState(page, 'playing');

@@ -60,24 +60,27 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 - **资源**：气血 240、灵力上限 100（初始 64，每秒回复 2.4）。击败小妖有概率掉落「灵露」，自动吸附并回复 14 气血、10 灵力；每破一阵回复少量状态。
 - **战斗反馈**：命中顿帧、受击闪白、重击震屏、击飞/击退、死亡消散、伤害飘字、连击计数与时限、暴击/破绽增伤、动态预警。
 
-## 六章大地图「山河问心图」（UI-MAP-01 + UI-01，2026-12-27）
+## 六章大地图「山河问心图」（UI-MAP-01/02 + UI-01，2026-12-27）
 
-主菜单主按钮「启程 · 山河问心」进入六章全屏大地图；六章为序章·落霞谷、花果山、斜月三星洞、天庭、灵山、玉虚宫，五段道路首尾相连，六块主题地貌全部由内联 SVG 程序化绘制，无外部图片。UI-01 起地图状态源改为 v2 进度（`getProgress/isStageUnlocked/getStageRecord/getResumeStage`），章节/关卡/解锁/最佳成绩由注册数据与进度动态生成。
+主菜单主按钮「启程 · 山河问心」进入六章全屏大地图；六章为序章·落霞谷、花果山、斜月三星洞、天庭、灵山、玉虚宫。UI-MAP-02 将原先的浅色纸底与黑色标签重构为 **1600×900 深色云海东方幻想长卷**：六处洞天各有独立光色（暮橙、翡翠、青蓝、鎏金、莲粉、冰蓝），远/中/近景与星野、云海、雾带连成一幅完整世界；全部由内联 SVG 程序化绘制，无外部图片。UI-01 起地图状态源改为 v2 进度（`getProgress/isStageUnlocked/getStageRecord/getResumeStage`），章节/关卡/解锁/最佳成绩由注册数据与进度动态生成。
 
 ![山河问心图 · 六章总览](docs/screenshots/09-world-map.png)
 
-- 点击章节印记（手机竖屏点击章节卡）打开旧志浮窗：已解锁显示「旧志 / 地貌 / 人物」完整情报、诗句与关卡；未解锁只留残言、问号/封存条与解锁条件，主按钮禁用。
-- 新档只开序章；`0-1` 通关后（v2 进度，旧 `zmxy.records.v1` 仍自动迁移）序章已通、第一章解锁。当前可进关：**序章 0-1 + 第一章 1-1/1-2**（1-1 正式石甲猴/灵桃精，1-2 正式巨灵神 2 阶段 Boss，花果山朝霞水帘桃林背景与主题配乐 CH1-04；CH1-05 测试与记录待做）；未注册章节的关卡标「待开放」、按钮显示「试炼筹备中」，第二至五章保持锁定——不伪造后续可玩章节。
+- 章节入口改为**圆形玉璧徽章 + 玉牌铭牌**（没有黑色矩形标签）：已解锁暖金描边、未解锁灰金带锁、当前选中为克制金环光晕；五段「问心之路」用细金线灵脉相连；顶部是鎏金书法题名、六星芒进度与返回山门，底部是古籍式信息栏。
+- 点击徽章/玉牌（手机竖屏点击通栏玉牌）展开**古籍卷轴浮窗**（鎏金卷轴杆、卷扣、纸纹、朱砂印、首字大墨、章节大字水印）：已解锁显示「旧志 / 地貌 / 人物」完整情报、诗句与关卡；未解锁只留残言、问号/封存条与解锁条件，主按钮禁用。
+- 新档只开序章；`0-1` 通关后（v2 进度，旧 `zmxy.records.v1` 仍自动迁移）序章已通、第一章解锁。当前可进关：**序章 0-1 + 第一章 1-1/1-2**（1-1 正式石甲猴/灵桃精，1-2 正式巨灵神 2 阶段 Boss，花果山朝霞水帘桃林背景与主题配乐 CH1-04；CH1-05 第一章自动通关/移动端/性能复测与记录已完成）；未注册章节的关卡标「待开放」、按钮显示「试炼筹备中」，第二至五章保持锁定——不伪造后续可玩章节。
 - 关卡节点/主按钮可点击选关：校验解锁 → `game.setStage` → 记住 `lastStageId` → 进入动态试炼简报；续玩关优先 `getResumeStage()`，未解锁时回退首个已解锁关。
 - 动态简报由 `stage.intro`/`chapter.intro`/波次 Boss/`Z.HEROES` 生成（标题、副题、诗句、描述、目标、首领、当前行者底牌、迎战按钮）；动态结算按 `stageId/chapterId/heroId` 显示关卡/章节/角色/击败总数/新纪录/解锁提示，序章 0-1 保留 V0.2 标题/失败/提示文案兼容。
 - 胜利且下一关已解锁时显示「下一关 · 关卡名」主按钮（跨章显示「解锁第X章 · 章名」并聚焦）；简报返回与结算「返回大地图」均回大地图，Esc 层级为简报 → 大地图 → 主菜单。
 - 桌面地图右下/手机竖屏顶部显示当前行者角色卡（`Z.HEROES[game.heroId]`），点击进入选人屏；主菜单「角色」按钮亦可进入 `screen-heroes`（CHAR-01 三卡选人/持久化/焦点/移动端）。
-- 「斜月三星洞」为重点精修场景：星汉、斜月、三连星、听道崖小亭、松影、池中星影、石柱飞檐洞门、匾额「斜月三星」、出洞石阶与护栏。
-- 桌面一屏显示六章；手机竖屏为地图缩略全览 + 2×3 章节卡；粗指针横屏地图等比适配，返回与章节浮卷保持不小于 44px 的触控尺寸。键盘 Tab/Enter/Escape、读屏标签与焦点归还已接入。
+- 六章场景重绘：落霞谷的枫林古亭/石拱桥，花果山的三叠悬瀑/水帘洞/桃林/观瀑亭，斜月三星洞的星汉/斜月三连星/听道崖/三重檐道宫/匾额/石阶/镜池古松，天庭的悬空岛/重檐南天门/金瓦斗拱/仙鹤，灵山的莲瓣佛光/五层金塔/莲池渡船/垂柳，玉虚宫的昆仑雪峰/悬空冰阶/重檐玉宫/冰瀑北斗。
+- 桌面一屏显示六章；手机竖屏为地图缩略全览 + 六张通栏玉牌（完整章名）；粗指针横屏地图等比适配，返回与章节浮卷保持不小于 44px 的触控尺寸。键盘 Tab/Enter/Escape、读屏标签与焦点归还已接入。
 
-![斜月三星洞 · 未解锁旧志浮窗](docs/screenshots/10-world-map-xianyue.png)
+![斜月三星洞 · 未解锁古籍卷轴](docs/screenshots/10-world-map-xianyue.png)
 
-> UI-MAP-01/UI-01 与 CHAR-01 详见 [ADR-0009](docs/process/decisions.md)、[ADR-0011](docs/process/decisions.md)、[ADR-0012](docs/process/decisions.md)、[UI-MAP-01 实现说明](docs/process/materials/2026-12-26-UI-MAP-01-world-map.md)、[UI-01 材料](docs/process/materials/2026-12-27-UI-01-v2-map-intro-result.md)、[CHAR-01 材料](docs/process/materials/2026-12-28-CHAR-01-hero-framework.md)。斗势/潮湿/龙鳞行为、悟空/小白龙专属美术音效与其它章节战斗仍是 CHAR-02~05/M4+ 后续；`docs/plans/status.md` 为唯一进度真相。
+![序章·落霞谷 · 展开的古籍卷轴](docs/screenshots/11-world-map-scroll.png)
+
+> UI-MAP-01/02、UI-01、CHAR-01 详见 [ADR-0009](docs/process/decisions.md)、[ADR-0013](docs/process/decisions.md)、[ADR-0011](docs/process/decisions.md)、[ADR-0012](docs/process/decisions.md)、[UI-MAP-02 材料](docs/process/materials/2026-12-26-UI-MAP-02-world-map.md)、[UI-01 材料](docs/process/materials/2026-12-27-UI-01-v2-map-intro-result.md)、[CHAR-01 材料](docs/process/materials/2026-12-28-CHAR-01-hero-framework.md)。斗势/潮湿/龙鳞行为、悟空/小白龙专属美术音效与其它章节战斗仍是 CHAR-02~05/M4+ 后续；`docs/plans/status.md` 为唯一进度真相。
 
 ## V0.2 已实现内容
 
@@ -204,7 +207,7 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 - 游戏采用 1/60 秒固定步长；顿帧只冻结模拟，HUD 横幅与震屏仍平滑衰减。
 - 所有角色、怪物、地图、特效均由代码原创绘制；所有音频由 Web Audio 合成，不复制任何已有游戏素材。
 
-## 测试结果（2026-12-28，DATA-01~04 + SAVE-01/02 + UI-MAP-01 + UI-01 + QLT-01 + CHAR-01 + CH1-01~05 后，Windows + Chrome 159 Headless，file:// 直开）
+## 测试结果（2026-12-28，DATA-01~04 + SAVE-01/02 + UI-MAP-01/02 + UI-01 + QLT-01 + CHAR-01 + CH1-01~05 后，Windows + Chrome 159 Headless，file:// 直开）
 
 | 测试 | 命令 | 结果 |
 | --- | --- | --- |
@@ -216,10 +219,10 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 | 章节敌人/Boss/主题（CH1-02~04：石甲猴/灵桃精、巨灵神专属类/美术/预警与 2 阶段招式、花果山主题数据/切切主题/切配乐/回菜单/18 花瓣背景） | `npm run test:chapters` | **7 / 7 通过** |
 | 手机端（竖屏/横屏布局、弹层遮挡、真实 CDP 触摸按住/连点/跳跃/技能/闪避、暂停继续） | `npm run test:mobile` | **6 / 6 通过** |
 | 第一章手机端（0-1 已通→章节卡→1-1 简报/战斗→16:9 画布/信息板/6 触控按钮/首波两只石甲猴） | `npm run test:chapter1-mobile` | **1 / 1 通过** |
-| 输入闭环自动通关：序章（机器人只通过 `input.setVirtual` 发操作，不修改任何数值/位置/波次） | `npm run test:playthrough` | **1 / 1 通过**，49.9s、评级「甲」、最高连击 27、承伤 10 |
-| 第一章输入闭环自动通关：1-1 三波→1-2 巨灵神 | `npm run test:chapter1` | **2 / 2 通过**，1-1 29.1s/甲/10 杀，1-2 29.2s/乙/1 杀 |
+| 输入闭环自动通关：序章（机器人只通过 `input.setVirtual` 发操作，不修改任何数值/位置/波次） | `npm run test:playthrough` | **1 / 1 通过**，50.8s、评级「甲」、最高连击 34、承伤 10 |
+| 第一章输入闭环自动通关：1-1 三波→1-2 巨灵神 | `npm run test:chapter1` | **2 / 2 通过**，1-1 29.3s/甲/10 杀，1-2 26.9s/乙/1 杀 |
 
-最新回归数字（`npm run test:all`，CH1-05 后，**本轮只做本地提交、不推送 GitHub**）：**桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章输入闭环 1/1（49.9s、甲、最高连击 27、承伤 10）、第一章输入闭环 2/2（1-1 29.1s/甲/10 杀，1-2 29.2s/乙/1 杀）**；`test:all` 现包含 `test:chapter1-mobile`/`test:chapter1`；`test:perf` 仍独立。性能复测（A/B 3× 复测 p95 33.4ms、未复现 M1 16.8ms 基线）作为残余风险记录，详见 [CH1-05 材料](docs/process/materials/2026-12-28-CH1-05-testing.md)；新材料/截图 `2026-12-28-CH1-05-huaguoshan.png`、`2026-12-28-CH1-05-perf*.json`。旧测试与输入/结算/存档/主题断言均保留；CH1-01~05 花果山数据/文案、正式小怪/巨灵神、朝霞水帘桃林背景与 104/124 tempo 主题配乐、第一章自动通关与手机端已接入。
+最新回归数字（`npm run test:all`，UI-MAP-02 合入 + CH1-05 后，**本轮只做本地提交、不推送 GitHub**）：**桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章输入闭环 1/1（50.8s、甲、最高连击 34、承伤 10）、第一章输入闭环 2/2（1-1 29.3s/甲/10 杀，1-2 26.9s/乙/1 杀）**；`test:all` 现包含 `test:chapter1-mobile`/`test:chapter1`；`test:perf` 仍独立。性能复测（A/B 3× 复测 p95 33.4ms、未复现 M1 16.8ms 基线）作为残余风险记录，详见 [CH1-05 材料](docs/process/materials/2026-12-28-CH1-05-testing.md)；新材料/截图 `2026-12-28-CH1-05-huaguoshan.png`、`2026-12-28-CH1-05-perf*.json`。旧测试与输入/结算/存档/主题断言均保留；UI-MAP-02 将大地图重构为深色云海东方幻想长卷（圆形玉璧徽章+古籍卷轴浮窗），CH1-01~05 花果山数据/文案、正式小怪/巨灵神、朝霞水帘桃林背景与 104/124 tempo 主题配乐、第一章自动通关与手机端已接入。最终回归与截图见 [UI-MAP-02 验收材料](docs/process/materials/2026-12-26-UI-MAP-02-world-map.md)、[UI-MAP-01 验收材料](docs/process/materials/2026-12-26-UI-MAP-01-world-map.md)、[UI-01 材料](docs/process/materials/2026-12-27-UI-01-v2-map-intro-result.md)、[QLT-01 材料](docs/process/materials/2026-12-27-QLT-01-test-scripts.md)、[CHAR-01 材料](docs/process/materials/2026-12-28-CHAR-01-hero-framework.md)、[CH1-01 材料](docs/process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)、[CH1-02 材料](docs/process/materials/2026-12-28-CH1-02-enemies.md)、[CH1-03 材料](docs/process/materials/2026-12-28-CH1-03-juling.md)、[CH1-04 材料](docs/process/materials/2026-12-28-CH1-04-huaguoshan-theme.md)、[DATA-03 材料](docs/process/materials/2026-12-26-DATA-03-chapters-director.md)、[DATA-04 材料](docs/process/materials/2026-12-26-DATA-04-boss-base.md)、[SAVE-01 材料](docs/process/materials/2026-12-26-SAVE-01-progress-v2.md)、[SAVE-02 材料](docs/process/materials/2026-12-27-SAVE-02-storage-hardening.md)、[合并材料](docs/process/materials/2026-12-26-UI-MAP-01-data-merge.md) 与 [日志](docs/process/development-log.md)。历史记录：V0.2 初版 49.2s/甲/连击 30；DATA-02 后 Windows 46.4s/甲/连击 31/承伤 15；PERF-06 Windows 50.2s/甲/连击 34/承伤 0；DATA-03 合并后 Windows 47.3s/甲/连击 31/承伤 15；DATA-04 后 Windows 51.3s/甲/连击 34/承伤 0；SAVE-01 后 Windows 47.9s/甲/连击 31/承伤 15；SAVE-02 后 Windows 51.3s/甲/连击 34/承伤 20；UI-01 后 Windows 46.6s/甲/连击 39/承伤 0；QLT-01 后 Windows 51.7s/甲/连击 19/承伤 10；CHAR-01 后 Windows 47.3s/甲/连击 31/承伤 15；CH1-01 后 Windows 46.5s/甲/连击 31/承伤 15；CH1-02 后 Windows 47.2s/甲/连击 31/承伤 15；CH1-03 后 Windows 50.0s/甲/连击 34/承伤 10；CH1-04 后 Windows 47.5s/甲/连击 31/承伤 15；UI-MAP-02 合入 + CH1-05 后 Windows 50.8s/甲/连击 34/承伤 10；不同随机掉落与 AI 冷却会带来正常波动。
 
 测试覆盖的关键事实：
 
@@ -265,10 +268,11 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 
 - **新增功能（V0.2）**：玄猿四段连击、流火棍与冷却、踏云步无敌帧、跳跃缓冲/土狼时间、三类小妖、三阶段 Boss、波次编排、HUD/Boss 血条/连击、国风落霞谷场景与程序化角色/首领美术、程序化音效与配乐、完整菜单/指南/设置/暂停/结算、键盘与触屏双端、设置和最佳战绩本地存储。
 - **UI-MAP-01 新增**：六章全屏「山河问心图」、精修内联 SVG 地貌（重点三星洞）、章节旧志/封存浮窗、v1 解锁→筹备态、主菜单入口、桌面+手机竖横屏、键盘与读屏标签、`tests/worldmap.mjs`（6 项）。
+- **UI-MAP-02 新增**：深色云海东方幻想长卷构图、六章场景与前后景重绘（三星洞/天宫/金塔/雪宫等）、玉璧徽章+玉牌铭牌（取消黑色矩形标签）、金线灵脉、顶部星芒进度/底部古籍栏、展开卷轴浮窗、手机通栏玉牌；功能与解锁边界不变。
 - **UI-01 新增**：大地图接 v2 进度/最佳成绩/续玩回退/角色卡；动态简报/结算；下一关与跨章「解锁第X章」；简报/结算返回大地图与 Esc 逐层；`Game#setStage/setHero`；`tests/worldmap.mjs` 扩为 8 项（合成 1-1/1-2 验证下一关），smoke/progression/mobile 导航断言等价更新。
 - **CHAR-01 新增**：三英雄数据（玄猿 V0.2 不变）、HERO_HOOKS/HERO_ART 分派、`heroState`、移除静态别名；`screen-heroes` 三卡选人（主菜单「角色」/大地图角色卡、键盘/触屏/Escape/焦点、`lastHeroId` 持久化）；HUD 动态名称/称号/配色/技能栏/被动区；`tests/heroes.mjs` 5 项并纳入 `test:all`。
 - **新增/修改文件**：全部为本次新建（`index.html`、`css/game.css`、`js/*.js`、`tests/*.mjs`、`README.md`、`package.json`、`docs/screenshots/*`）；旧文件 `yunhai_fuyao_demo.html` 未改动。
 - **运行方法**：双击 `index.html`；或 `python3 -m http.server 8080` 后访问 `http://localhost:8080`。
-- **测试结果**：桌面 19/19、内容校验 7/7、进度存储 11/11、角色 5/5、章节 7/7、大地图 8/8、移动端 6/6、第一章移动 1/1、序章自动通关 1/1、第一章自动通关 2/2（详见上表；DATA-01~04 + SAVE-01/02 + UI-MAP-01 + UI-01 + QLT-01 + CHAR-01 + CH1-01~05 最终回归，**仅本地、未推送 GitHub**）。
+- **测试结果**：桌面 19/19、内容校验 7/7、进度存储 11/11、角色 5/5、章节 7/7、大地图 8/8、移动端 6/6、第一章移动 1/1、序章自动通关 1/1、第一章自动通关 2/2（详见上表；DATA-01~04 + SAVE-01/02 + UI-MAP-01/02 + UI-01 + QLT-01 + CHAR-01 + CH1-01~05 最终回归，**仅本地、未推送 GitHub**）。
 - **已知问题**：见上节。
 - **开发文档与下一步**：见 [文档索引](docs/README.md) 与 [V1.0 开发计划](docs/plans/v1.0-master-plan.md)（V1.0 规划中，尚未实现）。
