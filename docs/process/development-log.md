@@ -20,7 +20,7 @@
 ### 2026-12-28 · CH1-02~05 + UI-MAP-02 · 按用户指令推送 GitHub（完成）
 
 - 状态：**已推送 `origin/main`**，推送范围 `0a4c231..15c03cc`（7 个本地提交：CH1-02/03、CH1-04、CH1-05、UI-MAP-02 本地合并、文档回填）。普通推送，未使用强推。
-- 经过：`git fetch origin` 后确认 `origin/main` 为 `0a4c231`，本地 `main` 领先 7、落后 0；按用户“拉下最新代码合并然后推送”的指令先确认与远端同步，再执行 `git push origin main`。推送成功；本地 `main` = `origin/main` = `15c03cc`，工作区干净。此前一次 `git pull --rebase` 因本地已包含远端合并历史而尝试重放旧提交并产生文档冲突，已 `git rebase --abort` 恢复；实际推送内容为本地已验证的 `15c03cc`，无冲突残留。
+- 经过：`git fetch origin` 后确认 `origin/main` 为 `0a4c231`，本地 `main` 领先 7、落后 0；按用户“拉下最新代码合并然后推送”的指令先确认与远端同步，再执行 `git push origin main`。推送成功；代码推送后本地 `main` = `origin/main` = `15c03cc`，工作区干净；随后状态回填提交 `138a87e` 也已推送。此前一次 `git pull --rebase` 因本地已包含远端合并历史而尝试重放旧提交并产生文档冲突，已 `git rebase --abort` 恢复；实际推送内容为本地已验证的 `15c03cc`，无冲突残留。
 - 验证：推送前后均确认 `origin/main` 指向 `15c03cc`（`git ls-remote origin refs/heads/main` 一致）；合并后最终 `npm run test:all` 已通过（19/7/11/5/7/8/6/1/1/2；序章 50.8s/甲/连击 34/承伤 10；第一章 1-1 29.3s/甲/10 杀、1-2 26.9s/乙/1 杀）；仅文档回填后未改运行时代码。
 - 材料：[CH1-05 材料](../process/materials/2026-12-28-CH1-05-testing.md)、[UI-MAP-02 材料](../process/materials/2026-12-26-UI-MAP-02-world-map.md)。下一步：**CHAR-02 孙悟空战斗实现（斗势）**。
 
