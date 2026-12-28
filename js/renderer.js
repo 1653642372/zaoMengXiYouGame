@@ -206,9 +206,13 @@
       var e = arr[i];
       if (e.state === 'dead') continue;
       if (e.boss) {
+        var bossArt = Z.BOSS_ART && Z.BOSS_ART[e.artId];
+        if (bossArt && typeof bossArt.telegraph === 'function') { bossArt.telegraph(g, e, time, this); continue; }
         if (Z.Actors.drawBossTelegraph) Z.Actors.drawBossTelegraph(g, e, time);
         continue;
       }
+      var customArt = Z.ENEMY_ART && Z.ENEMY_ART[e.artId];
+      if (customArt && typeof customArt.telegraph === 'function') { customArt.telegraph(g, e, time, this); continue; }
       var art = e.artId || e.type;
       if (art === 'scout') {
         if (e.state === 'windup') {
@@ -318,6 +322,14 @@
         g.fillStyle = core; g.strokeStyle = '#431a25'; g.lineWidth = 2.2;
         g.beginPath(); g.arc(0, 0, q.phase >= 3 ? 19 : 16.5, 0, TAU); g.fill(); g.stroke();
         g.fillStyle = 'rgba(255, 246, 215, .86)'; g.beginPath(); g.arc(-5, -6, 4.2, 0, TAU); g.fill();
+        g.restore();
+      } else if (q.kind === 'peachPit') {
+        g.save(); g.translate(q.x, q.y); g.rotate(q.rot);
+        g.strokeStyle = 'rgba(255, 189, 151, .34)'; g.lineWidth = 7; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(-22, 0); g.lineTo(-5, 0); g.stroke();
+        Z.Actors._helpers.circle(g, 0, 0, 11, '#f4b28e', '#60343a', 2.2);
+        Z.Actors._helpers.circle(g, 0, 0, 6.6, '#8b5a45', '#60343a', 1.3);
+        Z.Actors._helpers.ellipse(g, -2, -2, 2.4, 1.3, '#ffd5b5', null, 0, -0.5);
         g.restore();
       } else {
         /* 翎火 */

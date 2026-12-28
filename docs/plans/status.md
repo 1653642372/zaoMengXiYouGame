@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-28（M4 第一章先行切片：CH1-01 花果山 1-1/1-2 数据与文案完成、可进关占位；下一项 CH1-02 正式敌人 AI/美术；CHAR-02~05 顺延）
+> 最后更新：2026-12-28（M4 第一章：CH1-01/02/03 完成，巨灵神正式 2 阶段 Boss；**本轮只做本地提交，不推送到 GitHub（等待用户指令）**；下一项 CH1-04 花果山主题；CHAR-02~05 顺延）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -21,7 +21,9 @@
 - **QLT-01 完成（2026-12-27）**：`package.json` 的 `test:all` 纳入 `test:content`/`test:progression`；smoke/playthrough/worldmap/progression 主流程迁 `submitStageResult/getStageRecord`（worldmap 的 seedRecord 改 v2 API；兼容层断言保留在 progression 组 2/4/8）；`npm run test:all` 依次通过桌面 19/19、内容 7/7、进度 11/11、大地图 8/8、移动 6/6、自动通关 1/1（51.7s、甲、连击 19、承伤 10、命中 64、技能 8、拾取 4）；`node --check` 24 文件通过。材料：[QLT-01](../process/materials/2026-12-27-QLT-01-test-scripts.md)。**M2 内容地基（v0.3.0）全部任务收口。**
 - **CHAR-01 完成（2026-12-28）**：`js/content/heroes.js` 补齐孙悟空/小白龙数据（玄猿 V0.2 不变）；`Player` 读 hero def、`heroState/heroHooks`、`HERO_HOOKS` 六类分派（reset/prepareHit/afterHitLanded/afterPerfectDodge/beforeTakeHit/update）、`beforeTakeHit` 通用格挡；`HERO_ART` 分派（玄猿原绘制注册，悟空/小白龙未注册前回退占位）；移除 `Player.ATTACKS/SKILL/DODGE` 静态别名；新增 `screen-heroes` 三卡选人（主菜单「角色」/大地图角色卡入口、键盘/触屏/Escape/焦点、`lastHeroId` 持久化、刷新保持、简报/地图同步）；HUD 按 heroId 动态名称/称号/配色/技能栏/被动区，提示与阶段名读数据；`tests/heroes.mjs` 5 组并纳入 `test:all`。验证：`npm run test:all` 桌面 19/19、内容 7/7、进度 11/11、角色 5/5、大地图 8/8、移动 6/6、自动通关 1/1（47.3s、甲、连击 31、承伤 15、命中 63、技能 8、拾取 3）；`node --check` 24 文件通过。材料：[CHAR-01](../process/materials/2026-12-28-CHAR-01-hero-framework.md)、ADR-0012。残余：斗势/潮湿/龙鳞行为与悟空/小白龙专属美术音效待 CHAR-02~05。
 - **CH1-01 先行切片完成（2026-12-28，用户指定先做新地图）**：`js/content/chapters.js` 注册 `huaguoshan`（order 1）与 `1-1 水帘洞外`/`1-2 花果山巅` 波次/文案；`js/content/enemies.js` 落 `shijiahou/lingtaojing/juling` 数据（数值按设计）；`themes.js` 注册 `huaguoshan` 调色板占位；`enemies.js` 增 `artId`，`enemyart/renderer` 按 `artId` 回退绘制，阵型/占位美术暂映射序章 `scout/archer/chiyan`。**可进关验证**：0-1 首通→1-1 可挑战→1-1 第一波石甲猴生成；1-2 生成 `juling` 900 血。正式敌人 AI/美术、巨灵神招式/美术、花果山背景/音乐仍待 **CH1-02~04**；剧情对话 UI 仍未实现（`chapter.intro`/`stage.intro` 已提供文案入口）。验证：`npm run test:all` 桌面 19/19、内容 7/7、进度 11/11、角色 5/5、大地图 8/8、移动 6/6、通关 1/1（46.5s、甲、连击 31、承伤 15）；`test:worldmap` 8/8。材料：[CH1-01](../process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)。
-- **下一步：CH1-02 石甲猴/灵桃精正式 AI/美术/预警**（替换现有序章占位映射）；随后 CH1-03 巨灵神、CH1-04 花果山主题、CH1-05 测试；CHAR-02~05 顺延。
+- **CH1-02 完成（2026-12-28，工作区未提交，等待用户指令）**：新增 `js/chapters/huaguoshan.js`：`ShijiahouEnemy`（chase→windup 0.42→attack 扇形 135/0.62、13 伤害/击退 200→recover 0.35）与 `LingtaojingEnemy`（蓄力 0.55、两枚 `peachPit` 间隔 0.14、420 速、12 半径、9 伤害/击退 120、recover 0.40）；专属程序化美术与 `telegraph`（楔形/虚线瞄准），注册 `Z.ENEMY_CLASSES/Z.ENEMY_ART`；`content/enemies.js` 的 `shijiahou/lingtaojing` classId/artId 改为专属（不再占位），`enemyart/renderer` 优先 `drawFull/telegraph`，新增 `peachPit` 弹道绘制；`tests/chapters.mjs` 3 组纳入 `test:all`（`test:chapters`）。验证：`test:all` 19/7/11/5/3/8/6/1（47.2s、甲、连击 31、承伤 15）；`test:chapters` 3/3、`test:worldmap` 8/8、`test:content` 7/7。材料：[CH1-02](../process/materials/2026-12-28-CH1-02-enemies.md)。
+- **CH1-03 完成（2026-12-28，本轮只做本地提交，不推送 GitHub）**：新增 `js/bosses/juling.js` 的 `JulingBoss extends BossEnemyBase`：一阶段开山斧 18/210/0.80 与力拔山 22/170；二阶段开山斧 20、力拔山 24/180、双斧连扫 2×20/220、落石 5×16（0.18s 间隔/半径70）、≤50% 转场 `roar` invuln 1.10、速度 145、破绽 1.5s/+25%；`js/chapters/huaguoshan.js` 新增巨灵神专属美术/预警并注册 `Z.BOSS_ART.juling`；`content/enemies.js` juling classId/artId 正式去占位，`chiyan/juling` 加 `phaseHints`；`Game.onBossPhase` 泛化为 `phaseNames+phaseHints`（赤魇文案保持）；`enemyart/renderer` 支持 Boss `drawFull/telegraph`；`tests/chapters.mjs` 扩为 6 组。验证：`test:chapters` 6/6、`test:all` 19/7/11/5/6/8/6/1（50.0s、甲、连击 34、承伤 10）、`npm test` 19/19。材料：[CH1-03](../process/materials/2026-12-28-CH1-03-juling.md)。
+- **下一步：CH1-04 花果山主题背景/音乐**（桃林/水帘/山巅落日氛围与主题配乐）→ CH1-05 测试；CHAR-02~05 顺延。**当前变更只留在本地/本地提交，不推送到 GitHub。**
 - **下一步：M3 CHAR-02 孙悟空战斗实现**（斗势层数/8s/上限3、技能加算消耗、伤害公式扩展、HUD pips；C-WK-01~03）；随后 CHAR-03 美术音效、CHAR-04 小白龙、CHAR-05、QLT-02。
 - 当前阻塞：无。
 
@@ -79,8 +81,8 @@
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
 | CH1-01 | 花果山 1-1/1-2 波次数据/文案 | done | lead | fdea046（已推送 origin/main） | [材料](../process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)；波次/文案/地图入口/可进关占位；`test:worldmap` 8/8、`test:content` 7/7、`test:all` 19/7/11/5/8/6/1（46.5s）；正式 AI/美术/主题留 CH1-02~04 |
-| CH1-02 | 石甲猴/灵桃精 AI/美术/预警 | todo | 待认领 | — | — |
-| CH1-03 | 巨灵神 2 阶段 Boss | todo | 待认领 | — | — |
+| CH1-02 | 石甲猴/灵桃精 AI/美术/预警 | done | lead | 工作区未提交（等待用户指令） | [材料](../process/materials/2026-12-28-CH1-02-enemies.md)；专属类/美术/预警、桃核弹；`test:chapters` 3/3、`test:all` 19/7/11/5/3/8/6/1（47.2s） |
+| CH1-03 | 巨灵神 2 阶段 Boss | done | lead | 本地提交（待回填 hash；未推送 GitHub） | [材料](../process/materials/2026-12-28-CH1-03-juling.md)；`test:chapters` 6/6、`test:all` 19/7/11/5/6/8/6/1（50.0s）；JulingBoss 4 招式/2 阶段/专属美术预警 |
 | CH1-04 | 花果山主题背景/音乐 | todo | 待认领 | — | — |
 | CH1-05 | 内容/通关/移动/性能测试与记录 | todo | 待认领 | — | — |
 
@@ -178,3 +180,5 @@
 | 2026-12-28 | lead | 已提交并推送 GitHub：`01c756c feat(CHAR-01): 补齐三英雄数据并实现角色框架、选人屏与动态 HUD` → origin/main；下一步 CHAR-02 孙悟空战斗。 |
 | 2026-12-28 | lead | CH1-01 先行切片 done（用户指定先做新地图）：`huaguoshan` 章节 + `1-1/1-2` 数据/文案/波次；`shijiahou/lingtaojing/juling` 数值与 `huaguoshan` 主题占位；`Enemy.artId` + 绘制/预警回退映射；1-1 可进关生成石甲猴、1-2 可生成 juling；正式 AI/美术/巨灵神招式/主题留 CH1-02~04；`test:all` 19/7/11/5/8/6/1（46.5s）；CHAR-02~05 顺延；下一步 CH1-02。 |
 | 2026-12-28 | lead | 已提交并推送 GitHub：`fdea046 feat(CH1-01): 新增花果山 1-1/1-2 先行切片与文案` → origin/main；本记录随附文档提交；下一步 CH1-02。 |
+| 2026-12-28 | lead | CH1-02 完成（**工作区未提交，等待用户指令**）：`js/chapters/huaguoshan.js` 正式 `ShijiahouEnemy`/`LingtaojingEnemy` AI、专属绘制、楔形/虚线预警、`peachPit` 弹道；`content/enemies.js` classId/artId 去占位；`tests/chapters.mjs` 3 组纳入 `test:all`；`test:all` 19/7/11/5/3/8/6/1（47.2s、甲、连击 31、承伤 15）；下一步 CH1-03 巨灵神。 |
+| 2026-12-28 | lead | CH1-03 done（**本轮只本地提交，不推送 GitHub**）：`js/bosses/juling.js` 巨灵神 4 招式/2 阶段/50% 转场；`js/chapters/huaguoshan.js` 专属美术/预警；`Game.onBossPhase` 泛化、`content/enemies.js` juling 去占位；`tests/chapters.mjs` 6 组；`test:all` 19/7/11/5/6/8/6/1（50.0s、甲、连击 34、承伤 10）；`origin/main` 保持 `2c3aae8`；下一步 CH1-04。 |

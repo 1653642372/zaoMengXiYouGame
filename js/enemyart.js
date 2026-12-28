@@ -533,7 +533,13 @@
 
   /* ============ 分发与预警 ============ */
   A.drawEnemy = function (g, e, time) {
-    if (e.boss) { A.drawBoss(g, e, time); return; }
+    if (e.boss) {
+      var bossArt = Z.BOSS_ART && Z.BOSS_ART[e.artId];
+      if (bossArt && typeof bossArt.drawFull === 'function') { bossArt.drawFull(g, e, time); return; }
+      A.drawBoss(g, e, time); return;
+    }
+    var custom = Z.ENEMY_ART && Z.ENEMY_ART[e.artId];
+    if (custom && typeof custom.drawFull === 'function') { custom.drawFull(g, e, time); return; }
     var art = e.artId || e.type;
     shadow(g, e.x, e.y + (art === 'archer' ? 0 : 0), art === 'brute' ? 48 : 24, .42);
     if (art === 'brute') A.drawBruteAura ? A.drawBruteAura(g, e, time) : null;

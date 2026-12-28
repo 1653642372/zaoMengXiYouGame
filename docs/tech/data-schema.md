@@ -1,6 +1,6 @@
 # 数据 Schema 与校验规则
 
-> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 CHAR-01 完成；M4 CH1-01 花果山 1-1/1-2 数据/文案先行切片已实现（可进关占位）**；下一步 CH1-02）
+> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 CHAR-01 完成；M4 CH1-01/02 完成（CH1-02 工作区未提交）**；下一步 CH1-03）
 > 最后更新：2026-12-28
 > 关联任务：DATA-01 ~ DATA-03、SAVE-01、CHAR-01、CH1-01 ~ CH5-01
 > 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)
@@ -176,8 +176,8 @@
 | `idleMin/idleMax` | number | AI 待机时间范围（沿用现有字段） |
 | `removalTime` / `deathDuration` | number | 死亡后移除时长/消散动画时长（沿用现有字段） |
 | `classId` | string | `Z.CONTENT.enemyClasses` 的 key（行为类） |
-| `artId` | string | `Z.CONTENT.enemyArt` / `bossArt` 的 key；CHAR/CH1 渲染器同时以 `Enemy.artId` 作为绘制/预警回退依据（CH1-01 占位映射复用现有美术） |
-| Boss 追加 | — | `phaseThresholds: number[]`（降序，如 `[0.65,0.30]`；2 阶段 `[0.5]`）、`phaseNames: string[]`（长度=阈值数+1，第 0 项=第一阶段名） |
+| `artId` | string | `Z.CONTENT.enemyArt` / `bossArt` 的 key；CH1 渲染器以 `Enemy.artId` 找 `drawFull`/`telegraph`，没有则回退旧 type/现有美术 |
+| Boss 追加 | — | `phaseThresholds: number[]`（降序，如 `[0.65,0.30]`；2 阶段 `[0.5]`）、`phaseNames: string[]`（长度=阈值数+1，第 0 项=第一阶段名）、`phaseHints?: object`（阶段→横幅提示文案；CH1-03 增补） |
 
 - **Boss 元数据**（数值见 [../design/chapters.md](../design/chapters.md)）：
 
@@ -313,3 +313,5 @@
 - 2026-12-27：UI-01 大地图/动态简报/结算改读 v2 与 `Z.CHAPTERS`/`Z.STAGES`/`Z.HEROES`；`Z.WORLD_CHAPTERS` 保留为展示元数据（未注册章节旧志/地貌/人物与关卡名）；序章结算保留 V0.2 文案兼容；内容 schema 未变。
 - 2026-12-28：CHAR-01 注册孙悟空/小白龙完整数据（stats/四段/技能/闪避/被动）；Hero 新增可选 `comboName` 展示字段；`HERO_HOOKS`/`HERO_ART` 分派与选人屏/HUD 框架接入；斗势/潮湿/龙鳞行为与悟空/小白龙美术仍待 CHAR-02~05。
 - 2026-12-28：CH1-01 注册 `huaguoshan` 章节/`1-1`/`1-2`、`shijiahou/lingtaojing/juling` 数值与 `huaguoshan` 主题调色板占位；第一章敌人 `classId/artId` 暂映射序章类/美术（正式 AI/美术待 CH1-02/03），`Enemy.artId` 回退绘制。
+- 2026-12-28：CH1-02 `shijiahou/lingtaojing` 的 `classId/artId` 去占位，注册专属行为类与 `ENEMY_ART`（`drawFull` + `telegraph`）；`peachPit` 弹道；schema 字段不变。
+- 2026-12-28：CH1-03 `juling` 使用 `classId/artId='juling'`、`BossEnemyBase` 子类与 `BOSS_ART`（`drawFull` + `telegraph`）；Boss 可选 `phaseHints` 供通用阶段横幅；赤魇 `phaseHints` 保持旧文案。

@@ -1,6 +1,6 @@
 # 章节、关卡、敌人与 Boss 设计
 
-> 状态：已批准 · 序章落霞谷数据化与 BossEnemyBase/ChiyanBoss 拆分完成（DATA-03/04）；第一章 CH1-01 数据/文案先行切片完成、可进关占位；正式敌人 AI/美术/巨灵神招式/花果山主题待 CH1-02~04
+> 状态：已批准 · 序章落霞谷数据化与 BossEnemyBase/ChiyanBoss 拆分完成（DATA-03/04）；第一章 CH1-01/02/03 完成（CH1-02/03 只做本地提交，不推送 GitHub）；花果山主题待 CH1-04
 > 最后更新：2026-12-28
 > 关联任务：CH1-01 ~ CH5-05、DATA-03、QLT-01
 > 所有数值为**初版设计值**，落数据文件前不得当作已测试结果；调参按 [characters.md](characters.md) 第 6.1 节流程记录。
@@ -44,7 +44,7 @@
 
 ## 4. 第一章 · 花果山「齐天旧梦」
 
-> **实现状态（CH1-01 先行切片，2026-12-28）**：`chapters.js` 已注册 `huaguoshan`、`1-1 水帘洞外`（3 波）与 `1-2 花果山巅`（`juling` 1 波）；`intro` 诗句/引言/关卡文案已落；`shijiahou/lingtaojing/juling` 数值已落。当前敌人 AI/美术与 Boss 招式/美术暂复用序章 `scout/archer/chiyan` 占位（`artId` 回退），`huaguoshan` 仅主题调色板占位，战斗背景/音乐仍为序章；正式内容待 CH1-02/03/04。剧情多轮对话 UI/结构尚未实现，`chapter.intro`/`stage.intro` 为文案入口。
+> **实现状态（CH1-01/02/03，2026-12-28）**：`chapters.js` 已注册 `huaguoshan`、`1-1 水帘洞外`（3 波）与 `1-2 花果山巅`（`juling` 1 波）；`intro` 诗句/引言/关卡文案已落；`shijiahou/lingtaojing/juling` 数值已落。`shijiahou`/`lingtaojing` 已由 `js/chapters/huaguoshan.js` 正式实现专属 AI、程序化美术与预警；`juling` 已由 `js/bosses/juling.js` 实现正式 `JulingBoss`（开山斧/力拔山/双斧连扫/落石、2 阶段 50% 转场）与专属美术/预警；CH1-02/03 只做本地提交、不推送 GitHub。`huaguoshan` 仅主题调色板占位，战斗背景/音乐仍为序章，主题待 CH1-04。剧情多轮对话 UI/结构尚未实现，`chapter.intro`/`stage.intro` 为文案入口。
 
 - 主题：朝霞桃林、水帘、山巅落日；主色桃绿/暖金；飘落桃花瓣。
 - 诗句/引言（可写入关卡简报）：*“桃熟千年，水帘未卷，旧梦却先醒了。”*

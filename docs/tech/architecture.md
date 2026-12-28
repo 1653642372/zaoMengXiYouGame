@@ -1,6 +1,6 @@
 # 技术架构：从 V0.2 到 V1.0
 
-> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 CHAR-01 完成（CHAR-02~05 顺延）；M4 CH1-01 花果山先行切片完成（可进关占位）**；下一步 CH1-02）
+> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 CHAR-01 完成（CHAR-02~05 顺延）；M4 CH1-01/02/03 完成（本轮只本地提交，不推送 GitHub）**；下一步 CH1-04）
 > 最后更新：2026-12-28
 > 关联任务：DATA-01 ~ DATA-04、SAVE-01/02、UI-01、CHAR-01、CH1~CH5
 > 配套阅读：[data-schema.md](data-schema.md)、[performance.md](performance.md)、[testing.md](testing.md)
@@ -24,12 +24,12 @@
 | `js/enemies.js` + `js/bossbase.js` + `js/bosses/chiyan.js` | DATA-04 后：`Enemy` + 三小妖/精英在 `enemies.js`；`BossEnemyBase` 在 `bossbase.js`；赤魇状态机在 `bosses/chiyan.js`（`ChiyanBoss`）；CH1-01 新敌人/Boss 的 `classId/artId` 暂映射 `scout/archer/chiyan` 占位 | 新 Boss 可继承 Base；旧 `Z.BossEnemy` 过渡别名暂留；CH1-02/03 替换正式 AI/美术 |
 | `js/game.js` | 战斗流程、碰撞、通用 `director` 读 `stage.waves`、Boss 阶段/结算/`Storage` 写入；UI-01：`setStage/setHero`、`finish` 当前关卡；CHAR-01：`playerMeleeHit` 调 `prepareHit/afterHitLanded`、`_hintText` 读角色 | 斗势/潮湿/龙鳞 hook 待 CHAR-02/04 |
 | `js/backdrop.js` | 落霞谷写死场景与动态环境；CH1-01 仅注册 `huaguoshan` 调色板占位，战斗仍显示落霞谷背景 | 需要按主题注册/切换（CH1-04） |
-| `js/actors.js` `js/enemyart.js` `js/bossart.js` | 玄猿/小妖/赤魇的 Canvas 程序化绘制；CHAR-01：玄猿绘制注册 `Z.HERO_ART.xuanyuan`，`Actors.drawPlayer` 按 heroId 分派/回退；CH1-01：`Enemy.artId` + `enemyart/renderer` 按 artId 回退占位绘制 | 孙悟空/小白龙专属美术待 CHAR-03/05；CH1-02/03 正式花果山美术 |
+| `js/actors.js` `js/enemyart.js` `js/bossart.js` + `js/chapters/huaguoshan.js` | 玄猿/小妖/赤魇的 Canvas 程序化绘制；CHAR-01：玄猿绘制注册 `Z.HERO_ART.xuanyuan`，`Actors.drawPlayer` 按 heroId 分派/回退；CH1-01：`Enemy.artId` 回退；CH1-02/03：石甲猴/灵桃精 `drawFull`/`telegraph` 注册到 `Z.ENEMY_ART`，巨灵神 `drawFull`/`telegraph` 注册到 `Z.BOSS_ART`，`A.drawEnemy`/`Renderer._drawTelegraphs` 优先自定义 | 孙悟空/小白龙专属美术待 CHAR-03/04；CH1-04 花果山主题 |
 | `js/fx.js` `js/renderer.js` `js/hud.js` | 粒子/绘制/HUD；CHAR-01：HUD 头像/名称/称号/配色/技能栏按 heroId 动态并缓存，新增被动区 | 性能热点；悟空/小白龙技能特效/图标待 CHAR-03/05 |
 | `js/ui.js` + `index.html` + `js/worldmap.js` | 屏幕/焦点/触控；UI-01 已接 v2 大地图/动态简报/结算/下一关/角色卡/返回大地图；CHAR-01 新增 `screen-heroes` 三卡选人、主菜单「角色」/地图角色卡入口、行者行 | 选人美术头像/卡片立绘待 CHAR-03/05 |
-| `tests/*.mjs` | smoke（19）、content（7）、progression（11）、heroes（5）、worldmap（8）、mobile（6）、playthrough（1）、perf | `test:all` 已统一运行（QLT-01/CHAR-01）；perf 仍独立 |
+| `tests/*.mjs` | smoke（19）、content（7）、progression（11）、heroes（5）、chapters（6）、worldmap（8）、mobile（6）、playthrough（1）、perf | `test:all` 已统一运行（QLT-01/CHAR-01/CH1-03）；perf 仍独立 |
 
-**当前启动顺序**（`index.html`）：`core → content/registry → content/heroes → content/enemies → content/chapters → content/themes → audio → input → fx → player → enemies → backdrop → actors → enemyart → bossart → hud → renderer → game → worldmap-art → worldmap → ui → main`。`main.js` 先校验内容，再创建 Storage / SoundSystem / Input / Game / Renderer / UI，并把引用挂到 `window.ZMXY_APP`（调试与测试用，保留）。
+**当前启动顺序**（`index.html`）：`core → content/registry → content/heroes → content/enemies → content/chapters → content/themes → audio → input → fx → player → enemies → bossbase → bosses/chiyan → bosses/juling → backdrop → actors → enemyart → bossart → chapters/huaguoshan → hud → renderer → game → worldmap-art → worldmap → ui → main`。`main.js` 先校验内容，再创建 Storage / SoundSystem / Input / Game / Renderer / UI，并把引用挂到 `window.ZMXY_APP`（调试与测试用，保留）。
 
 ### 2.1 UI-MAP-01 大地图先行切片（2026-12-26 已落地）
 
@@ -215,7 +215,7 @@ game.result = base;  // UI 读此渲染
 - Boss：`bossbase.js` 的 `BossEnemyBase extends Enemy` 负责破绽/阶段阈值/转场无敌/名称/血条/破绽加成等公共逻辑（从 `BossEnemy` 抽离，原赤魇逻辑迁到 `bosses/chiyan.js extends BossEnemyBase`，数值/行为不变）。新 Boss 各自 `extends BossEnemyBase`，在构造中读 `Z.ENEMY_DEFS[id]` 的 `phaseThresholds/phaseNames` 等。`checkPhase()`、`breakPoise()` 的调用保持。
 - **DATA-04 已实现**：`Z.BossEnemyBase` 提供 `checkPhase/startRoar/breakPoise/updateBroken/displayName` 与 `_onPhaseChanged/_onBroken` 钩子；`ChiyanBoss` 保留赤魇专属状态机/数值/时序并注册为 `chiyan` 类；`Z.BossEnemy` 暂作兼容别名；`index.html` 顺序为 `enemies → bossbase → bosses/chiyan`。
 - `Enemy` 新增：`wetTime`（秒，`_tick` 递减；速度查询乘 0.8；`takeHit` 乘 1.08）；`hit.extraMul` 通用增伤；这些变化只作用于新角色且默认 1，玄猿回归不变。
-- 预警数据由每个敌人类的状态/绘制函数提供；Renderer 的 `_drawTelegraphs` 不再写死 `scout/brute/archer`，而是遍历敌人 `drawTelegraph(ctx,time)` 钩子或注册表绘制；序章旧预警通过旧类的钩子保持像素级一致。
+- CH1-02 已实现注册表分支：`Z.ENEMY_ART[artId]` 可提供 `drawFull(ctx,e,time)` 与 `telegraph(ctx,e,time,renderer)`；`A.drawEnemy` / `Renderer._drawTelegraphs` 优先调用它们，未注册时保留旧 `artId`/type 分派。石甲猴/灵桃精的预警由 `js/chapters/huaguoshan.js` 提供；旧的 scout/brute/archer 预警保持原像素级绘制。
 - 所有新类/art 在章节内容包中注册；`game.js`、`renderer.js`、`hud.js` 不出现新 boss 名称/id switch。
 
 ### 5.5 主题、背景、音频
@@ -288,3 +288,4 @@ game.result = base;  // UI 读此渲染
 - 2026-12-27：QLT-01 将 `test:content`/`test:progression` 纳入 `test:all`，旧测试主流程迁 `submitStageResult/getStageRecord`（兼容层/旧档迁移断言保留）；`npm run test:all` 19/7/11/8/6/1（51.7s、甲、连击 19、承伤 10）；见 [QLT-01 材料](../process/materials/2026-12-27-QLT-01-test-scripts.md)。M2 内容地基收口。
 - 2026-12-28：CHAR-01 补齐三英雄数据、`HERO_HOOKS`/`HERO_ART` 分派、移除静态别名、`screen-heroes` 三卡选人/持久化/焦点/移动端、HUD 动态化与被动区；`tests/heroes.mjs` 5 组纳入 `test:all`；`test:all` 19/7/11/5/8/6/1（47.3s、甲、连击 31、承伤 15）；见 [CHAR-01 材料](../process/materials/2026-12-28-CHAR-01-hero-framework.md)、ADR-0012。
 - 2026-12-28：CH1-01 先行切片：`content/chapters.js` 注册 `huaguoshan`/1-1/1-2 数据与文案；`content/enemies.js` 落 `shijiahou/lingtaojing/juling` 数值（classId/artId 暂用 scout/archer/chiyan 占位）；`content/themes.js` 注册 `huaguoshan` 调色板占位；`Enemy.artId` 与 `enemyart/renderer` 回退分派；可进关占位，正式 AI/美术/主题留 CH1-02~04；见 [CH1-01 材料](../process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)。
+- 2026-12-28：CH1-02/03（本轮只本地提交，不推送 GitHub）：`js/chapters/huaguoshan.js` 石甲猴/灵桃精正式 AI/美术/预警 + 巨灵神美术/预警；`js/bosses/juling.js` 巨灵神 4 招式/2 阶段；`peachPit` 弹道；`Game.onBossPhase` 泛化；tests/chapters.mjs 6 组；见 [CH1-02 材料](../process/materials/2026-12-28-CH1-02-enemies.md)、[CH1-03 材料](../process/materials/2026-12-28-CH1-03-juling.md)。

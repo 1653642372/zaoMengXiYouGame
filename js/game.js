@@ -451,9 +451,12 @@
   };
 
   Game.prototype.onBossPhase = function (boss, phase) {
+    var names = boss.phaseNames || [];
+    var phaseName = names[phase] || ('第' + phase + '阶段');
+    var hint = (boss.def && boss.def.phaseHints && boss.def.phaseHints[phase]) || (phase === 2 ? 'Boss 进入新阶段，留意新的招式与落点。' : 'Boss 进入最终阶段，留意新的招式与落点。');
     this.showBanner(
-      phase === 2 ? '二阶段 · 焚渊' : '三阶段 · 烬灭',
-      phase === 2 ? '焚珠腾空，妖王的攻势更急了。留意落点，善用踏云步。' : '烬火尽出！三连斩与跃斩会更加频繁，稳住连击节奏。',
+      (phase === 2 ? '二阶段 · ' : '三阶段 · ') + phaseName,
+      hint,
       'danger', 2.35
     );
     this.audio.play('phase');
