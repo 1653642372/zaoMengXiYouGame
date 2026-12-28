@@ -1,6 +1,6 @@
 # 2026-12-28 · CHAR-02 · 孙悟空战斗实现：斗势与千钧一棒
 
-> 任务：CHAR-02 · 状态：**本地完成（仅本地提交，不推送 GitHub；等待用户指令）**
+> 任务：CHAR-02 · 状态：**本地提交 `0c334ba`（仅本地提交，不推送 GitHub；等待用户指令）**
 > 关联：[characters.md](../../design/characters.md) 4.2/5/6.4、[architecture.md](../../tech/architecture.md) 角色钩子、[data-schema.md](../../tech/data-schema.md)、[testing.md](../../tech/testing.md)、[status.md](../../plans/status.md)、[development-log.md](../development-log.md)
 
 ## 1. 做了什么

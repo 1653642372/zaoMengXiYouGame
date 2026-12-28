@@ -74,7 +74,7 @@
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
 | CHAR-01 | 角色框架/hook/注册/选人 UI/HUD | done | lead | `01c756c`（已推送 origin/main） | [材料](../process/materials/2026-12-28-CHAR-01-hero-framework.md)；`test:heroes` 5/5、`test:all` 19/7/11/5/8/6/1（47.3s）；ADR-0012 |
-| CHAR-02 | 孙悟空战斗实现（斗势） | done | lead | 本地提交（待回填 hash；未推送 GitHub） | [材料](../process/materials/2026-12-28-CHAR-02-wukong-doushi.md)；`test:heroes` 7/7、`test:all` 19/7/11/7/7/8/6/1/1/2；C-WK-01~03/多目标/未命中/重置边界；HUD pips 与 81 伤害截图 |
+| CHAR-02 | 孙悟空战斗实现（斗势） | done | lead | 0c334ba（本地提交，未推送 GitHub） | [材料](../process/materials/2026-12-28-CHAR-02-wukong-doushi.md)；`test:heroes` 7/7、`test:all` 19/7/11/7/7/8/6/1/1/2；C-WK-01~03/多目标/未命中/重置边界；HUD pips 与 81 伤害截图 |
 | CHAR-03 | 孙悟空程序化美术/音效 | todo | 待认领 | — | — |
 | CHAR-04 | 小白龙战斗实现（潮湿/龙鳞） | todo | 待认领 | — | — |
 | CHAR-05 | 小白龙程序化美术/音效 | todo | 待认领 | — | — |
@@ -192,4 +192,4 @@
 | 2026-12-28 | lead | CH1-05 done（**本轮只本地提交，不推送 GitHub**）：新增第一章输入闭环自动通关 2 组（1-1 29.1s/甲/10 杀、1-2 29.2s/乙/1 杀）与第一章手机端 1 组（章节卡→1-1/6 触控按钮/首波两只石甲猴）；`test:all` 追加 `test:chapter1-mobile`/`test:chapter1`；性能 4 场景首测 + A/B 复测原始 JSON 归档（p95 33.4ms、未复现 M1 16.8ms 基线，残余风险）；`test:all` 19/7/11/5/7/8/6/1/1/2；`origin/main` 保持 `2c3aae8`；下一步 CHAR-02。 |
 | 2026-12-28 | lead | 已本地提交 `80721a6 feat(CH1-05): 增加第一章自动通关、移动端与性能复测记录`；fetch 发现 `origin/main` 已前进到 `0a4c231`（UI-MAP-02 视觉重构 + 三次合并 + 文档回填），按 AGENTS 以 `git merge origin/main` 本地合入，冲突仅 README/performance/testing 三份文档并保留双方记录；本地合并提交 `6385e1f merge: 合入 origin/main UI-MAP-02 视觉重构并保留 CH1-02~05`；**未推送 GitHub**。合并后 `npm run test:all` 通过：19/7/11/5/7/8/6/1/1/2，序章通关 50.8s/甲/连击 34/承伤 10，第一章 1-1 29.3s/甲/10 杀、1-2 26.9s/乙/1 杀；下一步 CHAR-02。 |
 | 2026-12-28 | lead | 按用户指令推送 GitHub：`git push origin main` 将 `0a4c231..15c03cc`（7 个本地提交：CH1-02/03、CH1-04、CH1-05、UI-MAP-02 合并与文档回填）推送到 `origin/main`；未使用强推。代码推送后本地 `main` = `origin/main` = `15c03cc`；随后状态回填提交 `138a87e` 也已推送。工作区干净；`test:all` 合并后最终回归已通过（19/7/11/5/7/8/6/1/1/2）。下一步 CHAR-02。 |
-| 2026-12-28 | lead | CHAR-02 done（**本轮只本地提交，不推送 GitHub**）：`js/heroes/wukong.js` 斗势/千钧一棒钩子、`Player` 起手序号、`Enemy.takeHit` 统一公式 `flat/extraMul/wetMul`、HUD pips 接真实状态；`tests/heroes.mjs` 扩为 7 组；`test:all` 19/7/11/7/7/8/6/1/1/2（序章 50.7s/甲/连击 34/承伤 10；第一章 1-1 28.3s/甲/10 杀、1-2 26.8s/乙/1 杀）；`origin/main` 保持 `056e3af`；下一步 CHAR-03。 |
+| 2026-12-28 | lead | CHAR-02 done（**本轮只本地提交，不推送 GitHub**）：`js/heroes/wukong.js` 斗势/千钧一棒钩子、`Player` 起手序号、`Enemy.takeHit` 统一公式 `flat/extraMul/wetMul`、HUD pips 接真实状态；`tests/heroes.mjs` 扩为 7 组；`test:all` 19/7/11/7/7/8/6/1/1/2（序章 50.7s/甲/连击 34/承伤 10；第一章 1-1 28.3s/甲/10 杀、1-2 26.8s/乙/1 杀）；本地提交 `0c334ba`；`origin/main` 保持 `056e3af`；下一步 CHAR-03。 |
