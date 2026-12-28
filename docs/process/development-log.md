@@ -19,7 +19,7 @@
 
 ### 2026-12-28 · UI-MAP-02 + CH1-05 · 本地合入远端视觉重构并完成第一章测试收口（不推送 GitHub）
 
-- 状态：**只做本地提交/本地合并，不推送 GitHub**；`origin/main` 为 `0a4c231`（UI-MAP-02 合并提交 + 回填哈希），本地 `main` 已包含其全部历史并保留 CH1-02~05 本地提交。本地合并提交 hash 待回填。
+- 状态：**只做本地提交/本地合并，不推送 GitHub**；`origin/main` 为 `0a4c231`（UI-MAP-02 合并提交 + 回填哈希），本地 `main` 已包含其全部历史并保留 CH1-02~05 本地提交。本地合并提交 `6385e1f merge: 合入 origin/main UI-MAP-02 视觉重构并保留 CH1-02~05`。
 - 经过：CH1-05 先本地提交 `80721a6 feat(CH1-05): 增加第一章自动通关、移动端与性能复测记录`；随后按 AGENTS 第 6 条 `git fetch origin`，发现远端已从 `2c3aae8` 前进到 `0a4c231`（`a2d5e21 feat(UI-MAP-02)` + `2c374ef`/`8a3fa99`/`db3e928` 三次合并 + `0a4c231` 文档回填），而本地 `main` 有 CH1-02~04 四个并行提交。因工作区已提交但分支分叉，采用 `git merge origin/main`（AGENTS 允许 merge）本地合入，未推送。
 - 冲突：仅 `README.md`、`docs/tech/performance.md`、`docs/tech/testing.md` 三份文档冲突；均保留 UI-MAP-02 视觉重构记录与 CH1-05 测试/性能记录。`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`docs/process/development-log.md`、`docs/tech/architecture.md`、`docs/design/chapters.md` 自动合并后已人工复核并去除重复的“下一步”条目。运行时代码无冲突（远端改 `js/worldmap-art.js`/`js/worldmap.js`/`css/game.css`/`index.html`/`tests/worldmap.mjs`，本地改战斗/章节/主题相关文件）。
 - 合并后验证（Windows + Chrome 159 Headless，file://）：`npm run test:all` 通过——**桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（50.8s、甲、连击 34、承伤 10、命中 64、技能 8、拾取 3）、第一章自动通关 2/2（1-1 29.3s/甲/10 杀/连击 9/承伤 45/命中 35/技能 5；1-2 26.9s/乙/1 杀/连击 13/承伤 88/命中 32/技能 4）**；`node --check` 全部 js/mjs 通过；UI-MAP-02 玉璧徽章/古籍卷轴边界断言与 CH1-05 新用例同时通过。性能复测仍为合并前 CH1-04 基线数据（p95 33.4ms 残余风险），合并后未重测，已在 [performance.md](../tech/performance.md) 说明。
@@ -27,7 +27,7 @@
 
 ### 2026-12-28 · CH1-05 · 第一章自动通关/移动端/性能复测与记录（本地完成，不推送 GitHub）
 
-- 状态：本地提交 `80721a6 feat(CH1-05): 增加第一章自动通关、移动端与性能复测记录`；**按用户指令不推送 GitHub**。提交后已本地合入 `origin/main` `0a4c231`（见上条）。
+- 状态：本地提交 `80721a6 feat(CH1-05): 增加第一章自动通关、移动端与性能复测记录`；**按用户指令不推送 GitHub**。提交后已本地合入 `origin/main` `0a4c231`（合并提交 `6385e1f`，见上条）。
 - 做了什么：新增 `tests/chapter1-playthrough.mjs`（2 组，`npm run test:chapter1`）——v2 进度种子 0-1 已通后，从大地图/章节入口进 1-1 简报并开战，机器人只用 `input.setVirtual` 发移动/四段/技能/闪避、固定 60Hz 驱动真实游戏（不改数值/坐标/波次/冷却），自动清 1-1 三波→结算下一关→1-2 巨灵神二阶段→结算；断言 10 杀/解锁 1-2/1 杀/记录写入/“巨灵神伏诛”结算 UI。新增 `tests/chapter1-mobile.mjs`（1 组，`npm run test:chapter1-mobile`）——手机竖屏 390×844、0-1 已通，章节卡→1-1 浮窗/简报→战斗，校验主题 huaguoshan、16:9 画布、竖屏信息板、6 个 ≥60px 无越界触控按钮、首波两只专属 `ShijiahouEnemy`。`package.json` 将 `test:chapter1-mobile`、`test:chapter1` 追加到 `test:all`。
 - 验证（合并前一次）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（49.9s、甲、连击 27、承伤 10、命中 63、技能 8、拾取 2）、第一章自动通关 2/2（1-1 29.1s/甲/10 杀/连击 11/承伤 45/命中 34/技能 5；1-2 29.2s/乙/1 杀/连击 12/承伤 88/命中 34/技能 4）**；`node --check` 通过。合并后最终回归见上条（序章 50.8s、1-1 29.3s、1-2 26.9s）。截图 `docs/process/materials/2026-12-28-CH1-05-huaguoshan.png` 确认 1-1 花果山朝霞/水帘/桃林/石阶/花瓣 + 石甲猴 + HUD/波次横幅可见、无错误。
 - 性能复测：首次 4 场景 3×（`2026-12-28-CH1-05-perf.json`）A p50 33.3/p95 49.33、>50ms 11、run1 longtask 10；B p95 33.5、>50ms 8；C-menu p95 30.2；C-battle p95 33.29。A/B 复测 3×（`2026-12-28-CH1-05-perf-ab-retest.json`）A/B p95 均 33.4、>50ms 0（longTasks 中位 A 1/B 0）。**未复现 M1 p95 16.8ms 基线**，作为残余风险记录在 [performance.md](../tech/performance.md) 3.4；未声明性能改善，`test:perf` 仍不进 `test:all`；夹具仍为 A/B/C 固定场景，未新增花果山专属性能夹具。

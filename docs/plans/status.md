@@ -87,7 +87,7 @@
 | CH1-02 | 石甲猴/灵桃精 AI/美术/预警 | done | lead | b25180f（本地提交，未推送 GitHub） | [材料](../process/materials/2026-12-28-CH1-02-enemies.md)；专属类/美术/预警、桃核弹；`test:chapters` 3/3、`test:all` 19/7/11/5/3/8/6/1（47.2s） |
 | CH1-03 | 巨灵神 2 阶段 Boss | done | lead | b25180f（本地提交，未推送 GitHub） | [材料](../process/materials/2026-12-28-CH1-03-juling.md)；`test:chapters` 6/6、`test:all` 19/7/11/5/6/8/6/1（50.0s）；JulingBoss 4 招式/2 阶段/专属美术预警 |
 | CH1-04 | 花果山主题背景/音乐 | done | lead | dd5fd1c（本地提交，未推送 GitHub） | [材料](../process/materials/2026-12-28-CH1-04-huaguoshan-theme.md)；`test:chapters` 7/7、`test:all` 19/7/11/5/7/8/6/1（47.5s）；花果山朝霞水帘桃林+104/124 tempo |
-| CH1-05 | 内容/通关/移动/性能测试与记录 | done | lead | 80721a6（本地提交，未推送 GitHub；已合入本地合并提交） | [材料](../process/materials/2026-12-28-CH1-05-testing.md)；第一章自动通关 2/2、第一章移动 1/1、性能复测 JSON/截图；合并后 `test:all` 19/7/11/5/7/8/6/1/1/2 |
+| CH1-05 | 内容/通关/移动/性能测试与记录 | done | lead | 80721a6 + 本地合并提交 6385e1f（未推送 GitHub） | [材料](../process/materials/2026-12-28-CH1-05-testing.md)；第一章自动通关 2/2、第一章移动 1/1、性能复测 JSON/截图；合并后 `test:all` 19/7/11/5/7/8/6/1/1/2 |
 
 ## M5 第二章 · 斜月三星洞（v0.6.0）
 
@@ -189,4 +189,4 @@
 | 2026-12-28 | lead | 已本地提交：`b25180f feat(CH1-02/CH1-03): 花果山小怪正式化与巨灵神 Boss`（CH1-02/03 合并本地提交；**未推送 GitHub**，`origin/main` 仍 `2c3aae8`）；下一步 CH1-04。 |
 | 2026-12-28 | lead | 已本地提交：`dd5fd1c feat(CH1-04): 接入花果山主题背景与配乐`（**未推送 GitHub**，`origin/main` 仍 `2c3aae8`）；CH1-04 完成、`test:chapters` 7/7、`test:all` 19/7/11/5/7/8/6/1；下一步 CH1-05。 |
 | 2026-12-28 | lead | CH1-05 done（**本轮只本地提交，不推送 GitHub**）：新增第一章输入闭环自动通关 2 组（1-1 29.1s/甲/10 杀、1-2 29.2s/乙/1 杀）与第一章手机端 1 组（章节卡→1-1/6 触控按钮/首波两只石甲猴）；`test:all` 追加 `test:chapter1-mobile`/`test:chapter1`；性能 4 场景首测 + A/B 复测原始 JSON 归档（p95 33.4ms、未复现 M1 16.8ms 基线，残余风险）；`test:all` 19/7/11/5/7/8/6/1/1/2；`origin/main` 保持 `2c3aae8`；下一步 CHAR-02。 |
-| 2026-12-28 | lead | 已本地提交 `80721a6 feat(CH1-05): 增加第一章自动通关、移动端与性能复测记录`；fetch 发现 `origin/main` 已前进到 `0a4c231`（UI-MAP-02 视觉重构 + 三次合并 + 文档回填），按 AGENTS 以 `git merge origin/main` 本地合入，冲突仅 README/performance/testing 三份文档并保留双方记录；合并提交待回填 hash；**未推送 GitHub**。合并后 `npm run test:all` 通过：19/7/11/5/7/8/6/1/1/2，序章通关 50.8s/甲/连击 34/承伤 10，第一章 1-1 29.3s/甲/10 杀、1-2 26.9s/乙/1 杀；下一步 CHAR-02。 |
+| 2026-12-28 | lead | 已本地提交 `80721a6 feat(CH1-05): 增加第一章自动通关、移动端与性能复测记录`；fetch 发现 `origin/main` 已前进到 `0a4c231`（UI-MAP-02 视觉重构 + 三次合并 + 文档回填），按 AGENTS 以 `git merge origin/main` 本地合入，冲突仅 README/performance/testing 三份文档并保留双方记录；本地合并提交 `6385e1f merge: 合入 origin/main UI-MAP-02 视觉重构并保留 CH1-02~05`；**未推送 GitHub**。合并后 `npm run test:all` 通过：19/7/11/5/7/8/6/1/1/2，序章通关 50.8s/甲/连击 34/承伤 10，第一章 1-1 29.3s/甲/10 杀、1-2 26.9s/乙/1 杀；下一步 CHAR-02。 |
