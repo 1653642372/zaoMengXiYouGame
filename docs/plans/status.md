@@ -201,3 +201,4 @@
 | 2026-12-28 | lead | 认领 STORY-01（用户指定先行）：序章关卡内剧情对话；已更新 schema/architecture/ADR-0014，开始实现。 |
 | 2026-12-28 | lead | STORY-01 done：fetch 发现 `origin/main` 前进至 `056e3af`（CH1-02~05 + UI-MAP-02 合并），以 stash/pop 方式在最新 `origin/main` 上合入；冲突仅 `package.json`/`tests/heroes.mjs` 与文档，全部合并双方功能与记录。序章两段式剧情对话（17+19 句）、立绘/逐字/跳过确认/章节卡、妖影与山河之始镜头、story/omen/hope 配乐；`test:all` 19/7/11/14/5/7/8/6/1/1/2（序章通关 45.5s 甲 连击39 承伤0；1-1 29.5s/甲、1-2 29.1s/乙），`test:perf` A p95 16.71、C-battle p95 16.8；材料已归档。下一步 CHAR-02。 |
 | 2026-12-28 | lead | 已本地提交 `35c3015 feat(STORY-01): 新增序章关卡内剧情对话、镜头演出与测试`（45 文件；基于 `origin/main` `056e3af`）；`git push origin main` 报 HTTP 408 / send-pack unexpected disconnect（未推送，本地 ahead 1），待网络恢复后重推；记录回填随文档提交。 |
+| 2026-12-28 | lead | 已本地提交记录回填 `b85a240 docs(STORY-01): 回填提交、验收数据与推送状态`；重试推送（`http.version=HTTP/1.1`、增大 postBuffer）仍失败：`LibreSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443`；**未推送，本地 main ahead 3，工作区干净，待网络恢复后 `git push origin main`**。 |

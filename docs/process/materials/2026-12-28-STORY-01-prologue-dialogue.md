@@ -2,7 +2,7 @@
 
 - 任务：STORY-01（用户 2026-12-28 指定先行；序章《落霞谷·故人何处》关卡内剧情对话）
 - 负责人 / 分支：lead / `main`
-- 状态：done；代码/测试/文档/材料本地提交 `35c3015`（基于 `origin/main` `056e3af`）。`git push origin main` 报 `HTTP 408` / `send-pack: unexpected disconnect`，**未推送，本地 main ahead 1，待网络恢复后重推**；见 [status.md](../../plans/status.md) 与 [开发日志](../../process/development-log.md)。
+- 状态：done；代码/测试/文档/材料本地提交 `35c3015`（基于 `origin/main` `056e3af`），记录回填 `b85a240`。`git push origin main` 首次报 `HTTP 408` / `send-pack: unexpected disconnect`，重试报 `LibreSSL SSL_connect: SSL_ERROR_SYSCALL`，**未推送，本地 main ahead 3，待网络恢复后重推**；见 [status.md](../../plans/status.md) 与 [开发日志](../../process/development-log.md)。
 - 关联：[ADR-0014](../../process/decisions.md)、[data-schema.md §3.2](../../tech/data-schema.md)、[architecture.md §5.7](../../tech/architecture.md)
 
 ## 1. 交付与文件
