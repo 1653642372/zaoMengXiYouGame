@@ -61,7 +61,7 @@
         if (dt > .08) dt = .08;
         var steps = game.update(dt);
         renderer.draw(dt);
-        ui.tick();
+        ui.tick(now);
         audio.updateMusic();
         /* 只有真正执行了模拟步才清理本帧输入；否则（高刷新率/慢帧）保留 pressed 到下一步消费。 */
         if (steps > 0) input.endFrame();

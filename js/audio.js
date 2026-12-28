@@ -34,6 +34,26 @@
         tempo: 116,
         melody: [8, -1, 9, 8, 7, 8, 5, -1, 8, 9, 10, 9, 8, 7, 5, 7],
         bass: [0, 0, 0, 3, 0, 0, 4, 3]
+      },
+      /* STORY-01：叙事（舒缓）、妖影（低沉神秘）、结尾（希望感）三种剧情配乐 */
+      story: {
+        tempo: 58,
+        volume: 0.042,
+        melody: [5, -1, 7, -1, 8, -1, 7, -1, 6, -1, 7, -1, 5, -1, 3, -1],
+        bass: [0, 0, 3, 2]
+      },
+      omen: {
+        tempo: 52,
+        volume: 0.04,
+        percussion: true,
+        melody: [2, -1, -1, 3, 2, -1, 1, -1, 2, -1, -1, 1, 0, -1, -1, -1],
+        bass: [0, 0, 1, 0]
+      },
+      hope: {
+        tempo: 68,
+        volume: 0.05,
+        melody: [5, 7, 8, 9, 8, -1, 7, 8, 9, 10, 9, 8, 7, -1, 5, -1],
+        bass: [0, 3, 4, 3]
       }
     };
   }
@@ -187,7 +207,7 @@
     if (!this.ctx || this.ctx.state !== 'running') return;
     opts = opts || {};
     var now = this.ctx.currentTime;
-    var minGap = name === 'hit' ? 0.028 : name === 'swing' ? 0.04 : 0.015;
+    var minGap = name === 'hit' ? 0.028 : name === 'swing' ? 0.04 : name === 'storyText' ? 0.045 : 0.015;
     if (this.lastAt[name] && now - this.lastAt[name] < minGap) return;
     this.lastAt[name] = now;
     try {
@@ -292,6 +312,43 @@
           [293.66, 261.63, 220, 174.61].forEach(function (f, i) { this._pluck(f, i * 0.2, 0.75, 0.085); }, this);
           this._tone('sine', 82, 49, 1.1, 0.14, 0.12);
           break;
+        case 'storyText':
+          this._pluck(880 + (now % 3) * 18, 0, 0.05, 0.011);
+          break;
+        case 'storySwitch':
+          this._noise(0.16, 0.035, 'bandpass', 520, 1100, 0.7, 0);
+          this._pluck(392, 0.015, 0.2, 0.028);
+          break;
+        case 'wind':
+          this._noise(1.1, 0.055, 'bandpass', 420, 860, 0.6, 0);
+          this._noise(0.85, 0.032, 'lowpass', 520, 280, 0.7, 0.22);
+          break;
+        case 'shadows':
+          this._noise(0.38, 0.07, 'bandpass', 1250, 420, 0.8, 0);
+          this._tone('triangle', 220, 96, 0.28, 0.035, 0.03);
+          break;
+        case 'storyThreat':
+          this._tone('sine', 78, 46, 1.25, 0.12, 0);
+          this._tone('triangle', 116, 82, 0.95, 0.05, 0.06);
+          this._noise(1.3, 0.085, 'bandpass', 300, 840, 0.62, 0.02);
+          this._noise(0.9, 0.045, 'lowpass', 520, 220, 0.8, 0.32);
+          break;
+        case 'elderLeave':
+          this._noise(0.95, 0.05, 'bandpass', 760, 360, 0.6, 0);
+          [392, 349.23, 293.66].forEach(function (f, i) { this._pluck(f, i * 0.11, 0.62, 0.042); }, this);
+          break;
+        case 'storyReveal':
+          [392, 440, 523.25, 659.25].forEach(function (f, i) { this._pluck(f, i * 0.13, 0.85, 0.05); }, this);
+          this._tone('sine', 196, 196, 1.1, 0.035, 0.04);
+          break;
+        case 'storyChapter':
+          [392, 523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { this._pluck(f, i * 0.12, 0.95, 0.075); }, this);
+          this._tone('sine', 98, 98, 1.5, 0.11, 0.02);
+          this._noise(0.55, 0.035, 'bandpass', 1600, 2600, 0.7, 0.08, this.musicBus);
+          break;
+        case 'storySkip':
+          this._tone('triangle', 260, 180, 0.12, 0.035, 0);
+          break;
       }
     } catch (err) { /* 音频节点异常不应影响战斗 */ }
   };
@@ -319,7 +376,7 @@
     var scale = this._scales;
     var note = pat.melody[step];
     if (note >= 0) {
-      var vol = this.musicMode === 'menu' ? 0.05 : 0.045;
+      var vol = pat.volume !== undefined ? pat.volume : (this.musicMode === 'menu' ? 0.05 : 0.045);
       this._pluck(scale[note], delay, stepDur * 3.6, vol, this.musicBus);
     }
     if (step % 4 === 0) {
@@ -339,7 +396,18 @@
         o.start(t); o2.start(t); o.stop(t + stepDur * 3.6 + 0.03); o2.stop(t + stepDur * 3.6 + 0.03);
       }
     }
-    if (this.musicMode !== 'menu') {
+    if (this.musicMode === 'omen' && step % 8 === 0) {
+      var tDrone = ctx.currentTime + delay;
+      var drone = ctx.createOscillator(), dg = ctx.createGain();
+      drone.type = 'sine'; drone.frequency.setValueAtTime(73.42, tDrone);
+      drone.frequency.linearRampToValueAtTime(69.3, tDrone + stepDur * 8);
+      dg.gain.setValueAtTime(0.0001, tDrone);
+      dg.gain.exponentialRampToValueAtTime(0.055, tDrone + stepDur * 1.4);
+      dg.gain.exponentialRampToValueAtTime(0.0001, tDrone + stepDur * 8);
+      drone.connect(dg); dg.connect(this.musicBus);
+      drone.start(tDrone); drone.stop(tDrone + stepDur * 8.2);
+    }
+    if (this.musicMode !== 'menu' && this.musicMode !== 'story' && this.musicMode !== 'hope') {
       var hit = this.musicMode === 'boss' ? (step % 2 === 0 || step === 11) : (step % 4 === 0 || step === 6 || step === 14);
       if (hit) {
         var dv = this.musicMode === 'boss' ? (step % 4 === 0 ? 0.075 : 0.04) : (step % 4 === 0 ? 0.05 : 0.028);

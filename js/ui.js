@@ -43,6 +43,7 @@
     this.refreshRecord();
     this.refreshHeroUI();
     this.syncTouchMode();
+    this.dialogue = new Z.Dialogue(game, audio);
     game.onStateChange = this._onStateChange.bind(this);
     this.showScreen('menu', null);
   }
@@ -146,6 +147,7 @@
 
   UI.prototype._onKeyDown = function (e) {
     var key = e.key;
+    if (this.game.state === 'dialogue') return;
     if (key === 'Escape') {
       if (this.current === 'world') { e.preventDefault(); if (this.world && this.world.currentId) this.world.closePanel(); else this.closeWorld(); }
       else if (this.current === 'guide') { e.preventDefault(); this.showScreen(this.guideReturn, 'btnGuide'); }
@@ -463,7 +465,13 @@
     this.current = 'playing';
   };
 
+  UI.prototype._closeDialogue = function () {
+    if (this.dialogue) this.dialogue.close();
+    if (this.stageShell) this.stageShell.classList.remove('is-dialogue');
+  };
+
   UI.prototype.showScreen = function (name, focusId) {
+    this._closeDialogue();
     var names = Object.keys(this.screens);
     for (var i = 0; i < names.length; i++) {
       var el = this.screens[names[i]];
@@ -491,7 +499,8 @@
   };
 
   /* 触屏竖屏专用信息板；只更新变化过的 DOM 文本，避免无谓重排。 */
-  UI.prototype.tick = function () {
+  UI.prototype.tick = function (now) {
+    if (this.dialogue) this.dialogue.tick(now);
     if (!this.el.portraitStage || this.game.state !== 'playing') return;
     var g = this.game, c = this._portraitCache;
     var d = g.director, label = '试炼';
@@ -522,6 +531,20 @@
   };
 
   UI.prototype._onStateChange = function (state, result) {
+    if (state === 'dialogue') {
+      this._releaseTouches();
+      this.el.overlay.classList.add('is-hidden');
+      if (this.stageShell) this.stageShell.classList.add('is-dialogue');
+      this.el.pauseBtn.hidden = true;
+      this.current = 'dialogue';
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      var req = this.game.storyRequest;
+      var self = this;
+      if (this.dialogue && req && this.dialogue.start(req, function (skipped) { self.game.endStory(req.phase, skipped); })) return;
+      if (req) this.game.endStory(req.phase, true);
+      return;
+    }
+    this._closeDialogue();
     if (state === 'playing') {
       this._releaseTouches();
       this.hideOverlay();

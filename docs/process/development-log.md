@@ -17,6 +17,25 @@
 
 ---
 
+### 2026-12-28 · STORY-01 · 序章关卡内剧情对话系统与全剧本完成（done）
+
+- 提交 / 推送：在 `origin/main` `056e3af`（含 CH1-02~05 + UI-MAP-02 合并）之上合入；`main` 本地提交待回填/推送（工作区随本次改动提交；按 AGENTS 先 `git fetch origin` 并以 stash/pop 重放到最新远端）。
+- 背景/范围：用户指定先做序章《落霞谷·故人何处》关卡内剧情对话，按「东方古典 RPG 对话表现规范」实现；不改既有三阵/赤魇数值与手感，也不改 CH1-02~05 的敌人/Boss/主题。
+- 做了什么：
+  - 新增 `js/content/dialogues.js`（`prologue-0-1`）：用户原文 36 句完整保留（战前 17 句=第一幕至第三幕「轻敌」；战后 19 句=妖物退去、好身手、山河之始、老人离场、三段旁白、章节卡「花果山 / 解锁第一章：花果山」）；`registry.js` 增 `dialogues` map、`Z.registerDialogue`、`Z.DIALOGUES`、`Z.DIALOGUE_BY_STAGE`、`validateDialogue`（未知说话人/关卡、空文本、非法 shot/mood/fx、重复 stage 绑定等报错）。
+  - 新增 `js/dialogue.js`（`Z.Dialogue`）+ `index.html#dialogueLayer` + `css/game.css`：全屏场景上的暖米白纸面（23% 高）/黛青姓名牌/朱砂小印/鎏金细边；主角（左）与守谷老人（右）内联 SVG 半身立绘，当前说话人点亮并带轻微呼吸，非说话人不显示；名称 160ms 淡入后正文 28ms/字逐字（标点附加 45/75ms）；显示完毕右下角金色下箭头缓闪；点击任意处/Enter/Space/E/↓ 同步两阶段推进，无冷却、不等待动画，`e.repeat` 长按忽略，一次输入只完成或推进一句；跳过按钮带层内确认（继续观看/Esc/跳过），跳过只结束当前段不跳关；章节卡全屏淡入。
+  - `js/game.js` 增 `state='dialogue'`、`storyRequest`/`cinematic`/`endStory`：`beginBattle/restartBattle` 有 `before` 先进对话；`finish(true)` 有 `after` 先播战后对话，结束/跳过才 `_settle` 写结算/解锁；失败直接结算；无剧情关卡（当前 1-1/1-2）流程不变。`js/ui.js` 接入对话生命周期与跳过/触控隐藏，`js/main.js` 把帧时间戳传给 `ui.tick(now)`。
+  - `js/renderer.js`：`dialogue` 态专用电影镜头（开场缓推、主角微左、老人微右、妖影压暗+风线+掠影、山河之始拉远 + 程序化花果山轮廓/瀑布渐显），背景画布 CSS transform 与主画布同步；离开对话立即归位，不进入战斗热路径；兼容 CH1-04 主题背景按 `game.themeId` 重建并在 resize 时重套镜头；无逐帧 `ctx.filter`/`shadowBlur`/渐变。
+  - `js/audio.js`：在 CH1-04 主题配乐系统（`setTheme/_patternFor`）之上增 `story/omen/hope` 通用模式与 `storyText/storySwitch/wind/shadows/storyThreat/elderLeave/storyReveal/storyChapter/storySkip` 合成音效；对话/战斗/主题配乐/结算切换正确，仍受音效开关控制。
+  - 测试：新增 `tests/story.mjs`（14 组）；`tests/helpers.mjs` 增 `waitDialogue/skipDialogue/enterPrologueBattle/finishPrologue`；smoke/progression/heroes/worldmap/mobile/playthrough/perf 只把入口/战后断言迁到真实对话与跳过确认路径，旧断言均保留；合并 `package.json` 时保留上游 `test:chapters`/`test:chapter1`/`test:chapter1-mobile` 脚本，`test:all` 纳入 `test:story`。
+- 改动文件：`index.html`、`css/game.css`、`js/content/registry.js`、`js/content/dialogues.js`(新)、`js/dialogue.js`(新)、`js/game.js`、`js/ui.js`、`js/main.js`、`js/renderer.js`、`js/audio.js`、`tests/helpers.mjs`、`tests/story.mjs`(新)、`tests/smoke.mjs`、`tests/progression.mjs`、`tests/heroes.mjs`、`tests/worldmap.mjs`、`tests/mobile.mjs`、`tests/playthrough.mjs`、`tests/perf.mjs`、`package.json`、`docs/tech/{data-schema,architecture,testing,performance}.md`、`docs/design/chapters.md`、`docs/process/decisions.md`、`docs/plans/{status,v1.0-master-plan}.md`、`docs/README.md`、`README.md`、材料。
+- 合并冲突处理：`git fetch origin` 发现远端前进至 `056e3af`（CH1-02~05 + UI-MAP-02 合并）；将 STORY-01 工作暂存后在最新 `origin/main` 上恢复。冲突仅 `package.json`、`tests/heroes.mjs` 与 README/docs 文档；代码文件（`js/game.js`/`js/renderer.js`/`js/audio.js`/`index.html` 等）自动合并后逐项检查语义并保留双方功能；文档以远端为基重放 STORY-01 记录并保留 CH1-02~05 全部记录。
+- 验证（命令/结果）：`npm run test:all` → **桌面 19/19、内容 7/7、进度 11/11、剧情 14/14、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（45.5s、甲、最高连击 39、承伤 0、命中 63、技能 7、拾取 1）、第一章自动通关 2/2（1-1 29.5s/甲/10 杀、1-2 29.1s/乙/1 杀）**；`node --check` 核心 JS 通过；`npm run test:perf -- --runs=1 --scenarios=A,C-battle --out=docs/process/materials/2026-12-28-STORY-01-perf.json` → 合入 CH1-02~05 后测得 A p50 16.7 / p95 16.71 / p99 16.8 / max 16.8 / >50ms 0 / longtask 0 / 命中 48，C-battle p50 16.7 / p95 16.8 / p99 16.8 / max 16.8 / >50ms 0 / longtask 0。原始输出 [test-all log](../process/materials/2026-12-28-STORY-01-test-all.log)、[perf JSON](../process/materials/2026-12-28-STORY-01-perf.json)、[perf log](../process/materials/2026-12-28-STORY-01-perf.log)。
+- 数据/材料：[STORY-01 材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)（桌面/手机截图与逐条验收）、[ADR-0014](decisions.md)、[data-schema §3.2](../tech/data-schema.md)、[architecture §5.7](../tech/architecture.md)。
+- 未完成 / 风险：headless 静音环境未做人耳听感验收（仅验证配乐模式切换与合成调用无报错）；立绘为通用「主角/守谷老人」SVG，不随三英雄切换；手机为 Chrome 模拟 + CDP 真实触摸，未做 iOS/Android 真机；仅 `0-1` 配置剧情，`1-1/1-2` 暂无对话脚本；CH1-05 性能复测残余（合并前 A/B 3× p95 33.4ms）继续保留记录，本次 A/C-battle 单轮当前版本回归 16.7/16.8ms。
+- 下一步：**CHAR-02 孙悟空战斗实现（斗势）**（随后 CHAR-03~05、QLT-02）。
+
+
 ### 2026-12-28 · CH1-02~05 + UI-MAP-02 · 按用户指令推送 GitHub（完成）
 
 - 状态：**已推送 `origin/main`**，推送范围 `0a4c231..15c03cc`（7 个本地提交：CH1-02/03、CH1-04、CH1-05、UI-MAP-02 本地合并、文档回填）。普通推送，未使用强推。

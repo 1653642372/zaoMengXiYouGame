@@ -1,5 +1,5 @@
 /* 进度 v2 存储（SAVE-01/02）：新档、写入/合并、最后角色/关卡、旧档迁移、损坏/未知版本/fuzz、清档、存储不可用、结算幂等。 */
-import { launchBrowser, openGame, waitForApp, waitState, makeReporter, check, assertNoErrors, sleep, openWorld, startPrologue, GAME_URL } from './helpers.mjs';
+import { launchBrowser, openGame, waitForApp, waitState, makeReporter, check, assertNoErrors, sleep, openWorld, startPrologue, enterPrologueBattle, finishPrologue, waitDialogue, skipDialogue, GAME_URL } from './helpers.mjs';
 
 const reporter = makeReporter();
 let browser;
@@ -396,7 +396,7 @@ async function main() {
      ============================================================ */
   await reporter.group('失败不写进度；暂停/设置/返回一致；切后台自动暂停；重复 finish 不重复记账', async () => {
     await startPrologue(page);
-    await page.click('#btnEnter'); await waitState(page, 'playing'); await sleep(80);
+    await enterPrologueBattle(page);
 
     await page.keyboard.press('Escape'); await waitState(page, 'paused'); await sleep(80);
     await page.click('#btnPauseSettings'); await sleep(100);
@@ -418,7 +418,7 @@ async function main() {
     check(await page.evaluate(() => ZMXY_APP.ui.current === 'menu' && ZMXY_APP.game.state === 'menu'), '大地图返回主菜单失败');
 
     await startPrologue(page);
-    await page.click('#btnEnter'); await waitState(page, 'playing'); await sleep(60);
+    await enterPrologueBattle(page);
 
     await page.evaluate(() => {
       window.__forceHidden = true;
@@ -434,8 +434,7 @@ async function main() {
     check(r.state === 'paused' && r.ui === 'pause', '切回页面不应自动恢复战斗', r);
     await page.click('#btnResume'); await waitState(page, 'playing'); await sleep(60);
 
-    await page.evaluate(() => ZMXY_APP.game.finish(true));
-    await waitState(page, 'victory'); await sleep(100);
+    await finishPrologue(page);
     r = await page.evaluate(() => {
       const A = ZMXY_APP;
       return { state: A.game.state, ui: A.ui.current, saved: A.game.result.saved, locked: A.game.result.locked, firstClear: A.game.result.firstClear, clears: (A.storage.getStageRecord('0-1') || { clears: 0 }).clears, progress: A.storage.getProgress() };
@@ -453,7 +452,8 @@ async function main() {
     check(r.state === 'victory' && r.clears === 1, '重复 finish/切后台导致重复记账', r);
     await page.evaluate(() => { window.__forceHidden = false; document.dispatchEvent(new Event('visibilitychange')); });
 
-    await page.click('#btnRetry'); await waitState(page, 'playing'); await sleep(80);
+    await page.click('#btnRetry'); await waitDialogue(page, 'before');
+    await skipDialogue(page, { phase: 'before' }); await waitState(page, 'playing'); await sleep(80);
     await page.evaluate(() => ZMXY_APP.game.finish(false));
     await waitState(page, 'defeat'); await sleep(80);
     r = await page.evaluate(() => {
@@ -461,7 +461,8 @@ async function main() {
       return { state: A.game.state, ui: A.ui.current, win: A.game.result.win, clears: (A.storage.getStageRecord('0-1') || { clears: 0 }).clears, saved: A.game.result.saved, locked: A.game.result.locked };
     });
     check(r.state === 'defeat' && r.ui === 'result' && r.win === false && r.clears === 1 && r.saved !== true, '失败不应写进度', r);
-    await page.click('#btnRetry'); await waitState(page, 'playing'); await sleep(60);
+    await page.click('#btnRetry'); await waitDialogue(page, 'before');
+    await skipDialogue(page, { phase: 'before' }); await waitState(page, 'playing'); await sleep(60);
     check(await page.evaluate(() => ZMXY_APP.game.state === 'playing'), '失败后重新挑战失败');
     await page.evaluate(() => { try { delete document.hidden; delete window.__forceHidden; } catch (e) {} });
   });
@@ -543,8 +544,8 @@ async function main() {
     await page.click('#btnSettingsBack'); await sleep(80);
 
     await startPrologue(page);
-    await page.click('#btnEnter'); await waitState(page, 'playing'); await sleep(60);
-    await page.evaluate(() => ZMXY_APP.game.finish(true)); await waitState(page, 'victory'); await sleep(100);
+    await enterPrologueBattle(page);
+    await finishPrologue(page);
     r = await page.evaluate(() => {
       const A = ZMXY_APP;
       return { record: document.getElementById('resultRecord').textContent, locked: A.game.result.locked, saved: A.game.result.saved, clears: (A.storage.getStageRecord('0-1') || { clears: 0 }).clears, raw: localStorage.getItem('zmxy.progress.v2'), progress: A.storage.getProgress() };
@@ -604,8 +605,8 @@ async function main() {
       await bp.click('#btnSettingsBack'); await sleep(80);
 
       await startPrologue(bp);
-      await bp.click('#btnEnter'); await waitState(bp, 'playing'); await sleep(60);
-      await bp.evaluate(() => ZMXY_APP.game.finish(true)); await waitState(bp, 'victory'); await sleep(100);
+      await enterPrologueBattle(bp);
+      await finishPrologue(bp);
       r = await bp.evaluate(() => ({ record: document.getElementById('resultRecord').textContent, saved: ZMXY_APP.game.result.saved, clears: (ZMXY_APP.storage.getStageRecord('0-1') || { clears: 0 }).clears, progress: ZMXY_APP.storage.getProgress() }));
       check(r.record.includes('浏览器禁用了本地存储') && r.saved === false && r.clears === 1 && r.progress.stages['0-1'].clears === 1, '存储不可用结算提示/内存战绩错误', r);
 
@@ -622,7 +623,7 @@ async function main() {
     await page.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
     await reloadApp(page);
     await startPrologue(page);
-    await page.click('#btnEnter'); await waitState(page, 'playing'); await sleep(60);
+    await enterPrologueBattle(page);
     await page.evaluate(() => {
       window.__origSetItem = Storage.prototype.setItem;
       Storage.prototype.setItem = function (k, v) {
@@ -630,7 +631,7 @@ async function main() {
         return window.__origSetItem.call(this, k, v);
       };
     });
-    await page.evaluate(() => ZMXY_APP.game.finish(true)); await waitState(page, 'victory'); await sleep(100);
+    await finishPrologue(page);
     let r = await page.evaluate(() => {
       const A = ZMXY_APP;
       return { saved: A.game.result.saved, locked: A.game.result.locked, clears: (A.storage.getStageRecord('0-1') || { clears: 0 }).clears, record: document.getElementById('resultRecord').textContent, raw: localStorage.getItem('zmxy.progress.v2'), mem: A.storage.getStageRecord('0-1') };

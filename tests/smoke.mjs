@@ -1,4 +1,4 @@
-import { launchBrowser, openGame, waitForApp, waitState, makeReporter, check, assertNoErrors, sleep, startPrologue } from './helpers.mjs';
+import { launchBrowser, openGame, waitForApp, waitState, makeReporter, check, assertNoErrors, sleep, startPrologue, enterPrologueBattle, waitDialogue, skipDialogue } from './helpers.mjs';
 
 const reporter = makeReporter();
 let browser;
@@ -13,6 +13,7 @@ const harnessSource = () => {
   T.down = (code, key) => { window.dispatchEvent(new KeyboardEvent('keydown', { code: code, key: key || code, bubbles: true, cancelable: true })); };
   T.up = (code, key) => { window.dispatchEvent(new KeyboardEvent('keyup', { code: code, key: key || code, bubbles: true, cancelable: true })); };
   T.tap = (code, key) => { T.down(code, key); T.up(code, key); T.step(1); };
+  T.skipStory = () => { if (g.state === 'dialogue') { const a = document.getElementById('dlgSkipBtn'), b = document.getElementById('dlgSkipConfirm'); if (a) a.click(); if (b) b.click(); } };
   window.__T = T;
   return true;
 };
@@ -130,7 +131,8 @@ async function main() {
     await page2.click('.world-back'); await sleep(220);
     check(await page2.evaluate(() => ZMXY_APP.ui.current === 'menu' && document.activeElement.id === 'btnStart'), '大地图返回主菜单失败');
     await startPrologue(page2);
-    await page2.keyboard.press('Enter'); await waitState(page2, 'playing'); await sleep(60);
+    await page2.keyboard.press('Enter'); await waitDialogue(page2, 'before');
+    await skipDialogue(page2, { phase: 'before' }); await waitState(page2, 'playing'); await sleep(60);
     r = await page2.evaluate(() => ({ ui: ZMXY_APP.ui.current, hidden: document.getElementById('overlay').classList.contains('is-hidden'), pauseHidden: document.getElementById('pauseBtn').hidden, input: ZMXY_APP.input.enabled }));
     check(r.ui === 'playing' && r.hidden && r.pauseHidden === false && r.input, '按 Enter 未正确进入战斗', r);
     await page2.evaluate(harnessSource);
@@ -236,7 +238,7 @@ async function main() {
   opened = await openGame(browser, { width: 1440, height: 900, deviceScaleFactor: 1 }, { clearStorage: true });
   page3 = opened.page; const errors3 = opened.errors;
   await startPrologue(page3);
-  await page3.click('#btnEnter'); await waitState(page3, 'playing');
+  await enterPrologueBattle(page3, { settle: 0 });
   await page3.evaluate(harnessSource);
   await page3.evaluate(() => window.__T.freeze());
 
@@ -299,6 +301,8 @@ async function main() {
     boss.takeHit({ damage: 9999, poise: 0, knockX: 0, lift: 0, hitstop: 0.03, heavy: true, isSkill: true }, -1, g);
     out.bossDead = { state: boss.state, hp: boss.hp, kills: g.stats.kills, projectiles: g.projectiles.length };
     T.safe(2); out.clearPhase = g.director.phase; T.safe(120);
+    out.storyState = g.state;
+    T.skipStory();
     out.finalPhase = g.director.phase;
     out.end = {
       state: g.state, ui: A.ui.current,
@@ -347,12 +351,14 @@ async function main() {
   });
 
   await reporter.group('结算与暂停按钮：再战、重开、返回山门', async () => {
-    await page3.click('#btnRetry'); await waitState(page3, 'playing'); await sleep(80);
+    await page3.click('#btnRetry'); await waitDialogue(page3, 'before');
+    await skipDialogue(page3, { phase: 'before' }); await waitState(page3, 'playing'); await sleep(80);
     let r = await page3.evaluate(() => ({ state: ZMXY_APP.game.state, ui: ZMXY_APP.ui.current, overlayHidden: document.getElementById('overlay').classList.contains('is-hidden'), kills: ZMXY_APP.game.stats.kills, hp: ZMXY_APP.game.player.hp, enemies: ZMXY_APP.game.enemies.length, bt: ZMXY_APP.game.battleTime }));
     check(r.state === 'playing' && r.ui === 'playing' && r.overlayHidden && r.kills === 0 && r.hp === 240 && r.enemies === 0, '再战未重置完整战斗状态', r);
     await page3.click('#pauseBtn'); await waitState(page3, 'paused');
     check(await page3.evaluate(() => ZMXY_APP.ui.current === 'pause'), '暂停按钮未打开暂停界面');
-    await page3.click('#btnPauseRestart'); await waitState(page3, 'playing'); await sleep(60);
+    await page3.click('#btnPauseRestart'); await waitDialogue(page3, 'before');
+    await skipDialogue(page3, { phase: 'before' }); await waitState(page3, 'playing'); await sleep(60);
     r = await page3.evaluate(() => ({ ui: ZMXY_APP.ui.current, bt: ZMXY_APP.game.battleTime, kills: ZMXY_APP.game.stats.kills, overlayHidden: document.getElementById('overlay').classList.contains('is-hidden') }));
     check(r.ui === 'playing' && r.bt < 0.3 && r.kills === 0 && r.overlayHidden, '暂停中的重新开始未重置战局', r);
     await page3.click('#pauseBtn'); await waitState(page3, 'paused');
@@ -372,7 +378,7 @@ async function main() {
 
   await reporter.group('实时战斗：真实键盘移动；Esc 暂停冻结时间、P 恢复', async () => {
     await startPrologue(page4);
-    await page4.click('#btnEnter'); await waitState(page4, 'playing'); await sleep(120);
+    await enterPrologueBattle(page4, { settle: 120 });
     const x0 = await page4.evaluate(() => ZMXY_APP.game.player.x);
     await page4.keyboard.down('d'); await sleep(360); await page4.keyboard.up('d'); await sleep(60);
     const x1 = await page4.evaluate(() => ZMXY_APP.game.player.x);
@@ -399,7 +405,8 @@ async function main() {
     check(r.ui === 'pause' && r.state === 'paused' && r.focus === 'btnResume', '设置 Escape 应返回暂停界面', r);
     await page4.keyboard.press('Escape'); await waitState(page4, 'playing');
     await page4.click('#pauseBtn'); await waitState(page4, 'paused');
-    await page4.click('#btnPauseRestart'); await waitState(page4, 'playing'); await sleep(120);
+    await page4.click('#btnPauseRestart'); await waitDialogue(page4, 'before');
+    await skipDialogue(page4, { phase: 'before' }); await waitState(page4, 'playing'); await sleep(120);
     r = await page4.evaluate(() => ({ bt: ZMXY_APP.game.battleTime, kills: ZMXY_APP.game.stats.kills, hp: ZMXY_APP.game.player.hp, ui: ZMXY_APP.ui.current }));
     check(r.bt < 0.6 && r.kills === 0 && r.hp === 240 && r.ui === 'playing', '暂停界面的重新开始失败', r);
   });
@@ -431,7 +438,8 @@ async function main() {
     check(r.title === '道心未折' && r.sealHidden === true && r.ribbon === '暂别落霞', '失败结算界面内容错误', r);
     check(r.tip.length > 10 && r.record.length > 10 && r.retryLabel === '重新挑战' && r.focus === 'btnRetry', '失败结算提示或按钮状态错误', r);
     check(r.result.grade === '' && r.clears === 0, '失败不应写入通关纪录或评级', r);
-    await page4.click('#btnRetry'); await waitState(page4, 'playing'); await sleep(80);
+    await page4.click('#btnRetry'); await waitDialogue(page4, 'before');
+    await skipDialogue(page4, { phase: 'before' }); await waitState(page4, 'playing'); await sleep(80);
     const after = await page4.evaluate(() => ({ state: ZMXY_APP.game.state, hp: ZMXY_APP.game.player.hp, action: ZMXY_APP.game.player.action, overlayHidden: document.getElementById('overlay').classList.contains('is-hidden'), kills: ZMXY_APP.game.stats.kills }));
     check(after.state === 'playing' && after.hp === 240 && after.action === null && after.overlayHidden && after.kills === 0, '失败后的重新挑战未恢复满血新战局', after);
   });
@@ -446,7 +454,7 @@ async function main() {
 
   await reporter.group('PERF-02：命中闪白去滤镜，hitFlash 在顿帧内按视觉时间衰减', async () => {
     await startPrologue(page5);
-    await page5.click('#btnEnter'); await waitState(page5, 'playing');
+    await enterPrologueBattle(page5, { settle: 0 });
     await page5.evaluate(harnessSource);
     await page5.evaluate(() => window.__T.freeze());
     const r = await page5.evaluate(() => {

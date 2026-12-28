@@ -32,10 +32,10 @@
   }
 
   var C = Z.CONTENT = {
-    heroes: {}, chapters: {}, enemyDefs: {}, themes: {},
+    heroes: {}, chapters: {}, enemyDefs: {}, themes: {}, dialogues: {},
     enemyClasses: {}, enemyArt: {}, bossArt: {}, heroArt: {}, heroHooks: {}
   };
-  var raw = { heroes: [], chapters: [], enemyDefs: [], themes: [] };
+  var raw = { heroes: [], chapters: [], enemyDefs: [], themes: [], dialogues: [] };
   var regErrors = [];
 
   Z.HEROES = C.heroes;
@@ -45,6 +45,8 @@
   Z.STAGE_BY_ID = {};
   Z.ENEMY_DEFS = C.enemyDefs;
   Z.THEMES = C.themes;
+  Z.DIALOGUES = C.dialogues;
+  Z.DIALOGUE_BY_STAGE = {};
   Z.ENEMY_CLASSES = C.enemyClasses;
   Z.ENEMY_ART = C.enemyArt;
   Z.BOSS_ART = C.bossArt;
@@ -67,7 +69,7 @@
 
   /* 派生索引：每次注册/重置/校验时重建（3 英雄/15 关规模，成本可忽略）。 */
   function rebuild() {
-    clearObj(C.heroes); clearObj(C.chapters); clearObj(C.enemyDefs); clearObj(C.themes);
+    clearObj(C.heroes); clearObj(C.chapters); clearObj(C.enemyDefs); clearObj(C.themes); clearObj(C.dialogues);
     var i, k, id, def;
     for (i = 0; i < raw.heroes.length; i++) { def = raw.heroes[i]; if (isObj(def) && isStr(def.id)) C.heroes[def.id] = def; }
     for (i = 0; i < raw.enemyDefs.length; i++) { def = raw.enemyDefs[i]; if (isObj(def) && isStr(def.id)) C.enemyDefs[def.id] = def; }
@@ -89,6 +91,12 @@
       var st = Z.STAGES[i];
       if (st && isStr(st.id) && !hasOwn(Z.STAGE_BY_ID, st.id)) Z.STAGE_BY_ID[st.id] = st;
     }
+    Z.DIALOGUE_BY_STAGE = {};
+    for (i = 0; i < raw.dialogues.length; i++) {
+      var dlg = raw.dialogues[i];
+      if (isObj(dlg) && isStr(dlg.id)) C.dialogues[dlg.id] = dlg;
+      if (isObj(dlg) && isStr(dlg.stageId) && !hasOwn(Z.DIALOGUE_BY_STAGE, dlg.stageId)) Z.DIALOGUE_BY_STAGE[dlg.stageId] = dlg;
+    }
   }
 
   function registerList(kind, def) { raw[kind].push(def); rebuild(); }
@@ -96,6 +104,7 @@
   Z.registerEnemyType = function (def) { registerList('enemyDefs', def); };
   Z.registerChapter = function (def) { registerList('chapters', def); };
   Z.registerTheme = function (def) { registerList('themes', def); };
+  Z.registerDialogue = function (def) { registerList('dialogues', def); };
 
   function registerMap(mapName, id, value, valueCheck) {
     if (!isStr(id)) { regErrors.push(mapName + '：注册时必须提供非空字符串 id'); return; }
@@ -110,7 +119,7 @@
   Z.registerHeroHooks = function (id, hooks) { registerMap('heroHooks', id, hooks, function (v) { return v && (typeof v === 'object' || typeof v === 'function'); }); };
 
   Z.resetContent = function () {
-    raw.heroes = []; raw.chapters = []; raw.enemyDefs = []; raw.themes = [];
+    raw.heroes = []; raw.chapters = []; raw.enemyDefs = []; raw.themes = []; raw.dialogues = [];
     regErrors = [];
     clearObj(C.enemyClasses); clearObj(C.enemyArt); clearObj(C.bossArt); clearObj(C.heroArt); clearObj(C.heroHooks);
     rebuild();
@@ -306,6 +315,70 @@
     else for (var i = 0; i < ch.stages.length; i++) validateStage(ch.stages[i], ch, i, full, errors, seenStage);
   }
 
+  /* STORY-01：关卡内多轮剧情对话（见 data-schema 3.2）。 */
+  var DIALOGUE_SHOTS = { opening: 1, calm: 1, hero: 1, elder: 1, omen: 1, settle: 1, ending: 1, chapter: 1 };
+  var DIALOGUE_MOODS = { calm: 1, omen: 1, ending: 1 };
+  var DIALOGUE_FXS = { wind: 1, shadows: 1, 'elder-leave': 1, 'mountain-reveal': 1, mist: 1, none: 1 };
+  var DIALOGUE_SIDES = { left: 1, right: 1, none: 1 };
+
+  function validateDialogueBeat(b, base, d, errors) {
+    if (!isObj(b)) { errAt(errors, base, '必须是对话节拍对象'); return; }
+    var kind = b.kind === undefined ? 'line' : b.kind;
+    if (kind === 'line') {
+      if (!isStr(b.speaker)) errAt(errors, base + '.speaker', '必须是非空字符串');
+      else if (!isObj(d.speakers) || !hasOwn(d.speakers, b.speaker)) errAt(errors, base + '.speaker', '未在 speakers 中定义 "' + b.speaker + '"');
+      if (!isStr(b.text)) errAt(errors, base + '.text', '必须是非空字符串');
+    } else if (kind === 'scene') {
+      if (!isStr(b.act)) errAt(errors, base + '.act', '必须是非空字符串');
+      if (!isStr(b.text)) errAt(errors, base + '.text', '必须是非空字符串');
+    } else if (kind === 'chapter') {
+      if (!isStr(b.kicker)) errAt(errors, base + '.kicker', '必须是非空字符串');
+      if (!isStr(b.title)) errAt(errors, base + '.title', '必须是非空字符串');
+      if (!isStr(b.text)) errAt(errors, base + '.text', '必须是非空字符串');
+    } else errAt(errors, base + '.kind', '必须是 line/scene/chapter');
+    if (b.shot !== undefined && !hasOwn(DIALOGUE_SHOTS, b.shot)) errAt(errors, base + '.shot', '未知镜头预设 "' + b.shot + '"');
+    if (b.mood !== undefined && !hasOwn(DIALOGUE_MOODS, b.mood)) errAt(errors, base + '.mood', '未知氛围 "' + b.mood + '"');
+    if (b.fx !== undefined && !hasOwn(DIALOGUE_FXS, b.fx)) errAt(errors, base + '.fx', '未知演出提示 "' + b.fx + '"');
+  }
+
+  function validateDialogue(d, index, errors, seenStage) {
+    var base = 'dialogues.' + (d && isStr(d.id) ? d.id : '[' + index + ']');
+    if (!isObj(d)) { errAt(errors, base, '必须是 DialogueDef 对象'); return; }
+    if (!isStr(d.id)) errAt(errors, base + '.id', '必须是非空字符串');
+    if (!isStr(d.title)) errAt(errors, base + '.title', '必须是非空字符串');
+    if (!isStr(d.stageId)) errAt(errors, base + '.stageId', '必须是非空字符串');
+    else {
+      if (!hasOwn(Z.STAGE_BY_ID, d.stageId)) errAt(errors, base + '.stageId', '未注册关卡 "' + d.stageId + '"');
+      if (hasOwn(seenStage, d.stageId)) errAt(errors, base + '.stageId', '同一关卡只能绑定一段剧情，重复 stageId "' + d.stageId + '"');
+      seenStage[d.stageId] = true;
+    }
+    if (!isObj(d.speakers)) errAt(errors, base + '.speakers', '必须是对象');
+    else {
+      var speakers = 0;
+      for (var sid in d.speakers) if (hasOwn(d.speakers, sid)) {
+        speakers++;
+        var sp = d.speakers[sid], spBase = base + '.speakers.' + sid;
+        if (!isStr(sid)) errAt(errors, spBase, '说话人 key 不能为空');
+        if (!isObj(sp)) { errAt(errors, spBase, '必须是 {name,seal,side} 对象'); continue; }
+        if (!isStr(sp.name)) errAt(errors, spBase + '.name', '必须是非空字符串');
+        if (!isStr(sp.seal)) errAt(errors, spBase + '.seal', '必须是非空字符串');
+        if (!hasOwn(DIALOGUE_SIDES, sp.side)) errAt(errors, spBase + '.side', '必须是 left/right/none');
+      }
+      if (speakers === 0) errAt(errors, base + '.speakers', '至少定义一位说话人');
+    }
+    if (!isObj(d.segments)) { errAt(errors, base + '.segments', '必须是 {before?,after?} 对象'); return; }
+    var segCount = 0;
+    for (var k in d.segments) if (hasOwn(d.segments, k)) {
+      if (k !== 'before' && k !== 'after') { errAt(errors, base + '.segments.' + k, '只支持 before/after'); continue; }
+      segCount++;
+      var seg = d.segments[k], segBase = base + '.segments.' + k;
+      if (!isObj(seg)) { errAt(errors, segBase, '必须是 {beats} 对象'); continue; }
+      if (!Array.isArray(seg.beats) || seg.beats.length === 0) errAt(errors, segBase + '.beats', '必须是非空数组');
+      else for (var i = 0; i < seg.beats.length; i++) validateDialogueBeat(seg.beats[i], segBase + '.beats[' + i + ']', d, errors);
+    }
+    if (segCount === 0) errAt(errors, base + '.segments', '至少包含 before 或 after 一段');
+  }
+
   function missing(target, map) {
     var out = [];
     for (var i = 0; i < target.length; i++) if (!map[target[i]]) out.push(target[i]);
@@ -315,7 +388,7 @@
   Z.validateContent = function (options) {
     var full = !!(options && options.full);
     rebuild();
-    var errors = regErrors.slice(), warnings = [], seenStage = {}, i;
+    var errors = regErrors.slice(), warnings = [], seenStage = {}, seenDialogueStage = {}, i;
     function checkDup(kind, list) {
       var seen = {};
       for (var j = 0; j < list.length; j++) {
@@ -325,11 +398,12 @@
         seen[id] = true;
       }
     }
-    checkDup('heroes', raw.heroes); checkDup('chapters', raw.chapters); checkDup('enemyDefs', raw.enemyDefs); checkDup('themes', raw.themes);
+    checkDup('heroes', raw.heroes); checkDup('chapters', raw.chapters); checkDup('enemyDefs', raw.enemyDefs); checkDup('themes', raw.themes); checkDup('dialogues', raw.dialogues);
     for (i = 0; i < raw.heroes.length; i++) validateHero(raw.heroes[i], i, full, errors);
     for (i = 0; i < raw.enemyDefs.length; i++) validateEnemyDef(raw.enemyDefs[i], i, errors);
     for (i = 0; i < raw.themes.length; i++) validateTheme(raw.themes[i], i, errors);
     for (i = 0; i < raw.chapters.length; i++) validateChapter(raw.chapters[i], i, full, errors, seenStage);
+    for (i = 0; i < raw.dialogues.length; i++) validateDialogue(raw.dialogues[i], i, errors, seenDialogueStage);
 
     var orderSeen = {};
     for (i = 0; i < raw.chapters.length; i++) {

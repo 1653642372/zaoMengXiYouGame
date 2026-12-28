@@ -340,6 +340,228 @@
           </section>
         </div>
 
+        <div id="dialogueLayer" class="dialogue-layer" role="dialog" aria-label="序章 · 落霞谷 剧情对话" hidden tabindex="-1">
+          <div class="dlg-atmosphere" aria-hidden="true"></div>
+          <div class="dlg-scene-tag" aria-live="polite">
+            <span class="dlg-scene-kicker">序章 · 落霞谷</span>
+            <strong id="dlgSceneTitle">第一幕 · 初入落霞谷</strong>
+          </div>
+          <button id="dlgSkipBtn" class="dlg-skip-btn" type="button" aria-label="跳过序章剧情"><span>跳过剧情</span><i aria-hidden="true">»</i></button>
+
+          <div id="dlgPortraitHero" class="dlg-portrait dlg-portrait-hero" aria-hidden="true">
+            <svg class="dlg-portrait-art" viewBox="0 0 360 480" preserveAspectRatio="xMidYMax meet" role="img" aria-label="主角半身立绘">
+              <defs>
+                <linearGradient id="dlgHeroCloak" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#275760"/><stop offset=".55" stop-color="#143842"/><stop offset="1" stop-color="#0a202a"/>
+                </linearGradient>
+                <linearGradient id="dlgHeroRobe" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#f0dcb8"/><stop offset=".58" stop-color="#cfb58c"/><stop offset="1" stop-color="#9a7d5c"/>
+                </linearGradient>
+                <linearGradient id="dlgHeroSkin" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#f4d6b0"/><stop offset=".62" stop-color="#d9ae84"/><stop offset="1" stop-color="#b27f5e"/>
+                </linearGradient>
+                <linearGradient id="dlgHeroGold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffe7b0"/><stop offset=".5" stop-color="#d8a557"/><stop offset="1" stop-color="#8d5c2b"/>
+                </linearGradient>
+                <linearGradient id="dlgHeroRed" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#c6573d"/><stop offset="1" stop-color="#7d2b25"/>
+                </linearGradient>
+              </defs>
+              <g class="dlg-portrait-art-inner">
+                <!-- 披风与随风后扬的衣带 -->
+                <path d="M62 480 C58 414 68 350 110 304 C69 313 34 330 12 357 C33 325 63 299 112 279 C92 310 85 352 89 402 C91 432 97 458 105 480 Z" fill="#143842" opacity=".88"/>
+                <path d="M36 480 C56 414 91 362 139 331 C97 382 82 433 83 480 Z" fill="#0d2933"/>
+                <path d="M96 480 C102 409 127 347 177 320 C240 313 291 353 317 424 C326 447 332 466 337 480 Z" fill="url(#dlgHeroCloak)"/>
+                <path d="M152 480 C159 415 178 360 209 326 C229 358 236 412 235 480 Z" fill="url(#dlgHeroRobe)"/>
+                <path d="M156 480 C160 425 174 375 194 343" fill="none" stroke="#8f6b45" stroke-width="3" opacity=".72"/>
+                <path d="M229 480 C231 420 224 367 210 335" fill="none" stroke="#8f6b45" stroke-width="2.4" opacity=".65"/>
+                <path d="M118 480 C130 424 148 383 174 352 C160 399 154 443 153 480 Z" fill="#204a53"/>
+                <path d="M239 480 C242 420 263 378 293 357 C316 393 328 438 335 480 Z" fill="#163d47"/>
+                <path d="M178 321 C199 346 220 361 245 370 C238 377 226 381 213 380 C193 368 178 353 168 333 Z" fill="#8c352b"/>
+                <path d="M181 327 C200 347 221 361 241 367" fill="none" stroke="#e2af62" stroke-width="2.2" opacity=".8"/>
+                <!-- 肩部金边 -->
+                <path d="M132 354 C154 333 179 320 203 318 C233 323 260 338 280 358" fill="none" stroke="url(#dlgHeroGold)" stroke-width="5" stroke-linecap="round"/>
+                <path d="M279 354 C292 370 305 391 313 415" fill="none" stroke="#c99654" stroke-width="3.4" stroke-linecap="round" opacity=".85"/>
+                <!-- 金箍棒 -->
+                <path d="M326 480 L263 112" fill="none" stroke="#1a2028" stroke-width="13" stroke-linecap="round"/>
+                <path d="M326 480 L263 112" fill="none" stroke="#6f3c2c" stroke-width="8" stroke-linecap="round"/>
+                <path d="M320 447 L270 146" fill="none" stroke="rgba(255,210,150,.38)" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M309 386 L302 346" fill="none" stroke="url(#dlgHeroGold)" stroke-width="14" stroke-linecap="butt"/>
+                <path d="M282 218 L275 176" fill="none" stroke="url(#dlgHeroGold)" stroke-width="14" stroke-linecap="butt"/>
+                <circle cx="261" cy="108" r="11" fill="url(#dlgHeroGold)" stroke="#8f5e2c" stroke-width="2"/>
+                <!-- 脖颈 -->
+                <path d="M180 221 C183 243 182 261 174 278 C191 291 214 286 228 264 C216 252 210 237 210 218 Z" fill="#c1916c"/>
+                <!-- 后发与发髻 -->
+                <path d="M145 178 C126 140 140 92 178 72 C204 58 243 65 264 92 C276 109 276 132 269 151 C255 119 207 111 173 146 C163 155 155 167 145 178 Z" fill="#141d25"/>
+                <path d="M181 71 C165 66 155 91 164 112 C177 121 198 115 207 98 C210 80 199 66 181 71 Z" fill="#111920"/>
+                <path d="M147 86 L223 66" fill="none" stroke="url(#dlgHeroGold)" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="147" cy="86" r="6" fill="url(#dlgHeroGold)"/>
+                <path d="M160 96 C148 130 140 172 144 208 C132 184 126 152 132 121 C136 108 146 98 160 96 Z" fill="#18242c"/>
+                <!-- 面部：朝右的侧正面 -->
+                <path d="M166 147 C199 125 242 131 257 157 L264 174 C270 184 266 193 257 197 L252 211 C247 229 230 245 208 248 C183 250 162 231 157 205 C153 185 156 163 166 147 Z" fill="url(#dlgHeroSkin)"/>
+                <path d="M259 180 C266 185 263 193 255 194" fill="none" stroke="#a87355" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M244 216 C250 217 255 215 258 211" fill="none" stroke="#915a48" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M232 174 C240 171 247 172 253 175" fill="none" stroke="#252b30" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M236 182 C241 186 247 185 251 181" fill="none" stroke="#2a2625" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="245" cy="181" r="2.5" fill="#1c2228"/>
+                <path d="M228 164 C238 158 249 159 257 164" fill="none" stroke="#24282d" stroke-width="3.4" stroke-linecap="round"/>
+                <path d="M205 203 C198 199 191 198 185 199" fill="none" stroke="#b68665" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+                <!-- 前额碎发与鬓角 -->
+                <path d="M163 148 C188 125 230 123 251 142 C240 145 230 146 221 145 C208 139 194 140 182 149 C176 158 173 169 171 181 C161 170 158 158 163 148 Z" fill="#16212a"/>
+                <path d="M164 183 C158 199 161 214 170 227" fill="none" stroke="#16212a" stroke-width="7" stroke-linecap="round"/>
+                <!-- 金箍与朱砂飘带 -->
+                <path d="M156 148 C187 137 226 137 263 155" fill="none" stroke="#8e5b2b" stroke-width="9" stroke-linecap="round"/>
+                <path d="M156 148 C187 137 226 137 263 155" fill="none" stroke="url(#dlgHeroGold)" stroke-width="6" stroke-linecap="round"/>
+                <path d="M242 141 L250 147 L243 154 L235 148 Z" fill="#b53c32" stroke="#f3cd89" stroke-width="1.6"/>
+                <path d="M151 144 C114 137 82 150 48 174 C86 160 119 157 158 158 Z" fill="url(#dlgHeroRed)"/>
+                <path d="M151 152 C118 161 96 181 76 207 C108 185 134 172 167 163 Z" fill="#7b2a25" opacity=".92"/>
+                <!-- 围巾与领口 -->
+                <path d="M166 274 C186 291 212 287 230 260 C247 276 252 300 245 326 C224 309 198 299 167 300 C150 300 136 296 124 288 C139 275 152 271 166 274 Z" fill="url(#dlgHeroRed)"/>
+                <path d="M176 294 C198 303 222 319 243 342 C224 331 199 319 173 313 C154 309 138 309 122 313 C137 299 155 292 176 294 Z" fill="#64231f"/>
+                <path d="M168 276 C188 288 211 284 227 263" fill="none" stroke="#e2ad63" stroke-width="2.4" opacity=".75"/>
+                <!-- 握棒的手与袖口 -->
+                <path d="M276 374 C288 362 306 362 319 373 C333 389 335 414 324 432 C306 441 289 433 278 416 Z" fill="#173c46"/>
+                <path d="M277 375 C290 365 306 366 318 376" fill="none" stroke="#c99654" stroke-width="3" opacity=".8"/>
+                <ellipse cx="302" cy="395" rx="18" ry="15" transform="rotate(24 302 395)" fill="#d7ac83" stroke="#a77455" stroke-width="2"/>
+                <path d="M291 388 C300 393 309 397 316 403 M289 397 C298 401 306 406 312 412" fill="none" stroke="#9d6d52" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+                <!-- 暖色轮廓光 -->
+                <path d="M253 155 C266 163 270 180 262 196" fill="none" stroke="#ffd997" stroke-width="2.4" stroke-linecap="round" opacity=".72"/>
+                <path d="M144 96 C158 74 184 63 210 65" fill="none" stroke="#e8b878" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>
+                <path d="M284 360 C303 392 314 428 321 470" fill="none" stroke="#e6b36e" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>
+              </g>
+            </svg>
+          </div>
+
+          <div id="dlgPortraitElder" class="dlg-portrait dlg-portrait-elder" aria-hidden="true">
+            <svg class="dlg-portrait-art" viewBox="0 0 360 480" preserveAspectRatio="xMidYMax meet" role="img" aria-label="守谷老人半身立绘">
+              <defs>
+                <linearGradient id="dlgElderRobe" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#f3e6cd"/><stop offset=".6" stop-color="#d8c29f"/><stop offset="1" stop-color="#a58a67"/>
+                </linearGradient>
+                <linearGradient id="dlgElderCloak" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#2a5a60"/><stop offset=".55" stop-color="#173d46"/><stop offset="1" stop-color="#0b2530"/>
+                </linearGradient>
+                <linearGradient id="dlgElderHair" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#fffaf0"/><stop offset=".58" stop-color="#e7dfd2"/><stop offset="1" stop-color="#bcb4aa"/>
+                </linearGradient>
+                <linearGradient id="dlgElderSkin" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#f1d2ad"/><stop offset=".62" stop-color="#d6a981"/><stop offset="1" stop-color="#ad7a5e"/>
+                </linearGradient>
+                <linearGradient id="dlgElderGold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffe8b5"/><stop offset=".5" stop-color="#d3a15a"/><stop offset="1" stop-color="#8e5d2f"/>
+                </linearGradient>
+              </defs>
+              <g class="dlg-portrait-art-inner">
+                <!-- 外袍与下摆 -->
+                <path d="M20 480 C27 431 54 385 93 355 C75 393 66 436 65 480 Z" fill="#163a43"/>
+                <path d="M312 480 C316 420 298 372 266 343 C246 330 228 323 208 320 C147 310 92 340 58 400 C42 428 34 456 29 480 Z" fill="url(#dlgElderCloak)"/>
+                <path d="M153 480 C158 419 170 369 190 335 C214 365 226 417 228 480 Z" fill="url(#dlgElderRobe)"/>
+                <path d="M166 480 C169 432 177 390 190 356" fill="none" stroke="#9b7c58" stroke-width="2.6" opacity=".75"/>
+                <path d="M210 480 C211 424 204 376 192 348 C210 373 223 421 227 480 Z" fill="#bba27f" opacity=".55"/>
+                <path d="M72 480 C84 426 101 392 122 367 C111 410 107 447 108 480 Z" fill="#214c55"/>
+                <path d="M208 480 C211 419 232 379 264 350 C291 382 307 430 315 480 Z" fill="#153a43"/>
+                <!-- 交领与金边 -->
+                <path d="M170 320 C186 344 202 355 221 365 C201 379 182 377 165 363 Z" fill="#e7d4b4"/>
+                <path d="M168 322 C185 344 202 356 220 365" fill="none" stroke="url(#dlgElderGold)" stroke-width="5" stroke-linecap="round"/>
+                <path d="M224 317 C248 331 268 350 282 372" fill="none" stroke="url(#dlgElderGold)" stroke-width="5" stroke-linecap="round"/>
+                <path d="M104 347 C126 329 148 321 169 319" fill="none" stroke="#d3a35e" stroke-width="3.2" stroke-linecap="round" opacity=".8"/>
+                <!-- 竹杖 -->
+                <path d="M297 480 C293 404 291 333 287 252 C285 205 282 163 280 128" fill="none" stroke="#24322d" stroke-width="12" stroke-linecap="round"/>
+                <path d="M297 480 C293 404 291 333 287 252 C285 205 282 163 280 128" fill="none" stroke="#75906e" stroke-width="7" stroke-linecap="round"/>
+                <path d="M294 413 L287 288 M282 205 L279 150" fill="none" stroke="#c5c7a0" stroke-width="2" opacity=".72"/>
+                <path d="M289 330 C305 315 316 305 325 287 C313 297 301 302 288 306 Z" fill="#4e7a5f"/>
+                <path d="M286 283 C269 272 255 266 241 264 C256 274 269 286 282 298 Z" fill="#3e6b57"/>
+                <circle cx="280" cy="124" r="10" fill="#5b785d" stroke="#26362f" stroke-width="2"/>
+                <!-- 葫芦 -->
+                <path d="M242 395 C236 382 243 370 253 369 C265 369 272 382 265 395 C278 404 279 424 265 435 C253 444 236 440 229 426 C223 412 230 401 242 395 Z" fill="#c19055" stroke="#6c4a2d" stroke-width="2.4"/>
+                <path d="M249 366 L256 353 L263 366 Z" fill="#7f5a37"/>
+                <path d="M250 368 C252 376 260 376 263 368" fill="none" stroke="#b14232" stroke-width="3"/>
+                <path d="M238 412 C248 418 260 418 270 411" fill="none" stroke="#ead2a3" stroke-width="2" opacity=".6"/>
+                <!-- 脖颈 -->
+                <path d="M176 224 C180 244 181 261 174 278 C191 287 211 281 222 260 C213 248 207 234 207 216 Z" fill="#bf8c69"/>
+                <!-- 白发后髻 -->
+                <path d="M146 180 C128 141 144 95 182 74 C211 58 250 68 266 100 C273 116 270 137 262 153 C249 122 207 114 173 148 C163 158 155 168 146 180 Z" fill="url(#dlgElderHair)"/>
+                <path d="M194 74 C177 65 164 84 170 106 C183 118 205 113 215 97 C219 83 209 71 194 74 Z" fill="url(#dlgElderHair)"/>
+                <path d="M160 87 L230 72" fill="none" stroke="#6c7f7d" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="160" cy="87" r="6" fill="url(#dlgElderGold)"/>
+                <path d="M150 104 C140 134 136 169 142 202 C128 178 124 146 132 120 C136 111 143 106 150 104 Z" fill="#d2cbc0"/>
+                <!-- 面部：朝左 -->
+                <path d="M228 150 C198 127 156 131 140 157 L132 174 C126 184 130 193 139 197 L143 211 C147 228 163 243 184 247 C207 248 226 232 231 207 C236 186 236 166 228 150 Z" fill="url(#dlgElderSkin)"/>
+                <path d="M135 181 C128 185 130 193 138 195" fill="none" stroke="#a37056" stroke-width="2.2" stroke-linecap="round"/>
+                <!-- 慈眉、闭目、笑纹 -->
+                <path d="M146 173 C153 168 164 168 172 172" fill="none" stroke="#f5efe5" stroke-width="5" stroke-linecap="round"/>
+                <path d="M149 183 C155 187 163 187 169 182" fill="none" stroke="#5b473c" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M175 181 C178 179 181 178 184 178" fill="none" stroke="#a87358" stroke-width="1.8" opacity=".55"/>
+                <path d="M191 171 C197 163 208 161 217 164" fill="none" stroke="#2c302f" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>
+                <path d="M145 208 C152 205 158 204 164 206" fill="none" stroke="#b17e60" stroke-width="2" opacity=".6"/>
+                <path d="M199 205 C205 203 212 203 218 206" fill="none" stroke="#b17e60" stroke-width="2" opacity=".55"/>
+                <!-- 白须：两撇长须与垂胸长髯 -->
+                <path d="M143 215 C131 226 126 246 130 268 C142 251 151 235 159 221 C154 218 148 216 143 215 Z" fill="url(#dlgElderHair)"/>
+                <path d="M151 213 C161 209 173 211 181 218 C175 226 165 229 155 224 C150 221 149 217 151 213 Z" fill="url(#dlgElderHair)"/>
+                <path d="M170 224 C188 236 210 236 227 219 C228 246 219 269 205 285 C203 307 195 332 183 355 C176 331 164 308 155 289 C149 269 153 245 170 224 Z" fill="url(#dlgElderHair)"/>
+                <path d="M180 242 C180 271 181 304 184 332" fill="none" stroke="#b8b0a4" stroke-width="2.2" opacity=".75"/>
+                <path d="M199 239 C195 269 190 300 187 325" fill="none" stroke="#cbc4b8" stroke-width="1.8" opacity=".8"/>
+                <path d="M166 232 C166 261 172 287 180 310" fill="none" stroke="#d7d0c4" stroke-width="1.6" opacity=".7"/>
+                <!-- 前额白发 -->
+                <path d="M225 151 C202 128 166 126 144 148 C160 142 175 143 188 148 C202 140 216 142 226 153 C233 165 234 181 228 198 C238 184 239 164 225 151 Z" fill="url(#dlgElderHair)"/>
+                <!-- 竹杖上的手 -->
+                <path d="M276 392 C284 380 302 378 314 387 C329 400 334 421 324 436 C307 445 290 437 280 420 Z" fill="#19414a"/>
+                <ellipse cx="294" cy="403" rx="18" ry="15" transform="rotate(-18 294 403)" fill="#d2a57e" stroke="#9e6e53" stroke-width="2"/>
+                <path d="M303 391 C295 397 288 403 282 411 M307 399 C299 404 291 411 286 419" fill="none" stroke="#9a6a50" stroke-width="2" stroke-linecap="round" opacity=".72"/>
+                <!-- 朱砂与玉坠 -->
+                <path d="M203 366 C194 389 197 418 212 443" fill="none" stroke="#a33d30" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M203 398 L213 409 L203 422 L193 409 Z" fill="#7fb2a2" stroke="#d9b268" stroke-width="2"/>
+                <!-- 暖色轮廓光 -->
+                <path d="M146 156 C136 169 133 184 139 196" fill="none" stroke="#ffdf9f" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+                <path d="M200 74 C216 77 227 89 232 103" fill="none" stroke="#fff2ca" stroke-width="2.4" stroke-linecap="round" opacity=".65"/>
+                <path d="M285 143 C289 214 291 287 294 364" fill="none" stroke="#e7d2a0" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+              </g>
+            </svg>
+          </div>
+
+          <div id="dlgPanel" class="dlg-panel" aria-live="polite">
+            <div class="dlg-panel-paper" aria-hidden="true"></div>
+            <span class="dlg-corner dlg-corner-tl" aria-hidden="true"></span>
+            <span class="dlg-corner dlg-corner-tr" aria-hidden="true"></span>
+            <span class="dlg-corner dlg-corner-bl" aria-hidden="true"></span>
+            <span class="dlg-corner dlg-corner-br" aria-hidden="true"></span>
+            <div class="dlg-nameplate" id="dlgNameplate">
+              <span class="dlg-seal" id="dlgSeal" aria-hidden="true">行</span>
+              <strong id="dlgName">主角</strong>
+              <i class="dlg-name-rule" aria-hidden="true"></i>
+            </div>
+            <div class="dlg-body">
+              <p id="dlgText" class="dlg-text"></p>
+            </div>
+            <div class="dlg-next" id="dlgNext" aria-hidden="true">
+              <span class="dlg-next-word">点击继续</span>
+              <span class="dlg-next-arrow"></span>
+            </div>
+          </div>
+
+          <div id="dlgChapter" class="dlg-chapter" hidden aria-live="polite">
+            <div class="dlg-chapter-inner">
+              <span class="dlg-chapter-seal" aria-hidden="true">章</span>
+              <p class="dlg-chapter-kicker" id="dlgChapterKicker">序章结束</p>
+              <h2 class="dlg-chapter-title" id="dlgChapterTitle">花果山</h2>
+              <div class="dlg-chapter-rule" aria-hidden="true"><span></span><i>终</i><span></span></div>
+              <p class="dlg-chapter-text" id="dlgChapterText">解锁第一章：花果山</p>
+            </div>
+          </div>
+
+          <div id="dlgConfirm" class="dlg-confirm" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgConfirmTitle">
+            <div class="dlg-confirm-card">
+              <span class="dlg-confirm-seal" aria-hidden="true">剧</span>
+              <h3 id="dlgConfirmTitle">跳过这段剧情？</h3>
+              <p>将直接结束当前对话，进入下一阶段；本关仍需亲自完成。</p>
+              <div class="dlg-confirm-actions">
+                <button id="dlgSkipStay" class="dlg-btn dlg-btn-ghost" type="button">继续观看</button>
+                <button id="dlgSkipConfirm" class="dlg-btn dlg-btn-primary" type="button">跳过</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div id="bootNotice" class="boot-notice" role="alert" hidden></div>
       </div>
 
@@ -374,6 +596,7 @@
   <script src="js/content/heroes.js"></script>
   <script src="js/content/enemies.js"></script>
   <script src="js/content/chapters.js"></script>
+  <script src="js/content/dialogues.js"></script>
   <script src="js/content/themes.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/input.js"></script>
@@ -393,6 +616,7 @@
   <script src="js/game.js"></script>
   <script src="js/worldmap-art.js"></script>
   <script src="js/worldmap.js"></script>
+  <script src="js/dialogue.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/main.js"></script>
 </body>

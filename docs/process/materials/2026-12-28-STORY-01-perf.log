@@ -1,0 +1,14 @@
+
+> zaomeng-xiyou-v02@0.2.0 test:perf
+> node tests/perf.mjs --runs=1 --scenarios=A,C-battle --out=docs/process/materials/2026-12-28-STORY-01-perf.json
+
+
+== A（10000ms × 1）==
+  A run 1: p50=16.7ms p95=16.71ms p99=16.8ms max=16.8ms >50ms=0 longtasks=0 hits=48 (10001.9ms / 600 rAF)
+  aggregate median: p50=16.7ms p95=16.71ms p99=16.8ms >50ms=0 longtasks=0 hits=48
+
+== C-battle（5000ms × 1）==
+  C-battle run 1: p50=16.7ms p95=16.8ms p99=16.8ms max=16.8ms >50ms=0 longtasks=0 hits=0 (5002.5ms / 300 rAF)
+  aggregate median: p50=16.7ms p95=16.8ms p99=16.8ms >50ms=0 longtasks=0 hits=0
+
+已写入：docs/process/materials/2026-12-28-STORY-01-perf.json

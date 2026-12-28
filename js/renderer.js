@@ -15,6 +15,10 @@
     this.backdrop = new Z.Backdrop();
     this._backdropTheme = 'prologue';
     this.hud = new Z.Hud();
+    this.cam = { zoom: 1, panX: 0, panY: 0, dim: 0, wind: 0, shadows: 0, epi: 0 };
+    this._bgTransform = '';
+    this._reduceMotion = false;
+    try { this._reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (err) { this._reduceMotion = false; }
     this.resize();
   }
 
@@ -36,6 +40,9 @@
     this._backdropTheme = this.game.themeId || 'prologue';
     this.backdrop.build(this.bgCtx, this._backdropTheme);
     if (this.canvas.parentNode) this.canvas.parentNode.insertBefore(this.bgCanvas, this.canvas);
+    /* 对话中重建背景画布时，立即重新套用当前镜头变换，避免新画布短暂/持续丢变换。 */
+    this._bgTransform = null;
+    this._applyBgTransform(this.cam);
     this.ctx.imageSmoothingEnabled = true;
   };
 
@@ -57,10 +64,25 @@
     g.lineJoin = 'miter';
     g.setLineDash([]);
     g.clearRect(0, 0, Z.W, Z.H);
+
+    /* STORY-01：仅对话态启用轻量电影镜头；背景画布与主画布使用同一变换。 */
+    var cinema = game.state === 'dialogue' ? game.cinematic : null;
+    var cam = this._updateCamera(dt, cinema);
+    g.save();
+    if (cam.zoom !== 1 || cam.panX !== 0 || cam.panY !== 0) {
+      g.translate(Z.W * .5 + cam.panX, Z.H * .5 + cam.panY);
+      g.scale(cam.zoom, cam.zoom);
+      g.translate(-Z.W * .5, -Z.H * .5);
+    }
     this.backdrop.drawAmbient(g, game.ambientTime, game.state);
 
     if (game.state === 'menu' || game.state === 'intro') {
       this._drawShowcase(g, game);
+    } else if (game.state === 'dialogue') {
+      if (cam.epi > 0.01) this._drawHuaguoshan(g, cam.epi, game.ambientTime);
+      if (cinema && cinema.showHero) Z.Actors.drawPlayer(g, game.player);
+      if (cam.wind > 0.02) this._drawWind(g, game.ambientTime, cam.wind);
+      if (cam.shadows > 0.02) this._drawShadows(g, game.ambientTime, cam.shadows);
     } else {
       g.save();
       if (game.state === 'playing' && game.settings.shake && game.shake > .1) {
@@ -83,11 +105,161 @@
     }
 
     this.backdrop.drawForeground(g, game.ambientTime);
+    g.restore();
+
+    if (game.state === 'dialogue' && cam.dim > 0.004) {
+      g.fillStyle = 'rgba(5,8,18,' + cam.dim.toFixed(3) + ')';
+      g.fillRect(0, 0, Z.W, Z.H);
+    }
 
     if (game.state === 'playing' || game.state === 'paused' || game.state === 'victory' || game.state === 'defeat') {
       this._drawDangerVignette(g, game);
       this.hud.draw(g, game, dt);
     }
+  };
+
+  /* 镜头目标按 shot 预设缓慢逼近；离开对话立即归位，绝不残留到战斗。 */
+  Renderer.prototype._updateCamera = function (dt, cinema) {
+    var c = this.cam;
+    if (!cinema) {
+      c.zoom = 1; c.panX = 0; c.panY = 0; c.dim = 0; c.wind = 0; c.shadows = 0; c.epi = 0;
+      this._applyBgTransform(c);
+      return c;
+    }
+    var shot = cinema.shot || 'calm';
+    var t = { zoom: 1.028, panX: 0, panY: 0, dim: 0, wind: 0, shadows: 0, epi: 0 };
+    var rate = 0.85;
+    if (shot === 'opening') { t.zoom = 1.072; t.panX = 22; t.panY = 4; rate = 0.55; }
+    else if (shot === 'hero') { t.zoom = 1.035; t.panX = -24; t.panY = 2; }
+    else if (shot === 'elder') { t.zoom = 1.068; t.panX = 58; t.panY = 2; }
+    else if (shot === 'omen') { t.zoom = 1.06; t.panX = 26; t.dim = 0.34; t.wind = 1; t.shadows = 1; }
+    else if (shot === 'settle') { t.zoom = 1.06; t.panX = 0; rate = 0.7; }
+    else if (shot === 'ending') { t.zoom = 1.0; t.panX = 0; t.epi = 1; rate = 0.5; }
+    else if (shot === 'chapter') { t.zoom = 1.0; t.panX = 0; t.epi = 1; rate = 0.5; }
+    if (cinema.mood === 'omen') { t.dim = Math.max(t.dim, 0.34); t.wind = Math.max(t.wind, 0.85); t.shadows = Math.max(t.shadows, 0.5); }
+    if (cinema.mood === 'ending' && shot !== 'omen') t.epi = Math.max(t.epi, 0.55);
+    if (cinema.fx === 'elder-leave' || cinema.fx === 'mountain-reveal') t.epi = 1;
+
+    if (this._reduceMotion) {
+      c.zoom = t.zoom; c.panX = t.panX; c.panY = t.panY; c.dim = t.dim; c.wind = t.wind; c.shadows = t.shadows; c.epi = t.epi;
+    } else {
+      var k = 1 - Math.exp(-Math.max(0, dt) * rate);
+      c.zoom += (t.zoom - c.zoom) * k;
+      c.panX += (t.panX - c.panX) * k;
+      c.panY += (t.panY - c.panY) * k;
+      var kf = 1 - Math.exp(-Math.max(0, dt) * 2.2);
+      c.dim += (t.dim - c.dim) * kf;
+      c.wind += (t.wind - c.wind) * kf;
+      c.shadows += (t.shadows - c.shadows) * kf;
+      var ke = 1 - Math.exp(-Math.max(0, dt) * ((shot === 'ending' || shot === 'chapter') ? 0.9 : 1.8));
+      c.epi += (t.epi - c.epi) * ke;
+    }
+    this._applyBgTransform(c);
+    return c;
+  };
+
+  Renderer.prototype._applyBgTransform = function (c) {
+    if (!this.bgCanvas) return;
+    var transform = '';
+    if (c.zoom !== 1 || c.panX !== 0 || c.panY !== 0) {
+      transform = 'translate(' + (c.panX / Z.W * 100).toFixed(3) + '%,' + (c.panY / Z.H * 100).toFixed(3) + '%) scale(' + c.zoom.toFixed(4) + ')';
+    }
+    if (transform === this._bgTransform) return;
+    this._bgTransform = transform;
+    this.bgCanvas.style.transform = transform;
+  };
+
+  /* 结尾显影：云海中的花果山轮廓（纯路径/平涂，逐帧无滤镜、无渐变）。 */
+  Renderer.prototype._drawHuaguoshan = function (g, alpha, t) {
+    var a = Z.clamp(alpha, 0, 1);
+    if (a <= 0.01) return;
+    g.save();
+    /* 山脚云气 */
+    g.fillStyle = 'rgba(255,210,166,' + (a * .11) + ')';
+    g.beginPath(); g.ellipse(1014, 452, 238, 21, -.02, 0, TAU); g.fill();
+    g.beginPath(); g.ellipse(910, 462, 176, 15, .03, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(34,42,68,' + (a * .78) + ')';
+    g.beginPath();
+    g.moveTo(770, 462);
+    g.bezierCurveTo(826, 448, 846, 420, 868, 398);
+    g.bezierCurveTo(888, 378, 902, 338, 922, 322);
+    g.bezierCurveTo(936, 312, 947, 332, 958, 346);
+    g.bezierCurveTo(978, 322, 1000, 286, 1022, 276);
+    g.bezierCurveTo(1041, 268, 1053, 294, 1068, 316);
+    g.bezierCurveTo(1086, 302, 1101, 312, 1118, 336);
+    g.bezierCurveTo(1140, 326, 1160, 350, 1184, 368);
+    g.bezierCurveTo(1206, 386, 1228, 420, 1262, 440);
+    g.lineTo(1280, 462); g.closePath(); g.fill();
+    /* 夕照山脊 */
+    g.strokeStyle = 'rgba(255,196,132,' + (a * .4) + ')'; g.lineWidth = 2; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(868, 398); g.bezierCurveTo(888, 378, 902, 338, 922, 322); g.bezierCurveTo(936, 312, 947, 332, 958, 346); g.bezierCurveTo(978, 322, 1000, 286, 1022, 276); g.stroke();
+    g.strokeStyle = 'rgba(255,214,158,' + (a * .22) + ')'; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(1022, 278); g.bezierCurveTo(1041, 270, 1053, 296, 1068, 318); g.bezierCurveTo(1086, 304, 1101, 314, 1118, 338); g.stroke();
+    /* 苍松点翠 */
+    g.strokeStyle = 'rgba(20,32,42,' + (a * .7) + ')'; g.lineWidth = 3; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(916, 360); g.lineTo(919, 328); g.moveTo(919, 338); g.lineTo(900, 332); g.moveTo(920, 344); g.lineTo(936, 334); g.stroke();
+    g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(1082, 370); g.lineTo(1084, 336); g.moveTo(1084, 348); g.lineTo(1064, 341); g.moveTo(1084, 352); g.lineTo(1098, 340); g.stroke();
+    /* 近处肩峰 */
+    g.fillStyle = 'rgba(27,36,57,' + (a * .82) + ')';
+    g.beginPath(); g.moveTo(800, 466);
+    g.bezierCurveTo(862, 442, 910, 416, 952, 396);
+    g.bezierCurveTo(990, 382, 1022, 364, 1054, 354);
+    g.bezierCurveTo(1092, 370, 1138, 398, 1180, 414);
+    g.bezierCurveTo(1212, 428, 1238, 446, 1264, 466); g.closePath(); g.fill();
+    /* 水帘飞瀑 */
+    var shimmer = Math.sin(t * 1.4) * 2.2;
+    g.strokeStyle = 'rgba(255,238,202,' + (a * .58) + ')'; g.lineWidth = 3.4; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(1008, 314); g.bezierCurveTo(1002, 354, 1008, 398, 1001 + shimmer, 444); g.stroke();
+    g.strokeStyle = 'rgba(255,252,238,' + (a * .34) + ')'; g.lineWidth = 1.3;
+    g.beginPath(); g.moveTo(1010, 326); g.bezierCurveTo(1005, 362, 1011, 402, 1005 + shimmer, 436); g.stroke();
+    g.fillStyle = 'rgba(255,228,190,' + (a * .2) + ')';
+    g.beginPath(); g.ellipse(1002, 444, 30, 8, 0, 0, TAU); g.fill();
+    /* 山腰水榭小亭 */
+    g.fillStyle = 'rgba(16,25,38,' + (a * .85) + ')';
+    g.fillRect(1130, 390, 20, 12);
+    g.beginPath(); g.moveTo(1118, 391); g.quadraticCurveTo(1140, 378, 1162, 391); g.quadraticCurveTo(1140, 386, 1118, 391); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,207,138,' + (a * .72) + ')';
+    g.beginPath(); g.arc(1140, 396, 2.2, 0, TAU); g.fill();
+    g.restore();
+  };
+
+  Renderer.prototype._drawWind = function (g, t, strength) {
+    g.save();
+    g.lineCap = 'round';
+    for (var i = 0; i < 18; i++) {
+      var span = Z.W + 560;
+      var x = Z.W + 160 - ((t * (430 + (i % 5) * 34) + i * 211) % span);
+      var y = 110 + ((i * 73) % 390);
+      var len = 86 + (i % 6) * 34;
+      g.strokeStyle = 'rgba(255,236,210,' + ((0.055 + (i % 4) * .022) * strength) + ')';
+      g.lineWidth = 1 + (i % 3) * .45;
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + len * .5, y - 11 - (i % 4) * 5, x + len, y + 4); g.stroke();
+    }
+    g.restore();
+  };
+
+  Renderer.prototype._drawShadows = function (g, t, strength) {
+    g.save();
+    for (var i = 0; i < 4; i++) {
+      var span = Z.W + 360;
+      var x = Z.W + 150 - ((t * (310 + i * 58) + i * 290) % span);
+      var y = 142 + ((i * 61) % 160);
+      var wing = 32 + ((i * 7) % 13);
+      g.save(); g.translate(x, y); g.rotate(-.16 + i * .06);
+      g.fillStyle = 'rgba(7,10,18,' + (.46 * strength) + ')';
+      g.beginPath();
+      g.moveTo(-wing * 1.8, 0);
+      g.quadraticCurveTo(-wing * .5, -wing * .62, 0, -wing * .15);
+      g.quadraticCurveTo(wing * .8, -wing * .72, wing * 1.7, -wing * .05);
+      g.quadraticCurveTo(wing * .5, wing * .2, 0, wing * .28);
+      g.quadraticCurveTo(-wing * .7, wing * .46, -wing * 1.8, 0);
+      g.closePath(); g.fill();
+      g.fillStyle = 'rgba(238,108,72,' + (.7 * strength) + ')';
+      g.beginPath(); g.arc(wing * .52, -wing * .08, 1.9, 0, TAU); g.fill();
+      g.restore();
+    }
+    g.restore();
   };
 
   Renderer.prototype._drawShowcase = function (g, game) {

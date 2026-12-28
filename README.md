@@ -1,6 +1,6 @@
 # 造梦西游 · V0.2 战斗升级
 
-> 原创西游题材横版 2D 动作 RPG 网页 Demo。玄猿踏入落霞谷，两破妖阵，再战三阶段首领「赤魇妖王」；CHAR-01 起可在主菜单/大地图切换三名行者（玄猿、孙悟空、小白龙），悟空/小白龙已接入基础四段/技能/闪避数据，斗势/潮湿/龙鳞与专属美术音效待 CHAR-02~05。已接入「山河问心图」六章大地图（UI-01：v2 进度/动态简报结算/下一关/角色卡，仅序章可进入战斗）。
+> 原创西游题材横版 2D 动作 RPG 网页 Demo。玄猿踏入落霞谷，两破妖阵，再战三阶段首领「赤魇妖王」；CHAR-01 起可在主菜单/大地图切换三名行者（玄猿、孙悟空、小白龙），悟空/小白龙已接入基础四段/技能/闪避数据，斗势/潮湿/龙鳞与专属美术音效待 CHAR-02~05。已接入「山河问心图」六章大地图（UI-01：v2 进度/动态简报结算/下一关/角色卡；当前可进关：序章 0-1、花果山 1-1/1-2），并完成 **STORY-01 序章关卡内剧情对话**（战前对话→三阵战斗→战后对话/章节卡→结算解锁；逐字、立绘、镜头、跳过确认、手机全屏）。
 
 V0.2 是从头建立的新项目；旧原型 `yunhai_fuyao_demo.html` 未改动。本版本聚焦一套完整、可玩、可验证的战斗闭环，运行时不依赖任何第三方库、在线 API 或外部美术/音频文件。
 
@@ -31,10 +31,13 @@ python3 -m http.server 8080
 
 ```bash
 npm install          # 仅安装测试用 puppeteer-core，对游戏运行无影响
-npm run test:all     # 桌面冒烟 + 内容校验 + 进度存储 + 角色 + 大地图 + 移动端 + 输入闭环自动通关
+npm run test:all     # 冒烟 + 内容 + 进度 + 剧情对话 + 角色 + 章节 + 大地图 + 移动 + 第一章 + 序章/第一章输入闭环通关
 npm run test:content # 内容注册表/校验/序章数据（DATA-01~04；已纳入 test:all）
 npm run test:progression # 进度 v2 存储 API/迁移/损坏/清档/存储不可用（SAVE-01/02；已纳入 test:all）
+npm run test:story   # 序章关卡内剧情对话/逐字/连续输入/跳过确认/章节卡/手机全屏（STORY-01；已纳入 test:all）
 npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已纳入 test:all）
+npm run test:chapters # 第一章小怪/Boss/主题（CH1-02~04；已纳入 test:all）
+npm run test:chapter1 # 第一章 1-1/1-2 输入闭环自动通关（CH1-05；已纳入 test:all）
 ```
 
 如果找不到浏览器，可指定：`CHROME_PATH="/path/to/chrome" npm run test:all`。
@@ -51,6 +54,7 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 | 技能 | `K` / `C` | 【术】 | 流火棍：消耗 28 灵力，冷却 5 秒 |
 | 闪避 | `Shift` / `L` | 【闪】 | 踏云步：前 0.22 秒无敌，冷却 0.75 秒，可取消普攻/技能后摇 |
 | 暂停 / 暂歇 | `Esc` / `P` | 右上角暂停按钮 | 可继续、重新开始、进入设置或返回山门 |
+| 剧情对话（序章） | 点击 / `Enter` / 空格 / `E` / `↓` | 点击画面 | 未显示完→补全整句；已显示完→下一句；`Esc` 或右上「跳过剧情」打开确认，跳过只结束当前段不跳关 |
 
 ### 玄猿的战斗节奏
 
@@ -59,6 +63,16 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 - **踏云步**：成功用无敌帧穿过一次攻击时会计为「踏云闪避」并额外回复 6 点灵力。全屏闪避后仍留在原地附近会进入冷却。
 - **资源**：气血 240、灵力上限 100（初始 64，每秒回复 2.4）。击败小妖有概率掉落「灵露」，自动吸附并回复 14 气血、10 灵力；每破一阵回复少量状态。
 - **战斗反馈**：命中顿帧、受击闪白、重击震屏、击飞/击退、死亡消散、伤害飘字、连击计数与时限、暴击/破绽增伤、动态预警。
+
+## 序章剧情对话（STORY-01，2026-12-28）
+
+序章 `0-1` 进入战斗前先播放关卡内剧情对话（第一幕至第三幕「轻敌」），跳过或读完后进入原三阵战斗；击败赤魇并清场后进入战后对话（好身手、山河之始、老人离场、结尾旁白与章节卡），点击章节卡「花果山 / 解锁第一章：花果山」才写入结算与解锁。对话全程保留全屏落霞谷场景，只在底部叠加约 23% 高的暖米白纸面面板、黛青姓名牌、朱砂印与金色细边；主角/守谷老人半身立绘分置左右，当前说话人点亮并轻微呼吸。正文按 **28ms/字** 逐字出现（标点小幅附加停顿），姓名先淡入；显示完右下角才出现金色下箭头，**不会自动推进**。点击画面或按 `Enter`/空格/`E`/`↓`：未显示完→立即补全整句；已显示完→下一句；同步推进、无冷却、动画不阻塞输入；长按键盘 repeat 会被忽略以防误触。右上角「跳过剧情」与 `Esc` 都会先打开确认框，跳过只结束当前段（战前→开战，战后→结算），不会跳过关卡。镜头只在对话态启用：开场缓推、老人句微移、妖影句压暗+风线/掠影、结尾拉远并让花果山从云海中渐显；配乐随氛围切到 `story/omen/hope`，并继续复用主题配乐系统，均受设置音效开关控制。
+
+![序章剧情对话 · 主角](docs/process/materials/2026-12-28-STORY-01-desktop-hero.png)
+
+![序章结束 · 解锁第一章花果山](docs/process/materials/2026-12-28-STORY-01-desktop-chapter.png)
+
+详细验收、手机构图、性能回归与已知边界见 [STORY-01 材料](docs/process/materials/2026-12-28-STORY-01-prologue-dialogue.md)。
 
 ## 六章大地图「山河问心图」（UI-MAP-01/02 + UI-01，2026-12-27）
 
@@ -165,7 +179,7 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 │   ├── audio.js               Web Audio 音效与程序化配乐
 │   ├── input.js               键盘 / 多点触控统一输入层
 │   ├── fx.js                  粒子、飘字、刀光、冲击环、裂缝、残影
-│   ├── content/               heroes.js（三英雄数据）/enemies.js/chapters.js/themes.js/registry.js
+│   ├── content/               heroes.js（三英雄数据）/enemies.js/chapters.js/dialogues.js（序章剧情）/themes.js/registry.js
 │   ├── player.js              三英雄共用移动/跳跃/连击/技能/闪避/受击；heroState/HERO_HOOKS
 │   ├── enemies.js             三类小妖、精英与三阶段 Boss 的 AI/状态机
 │   ├── backdrop.js            落霞谷静态场景与动态环境
@@ -178,16 +192,21 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 │   ├── ui.js                   菜单/选人/指南/设置/暂停/结算/焦点/触屏绑定，主菜单→大地图/选人→简报导航
 │   ├── worldmap-art.js         山河问心图程序化内联 SVG 美术（六章地貌/道路/三星洞精修）
 │   ├── worldmap.js             六章展示元数据、大地图节点/旧志浮窗、v2 解锁/记录/续玩、角色卡
+│   ├── dialogue.js             关卡内剧情对话：立绘/逐字/两阶段输入/跳过确认/章节卡（Z.Dialogue）
 │   └── main.js                 启动、固定步长主循环、错误兜底
 ├── tests/
 │   ├── helpers.mjs             测试共用浏览器启动/断言工具
 │   ├── smoke.mjs               19 项桌面端功能与流程测试
 │   ├── content.mjs             7 项内容注册表/三英雄/序章数据校验
 │   ├── progression.mjs         11 项进度 v2 存储/迁移/损坏/清档/存储不可用测试
+│   ├── story.mjs               14 项序章剧情对话/逐字/连续输入/跳过/章节卡/手机全屏测试
 │   ├── heroes.mjs              5 项角色框架/三英雄数据/选人/HUD/移动端测试
+│   ├── chapters.mjs            7 项第一章小怪/巨灵神/主题测试
 │   ├── worldmap.mjs            8 项大地图/浮窗/解锁/键盘/手机竖横屏 + UI-01 动态简报/下一关/跨章解锁测试
 │   ├── mobile.mjs              6 项手机视口与真实触摸输入测试
-│   └── playthrough.mjs         只发送操作输入的自动通关测试
+│   ├── chapter1-mobile.mjs     1 项第一章手机竖屏进入 1-1 与首波石甲猴测试
+│   ├── playthrough.mjs         只发送操作输入的序章自动通关测试
+│   └── chapter1-playthrough.mjs 2 项第一章 1-1/1-2 输入闭环自动通关测试
 ├── docs/
 │   ├── README.md              开发文档索引（先读这里）
 │   ├── GDD.md                 游戏设计总纲（V1.0 规划）
@@ -207,7 +226,7 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 - 游戏采用 1/60 秒固定步长；顿帧只冻结模拟，HUD 横幅与震屏仍平滑衰减。
 - 所有角色、怪物、地图、特效均由代码原创绘制；所有音频由 Web Audio 合成，不复制任何已有游戏素材。
 
-## 测试结果（2026-12-28，DATA-01~04 + SAVE-01/02 + UI-MAP-01/02 + UI-01 + QLT-01 + CHAR-01 + CH1-01~05 后，Windows + Chrome 159 Headless，file:// 直开）
+## 测试结果（2026-12-28，DATA-01~04 + SAVE-01/02 + UI-MAP-01/02 + UI-01 + QLT-01 + CHAR-01 + CH1-01~05 + STORY-01 后，macOS + Chrome 159 Headless，file:// 直开）
 
 | 测试 | 命令 | 结果 |
 | --- | --- | --- |
@@ -215,14 +234,15 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 | 大地图（六章一屏、五段道路首尾相连、六种主题地貌/三星洞细节、浮窗情报/遮蔽、v2 解锁→可挑战/待开放、键盘/触屏、手机竖横屏；UI-01 角色卡/动态简报、CH1-01 真实 1-1/1-2 跨章解锁/下一关/动态结算/返回大地图，1-1 开战生成石甲猴） | `npm run test:worldmap` | **8 / 8 通过** |
 | 内容注册表/校验（DATA-01~04/CH1-01：初始内容 ok+警告、最小合法内容、错误字段定位、full 缺阵容、boot 失败提示、Player 读取 hero def、序章波次/回息/横幅/chiyan、BossEnemyBase/ChiyanBoss、花果山 1-1/1-2 与 shijiahou/lingtaojing/juling 数据） | `npm run test:content` | **7 / 7 通过** |
 | 进度 v2 存储（SAVE-01/02：新档/解锁链、写入合并与深拷贝、lastHero/lastStage/续玩回退、旧 records 迁移与旧设置默认、迁移边界、损坏/未知版本/原型键/80 组 fuzz、失败/暂停/后台/重复 finish、清档、未知版本 UI、存储不可用、写入失败恢复） | `npm run test:progression` | **11 / 11 通过** |
+| 序章剧情对话（STORY-01：原文 36 句/说话人/schema 错误路径；全屏 23% 面板与节奏；姓名先行/28ms 逐字/金色提示符/不自动推进；同步连续点击与键盘两阶段精确推进、`repeat` 防误触；立绘 260ms 切换且输入不阻塞；妖影压暗/风影/配乐；跳过入口/继续观看/Esc/确认且不跳关；章节卡前不写进度、点击后结算解锁；结尾拉远/花果山显影/hope 配乐；手机竖屏 390×844 与横屏 844×390 全屏/触控/溢出） | `npm run test:story` | **14 / 14 通过** |
 | 角色框架（CHAR-01：三英雄数据/校验/玄猿美术注册/静态别名移除、HERO_HOOKS 六类分派、切换属性/技能/闪避/HUD/战斗锁定/玄猿回归、选人 UI/键盘/焦点/刷新/地图/简报、手机竖屏选人/触控/无溢出） | `npm run test:heroes` | **5 / 5 通过** |
 | 章节敌人/Boss/主题（CH1-02~04：石甲猴/灵桃精、巨灵神专属类/美术/预警与 2 阶段招式、花果山主题数据/切切主题/切配乐/回菜单/18 花瓣背景） | `npm run test:chapters` | **7 / 7 通过** |
 | 手机端（竖屏/横屏布局、弹层遮挡、真实 CDP 触摸按住/连点/跳跃/技能/闪避、暂停继续） | `npm run test:mobile` | **6 / 6 通过** |
 | 第一章手机端（0-1 已通→章节卡→1-1 简报/战斗→16:9 画布/信息板/6 触控按钮/首波两只石甲猴） | `npm run test:chapter1-mobile` | **1 / 1 通过** |
-| 输入闭环自动通关：序章（机器人只通过 `input.setVirtual` 发操作，不修改任何数值/位置/波次） | `npm run test:playthrough` | **1 / 1 通过**，50.8s、评级「甲」、最高连击 34、承伤 10 |
-| 第一章输入闭环自动通关：1-1 三波→1-2 巨灵神 | `npm run test:chapter1` | **2 / 2 通过**，1-1 29.3s/甲/10 杀，1-2 26.9s/乙/1 杀 |
+| 输入闭环自动通关：序章（机器人只通过 `input.setVirtual` 发操作，不修改任何数值/位置/波次） | `npm run test:playthrough` | **1 / 1 通过**，45.5s、评级「甲」、最高连击 39、承伤 0 |
+| 第一章输入闭环自动通关：1-1 三波→1-2 巨灵神 | `npm run test:chapter1` | **2 / 2 通过**，1-1 29.5s/甲/11 连击/10 杀，1-2 29.1s/乙/12 连击/1 杀 |
 
-最新回归数字（`npm run test:all`，UI-MAP-02 合入 + CH1-05 后，**已推送 `origin/main` `15c03cc`**）：**桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章输入闭环 1/1（50.8s、甲、最高连击 34、承伤 10）、第一章输入闭环 2/2（1-1 29.3s/甲/10 杀，1-2 26.9s/乙/1 杀）**；`test:all` 现包含 `test:chapter1-mobile`/`test:chapter1`；`test:perf` 仍独立。性能复测（A/B 3× 复测 p95 33.4ms、未复现 M1 16.8ms 基线）作为残余风险记录，详见 [CH1-05 材料](docs/process/materials/2026-12-28-CH1-05-testing.md)；新材料/截图 `2026-12-28-CH1-05-huaguoshan.png`、`2026-12-28-CH1-05-perf*.json`。旧测试与输入/结算/存档/主题断言均保留；UI-MAP-02 将大地图重构为深色云海东方幻想长卷（圆形玉璧徽章+古籍卷轴浮窗），CH1-01~05 花果山数据/文案、正式小怪/巨灵神、朝霞水帘桃林背景与 104/124 tempo 主题配乐、第一章自动通关与手机端已接入。最终回归与截图见 [UI-MAP-02 验收材料](docs/process/materials/2026-12-26-UI-MAP-02-world-map.md)、[UI-MAP-01 验收材料](docs/process/materials/2026-12-26-UI-MAP-01-world-map.md)、[UI-01 材料](docs/process/materials/2026-12-27-UI-01-v2-map-intro-result.md)、[QLT-01 材料](docs/process/materials/2026-12-27-QLT-01-test-scripts.md)、[CHAR-01 材料](docs/process/materials/2026-12-28-CHAR-01-hero-framework.md)、[CH1-01 材料](docs/process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)、[CH1-02 材料](docs/process/materials/2026-12-28-CH1-02-enemies.md)、[CH1-03 材料](docs/process/materials/2026-12-28-CH1-03-juling.md)、[CH1-04 材料](docs/process/materials/2026-12-28-CH1-04-huaguoshan-theme.md)、[DATA-03 材料](docs/process/materials/2026-12-26-DATA-03-chapters-director.md)、[DATA-04 材料](docs/process/materials/2026-12-26-DATA-04-boss-base.md)、[SAVE-01 材料](docs/process/materials/2026-12-26-SAVE-01-progress-v2.md)、[SAVE-02 材料](docs/process/materials/2026-12-27-SAVE-02-storage-hardening.md)、[合并材料](docs/process/materials/2026-12-26-UI-MAP-01-data-merge.md) 与 [日志](docs/process/development-log.md)。历史记录：V0.2 初版 49.2s/甲/连击 30；DATA-02 后 Windows 46.4s/甲/连击 31/承伤 15；PERF-06 Windows 50.2s/甲/连击 34/承伤 0；DATA-03 合并后 Windows 47.3s/甲/连击 31/承伤 15；DATA-04 后 Windows 51.3s/甲/连击 34/承伤 0；SAVE-01 后 Windows 47.9s/甲/连击 31/承伤 15；SAVE-02 后 Windows 51.3s/甲/连击 34/承伤 20；UI-01 后 Windows 46.6s/甲/连击 39/承伤 0；QLT-01 后 Windows 51.7s/甲/连击 19/承伤 10；CHAR-01 后 Windows 47.3s/甲/连击 31/承伤 15；CH1-01 后 Windows 46.5s/甲/连击 31/承伤 15；CH1-02 后 Windows 47.2s/甲/连击 31/承伤 15；CH1-03 后 Windows 50.0s/甲/连击 34/承伤 10；CH1-04 后 Windows 47.5s/甲/连击 31/承伤 15；UI-MAP-02 合入 + CH1-05 后 Windows 50.8s/甲/连击 34/承伤 10；不同随机掉落与 AI 冷却会带来正常波动。
+最新回归数字（`npm run test:all`，在 `origin/main` `15c03cc`（UI-MAP-02 + CH1-01~05）之上合入 STORY-01 后，macOS arm64 + Chrome 159）：**桌面 19/19、内容 7/7、进度 11/11、剧情对话 14/14、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章输入闭环 1/1（45.5s、甲、最高连击 39、承伤 0、命中 63、技能 7、拾取 1）、第一章输入闭环 2/2（1-1 29.5s/甲/11 连击/10 杀、1-2 29.1s/乙/12 连击/1 杀）**；`test:all` 现包含 `test:story`/`test:chapter1-mobile`/`test:chapter1`；`test:perf` 仍独立。序章对话态镜头/氛围仅在 `dialogue` 生效，战斗态相机立即归位；合入后 `test:perf -- --runs=1 --scenarios=A,C-battle` 回归 A p50 16.7/p95 16.71/命中 48、C-battle p50 16.7/p95 16.8，均 >50ms 0、longtask 0（同机当前版本 1 轮，详见 [STORY-01 材料](docs/process/materials/2026-12-28-STORY-01-prologue-dialogue.md)）。旧测试与输入/结算/存档/主题断言均保留；UI-MAP-02 深色云海长卷、CH1-01~05 花果山数据/文案、正式小怪/巨灵神、朝霞水帘桃林背景与 104/124 tempo 主题配乐、第一章自动通关与手机端均保留。CH1-05 记录了性能复测残余（此前 A/B 3× 复测 p95 33.4ms），详见 [CH1-05 材料](docs/process/materials/2026-12-28-CH1-05-testing.md)。最终回归与截图见 [STORY-01 材料](docs/process/materials/2026-12-28-STORY-01-prologue-dialogue.md)、[UI-MAP-02 验收材料](docs/process/materials/2026-12-26-UI-MAP-02-world-map.md)、[UI-01 材料](docs/process/materials/2026-12-27-UI-01-v2-map-intro-result.md)、[CHAR-01 材料](docs/process/materials/2026-12-28-CHAR-01-hero-framework.md)、[CH1-01 材料](docs/process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)、[CH1-02 材料](docs/process/materials/2026-12-28-CH1-02-enemies.md)、[CH1-03 材料](docs/process/materials/2026-12-28-CH1-03-juling.md)、[CH1-04 材料](docs/process/materials/2026-12-28-CH1-04-huaguoshan-theme.md) 与 [日志](docs/process/development-log.md)。历史记录：V0.2 初版 49.2s/甲/连击 30；CH1-03 后 Windows 50.0s/甲/连击 34/承伤 10；CH1-05 后 Windows 50.8s/甲/连击 34/承伤 10；不同随机掉落与 AI 冷却会带来正常波动。
 
 测试覆盖的关键事实：
 
@@ -273,6 +293,6 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 - **CHAR-01 新增**：三英雄数据（玄猿 V0.2 不变）、HERO_HOOKS/HERO_ART 分派、`heroState`、移除静态别名；`screen-heroes` 三卡选人（主菜单「角色」/大地图角色卡、键盘/触屏/Escape/焦点、`lastHeroId` 持久化）；HUD 动态名称/称号/配色/技能栏/被动区；`tests/heroes.mjs` 5 项并纳入 `test:all`。
 - **新增/修改文件**：全部为本次新建（`index.html`、`css/game.css`、`js/*.js`、`tests/*.mjs`、`README.md`、`package.json`、`docs/screenshots/*`）；旧文件 `yunhai_fuyao_demo.html` 未改动。
 - **运行方法**：双击 `index.html`；或 `python3 -m http.server 8080` 后访问 `http://localhost:8080`。
-- **测试结果**：桌面 19/19、内容校验 7/7、进度存储 11/11、角色 5/5、章节 7/7、大地图 8/8、移动端 6/6、第一章移动 1/1、序章自动通关 1/1、第一章自动通关 2/2（详见上表；DATA-01~04 + SAVE-01/02 + UI-MAP-01/02 + UI-01 + QLT-01 + CHAR-01 + CH1-01~05 最终回归，**已推送 `origin/main` `15c03cc`**）。
+- **测试结果**：桌面 19/19、内容校验 7/7、进度存储 11/11、剧情对话 14/14、角色 5/5、章节 7/7、大地图 8/8、移动端 6/6、第一章移动 1/1、序章自动通关 1/1、第一章自动通关 2/2（详见上表；STORY-01 合入后的最终回归）。
 - **已知问题**：见上节。
 - **开发文档与下一步**：见 [文档索引](docs/README.md) 与 [V1.0 开发计划](docs/plans/v1.0-master-plan.md)（V1.0 规划中，尚未实现）。

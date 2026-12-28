@@ -1,5 +1,5 @@
 /* UI-MAP-01 大地图先行切片：六章一屏、情报层级、主菜单导航、键盘/触屏与手机竖横屏。 */
-import { launchBrowser, openGame, waitForApp, waitState, makeReporter, check, assertNoErrors, sleep, openWorld, startPrologue } from './helpers.mjs';
+import { launchBrowser, openGame, waitForApp, waitState, makeReporter, check, assertNoErrors, sleep, openWorld, startPrologue, enterPrologueBattle, finishPrologue } from './helpers.mjs';
 
 const reporter = makeReporter();
 let browser;
@@ -361,8 +361,8 @@ async function main() {
     check(r.hua.includes('is-locked') && r.prog.includes('已启 1 / 6 章'), '未通序章时第一章应保持锁定', r);
     await page.click('#worldNodes [data-world-chapter="prologue"]'); await sleep(220);
     await page.click('#worldDossier [data-world-enter]'); await waitState(page, 'intro'); await sleep(100);
-    await page.click('#btnEnter'); await waitState(page, 'playing'); await sleep(80);
-    await page.evaluate(() => ZMXY_APP.game.finish(true)); await waitState(page, 'victory'); await sleep(120);
+    await enterPrologueBattle(page);
+    await finishPrologue(page, { settle: 120 });
     r = await page.evaluate(() => {
       const A = ZMXY_APP, res = A.game.result, btn = document.getElementById('btnNextStage');
       return {

@@ -148,6 +148,42 @@
 - DATA-03 已把序章数据落到 `js/content/chapters.js` / `enemies.js` / `themes.js`：波次 type/x、回息、波前/回息横幅、Boss 类型 `chiyan` 与 V0.2 逐项一致；`Game.director` 使用 `phase: wave|boss|intermission|clear` + `waveIndex`（0-based）+ `waveSpawned`。
 - 波次数据（含坐标）是难调的核心；坐标确定后不要用 `Math.random` 决定出生点。
 
+### 3.2 DialogueDef（STORY-01，2026-12-28）
+
+关卡内多轮剧情对白由 `js/content/dialogues.js` 注册到 `Z.registerDialogue(def)`，派生索引 `Z.DIALOGUES[id]` 与 `Z.DIALOGUE_BY_STAGE[stageId]`。一个关卡最多绑定一段剧情，按进入战斗前 `before` / 胜利后 `after` 两个时机触发；无对应 segment 时该时机不触发剧情。`TARGET`/full 模式不强制要求剧情，未配置对话的关卡保持原流程。
+
+```js
+{
+  id: 'prologue-0-1', stageId: '0-1', title: '序章 · 落霞谷',
+  speakers: {
+    hero: { name: '主角', seal: '行', side: 'left' },
+    elder: { name: '守谷老人', seal: '谷', side: 'right' },
+    narrator: { name: '旁白', seal: '叙', side: 'none' }
+  },
+  segments: {
+    before: { beats: [ /* Beat[] 非空 */ ] },
+    after: { beats: [ /* Beat[] 非空 */ ] }
+  }
+}
+```
+
+| 字段 | 类型 | 约束/说明 |
+| --- | --- | --- |
+| `id` / `title` | string | 唯一 id；标题用于调试/无障碍标签 |
+| `stageId` | string | 必须是已注册的 `Z.STAGE_BY_ID` key；同一 stage 只能绑定一段剧情 |
+| `speakers` | `{id:{name,seal,side}}` | 至少 1 人；`name/seal` 非空；`side ∈ left/right/none`（立绘侧与姓名牌章印） |
+| `segments` | `{before?,after?}` | 至少一个；只允许这两个 key；每段 `beats` 非空 |
+| Beat `kind:'line'`（缺省） | `{speaker,text,shot?,mood?,fx?}` | `speaker ∈ speakers`；`text` 非空；`speaker.side` 为 none 时不出立绘（旁白） |
+| Beat `kind:'scene'` | `{act,text,shot?,mood?,fx?}` | 场景/幕提示；`act` 与 `text` 非空；姓名牌显示 `act` 并盖「幕」印 |
+| Beat `kind:'chapter'` | `{kicker,title,text,shot?,mood?,fx?}` | 结尾章节卡；三字段非空；不显示对话面板/立绘/跳过按钮，点击进入结算 |
+| `shot` | `'opening'｜'calm'｜'hero'｜'elder'｜'omen'｜'settle'｜'ending'｜'chapter'` | 镜头/构图预设；缺省按 kind/speaker 回退（scene→calm，hero→hero，elder→elder，narrator→calm，chapter→chapter） |
+| `mood` | `'calm'｜'omen'｜'ending'` | 氛围/音乐：calm→story，omen→omen（压暗+风+黑影），ending→hope；缺省沿用上一句（段首 calm） |
+| `fx` | `'wind'｜'shadows'｜'elder-leave'｜'mountain-reveal'｜'mist'｜'none'` | 可选一次性演出提示；`mountain-reveal` 让花果山轮廓渐显，`elder-leave` 隐藏并淡出老人立绘，`wind/shadows` 触发音效（omen 镜头本身也带风影） |
+
+- 校验：缺失/未知 speaker、空 text、非法 kind/shot/mood/fx、空 beats、未知 segment key、重复 stage 绑定、未知 stageId 均进入 `validateContent().errors` 并指出 `dialogues.<id>...`。
+- 序章 `prologue-0-1` 绑定 `0-1`：`before` 为第一幕至第三幕「轻敌」结束（17 句），随后进入实际三阵战斗；`after` 为妖物退去后的第三幕尾与第四幕（19 句），以 `chapter` 卡「解锁第一章：花果山」收束，确认/跳过后才写入胜利结算与解锁进度。
+- 运行时：`game.state` 新增 `dialogue`；`game.storyRequest = {dialogueId,stageId,chapterId,phase}`、`game.cinematic = {phase,beatIndex,shot,mood,fx,showHero,chapter}` 供 UI/渲染器读取；`UI.dialogue` 为 `Z.Dialogue` 实例。详见 [architecture.md](architecture.md) §5.7、[STORY-01 材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)。
+
 ## 4. Enemy 定义（`Z.ENEMY_DEFS[id]`）
 
 沿用 V0.2 `DEFS` 的字段并增加 `classId/artId`：
@@ -319,3 +355,4 @@
 - 2026-12-28：CH1-02 `shijiahou/lingtaojing` 的 `classId/artId` 去占位，注册专属行为类与 `ENEMY_ART`（`drawFull` + `telegraph`）；`peachPit` 弹道；schema 字段不变。
 - 2026-12-28：CH1-03 `juling` 使用 `classId/artId='juling'`、`BossEnemyBase` 子类与 `BOSS_ART`（`drawFull` + `telegraph`）；Boss 可选 `phaseHints` 供通用阶段横幅；赤魇 `phaseHints` 保持旧文案。
 - 2026-12-28：CH1-04 `huaguoshan` theme 增加 `palette.ridge/water/petal/blossom` 与 `music.battle`/`music.boss`（按 mode 覆盖）；`ambient.kind='petal'` 18 片；`Backdrop` 支持 `build(ctx, themeId)`，`Game.themeId` 切主题、`menu` 回退 prologue。
+- 2026-12-28：STORY-01 新增 §3.2 `DialogueDef`（`js/content/dialogues.js`，`Z.registerDialogue`/`Z.DIALOGUES`/`Z.DIALOGUE_BY_STAGE`；line/scene/chapter 三类 beat、speaker/shot/mood/fx 与校验口径）；`prologue-0-1` 绑定 `0-1`，战前 17 句/战后 19 句；`game.state` 增 `dialogue`，`game.storyRequest/cinematic` 为运行时只读状态（见 architecture §5.7、ADR-0014）。

@@ -1,6 +1,6 @@
 /* 输入闭环自动通关：机器人只读取画面状态，通过触屏同一套虚拟输入 API 操作，
    不修改玩家/敌人血量、位置、伤害、冷却或波次状态，用于验证整关可在真实规则下通关。 */
-import { launchBrowser, openGame, waitState, makeReporter, check, assertNoErrors, startPrologue } from './helpers.mjs';
+import { launchBrowser, openGame, waitState, makeReporter, check, assertNoErrors, startPrologue, enterPrologueBattle, waitDialogue, skipDialogue, sleep } from './helpers.mjs';
 
 const reporter = makeReporter();
 let browser;
@@ -10,7 +10,7 @@ async function main() {
   const opened = await openGame(browser, { width: 1440, height: 900, deviceScaleFactor: 1 }, { clearStorage: true });
   const page = opened.page, errors = opened.errors;
   await startPrologue(page);
-  await page.click('#btnEnter'); await waitState(page, 'playing');
+  await enterPrologueBattle(page, { settle: 0 });
 
   const res = await page.evaluate(() => {
     const A = window.ZMXY_APP, g = A.game, inp = A.input, Z = window.ZMXY, DT = Z.STEP, G = Z.GROUND;
@@ -113,6 +113,21 @@ async function main() {
     };
   });
 
+  /* STORY-01：胜利后先进入战后对话；用真实跳过确认结束后才写入结算与解锁。 */
+  await waitDialogue(page, 'after');
+  await skipDialogue(page, { phase: 'after' });
+  await waitState(page, 'victory');
+  await sleep(120);
+  const final = await page.evaluate(() => {
+    const A = ZMXY_APP, r = A.game.result;
+    return {
+      state: A.game.state, ui: A.ui.current, title: document.getElementById('resultTitle').textContent,
+      result: r ? { win: r.win, grade: r.grade, elapsed: r.elapsed, kills: r.kills, maxCombo: r.maxCombo, damageTaken: r.damageTaken, perfectDodges: r.perfectDodges } : null,
+      records: A.storage.getStageRecord('0-1') || { clears: 0, bestCombo: 0, bestTime: null, bestGrade: '' }
+    };
+  });
+  res.state = final.state; res.result = final.result; res.records = final.records;
+
   await reporter.group('输入闭环自动通关：只发操作输入，无任何规则/数值改写', async () => {
     check(res.state === 'victory', '自动通关未在 260 秒上限内获胜', { frames: res.frames, state: res.state, stats: res.stats, trace: res.trace });
     check(res.result && res.result.win === true && res.result.kills === 6, '结算未记录完整 6 个敌人击杀', res.result);
@@ -122,7 +137,7 @@ async function main() {
     check(res.stats.damageTaken <= 100, '自动通关承受伤害异常偏高（可能被连续击中）', res.stats);
     check(res.stats.elapsed < 240, '自动通关耗时超过 4 分钟', res.stats.elapsed);
     check(res.records.clears === 1 && res.records.bestCombo === res.result.maxCombo, '通关战绩未写入本地存储', res.records);
-    check(await page.evaluate(() => ZMXY_APP.ui.current === 'result' && document.getElementById('resultTitle').textContent === '妖王伏诛'), '自动通关后未显示胜利结算');
+    check(final.ui === 'result' && final.title === '妖王伏诛', '自动通关后未显示胜利结算', final);
   });
   assertNoErrors(errors, '自动通关页面');
 

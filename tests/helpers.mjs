@@ -74,6 +74,51 @@ export async function startPrologue(page, opts = {}) {
   await waitState(page, 'intro');
 }
 
+/** 等待当前对话段进入可交互状态。 */
+export async function waitDialogue(page, phase, timeout = 6000) {
+  await page.waitForFunction((ph) => {
+    const A = window.ZMXY_APP;
+    const d = A && A.ui && A.ui.dialogue;
+    return A.game.state === 'dialogue' && d && d.active && (!ph || d.phase === ph);
+  }, { timeout }, phase || null);
+}
+
+/** 通过真实的「跳过剧情」入口 + 确认结束当前对话段；opts.touch 使用真实触摸点按。 */
+export async function skipDialogue(page, opts = {}) {
+  const phase = opts.phase || null;
+  await waitDialogue(page, phase);
+  if (opts.touch) {
+    await page.tap('#dlgSkipBtn');
+    await page.waitForFunction(() => !document.getElementById('dlgConfirm').hidden);
+    await page.tap('#dlgSkipConfirm');
+  } else {
+    await page.click('#dlgSkipBtn');
+    await page.waitForFunction(() => !document.getElementById('dlgConfirm').hidden);
+    await page.click('#dlgSkipConfirm');
+  }
+  await page.waitForFunction(() => window.ZMXY_APP.game.state !== 'dialogue', { timeout: 6000 });
+}
+
+/** 从序章简报进入关卡：默认走跳过确认（会先进入真实战前对话）；opts.skip=false 时停在对话中。 */
+export async function enterPrologueBattle(page, opts = {}) {
+  if (opts.touch) await page.tap('#btnEnter');
+  else await page.click('#btnEnter');
+  await waitDialogue(page, 'before');
+  if (opts.skip === false) return;
+  await skipDialogue(page, Object.assign({}, opts, { phase: 'before' }));
+  await waitState(page, 'playing');
+  await sleep(opts.settle === undefined ? 100 : opts.settle);
+}
+
+/** 让序章战斗立刻胜利并处理战后对话，到达 victory 结算（仍走真实跳过确认）。 */
+export async function finishPrologue(page, opts = {}) {
+  await page.evaluate(() => window.ZMXY_APP.game.finish(true));
+  await waitDialogue(page, 'after');
+  await skipDialogue(page, Object.assign({}, opts, { phase: 'after' }));
+  await waitState(page, 'victory');
+  await sleep(opts.settle === undefined ? 100 : opts.settle);
+}
+
 export function makeReporter() {
   const passed = [];
   const failures = [];

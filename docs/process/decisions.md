@@ -166,6 +166,22 @@
 
 ---
 
+## ADR-0014 · STORY-01：序章剧情以关卡内两段式对话接入，跳过不跳过关卡
+
+- 日期：2026-12-28 · 状态：Accepted（用户直接要求序章关卡内剧情对话与表现规范）
+- 背景：序章文案含初入落霞谷、山中故人、妖影惊现（含击退妖物）、山河之始与章节解锁；现有流程是「简报→三阵战斗→结算」，没有多轮对白/立绘/逐字系统。用户明确要求全屏保留游戏场景、屏幕底部 20–25% 古风面板、快速逐字、点击/连续按键两阶段无冷却推进、跳过确认，以及妖影压暗、结尾拉远与花果山显现。
+- 选项：A. 把整段剧本压在开战前，战斗后再直接结算；B. 只做战斗后的结算页对白；C. 按剧本节拍拆成「战前对话→实际击退妖物（原三阵战斗）→战后对话/章节卡→结算」，复用通用连战导演并把 narrative 作为独立的 `dialogue` 状态。
+- 决定：采用 C。
+  1. 新增内容类型 `DialogueDef`（`js/content/dialogues.js`，`Z.registerDialogue`）与 `Z.DIALOGUE_BY_STAGE`；一个关卡可配置 `before`/`after` 两个 segment。序章 `before` 覆盖第一幕至第三幕「轻敌」；`after` 覆盖妖物退去后至第四幕与章节卡。
+  2. `Game.state` 增 `dialogue`；`beginBattle/restartBattle` 前有 `before` 先演对话再开战；`finish(true)` 后有 `after` 先演对话再写结算（解锁在章节卡之后）；失败直接结算；无剧情关卡行为不变。`Game` 不读 DOM，只通过状态/`storyRequest`/`cinematic` 与 UI/渲染器协作。
+  3. 新增 `js/dialogue.js`（`Z.Dialogue`）和 `#dialogueLayer`；保留 Canvas 场景全屏，DOM 负责立绘/面板/逐字/跳过确认/章节卡；逐字 28ms，标点小幅附加停顿，名称淡入 160ms，立绘 260ms，面板 340ms；输入同步推进不等待任何动画、不设冷却；跳过按钮带层内确认，跳过仅结束当前对话段（战前→开战，战后→结算），不会跳过整关。
+  4. 渲染器增加克制的镜头/氛围：读 `game.cinematic` 做缓推、侧移、妖影压暗/风线/掠影、结尾拉远与程序化花果山轮廓；仅对话态生效，用既有主画布+背景画布变换，不引入逐帧 filter/shadowBlur/渐变；音序器新增 `story/omen/hope` 与少量合成提示音。
+  5. 现有测试改用 helpers 走真实入口并用跳过确认（仍覆盖入口），新增 `tests/story.mjs` 完整覆盖逐字/连续点击/键盘/跳过/章节解锁/手机全屏与既有战斗回归；不删除旧断言。旧 V0.2 数值/波次/手感不改。
+- 后果：序章进入战斗/胜利结算会比旧版多一个 `dialogue` 状态；直接调用 `game.finish(true)` 的旧自动化需等待战后对话结束或跳过再断言 `victory`。`test:all` 增加 `test:story`。之后章节按同一 schema 注册剧情即可复用（不复用序章专用立绘/花果山演出）。
+- 回滚 / 关联：STORY-01；见 [data-schema.md](../tech/data-schema.md) §3.2、[architecture.md](../tech/architecture.md) §5.7、[testing.md](../tech/testing.md)、[STORY-01 材料](materials/2026-12-28-STORY-01-prologue-dialogue.md)。
+
+---
+
 ## 后续候选（不进本期范围，别插队）
 
 - 装备/等级/背包/商店（若做，另立 milestone + 归档迁移 ADR）。

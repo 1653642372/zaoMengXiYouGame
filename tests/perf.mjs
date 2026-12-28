@@ -23,7 +23,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import puppeteer from 'puppeteer-core';
-import { ROOT, GAME_URL, findBrowser, waitForApp, waitState, sleep, startPrologue } from './helpers.mjs';
+import { ROOT, GAME_URL, findBrowser, waitForApp, waitState, sleep, startPrologue, enterPrologueBattle } from './helpers.mjs';
 
 const ALL_SCENARIOS = ['A', 'B', 'C-menu', 'C-battle'];
 const DEFAULT_SEED = 20261225;
@@ -212,8 +212,7 @@ async function openPerfPage(browser, seed) {
 
 async function startBattle(page) {
   await startPrologue(page);
-  await page.click('#btnEnter');
-  await waitState(page, 'playing', 6000);
+  await enterPrologueBattle(page, { settle: 0 });
 }
 
 async function waitForWave(page) {

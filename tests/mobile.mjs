@@ -1,4 +1,4 @@
-import { launchBrowser, openGame, waitState, makeReporter, check, assertNoErrors, sleep } from './helpers.mjs';
+import { launchBrowser, openGame, waitState, makeReporter, check, assertNoErrors, sleep, waitDialogue, skipDialogue } from './helpers.mjs';
 
 const reporter = makeReporter();
 let browser, page, errors, client;
@@ -77,7 +77,8 @@ async function main() {
     let r = await page.evaluate(() => ({ ui: ZMXY_APP.ui.current, dock: getComputedStyle(document.getElementById('touchDock')).display, guide: !document.getElementById('screen-intro').hidden }));
     check(r.ui === 'intro' && r.dock === 'none' && r.guide, '手机简报界面状态错误', r);
     await page.evaluate(() => document.getElementById('btnEnter').scrollIntoView({ block: 'center' }));
-    await sleep(80); await page.tap('#btnEnter'); await waitState(page, 'playing'); await sleep(180);
+    await sleep(80); await page.tap('#btnEnter'); await waitDialogue(page, 'before');
+    await skipDialogue(page, { touch: true, phase: 'before' }); await waitState(page, 'playing'); await sleep(180);
     r = await page.evaluate(() => {
       const stage = document.getElementById('stage').getBoundingClientRect();
       const dock = document.getElementById('touchDock');

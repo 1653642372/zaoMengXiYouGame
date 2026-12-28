@@ -1,5 +1,5 @@
 /* CHAR-01：三英雄数据/框架、切换与 HUD、选人 UI/持久化/地图/简报、移动端与焦点。 */
-import { launchBrowser, openGame, waitForApp, waitState, makeReporter, check, assertNoErrors, sleep, openWorld, startPrologue } from './helpers.mjs';
+import { launchBrowser, openGame, waitForApp, waitState, makeReporter, check, assertNoErrors, sleep, openWorld, startPrologue, enterPrologueBattle } from './helpers.mjs';
 
 const reporter = makeReporter();
 let browser;
@@ -136,7 +136,7 @@ async function main() {
 
     await page.evaluate(() => ZMXY_APP.game.setHero('wukong'));
     await startPrologue(page);
-    await page.click('#btnEnter'); await waitState(page, 'playing');
+    await enterPrologueBattle(page, { settle: 180 });
     await page.waitForFunction(() => { const h = ZMXY_APP.renderer.hud; return h._panelHero === 'wukong' && h._abilityCacheHero === 'wukong'; }, { timeout: 1500 }).catch(() => {});
     r = await page.evaluate(() => {
       const A = ZMXY_APP, g = A.game, p = g.player, h = A.renderer.hud;

@@ -64,6 +64,9 @@
     this.hint = { text: '', time: 0, max: 0 };
     this.toastInfo = { text: '', style: 'warn', time: 0, max: 0 };
     this.director = idleDirector();
+    this.storyRequest = null;
+    this.cinematic = null;
+    this._storySkipped = false;
 
     this.player.reset(350);
     this.audio.setEnabled(this.settings.sound);
@@ -95,7 +98,7 @@
 
   /* UI-01：UI 负责解锁校验与持久化；Game 只校验 stage/hero 是否存在，战斗/暂停中不可切换。 */
   Game.prototype.setStage = function (stageId) {
-    if (this.state === 'playing' || this.state === 'paused') return false;
+    if (this.state === 'playing' || this.state === 'paused' || this.state === 'dialogue') return false;
     if (!Z.STAGE_BY_ID || !Object.prototype.hasOwnProperty.call(Z.STAGE_BY_ID, stageId)) return false;
     this.stageId = stageId;
     this.themeId = stageThemeId(stageId);
@@ -104,7 +107,7 @@
   };
 
   Game.prototype.setHero = function (heroId) {
-    if (this.state === 'playing' || this.state === 'paused') return false;
+    if (this.state === 'playing' || this.state === 'paused' || this.state === 'dialogue') return false;
     if (!Z.HEROES || !Object.prototype.hasOwnProperty.call(Z.HEROES, heroId)) return false;
     this.heroId = heroId;
     this.player.reset(350);
@@ -170,6 +173,8 @@
 
   Game.prototype.toMenu = function () {
     this.state = 'menu';
+    this.storyRequest = null;
+    this.cinematic = null;
     this.input.setEnabled(false);
     this.themeId = 'prologue';
     if (this.audio && this.audio.setTheme) this.audio.setTheme('prologue');
@@ -179,6 +184,8 @@
 
   Game.prototype.enterIntro = function () {
     this.state = 'intro';
+    this.storyRequest = null;
+    this.cinematic = null;
     this.input.setEnabled(false);
     this.themeId = stageThemeId(this.stageId);
     if (this.audio && this.audio.setTheme) this.audio.setTheme(this.themeId);
@@ -217,13 +224,84 @@
 
   Game.prototype.beginBattle = function () {
     if (this.state !== 'intro' && this.state !== 'menu' && this.state !== 'defeat' && this.state !== 'victory') return;
-    this.state = 'playing';
-    this._startBattle();
-    this._announce();
+    if (this._beginStory('before')) return;
+    this._enterBattleNow();
   };
 
   Game.prototype.restartBattle = function () {
     if (this.state !== 'paused' && this.state !== 'victory' && this.state !== 'defeat') return;
+    if (this._beginStory('before')) return;
+    this._enterBattleNow();
+  };
+
+  /* STORY-01：关卡内剧情对话的切入/切出。Game 只维护状态与演出请求，DOM/输入由 Z.Dialogue 负责。 */
+  Game.prototype._storyFor = function (stageId, phase) {
+    var def = Z.DIALOGUE_BY_STAGE && Z.DIALOGUE_BY_STAGE[stageId];
+    var seg = def && def.segments && def.segments[phase];
+    return (seg && Array.isArray(seg.beats) && seg.beats.length) ? def : null;
+  };
+
+  Game.prototype._beginStory = function (phase) {
+    var stage = Z.STAGE_BY_ID && Z.STAGE_BY_ID[this.stageId];
+    if (!stage) return false;
+    var def = this._storyFor(stage.id, phase);
+    if (!def) return false;
+    this.state = 'dialogue';
+    this.storyRequest = { dialogueId: def.id, stageId: stage.id, chapterId: stage.chapterId, phase: phase };
+    this.input.setEnabled(false);
+    this.audio.setMusicPaused(false);
+    if (phase === 'before') {
+      this._clearBattle();
+      this._storySkipped = false;
+      this.player.reset(350);
+      this.player.face = 1;
+      this.audio.setMusicMode('story');
+    } else {
+      /* 战后对话保留本局 stats/battleTime；只清掉残留弹道/掉落/横幅，避免盖住剧情场景。 */
+      this.enemies = [];
+      this.projectiles = [];
+      this.pickups = [];
+      this.banner = { text: '', sub: '', style: 'gold', time: 0, max: 0 };
+      this.hint = { text: '', time: 0, max: 0 };
+      this.hitstop = 0;
+      this.shake = 0;
+      /* 战后立绘叙事时让主角安稳站在谷中，不把战斗中的挥棍/受击姿势定格进结局。 */
+      this.player.action = null;
+      this.player.actionTime = 0;
+      this.player.vx = 0;
+      this.player.vy = 0;
+      this.player.y = Z.GROUND;
+      this.player.onGround = true;
+      this.player.invuln = 0;
+      this.player.hurtFlash = 0;
+      this.player.face = 1;
+      this.audio.setMusicMode('story');
+    }
+    this._announce();
+    return true;
+  };
+
+  Game.prototype.endStory = function (phase, skipped) {
+    var req = this.storyRequest;
+    if (this.state !== 'dialogue' || !req || req.phase !== phase) return false;
+    this.storyRequest = null;
+    this.cinematic = null;
+    this._storySkipped = !!skipped;
+    if (phase === 'before') {
+      this._enterBattleNow();
+      return true;
+    }
+    if (phase === 'after') {
+      this._settle(true);
+      return true;
+    }
+    return false;
+  };
+
+  Game.prototype._enterBattleNow = function () {
+    this.storyRequest = null;
+    this.cinematic = null;
+    this._storySkipped = false;
     this.state = 'playing';
     this._startBattle();
     this._announce();
@@ -674,6 +752,16 @@
 
   Game.prototype.finish = function (win) {
     if (this.state !== 'playing') return;
+    if (win) {
+      this._storySkipped = false;
+      if (this._beginStory('after')) return;
+    }
+    this._settle(win);
+  };
+
+  /* 实际写入战果并切换到 victory/defeat；序章战后剧情结束后才由 endStory 调用。 */
+  Game.prototype._settle = function (win) {
+    if (this.state === 'victory' || this.state === 'defeat') return;
     this.state = win ? 'victory' : 'defeat';
     this.input.setEnabled(false);
     this.audio.setMusicPaused(false);
@@ -695,6 +783,7 @@
       stageId: this.stageId,
       chapterId: this.chapterId,
       heroId: this.heroId,
+      storySkipped: !!this._storySkipped,
       waveIndex: this.director.waveIndex,
       phase: this.director.phase
     };
