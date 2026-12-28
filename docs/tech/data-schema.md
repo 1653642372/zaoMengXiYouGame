@@ -1,7 +1,7 @@
 # 数据 Schema 与校验规则
 
-> 状态：已批准 · 实施中（**DATA-01 注册表/校验、DATA-02 玄猿、DATA-03 序章章节/敌人/导演已实现**；M2 数据迁移中）
-> 最后更新：2026-12-26
+> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 CHAR-01 三英雄数据/选人/HUD 框架已实现**；下一步 CHAR-02）
+> 最后更新：2026-12-28
 > 关联任务：DATA-01 ~ DATA-03、SAVE-01、CHAR-01、CH1-01 ~ CH5-01
 > 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)
 
@@ -59,11 +59,14 @@
 | `id` | string | 上表三值之一；与 `Z.HERO_HOOKS`/`Z.HERO_ART` 注册 key 相同 |
 | `name` / `title` / `role` | string | UI 展示；不可空 |
 | `difficulty` | int 1–5 | 卡片/提示展示，不参与战斗 |
+| `comboName` | string? | 四段普攻连招展示名（如「破军四式」）；缺省回退首段名（CHAR-01 增补，可选） |
 | `stats.maxHp,maxMp,mpStart,mpRegen,speed,jumpVel` | number | `maxHp>0`、`maxMp>0`、`0≤mpStart≤maxMp`、`mpRegen≥0`、`speed>0`、`jumpVel<0` |
 | `attacks` | AttackDef[4] | 四段；`attacks[i].damage` 为原始伤害（对 1 防会 −1） |
 | `skill` | AttackDef + `cost`, `cooldown` | 可额外 `applyStatus`（如 `'wet'`） |
 | `dodge` | object | `duration>invulnEnd>0`、`cooldown≥0`、`speed>0`、`name` 非空 |
 | `passive` | `{id,name,text}` | `text` 给玩家看的规则；具体行为由 hook 实现（见 architecture 5.3） |
+
+- CHAR-01 已注册 `xuanyuan/wukong/bailong` 三名英雄数据；`Z.HERO_ART` 当前只注册 `xuanyuan`（悟空/小白龙美术待 CHAR-03/05，未注册前绘制回退玄猿），`HERO_HOOKS` 分派框架已接入但斗势/潮湿/龙鳞 hook 待 CHAR-02/04。full 校验仍会报缺悟空/小白龙英雄美术。
 
 ### 2.1 AttackDef（普攻/技能共用字段）
 
@@ -188,7 +191,7 @@
 | `guangchengzi` | 1750 | 26 | 6 | 160 | 108×178 | 170 | `[0.60, 0.30]` | `['番天印','阴阳镜','三宝齐鸣']` |
 
 - 普通小怪/精英的初版数值表、招式/预警细节在 [../design/chapters.md](../design/chapters.md)（不要在此重复）。“招式数值”可放类内配置或 def，但必须与文档对应；`Z.validateContent()` 校验上表这些元字段（hp/attack/defense/poiseMax/阶段阈值单调递减等）。
-- `chiyan` 的数据来源是 V0.2 的 `BossEnemy` 数值与 `phaseNames`；不改阶段阈值/阶段效果。
+- `chiyan` 的数据来源是 V0.2 的 `BossEnemy`（DATA-04 后为 `ChiyanBoss`）数值与 `phaseNames`；不改阶段阈值/阶段效果。
 - 精英 `elite:true, armor:true, poiseMax>0`；普通小怪 `elite:false` 且 `poiseMax:0`（可击退/硬直）。
 
 ## 5. Theme 定义（`Z.THEMES[id]`）
@@ -257,7 +260,8 @@
 
 - 解锁**不存储**，由 `Z.STAGES` 顺序 + 前一关 `clears>0` 推导；`0-1` 恒解锁。
 - 旧 `zmxy.records.v1` 的形状：`{clears, bestCombo, bestTime, bestGrade}`；迁移规则见 [../design/progression-save.md](../design/progression-save.md) 5.1。
-- 所有值写入前过清洗器；`lastStageId` 即使指向未解锁关也只用于“回到上次”，UI 负责回退到可玩关。`version !== 2` 的原始字符串不覆盖（可选备份到 `zmxy.progress.v2.backup`）。
+- 所有值写入前过清洗器；`lastStageId` 即使指向未解锁关也只用于“回到上次”，UI 负责回退到可玩关（`Z.Storage#getResumeStage()` 已提供该回退）。显式存在 `version` 且 !== 2 的原始字符串不覆盖（未知/未来版本锁定，见 ADR-0010）；缺少 `version` 的对象按损坏 v2 清洗合法字段。
+- SAVE-01/02 已在 `js/core.js` 的 `Z.Storage` 实现上述 v2 结构、清洗与读-合并-写；旧 `zmxy.records.v1` 只读迁移（有效 v2 存在时不读旧键；旧档损坏不写新键；clears=0 仍创建空 v2），`getRecords/submitWin/clearRecords` 保留兼容适配。SAVE-02 补齐未知版本锁定/损坏/原型键/清档/存储不可用/fuzz 与 `isProgressLocked()`/`getResumeStage()`；`tests/progression.mjs` 11 组。
 
 ## 8. 校验清单（`Z.validateContent()` 的 acceptance）
 
@@ -268,7 +272,7 @@
 - [ ] 每个 enemy def 的 `classId` 有注册类，`artId` 有注册美术；Boss def 有阶段阈值/名称、poise>0、armor/boss 标记；普通小怪可被硬直（除非设计是精英）。
 - [ ] 关卡顺序首项 `0-1`；新关 `kind`/波数符合设计（mob/elite=3、boss=1、trial=3）；`parTime>0`。
 - [ ] 15 关链可推导解锁；`0-1` 无前置；其他每关都有前一关。
-- [ ] 保存/迁移 fuzz 测试（progression）通过：旧档、损坏、未知版本、未知 id、类型错误。
+- [x] 保存/迁移 fuzz 测试（progression）通过：旧档、损坏、未知版本、未知 id、类型错误（SAVE-02：`tests/progression.mjs` 组 6 含 80 组 fuzz；材料见 [SAVE-02](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)）。
 - [ ] 注册表一旦有 errors：`main.boot()` 显示 `bootNotice` 且不创建 Game（不能半启动）。
 
 ## 9. 示例（最小可行数据依赖）
@@ -278,9 +282,9 @@
 - 典型 data-schema 断言：`Z.STAGES.length===15`、`Z.STAGES[1].id==='1-1'`、`Z.STAGE_BY_ID['1-2'].waves[0].enemies[0].type==='juling'`、`Z.ENEMY_DEFS.nezha.phaseThresholds` 为 `[0.65,0.30]`。
 
 
-## 10. UI-MAP-01 临时展示数据（先行切片）
+## 10. 大地图展示元数据（`Z.WORLD_CHAPTERS`，UI-MAP-01 引入 / UI-01 沿用）
 
-> 只为地图展示层服务，**不是**目标内容 schema 的替代品。DATA-03 只迁入序章 `0-1`；六章地图展示数据仍保留在 `js/worldmap.js` 的 `Z.WORLD_CHAPTERS`，待 UI-01/后续章节内容落地时迁入 `Z.CHAPTERS`/`Z.STAGES` 并移除。
+> 只为地图展示层服务，**不是**目标内容 schema 的替代品。DATA-03 只迁入序章 `0-1`；六章旧志/地貌/人物与未注册章节的关卡名仍保留在 `js/worldmap.js` 的 `Z.WORLD_CHAPTERS`。UI-01 起章节/关卡/解锁/记录状态来自 `Z.CHAPTERS`/`Z.STAGES` + v2 进度；章节正式注册后优先用注册数据，展示元数据继续提供旧志/地貌/人物文案。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -293,8 +297,8 @@
 | `stages` | `{id,name}[]` | 仅用于展示关卡名：序章 `0-1`；花果山 `1-1/1-2`；其余 `2-1..5-3`。没有波次/数值，不可当作 `Z.STAGE_BY_ID` 使用 |
 | `lockHint` / `prevNote` | string | 未解锁浮窗的解锁条件/按钮下小字 |
 
-- 状态推导（临时，只读 v1）：`storage.getRecords().clears > 0` → 序章 `done`、第一章 `unlocked`；否则序章 `unlocked`、其余 `locked`。第二至五章始终 locked（没有对应战斗内容）。只有序章可进入旧简报；解锁的第一章按钮显示「试炼筹备中」并禁用。
-- 正式 UI-01 迁移时必须改为 `storage.isStageUnlocked` / `getStageStatus`（v2），并为所有章节提供动态简报/关卡入口。
+- 状态推导（UI-01，v2）：注册章节的关卡解锁/记录来自 `storage.isStageUnlocked(id)` / `getStageRecord(id)`；章节解锁=任一关解锁（未注册章节=上一章末关 `clears>0`）；章节通关=末关 `clears>0`。当前只有序章 `0-1` 注册，解锁的第一章仍显示「试炼筹备中」并禁用；未注册章节关卡显示「待开放」不可进入，不伪造可玩关卡。
+- 大地图角色卡读取 `Z.HEROES[game.heroId]`（启动时 UI 从进度 `lastHeroId` 同步）；动态简报读取 `stage.intro` 覆盖 `chapter.intro` + 波次 Boss + `Z.HEROES`；动态结算读取 `game.result` 的 `stageId/chapterId/heroId/nextStageId/unlocked*`，序章 0-1 保留 V0.2 标题/失败/提示文案兼容覆盖。详见 ADR-0011 与 [UI-01 材料](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)。
 
 ## 11. 变更记录
 
@@ -303,3 +307,8 @@
 - 2026-12-26：DATA-01 实现注册表/校验器；补充“默认校验已注册内容、full 模式要求完整阵容”的分阶段口径（ADR-0008）。
 - 2026-12-26：DATA-02 实现 `js/content/heroes.js` 的 `xuanyuan`（stats/四段/技能/闪避/被动）；`Player` 读 `Z.HEROES[game.heroId]`；技能补 `cancelAt:0.56`/`slash:'skillArc'` 为 schema 字段、普攻补 `back:12`（均不改变 V0.2 行为）。
 - 2026-12-26：DATA-03 实现序章 `chapters.js`/`enemies.js`/`themes.js` 与通用波次导演；`waves[].banner.duration`、`waves[].clearBanner` 为兼容 V0.2 文案新增的可选字段；Boss id 由 `boss` 规范为 `chiyan`。
+- 2026-12-26：DATA-04 拆分 `BossEnemyBase` + `ChiyanBoss`；`chiyan` 的 `classId` 仍为 `chiyan`，数据 schema 不变，旧 `BossEnemy` 名称由 `ChiyanBoss` 取代（兼容别名暂留）。
+- 2026-12-26：SAVE-01 实现 `Z.Storage` 进度 v2 结构与 API；设置 `quality/hitstopScale` 旧数据补默认；`Game.finish` 改调 `submitStageResult`。
+- 2026-12-27：SAVE-02 明确存档边界口径（ADR-0010）：有效 v2 清洗；显式非 2 版本锁定不覆盖；缺失 version 按损坏 v2 清洗；无效 v2 回退可解析旧档；旧档损坏不写新键；清档删 progress/backup/records、保留 settings；`isProgressLocked()`/`getResumeStage()`；schema 字段本身未变。
+- 2026-12-27：UI-01 大地图/动态简报/结算改读 v2 与 `Z.CHAPTERS`/`Z.STAGES`/`Z.HEROES`；`Z.WORLD_CHAPTERS` 保留为展示元数据（未注册章节旧志/地貌/人物与关卡名）；序章结算保留 V0.2 文案兼容；内容 schema 未变。
+- 2026-12-28：CHAR-01 注册孙悟空/小白龙完整数据（stats/四段/技能/闪避/被动）；Hero 新增可选 `comboName` 展示字段；`HERO_HOOKS`/`HERO_ART` 分派与选人屏/HUD 框架接入；斗势/潮湿/龙鳞行为与悟空/小白龙美术仍待 CHAR-02~05。

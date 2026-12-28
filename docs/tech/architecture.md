@@ -1,8 +1,8 @@
 # 技术架构：从 V0.2 到 V1.0
 
-> 状态：已批准 · 实施中（**DATA-01 注册表/校验、DATA-02 玄猿、DATA-03 序章章节/敌人/通用导演、UI-MAP-01 大地图先行切片已实现**；M2 数据迁移中）
-> 最后更新：2026-12-26
-> 关联任务：DATA-01 ~ DATA-03、SAVE-01/02、UI-01、CHAR-01、CH1~CH5
+> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 CHAR-01 角色框架/三英雄数据/选人/HUD 已实现**；下一步 CHAR-02）
+> 最后更新：2026-12-27
+> 关联任务：DATA-01 ~ DATA-04、SAVE-01/02、UI-01、CHAR-01、CH1~CH5
 > 配套阅读：[data-schema.md](data-schema.md)、[performance.md](performance.md)、[testing.md](testing.md)
 
 ## 1. 约束与原则
@@ -18,16 +18,16 @@
 
 | 模块 | 现在负责 | V1.0 的痛点 |
 | --- | --- | --- |
-| `js/core.js` | 常量/数学、`Z.Storage`（设置 `zmxy.settings.v1`、战绩 `zmxy.records.v1`） | 只有单条战绩；无进度/角色/quality |
-| `js/main.js` | boot、rAF 主循环、错误兜底 | 已接 `Z.validateContent()`；校验失败显示 `bootNotice` 且不创建 Game（DATA-01） |
-| `js/player.js` | 移动/连击/技能/闪避/受击；DATA-02 后从 `Z.HEROES[game.heroId]` 读 stats/attacks/skill/dodge | 旧 `Player.ATTACKS/SKILL/DODGE` 静态别名过渡到 CHAR-01；`if heroId` 风险仍在后续 |
-| `js/enemies.js` | `DEFS` + 3 个小怪类 + 硬编码的赤魇妖王 `BossEnemy`（约 800 行） | 波次/Boss 不可复用；赤魇状态机难扩展 |
-| `js/game.js` | 战斗流程、碰撞、`_spawnWave`/`_spawnBoss`（落霞谷写死）、Boss 阶段/结算/`Storage` 写入 | 无法多关；`director.phase` 字符串是旧三阵专用 |
+| `js/core.js` | 常量/数学、`Z.Storage`（设置 `zmxy.settings.v1`、进度 `zmxy.progress.v2`、旧 `records.v1` 只读迁移/兼容适配；SAVE-01/02：未知版本锁定、损坏/旧档边界、原型键拒绝、`isProgressLocked()`、`getResumeStage()`） | UI-01 已改用 `getProgress/isStageUnlocked/getStageRecord/getResumeStage` |
+| `js/main.js` | boot、rAF 主循环、错误兜底；`Game.update` 返回执行步数，仅执行步后 `input.endFrame()`（SAVE-02 修复慢帧/高刷新率输入丢失） | 已接 `Z.validateContent()`；校验失败显示 `bootNotice` 且不创建 Game（DATA-01） |
+| `js/player.js` | 移动/连击/技能/闪避/受击；从 `Z.HEROES[game.heroId]` 读 stats/attacks/skill/dodge；CHAR-01：`heroState/heroHooks`、`reset/update/beforeTakeHit/afterPerfectDodge` 分派；静态别名已移除 | 斗势/龙鳞 hook 实现待 CHAR-02/04 |
+| `js/enemies.js` + `js/bossbase.js` + `js/bosses/chiyan.js` | DATA-04 后：`Enemy` + 三小妖/精英在 `enemies.js`；`BossEnemyBase` 在 `bossbase.js`；赤魇状态机在 `bosses/chiyan.js`（`ChiyanBoss`） | 新 Boss 可继承 Base；旧 `Z.BossEnemy` 过渡别名暂留 |
+| `js/game.js` | 战斗流程、碰撞、通用 `director` 读 `stage.waves`、Boss 阶段/结算/`Storage` 写入；UI-01：`setStage/setHero`、`finish` 当前关卡；CHAR-01：`playerMeleeHit` 调 `prepareHit/afterHitLanded`、`_hintText` 读角色 | 斗势/潮湿/龙鳞 hook 待 CHAR-02/04 |
 | `js/backdrop.js` | 落霞谷写死场景与动态环境 | 需要按主题注册/切换 |
-| `js/actors.js` `js/enemyart.js` `js/bossart.js` | 玄猿/小妖/赤魇的 Canvas 程序化绘制 | 新角色/敌人无法只加数据 |
-| `js/fx.js` `js/renderer.js` `js/hud.js` | 粒子/绘制/HUD | 性能热点（见 performance）；HUD 有旧角色专用字样 |
-| `js/ui.js` + `index.html` | 固定屏幕、按钮绑定、焦点、触控 | 需新增大地图/选人、动态简报/结算 |
-| `tests/*.mjs` | browser smoke（16）、mobile（6）、playthrough（1） | 依赖 `game.director.phase` / `Player.ATTACKS` 等内部结构；M2 要同步更新 |
+| `js/actors.js` `js/enemyart.js` `js/bossart.js` | 玄猿/小妖/赤魇的 Canvas 程序化绘制；CHAR-01：玄猿绘制注册 `Z.HERO_ART.xuanyuan`，`Actors.drawPlayer` 按 heroId 分派/回退 | 孙悟空/小白龙专属美术待 CHAR-03/05 |
+| `js/fx.js` `js/renderer.js` `js/hud.js` | 粒子/绘制/HUD；CHAR-01：HUD 头像/名称/称号/配色/技能栏按 heroId 动态并缓存，新增被动区 | 性能热点；悟空/小白龙技能特效/图标待 CHAR-03/05 |
+| `js/ui.js` + `index.html` + `js/worldmap.js` | 屏幕/焦点/触控；UI-01 已接 v2 大地图/动态简报/结算/下一关/角色卡/返回大地图；CHAR-01 新增 `screen-heroes` 三卡选人、主菜单「角色」/地图角色卡入口、行者行 | 选人美术头像/卡片立绘待 CHAR-03/05 |
+| `tests/*.mjs` | smoke（19）、content（7）、progression（11）、heroes（5）、worldmap（8）、mobile（6）、playthrough（1）、perf | `test:all` 已统一运行（QLT-01/CHAR-01）；perf 仍独立 |
 
 **当前启动顺序**（`index.html`）：`core → content/registry → content/heroes → content/enemies → content/chapters → content/themes → audio → input → fx → player → enemies → backdrop → actors → enemyart → bossart → hud → renderer → game → worldmap-art → worldmap → ui → main`。`main.js` 先校验内容，再创建 Storage / SoundSystem / Input / Game / Renderer / UI，并把引用挂到 `window.ZMXY_APP`（调试与测试用，保留）。
 
@@ -36,9 +36,9 @@
 - 新文件 `js/worldmap-art.js`（`Z.buildWorldMapArt()`，纯字符串生成内联 SVG，无外部资源）与 `js/worldmap.js`（`Z.WORLD_CHAPTERS` + `Z.WorldMap`，只负责地图 DOM、浮窗、焦点与触控，不进入战斗逻辑层）。
 - `index.html` 新增 `#screen-world`；`UI.screens` 加 `world`。主菜单 `#btnStart` 现在调用 `UI.openWorld()`，不再直接 `game.enterIntro()`；旧 `screen-intro/result` 与战斗数值未重写。
 - `#worldCq` 是 1600×900 设计画布，`WorldMap.fit()` 等比适配到舞台。桌面/粗指针横屏用完整地图；手机竖屏用 16:9 地图缩略全览 + 6 张通栏玉牌章节卡（UI-MAP-02 起）；粗指针横屏与竖屏的章节浮卷使用不缩放的底部浮卷，保证触控尺寸。
-- 临时数据：`Z.WORLD_CHAPTERS`（字段见 [data-schema.md](data-schema.md) §10）和 `storage.getRecords()`（`zmxy.records.v1`）。无 `fetch`、无 ESM、无新依赖。
-- **不是完整 UI-01**：`Z.CHAPTERS`/`Z.STAGES`、v2 进度、角色卡、动态简报、下一关仍在 DATA-03/SAVE-01 后；在其完成前只有序章 0-1 可进入战斗。详见 [decisions.md](../process/decisions.md) ADR-0009。
-- **UI-MAP-02 视觉重构**：`Z.buildWorldMapArt()` 重写为深色云海长卷（约 1895 个内联 SVG 节点、6 个 `data-zone` 分组，按天庭→斜月→花果山→灵山→玉虚→落霞谷分层叠放）；`Z.WorldMap` 节点锚点更新，天庭/玉虚宫用 `tagUnder` 下悬玉牌。面板 HTML 增补卷轴杆、卷扣、章节大字水印等装饰子元素（CSS 绝对定位）；`tests/worldmap.mjs` 的内容越界断言检查 `.world-dossier-inner` 的标题/情报/按钮边界，不把卷轴杆等装饰性溢出当作截断。手机竖屏的 6 张章节卡改为单列通栏玉牌（仍 6 张同屏）；横屏仍是 1600×900 长卷等比缩放 + 不缩放底部浮卷。见 [decisions.md](../process/decisions.md) ADR-0010。
+- 展示元数据：`Z.WORLD_CHAPTERS`（字段见 [data-schema.md](data-schema.md) §10）保留六章旧志/地貌/人物与未注册章节的关卡名；UI-01 起状态源改 v2 进度与 `Z.CHAPTERS`/`Z.STAGES`，未注册章节仍显示「待开放/试炼筹备中」且不可进入。无 `fetch`、无 ESM、无新依赖。
+- **UI-01（2026-12-27 已落地）**：大地图接 `getProgress/isStageUnlocked/getStageRecord/getResumeStage`；关卡 chip/主按钮可选关；桌面/手机角色卡（`Z.HEROES[game.heroId]`）；动态简报 `_renderIntro`、动态结算 `_fillResult`（序章保留 V0.2 文案兼容）、下一关 `#btnNextStage`（跨章「解锁第X章 · 章名」）、简报/结算返回大地图与 Esc 逐层返回；`UI.openWorld()` 非 menu 先 `game.toMenu()`。当前正式内容仍只有序章 0-1；下一关/跨章用测试内临时合成 1-1/1-2 验证。详见 [decisions.md](../process/decisions.md) ADR-0009/0011、[UI-01 材料](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)。
+- **UI-MAP-02 视觉重构**：`Z.buildWorldMapArt()` 重写为深色云海长卷（约 1895 个内联 SVG 节点、6 个 `data-zone` 分组，按天庭→斜月→花果山→灵山→玉虚→落霞谷分层叠放）；`Z.WorldMap` 节点锚点更新，天庭/玉虚宫用 `tagUnder` 下悬玉牌。面板 HTML 增补卷轴杆、卷扣、章节大字水印等装饰子元素（CSS 绝对定位）；`tests/worldmap.mjs` 的内容越界断言检查 `.world-dossier-inner` 的标题/情报/按钮边界，不把卷轴杆等装饰性溢出当作截断。手机竖屏的 6 张章节卡改为单列通栏玉牌（仍 6 张同屏）；横屏仍是 1600×900 长卷等比缩放 + 不缩放底部浮卷。见 [decisions.md](../process/decisions.md) ADR-0013。
 
 ## 3. 目标结构
 
@@ -85,9 +85,9 @@ js/
 2. `js/content/registry.js`（必须最先建立注册表）
 3. `js/content/heroes.js` → `enemies.js` → `chapters.js` → `themes.js`（纯数据，依赖 registry）
 4. `js/audio.js` → `js/input.js` → `js/fx.js`
-5. `js/bossbase.js` → `js/enemies.js`（基础类）
-6. `js/player.js` → `js/backdrop.js` → `js/actors.js` → `js/enemyart.js` → `js/bossart.js`
-7. `js/heroart-wukong.js` → `js/heroart-bailong.js` → `js/bosses/*.js` → `js/chapters/*.js`（注册类/美术/主题）
+5. `js/player.js` → `js/enemies.js` → `js/bossbase.js` → `js/bosses/chiyan.js`（Player 与 Enemy/Boss 类；Boss 必须在 Enemy 之后）
+6. `js/backdrop.js` → `js/actors.js` → `js/enemyart.js` → `js/bossart.js`
+7. `js/worldmap-art.js` → `js/worldmap.js`（UI-MAP-01 先行切片；新角色/章节包在后续任务按注册表接入）
 8. `js/hud.js` → `js/renderer.js` → `js/game.js` → `js/ui.js` → `js/main.js`
 
 - 用 `Z.registerXxx` 注册的内容必须在 `main.boot()` 前完成；`boot()` 先调用 `Z.validateContent()`，返回错误时用现有 `bootNotice` 显示「未能启动游戏：内容数据不完整 …」，不进入白屏。
@@ -126,7 +126,7 @@ Z.CONTENT_TARGETS              // 最终 id 表（heroes/chapters/enemies/bosses
 - `registerChapter(def)` 接收的数据包含 `stages[]`，每项必须有 `id`（如 `1-1`）、`chapterId`、`index`、`kind`、`waves`；`Z.STAGES` 按 `chapter.order` 再按 `stage.index`（或数组顺序）展开并断言全表 id 唯一。
 - **分阶段校验口径（DATA-01）**：默认模式检查已注册条目的字段/范围/唯一性/引用闭合（hero 4 段 AttackDef/技能/闪避/被动；敌人 classId/artId；章节主题/波次/敌人 type；stage id/kind/parTime/波数等），未注册的目标阵容只进 `warnings`，让 M2 可以逐项搬数据且 boot 仍可启动。`{full:true}` 额外要求 3 英雄、6 章、15 关、6 主题、6 Boss、英雄美术与章节/关卡顺序；最终验收必须跑 full 模式。错误列出具体 id/字段（如 `stages.0-1.waves[0].enemies[0].type`），不能静默。
 - `Z.resetContent()` 只供测试/热重载；`Z.register*` 的重复 key 进入注册错误，`validateContent()` 会把它们带出。
-- 测试 `tests/content.mjs`（现 7 组）直接验证注册表、初始 DATA-02/03 内容默认 ok + 覆盖度 warnings、DATA-02 玄猿/Player、DATA-03 序章数据、最小合法内容、错误定位、full 缺阵容、boot 失败显示 bootNotice；`npm run test:content` 可单独跑（QLT-01 再纳入 test:all）。
+- 测试 `tests/content.mjs`（现 7 组）直接验证注册表、初始 DATA-02/03 内容默认 ok + 覆盖度 warnings、DATA-02 玄猿/Player、DATA-03 序章数据、最小合法内容、错误定位、full 缺阵容、boot 失败显示 bootNotice；`npm run test:content` 可单独跑，已由 QLT-01 纳入 `test:all`。
 - 旧代码使用 `Z.spawnEnemy(game, type, x)`——保留签名与 `Z.Actors.drawEnemy` 等入口，内部改为查表。
 
 ## 5. 游戏流程与数据流
@@ -146,6 +146,7 @@ game.beginBattle()                // 从 intro/menu/defeat/victory 开始当前 
 game.restartBattle()              // 同一关重开
 ```
 
+- **UI-01 已实现** `game.setHero(id)` 与 `game.setStage(id)`（校验存在、仅非 playing/paused 允许、setHero 重置玩家配置）；`UI` 启动 `_syncFromProgress()` 从 `getProgress()` 同步 `lastHeroId/lastStageId`。
 - **UI 层负责“是否解锁”**（`storage.isStageUnlocked`）；`game.setStage` 只校验 stageId 存在（测试可直接选任意关）。`game` 不读 DOM/LocalStorage 之外的 UI 状态。
 - 选角/选关持久化由 UI 调 `storage.setLastHero/setLastStage`；`Game` 只接收 `setHero`。启动时 UI 从进度填入 `game.heroId`（默认玄猿）与 `lastStageId`。
 - 战斗中不能 `setHero`/`setStage`；`restartBattle()`/重试保留 stageId、heroId。
@@ -188,8 +189,8 @@ game.result = base;  // UI 读此渲染
 
 ### 5.3 玩家/角色
 
-- `Player` 构造由 `Game` 持有；**DATA-02 已实现**：`Game` 默认 `heroId='xuanyuan'`，`Player.reset()` 依据 `Z.HEROES[game.heroId]` 设置 `maxHp/maxMp/mpStart/mpRegen/speed/jumpVel`、`attacks`、`skill`、`dodge`、`heroState`；`Player.ATTACKS/SKILL/DODGE` 过渡别名暂供 actors/hud，CHAR-01 删除。
-- 移除 `player.js` 顶部的硬编码 `ATTACKS/SKILL/DODGE`（M2 先搬到 `heroes.js` 的玄猿数据，M3 加另两人）；`Player.ATTACKS` 等旧静态属性在 M2 仅作兼容别名，M3 测试迁移完后删除。
+- `Player` 构造由 `Game` 持有；**DATA-02/CHAR-01 已实现**：`Game` 默认 `heroId='xuanyuan'`，`Player.reset()` 依据 `Z.HEROES[game.heroId]` 设置 `maxHp/maxMp/mpStart/mpRegen/speed/jumpVel`、`attacks`、`skill`、`dodge`、`passive`，初始化 `heroState` 并读取 `Z.HERO_HOOKS[def.id]`；`Player.ATTACKS/SKILL/DODGE` 静态别名已在 CHAR-01 删除，actors/hud 改读 `p.skill`/`p.dodge`/`Z.HERO_ART`。
+- `js/content/heroes.js` 已注册 `xuanyuan/wukong/bailong` 三人数据（`comboName` 为可选展示字段）；玄猿数值/时序保持 V0.2。
 - 攻击/技能定义结构沿用现有字段名（`name,duration,cancelAt,hitStart,hitEnd,damage,poise,reach,back,height,knockX,lift,hitstop,heavy,lunge,slash` + 技能 `cost,cooldown`）；`hit` 可额外带 `applyStatus`、`extraMul`、`isSkill`（见 characters 第 5 节）。
 - **角色钩子**（`Z.HERO_HOOKS[heroId]`，均可选；核心循环不做 `if(heroId)`）：
 
@@ -203,8 +204,9 @@ game.result = base;  // UI 读此渲染
 | `update(player, dt)` | `Player.update` 开头计时 | 斗势 8s 倒计时/到期清层；龙鳞 18s 充能 |
 | `hud(ctx, player, ...)`（或由 HUD 读取 heroState） | HUD 绘制 | 斗势 pips / 龙鳞图标与冷却；实现于 HUD 或角色美术注册表 |
 
+- **CHAR-01 已接入分派**：`Player.reset` 末调 `reset`；`Game.playerMeleeHit` 调 `prepareHit` 与每个命中后的 `afterHitLanded`；`Player.onDodgeSuccess` 调 `afterPerfectDodge`；`Player.takeHit` 在死亡/无敌判定后调 `beforeTakeHit`（返回 `{blocked:true}` 时设 0.35s 无敌、不扣血、返回 `'blocked'`）；`Player.update` 开头计时调 `update`。`HERO_HOOKS` 当前尚无悟空/小白龙 hook，斗势/潮湿/龙鳞由 CHAR-02/04 注册。
 - 共通规则（命中回灵 1.2、完美闪避 +6 灵、增益/计时）留在 `Game/Player`，不回退为每个角色重复代码。伤害公式唯一实现在 `Enemy.takeHit`（加 `hit.extraMul`/潮湿）；角色钩子只提供参数。
-- 新角色美术：`Z.registerHeroArt(id, { draw(ctx, player, opts), drawGhost?, portrait?, card? })`；`Z.Actors.drawPlayer` 查表分派；`fx.afterimage` 的 snapshot 加 `heroId`，`_drawAfterimages` 传给 hero art。玄猿原绘制包成 `xuanyuan` 的注册项，行为不变（避免重写已稳定的角色画）。
+- 新角色美术：`Z.registerHeroArt(id, { draw(ctx, player, opts), drawGhost?, portrait?, card? })`；CHAR-01 已把玄猿原绘制包成 `Z.HERO_ART.xuanyuan`（`draw`+`portrait`），`Actors.drawPlayer` 按 `p.heroId` 查表，未注册角色回退玄猿绘制；`fx.afterimage` snapshot 已带 `heroId`。孙悟空/小白龙专属美术待 CHAR-03/05，未注册前仅占位。
 - 每名角色 `heroId` 进入：`game.result.heroId`、存档 `lastHeroId`、UI 显示、afterimage/死亡等。
 
 ### 5.4 敌人与 Boss
@@ -212,6 +214,7 @@ game.result = base;  // UI 读此渲染
 - `Z.ENEMY_DEFS[id]` 描述数值（旧 `DEFS` 的字段 + `classId`/`artId`/`moves` 引用）。`Z.spawnEnemy(game, type, x)` → 查 def → `new Z.CONTENT.enemyClasses[def.classId](game, def, x)` → 返回实例（接口与原 `Enemy` 相同：`update(dt,game)`、`takeHit(hit,dir,game)`、`box`、`isAlive()`、`remove` 等）。
 - `enemies.js` 保留基类 `Enemy`、通用小怪类（`ScoutEnemy` 等，改造成可参数化 move 配置）与工厂；不再包含 Boss 具体攻击状态机。
 - Boss：`bossbase.js` 的 `BossEnemyBase extends Enemy` 负责破绽/阶段阈值/转场无敌/名称/血条/破绽加成等公共逻辑（从 `BossEnemy` 抽离，原赤魇逻辑迁到 `bosses/chiyan.js extends BossEnemyBase`，数值/行为不变）。新 Boss 各自 `extends BossEnemyBase`，在构造中读 `Z.ENEMY_DEFS[id]` 的 `phaseThresholds/phaseNames` 等。`checkPhase()`、`breakPoise()` 的调用保持。
+- **DATA-04 已实现**：`Z.BossEnemyBase` 提供 `checkPhase/startRoar/breakPoise/updateBroken/displayName` 与 `_onPhaseChanged/_onBroken` 钩子；`ChiyanBoss` 保留赤魇专属状态机/数值/时序并注册为 `chiyan` 类；`Z.BossEnemy` 暂作兼容别名；`index.html` 顺序为 `enemies → bossbase → bosses/chiyan`。
 - `Enemy` 新增：`wetTime`（秒，`_tick` 递减；速度查询乘 0.8；`takeHit` 乘 1.08）；`hit.extraMul` 通用增伤；这些变化只作用于新角色且默认 1，玄猿回归不变。
 - 预警数据由每个敌人类的状态/绘制函数提供；Renderer 的 `_drawTelegraphs` 不再写死 `scout/brute/archer`，而是遍历敌人 `drawTelegraph(ctx,time)` 钩子或注册表绘制；序章旧预警通过旧类的钩子保持像素级一致。
 - 所有新类/art 在章节内容包中注册；`game.js`、`renderer.js`、`hud.js` 不出现新 boss 名称/id switch。
@@ -225,26 +228,28 @@ game.result = base;  // UI 读此渲染
 
 ### 5.6 UI（新增屏幕）
 
-- `index.html` 增加 `screen-world`、`screen-heroes` 的静态骨架/空容器；章节卡、关卡节点、角色卡**由 UI 从数据动态生成**（不用为每关写死 HTML）。现有 `screen-intro/result` 保留结构，文字节点由 JS 填。
+- `index.html` 已增加 `screen-world`（UI-MAP-01/UI-01）与 `screen-heroes`（CHAR-01）；章节卡、关卡节点、角色卡**由 UI 从数据动态生成**。现有 `screen-intro/result` 保留结构，文字节点由 JS 填（UI-01 已实现动态简报/结算/下一关）。
 - `UI.screens` 加 `world`、`heroes`；复用 `showScreen(name, focusId)`、focus trap、`_onKeyDown`、触屏绑定。事件用 `data-action`/委托，节点创建用 `textContent`/`createElement` 或 `Z.escapeHtml`，不拼接未转义数据。
-- 主菜单主按钮改为打开大地图；角色按钮/大地图角色卡打开选人；返回来源屏沿用 `returnTo` 机制（`guideReturn/settingsReturn` 的同类扩展）。
-- 动态简报/结算：`UI._renderIntro(stage)`、`_renderResult(result)`；渲染数据只来自 `Z.STAGE_BY_ID` + `game.result`。
+- 主菜单主按钮打开大地图；主菜单「角色」按钮与大地图角色卡打开 `screen-heroes`（CHAR-01 已实现）；返回来源屏沿用 `returnTo` 机制（`heroesReturn` 回主菜单/大地图并归还焦点）。
+- 动态简报/结算（UI-01 已实现）：`UI._renderIntro(stageId)`、`_fillResult(result)`；数据来自 `Z.STAGE_BY_ID`/`Z.CHAPTER_BY_ID`/`Z.ENEMY_DEFS`/`Z.HEROES` + `game.result`。序章 0-1 的胜利/失败标题、丝带与提示保留 V0.2 兼容覆盖；新关卡用通用/首领模板。返回大地图/下一关见 ADR-0011。
 - 无障碍：新按钮 `type="button"`、`aria-label`、`aria-pressed/checked`（角色卡）、焦点回到触发按钮/当前节点；锁定态用 `disabled` 或 `aria-disabled` 且可读；触屏竖/横屏用现有 CSS 类与 media query，不穿透到画布。
 - CSS：沿用 `css/game.css` 的颜色/字体变量和卡片样式；新增样式在同一文件，先桌面后 `@media` 手机适配；不引外部字体/图片。
 
 ## 6. 进度/设置接入
 
 - `Z.Storage` 在 `core.js` 扩展：`zmxy.progress.v2`、旧 `zmxy.records.v1` 迁移、设置新字段；接口与边界见 [../design/progression-save.md](../design/progression-save.md) 第 6/8 节。
+- **SAVE-01 已实现**：`getProgress/getStageRecord/isStageUnlocked/getNextStage/submitStageResult/setLastHero/setLastStage/resetProgress`、读-合并-写、旧 records 基础只读迁移与 `getRecords/submitWin/clearRecords` 兼容层；`Game.finish` 已改调 `submitStageResult`；新增 `tests/progression.mjs`（4 组，`test:progression` 独立）。SAVE-02 继续补损坏/未知版本/存储不可用/清档/fuzz 用例与加固。
+- **SAVE-02 已实现**：显式非 2 版本锁定不覆盖并提示；缺失 `version` 按损坏 v2 清洗；无效 v2 回退可解析旧档、旧档损坏不写新键；`validStageId/validHeroId` 拒绝原型键；`submitStageResult` 增加 `locked` 且快照发现并发未知版本即锁定；`isProgressLocked()`/`getResumeStage()` 供 UI-01；`resetProgress` 清 progress/backup/records、保留 settings、解除锁定；`Game.finish` 容错并输出 `saved/locked`；设置/结算页显示未知版本/写入失败/存储不可用提示。`tests/progression.mjs` 扩为 11 组（第 8 节 1–12 + 80 组 fuzz + 存储不可用/写入失败），`test:progression` 11/11；口径见 ADR-0010。
 - `Game.finish(win)` 是**唯一**写胜利进度的入口；UI 只读 `game.result` 和 `storage.getProgress()` 来渲染。暂停/返回/重开不写进度。
 - 胜利时 UI 的 `onStateChange` 展现结果；按下一关按钮 → `game.setStage(next)` + `enterIntro`（或直接 `beginBattle`，统一走简报）；返回大地图从 `storage` 重新读进度。
 
 ## 7. 从现状迁移的实施顺序（M2 关键，避免大爆炸）
 
 1. **数据先搬、行为不变**：抽取玄猿数值到 `content/heroes.js`；抽取序章波次/Boss id/回息到 `content/chapters.js`；`Player`/`Game` 读数据后跑旧 smoke，数值逐项对比（19/22/28/44 等）。（DATA-02/03）
-2. **Boss 基类拆分**：`BossEnemyBase` + `ChiyanBoss`；旧 `BossEnemy` 可由兼容别名过渡，测试阶段全部通过后删别名。（DATA-03）
-3. **存档 v2**：先做读写 + 迁移 + 单测（SAVE-01/02），UI 最后接。
+2. **Boss 基类拆分**：`BossEnemyBase` + `ChiyanBoss`；旧 `BossEnemy` 可由兼容别名过渡，测试阶段全部通过后删别名。（DATA-04 已实现，别名暂留）
+3. **存档 v2**：读写 + 迁移 + 边界/fuzz 单测已完成（SAVE-01/02）；UI 已由 UI-01 接入 `getProgress/isStageUnlocked/getStageRecord/getResumeStage`。
 4. **导演/加载链改造**：stages 走 `waves`，旧 `director.phase` 断言迁移；序章界面先保持原样可玩。
-5. **新屏幕**：大地图/角色选择/动态简报结算（UI-01）；此时只有序章可玩，作为流程回归。
+5. **新屏幕**：大地图/动态简报结算/下一关/角色卡（UI-01 已完成）；选人屏 `screen-heroes` 与三英雄数据/HUD 框架（CHAR-01 已完成）；当前只有序章可玩，作为流程回归。
 6. **只加内容**：M3 英雄、M4+ 章节按包里注册，不再动引擎结构（除非 ADR）。
 
 **旧测试与兼容**：`tests/smoke.mjs`/`mobile.mjs`/`playthrough.mjs` 在 M2 应更新到新 API/数据；不得删除断言换取通过；行为类断言（伤害/冷却/阶段/时间）保持等价或更强。`window.ZMXY_APP` 继续暴露 `game/renderer/ui/storage/audio/input`。
@@ -252,7 +257,7 @@ game.result = base;  // UI 读此渲染
 ## 8. 校验与开发钩子
 
 - `Z.validateContent()` 在 `main.boot()` 开头调用（DATA-01 已接）；失败显示 `bootNotice` 并 `console.error` 具体 errors；不创建半初始化的 Game。tests/content.mjs 用请求拦截注入非法 hero 验证了该路径。
-- `tests/content.mjs`（已实现，现 7 组）直接验证注册表/英雄/序章数据；`tests/progression.mjs` 验证存档（待 SAVE）；`tests/perf.mjs` 验证帧预算；三套新增测试在 [testing.md](testing.md) 有清单。
+- `tests/content.mjs`（现 7 组）验证注册表/三英雄数据/序章数据；`tests/progression.mjs`（现 11 组）验证存档；`tests/heroes.mjs`（现 5 组）验证 CHAR-01 数据/钩子/切换/HUD/选人/移动端；`tests/worldmap.mjs`（现 8 组）验证大地图/UI-01；`npm run test:all` 已统一运行 smoke/content/progression/heroes/worldmap/mobile/playthrough（QLT-01/CHAR-01）；`tests/perf.mjs` 仍独立验证帧预算；测试清单见 [testing.md](testing.md)。
 - 调试钩子仍用 `window.ZMXY_APP`；不要新增全局业务变量；性能统计/开关通过 `data-*`/查询参数（若加）并在文档说明。
 - 任何改变数据 schema 的提交必须更新 `data-schema.md` 和本文件；任何改变模块划分的提交同理。
 
@@ -277,3 +282,9 @@ game.result = base;  // UI 读此渲染
 - 2026-12-26：DATA-01 实现 `js/content/registry.js` + 分阶段 `validateContent({full})` + `resetContent` + `tests/content.mjs`（5 组）；boot 已接校验失败提示；见 [DATA-01 材料](../process/materials/2026-12-26-DATA-01-registry.md)。
 - 2026-12-26：DATA-02 实现 `js/content/heroes.js`（玄猿 stats/四段/流火棍/踏云步）+ `Player` 读 `Z.HEROES[game.heroId]` + `game.heroId='xuanyuan'`；旧静态别名过渡；content 测试 6 组；见 [DATA-02 材料](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)。
 - 2026-12-26：DATA-03 实现 `js/content/enemies.js`（序章 4 敌人 + chiyan 元数据）、`chapters.js`（0-1 三波/回息/横幅）、`themes.js`（prologue 占位）；`Game` 通用导演读 `stage.waves`；Boss id `boss→chiyan`；敌人类/现有美术注册到 class/art map；见 [DATA-03 材料](../process/materials/2026-12-26-DATA-03-chapters-director.md)。
+- 2026-12-26：DATA-04 拆分 `js/bossbase.js`（`BossEnemyBase`）与 `js/bosses/chiyan.js`（`ChiyanBoss`）；`js/enemies.js` 移除旧 BossEnemy；加载顺序改为 `enemies → bossbase → bosses/chiyan`；content/smoke 增加继承与等价断言；见 [DATA-04 材料](../process/materials/2026-12-26-DATA-04-boss-base.md)。
+- 2026-12-26：SAVE-01 实现 `Z.Storage` 进度 v2 API（读/写/合并/解锁推导/最后角色关卡/基础旧档迁移/兼容层）、`Game.finish` 接 `submitStageResult`、设置旧数据默认；新增 `tests/progression.mjs` 4 组与 `test:progression`；见 [SAVE-01 材料](../process/materials/2026-12-26-SAVE-01-progress-v2.md)。
+- 2026-12-27：SAVE-02 加固 `Z.Storage`（未知版本锁定/损坏回退旧档/原型键拒绝/`isProgressLocked`/`getResumeStage`/并发快照保护）、UI 未知版本与写入失败提示、`Game.finish` 容错、`Game.update` 返回步数修复输入丢失；`tests/progression.mjs` 11 组 + fuzz；`test:progression` 11/11、`test:content` 7/7、`test:all` 19/19、6/6、6/6、1/1；见 [SAVE-02 材料](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)、ADR-0010。
+- 2026-12-27：UI-01 大地图接 v2（解锁/记录/续玩回退/角色卡）、动态简报/结算、下一关与跨章解锁、返回大地图与 Esc 层级、`Game#setStage/setHero`、`finish` 当前关卡记录；`tests/worldmap.mjs` 扩为 8 组（合成 1-1/1-2 验证下一关），smoke/progression/mobile 导航断言等价更新；`test:all` 19/19、8/8、6/6、1/1（46.6s）；见 [UI-01 材料](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)、ADR-0011。
+- 2026-12-27：QLT-01 将 `test:content`/`test:progression` 纳入 `test:all`，旧测试主流程迁 `submitStageResult/getStageRecord`（兼容层/旧档迁移断言保留）；`npm run test:all` 19/7/11/8/6/1（51.7s、甲、连击 19、承伤 10）；见 [QLT-01 材料](../process/materials/2026-12-27-QLT-01-test-scripts.md)。M2 内容地基收口。
+- 2026-12-28：CHAR-01 补齐三英雄数据、`HERO_HOOKS`/`HERO_ART` 分派、移除静态别名、`screen-heroes` 三卡选人/持久化/焦点/移动端、HUD 动态化与被动区；`tests/heroes.mjs` 5 组纳入 `test:all`；`test:all` 19/7/11/5/8/6/1（47.3s、甲、连击 31、承伤 15）；见 [CHAR-01 材料](../process/materials/2026-12-28-CHAR-01-hero-framework.md)、ADR-0012。

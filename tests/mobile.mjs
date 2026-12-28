@@ -18,7 +18,8 @@ async function touchEnd() {
   await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 }
 async function touchTap(selector, id, holdMs) {
-  await touchStart(selector, id || 1); await sleep(holdMs || 32); await touchEnd();
+  // 至少按住 90ms：无头浏览器帧间隔较长时，过短的触控会落在两帧之间而未被游戏采样。
+  await touchStart(selector, id || 1); await sleep(Math.max(holdMs || 32, 90)); await touchEnd();
 }
 
 async function main() {
@@ -103,11 +104,20 @@ async function main() {
   });
 
   await reporter.group('真实触控：按住右移、连按击四段、跃、术、闪', async () => {
-    // 1) 按住右移
+    // 1) 按住右移：按住期间等待实际位移超过阈值（不依赖固定墙钟/rAF 调度速度），再抬手。
     const x0 = await page.evaluate(() => ZMXY_APP.game.player.x);
-    await touchStart('.touch-btn[data-action="right"]', 11); await sleep(520); await touchEnd(); await sleep(80);
+    await touchStart('.touch-btn[data-action="right"]', 11);
+    let moved = true;
+    try {
+      await page.waitForFunction((start) => ZMXY_APP.game.player.x > start + 55, { timeout: 2500 }, x0);
+    } catch (err) {
+      moved = false;
+    } finally {
+      await touchEnd();
+    }
+    await sleep(80);
     const m = await page.evaluate(() => ({ x: ZMXY_APP.game.player.x, pressed: document.querySelector('.touch-btn[data-action="right"]').classList.contains('is-pressed') }));
-    check(m.x > x0 + 55, '触摸按住右移无效', { x0, x: m.x });
+    check(moved && m.x > x0 + 55, '触摸按住右移无效', { x0, x: m.x });
     check(m.pressed === false, '抬手后按钮仍保持按下状态');
     // 2) 连按「击」；记录 startAttack 次数验证四段输入确实进入玩家
     await page.evaluate(() => {
@@ -118,7 +128,13 @@ async function main() {
       const orig = p.startAttack.bind(p);
       p.startAttack = function (stage) { window.__attackStarts++; return orig(stage); };
     });
-    for (let i = 0; i < 4; i++) { await touchTap('.touch-btn[data-action="attack"]', 12 + i, 28); await sleep(190); }
+    for (let i = 0; i < 4; i++) {
+      await touchTap('.touch-btn[data-action="attack"]', 12 + i, 90);
+      if (i === 0) {
+        await page.waitForFunction(() => window.__attackStarts >= 1, { timeout: 1500 }).catch(() => {});
+      }
+      await sleep(190);
+    }
     await sleep(120);
     let r = await page.evaluate(() => ({ starts: window.__attackStarts, stage: ZMXY_APP.game.player.attackStage, action: ZMXY_APP.game.player.action, pressed: document.querySelector('.touch-btn[data-action="attack"]').classList.contains('is-pressed') }));
     check(r.starts >= 2, '触摸连按普攻未触发多段起手', r);

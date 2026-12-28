@@ -161,7 +161,7 @@
         }
       }
     } else if (p.action === 'skill') {
-      var ksdur = Z.Player.SKILL.duration, khs = Z.Player.SKILL.hitStart, khe = Z.Player.SKILL.hitEnd;
+      var ksdur = p.skill.duration, khs = p.skill.hitStart, khe = p.skill.hitEnd;
       if (a < khs) {
         var k1 = easeOut(a / khs);
         pose.lean = lerp(0, -.12, k1); pose.hipY = lerp(-58, -54, k1);
@@ -535,7 +535,7 @@
         }
       }
     } else if (p.action === 'skill') {
-      var ks = Z.Player.SKILL;
+      var ks = p.skill;
       if (a >= ks.hitStart - .07 && a <= ks.hitEnd + .13) {
         var u5 = clamp((a - (ks.hitStart - .07)) / (ks.hitEnd - (ks.hitStart - .07)), 0, 1);
         var tip5 = lerp(-2.55, .47, easeOut(u5));
@@ -558,7 +558,7 @@
     }
   }
 
-  Actors.drawPlayer = function (g, p, opts) {
+  function drawXuanPlayer(g, p, opts) {
     opts = opts || {};
     if (opts.ghost) {
       g.save(); g.globalAlpha *= (opts.alpha === undefined ? .32 : opts.alpha);
@@ -593,6 +593,19 @@
     if (!(p.action === 'dead' && p.deadTime > .35)) drawPlayerSlashFx(g, p);
     g.restore();
     Z.Flash.hurt(g, p);
+  }
+
+  /* CHAR-01：角色美术按 HERO_ART[heroId] 分派；玄猿原绘制注册为 xuanyuan。新角色美术在 CHAR-03/05 注册，未注册前回退玄猿绘制。 */
+  if (typeof Z.registerHeroArt === 'function') {
+    Z.registerHeroArt('xuanyuan', {
+      draw: function (g, p, opts) { drawXuanPlayer(g, p, opts); },
+      portrait: drawXuanHead
+    });
+  }
+  Actors.drawPlayer = function (g, p, opts) {
+    var art = p && p.heroId && Z.HERO_ART ? Z.HERO_ART[p.heroId] : null;
+    if (art && typeof art.draw === 'function') { art.draw(g, p, opts || {}); return; }
+    drawXuanPlayer(g, p, opts);
   };
 
   Actors._helpers = { rr: rr, ellipse: ellipse, circle: circle, poly: poly, path: path, shadow: shadow, arcSlash: arcSlash, lerp: lerp, clamp: clamp, easeOut: easeOut, easeInOut: easeInOut };

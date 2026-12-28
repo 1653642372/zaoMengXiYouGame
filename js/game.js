@@ -73,10 +73,33 @@
   Game.prototype.setTouchMode = function (on) {
     this.touchMode = !!on;
     if (this.state === 'playing' && this.hint.time > 6.2) {
-      this.hint.text = this.touchMode
-        ? '点按【击】可连四段 · 【术】流火棍 · 【闪】踏云步无敌'
-        : 'J 连按四段普攻 · K 流火棍 · Shift 踏云步（无敌帧）';
+      this.hint.text = this._hintText();
     }
+  };
+
+  Game.prototype._hintText = function () {
+    var hero = Z.HEROES && Z.HEROES[this.heroId];
+    var skillName = (hero && hero.skill && hero.skill.name) || '流火棍';
+    var dodgeName = (hero && hero.dodge && hero.dodge.name) || '踏云步';
+    return this.touchMode
+      ? ('点按【击】可连四段 · 【术】' + skillName + ' · 【闪】' + dodgeName + '无敌')
+      : ('J 连按四段普攻 · K ' + skillName + ' · Shift ' + dodgeName + '（无敌帧）');
+  };
+
+  /* UI-01：UI 负责解锁校验与持久化；Game 只校验 stage/hero 是否存在，战斗/暂停中不可切换。 */
+  Game.prototype.setStage = function (stageId) {
+    if (this.state === 'playing' || this.state === 'paused') return false;
+    if (!Z.STAGE_BY_ID || !Object.prototype.hasOwnProperty.call(Z.STAGE_BY_ID, stageId)) return false;
+    this.stageId = stageId;
+    return true;
+  };
+
+  Game.prototype.setHero = function (heroId) {
+    if (this.state === 'playing' || this.state === 'paused') return false;
+    if (!Z.HEROES || !Object.prototype.hasOwnProperty.call(Z.HEROES, heroId)) return false;
+    this.heroId = heroId;
+    this.player.reset(350);
+    return true;
   };
 
   Game.prototype.setSetting = function (key, value) {
@@ -168,7 +191,7 @@
       waveSpawned: false, delay: 0.68, bossId: null, clearDelay: 0
     };
     this.hint = {
-      text: this.touchMode ? '点按【击】可连四段 · 【术】流火棍 · 【闪】踏云步无敌' : 'J 连按四段普攻 · K 流火棍 · Shift 踏云步（无敌帧）',
+      text: this._hintText(),
       time: 9.0, max: 9.0
     };
     this.audio.setMusicMode('battle');
@@ -224,14 +247,14 @@
   };
 
   Game.prototype.update = function (dtRaw) {
-    if (this.state === 'paused') return;
+    if (this.state === 'paused') return 0;
     var dt = Math.max(0, Math.min(dtRaw || 0, 0.08));
+    var steps = 0;
     if (this.state === 'playing') {
       this.ambientTime += dt;
       this.accumulator += dt;
       /* PERF-04：慢帧时最多追 2 步（正常帧率仍最多 4 步），避免在一帧里把逻辑雪球越滚越大。 */
       var maxSteps = dtRaw > 0.05 ? 2 : 4;
-      var steps = 0;
       while (this.accumulator >= Z.STEP && steps < maxSteps && this.state === 'playing') {
         this.accumulator -= Z.STEP;
         this.step(Z.STEP);
@@ -242,6 +265,7 @@
       this.ambientTime += dt;
       this.player.animTime += dt;
     }
+    return steps;
   };
 
   Game.prototype.step = function (dt) {
@@ -338,13 +362,16 @@
       damage: def.damage, poise: def.poise || 0, knockX: def.knockX || 0, lift: def.lift || 0,
       hitstop: def.hitstop || 0.035, heavy: !!def.heavy, isSkill: !!opts.skill, name: def.name || ''
     };
+    var hooks = player.heroHooks;
+    if (hooks && typeof hooks.prepareHit === 'function') hooks.prepareHit(player, hit, def, opts);
     for (var i = 0; i < this.enemies.length; i++) {
       var e = this.enemies[i];
       if (!e.isAlive() || hitIds.has(e.id) || e.invuln > 0) continue;
       if (!Z.overlap(box, e.box)) continue;
       hitIds.add(e.id);
       var dir = Z.sign(e.x - player.x) || player.face;
-      e.takeHit(hit, dir, this);
+      var res = e.takeHit(hit, dir, this);
+      if (res && hooks && typeof hooks.afterHitLanded === 'function') hooks.afterHitLanded(player, hit, e, res, this);
     }
   };
 
@@ -656,16 +683,38 @@
     if (win) {
       var score = 100 - Math.floor(base.damageTaken / 4.5) - Math.max(0, Math.floor((base.elapsed - 160) / 6)) + Math.min(10, Math.floor(base.maxCombo / 3));
       base.grade = score >= 88 ? '甲' : score >= 68 ? '乙' : '丙';
-      var info = this.storage.submitWin(base);
-      base.newRecord = info.firstClear || info.newCombo || info.newTime;
-      base.newBestCombo = info.newCombo;
-      base.newBestTime = info.newTime;
-      base.firstClear = info.firstClear;
-      base.records = info.records;
+      var info = this.storage.submitStageResult(this.stageId, base);
+      if (info) {
+        base.newRecord = info.firstClear || info.newBestCombo || info.newBestTime || info.newBestGrade;
+        base.newBestCombo = info.newBestCombo;
+        base.newBestTime = info.newBestTime;
+        base.newBestGrade = info.newBestGrade;
+        base.firstClear = info.firstClear;
+        base.unlockedStageId = info.unlockedStageId;
+        base.unlockedChapterId = info.unlockedChapterId;
+        base.nextStageId = info.nextStageId;
+        base.progress = info.progress;
+        base.saved = info.saved;
+        base.locked = !!info.locked;
+      } else {
+        /* 存储层拒绝写入（例如 stageId 失效）：仍给出结算结果，但明确标记未保存。 */
+        base.newRecord = false;
+        base.newBestCombo = false;
+        base.newBestTime = false;
+        base.newBestGrade = false;
+        base.firstClear = false;
+        base.unlockedStageId = null;
+        base.unlockedChapterId = null;
+        base.nextStageId = this.storage.getNextStage(this.stageId);
+        base.progress = this.storage.getProgress();
+        base.saved = false;
+        base.locked = !!(this.storage.isProgressLocked && this.storage.isProgressLocked());
+      }
+      base.records = this.storage.getStageRecord(this.stageId) || { clears: 0, bestCombo: 0, bestTime: null, bestGrade: '' };
     } else {
       base.grade = '';
       base.newRecord = false;
-      base.records = this.storage.getRecords();
+      base.records = this.storage.getStageRecord(this.stageId) || { clears: 0, bestCombo: 0, bestTime: null, bestGrade: '' };
     }
     this.result = base;
     this._announce();

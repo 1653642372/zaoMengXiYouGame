@@ -6,7 +6,9 @@ let browser;
 
 async function seedRecord(page, clears) {
   await page.evaluate((n) => {
-    localStorage.setItem('zmxy.records.v1', JSON.stringify({ clears: n, bestCombo: 34, bestTime: 47.8, bestGrade: '甲' }));
+    const s = ZMXY_APP.storage;
+    s.resetProgress();
+    for (let i = 0; i < n; i++) s.submitStageResult('0-1', { win: true, elapsed: 47.8, maxCombo: 34, damageTaken: 0, grade: '甲' });
   }, clears);
   await page.reload({ waitUntil: 'load' });
   await waitForApp(page);
@@ -114,7 +116,11 @@ async function main() {
     r = await page.evaluate(() => ({ state: ZMXY_APP.game.state, ui: ZMXY_APP.ui.current, introHidden: document.getElementById('screen-intro').hidden, focus: document.activeElement && document.activeElement.id, worldHidden: document.getElementById('screen-world').hidden }));
     check(r.state === 'intro' && r.ui === 'intro' && !r.introHidden && r.focus === 'btnEnter' && r.worldHidden, '序章浮窗的进入按钮未到达旧简报', r);
     await page.keyboard.press('Escape'); await waitState(page, 'menu'); await sleep(140);
-    check(await page.evaluate(() => ZMXY_APP.ui.current === 'menu'), '简报 Escape 未返回主菜单');
+    r = await page.evaluate(() => ({ ui: ZMXY_APP.ui.current, worldHidden: document.getElementById('screen-world').hidden, focus: document.activeElement && document.activeElement.dataset.worldChapter }));
+    check(r.ui === 'world' && r.worldHidden === false && r.focus === 'prologue', '简报 Escape 应返回大地图并聚焦当前章节', r);
+    await page.keyboard.press('Escape'); await sleep(240);
+    r = await page.evaluate(() => ({ ui: ZMXY_APP.ui.current, menuHidden: document.getElementById('screen-menu').hidden, focus: document.activeElement && document.activeElement.id }));
+    check(r.ui === 'menu' && r.menuHidden === false && r.focus === 'btnStart', '大地图 Escape 应返回主菜单', r);
   });
 
   await reporter.group('未解锁章节：问号遮蔽、解锁条件、不可进入；关闭/返回可恢复', async () => {
@@ -207,13 +213,15 @@ async function main() {
       desktop: getComputedStyle(document.getElementById('worldDesktop')).display, mobile: getComputedStyle(document.getElementById('worldMobile')).display,
       cards: [...document.querySelectorAll('.wm-card')].map((c) => { const b = c.getBoundingClientRect(); return { id: c.dataset.worldChapter, x: b.x, y: b.y, w: b.width, h: b.height, right: b.right, bottom: b.bottom, cls: c.className }; }),
       mapBox: (() => { const b = document.getElementById('wmArt').getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; })(),
-      overflowX: document.documentElement.scrollWidth - innerWidth, focus: document.activeElement && document.activeElement.dataset.worldChapter, sheetHidden: document.getElementById('wmSheet').hidden
+      overflowX: document.documentElement.scrollWidth - innerWidth, focus: document.activeElement && document.activeElement.dataset.worldChapter, sheetHidden: document.getElementById('wmSheet').hidden,
+      heroCard: document.getElementById('wmHeroCard').innerText.replace(/\s+/g, ' ')
     }));
     check(r.desktop === 'none' && r.mobile === 'flex', '390×844 应使用竖屏章节布局', r);
     check(r.cards.length === 6 && r.cards.every((c) => c.h >= 50 && c.w >= 150 && c.x >= 0 && c.right <= 390 && c.y >= 0 && c.bottom <= 844), '六张章节卡未在一屏内完整可见或触控过小', r.cards);
     check(r.cards.filter((c) => c.cls.includes('is-unlocked')).length === 1 && r.cards.find((c) => c.id === 'prologue').cls.includes('is-unlocked'), '手机新档章节卡状态错误');
     check(Math.abs(r.mapBox[2] - 390) < 1.5 && Math.abs(r.mapBox[3] - 219.375) < 2.5, '手机地图缩略未按 16:9 占满宽度', r.mapBox);
     check(r.overflowX <= 1 && r.sheetHidden && r.focus === 'prologue', '手机竖屏总览出现横向溢出、浮卷未隐藏或初始焦点错误', r);
+    check(r.heroCard.includes('玄猿') && r.heroCard.includes('巡山行者'), '手机大地图缺少当前行者角色卡', r.heroCard);
 
     await page.tap('.wm-card[data-world-chapter="xianyue"]'); await sleep(300);
     r = await page.evaluate(() => {
@@ -232,7 +240,10 @@ async function main() {
     r = await page.evaluate(() => ({ ui: ZMXY_APP.ui.current, state: ZMXY_APP.game.state, intro: !document.getElementById('screen-intro').hidden, sheetHidden: document.getElementById('wmSheet').hidden }));
     check(r.ui === 'intro' && r.state === 'intro' && r.intro && r.sheetHidden, '手机竖屏从序章浮卷未进入旧简报', r);
     await page.keyboard.press('Escape'); await waitState(page, 'menu'); await sleep(140);
-    check(await page.evaluate(() => ZMXY_APP.ui.current === 'menu'), '手机简报 Escape 未返回主菜单');
+    r = await page.evaluate(() => ({ ui: ZMXY_APP.ui.current, worldHidden: document.getElementById('screen-world').hidden, focus: document.activeElement && document.activeElement.dataset.worldChapter }));
+    check(r.ui === 'world' && r.worldHidden === false && r.focus === 'prologue', '手机简报 Escape 未返回大地图并聚焦当前章节', r);
+    await page.keyboard.press('Escape'); await sleep(220);
+    check(await page.evaluate(() => ZMXY_APP.ui.current === 'menu' && document.activeElement.id === 'btnStart'), '手机大地图 Escape 未返回主菜单');
   });
   assertNoErrors(errors3, '手机竖屏');
   await page.close();
@@ -285,6 +296,154 @@ async function main() {
     check(await page.evaluate(() => ZMXY_APP.ui.current === 'intro' && ZMXY_APP.game.state === 'intro' && document.getElementById('wmSheet').hidden), '横屏浮卷未能进入旧简报');
   });
   assertNoErrors(errors4, '手机横屏');
+  await page.close();
+
+  /* ============================================================
+     5. UI-01 动态简报/角色卡：关卡/章节/英雄数据驱动，简报返回大地图
+     ============================================================ */
+  opened = await openGame(browser, { width: 1440, height: 900, deviceScaleFactor: 1 }, { clearStorage: true });
+  page = opened.page;
+  const errors5 = opened.errors;
+  await openWorld(page);
+
+  await reporter.group('UI-01 角色卡与动态简报：数据驱动文案、当前行者、返回大地图', async () => {
+    let r = await page.evaluate(() => ({
+      hero: document.getElementById('worldHeroCard').innerText.replace(/\s+/g, ' '),
+      heroLabel: document.getElementById('worldHeroCard').getAttribute('aria-label')
+    }));
+    check(r.hero.includes('玄猿') && r.hero.includes('巡山行者') && r.hero.includes('均衡'), '桌面大地图缺少当前行者角色卡', r);
+    check(r.heroLabel === '当前行者：玄猿', '角色卡读屏标签错误', r.heroLabel);
+    await page.click('#worldNodes [data-world-chapter="prologue"]'); await sleep(240);
+    await page.click('#worldDossier [data-world-enter]'); await waitState(page, 'intro'); await sleep(120);
+    r = await page.evaluate(() => ({
+      ui: ZMXY_APP.ui.current, stageId: ZMXY_APP.game.stageId,
+      title: document.getElementById('introTitle').textContent,
+      kicker: document.getElementById('introKicker').textContent,
+      poem: document.getElementById('introPoem').textContent,
+      copy: document.getElementById('introCopy').textContent,
+      objective: document.getElementById('introObjective').textContent,
+      boss: document.getElementById('introBoss').textContent,
+      heroLabel: document.getElementById('introHeroLabel').textContent,
+      heroPerk: document.getElementById('introHeroPerk').textContent,
+      enter: document.getElementById('introEnterStrong').textContent,
+      focus: document.activeElement && document.activeElement.id
+    }));
+    check(r.ui === 'intro' && r.stageId === '0-1' && r.focus === 'btnEnter', '序章简报状态/焦点错误', r);
+    check(r.title === '落霞谷' && r.kicker.includes('序章') && r.kicker.includes('第一战'), '简报标题/副题未由章节/关卡数据生成', r);
+    check(r.poem.includes('暮色燃尽群山') && r.copy.includes('妖王赤魇') && r.objective === '破三阵 · 讨妖王', '简报诗句/描述/目标未取自 stage.intro 数据', r);
+    check(r.boss === '赤魇妖王' && r.heroLabel === '玄猿底牌' && r.heroPerk.includes('流火棍') && r.heroPerk.includes('踏云步'), '简报首领/角色信息未由数据生成', r);
+    check(r.enter.includes('迎战') && r.enter.includes('落霞谷'), '简报主按钮未使用关卡名', r);
+    await page.click('#btnIntroBack'); await sleep(240);
+    r = await page.evaluate(() => ({ ui: ZMXY_APP.ui.current, state: ZMXY_APP.game.state, worldHidden: document.getElementById('screen-world').hidden, focus: document.activeElement && document.activeElement.dataset.worldChapter }));
+    check(r.ui === 'world' && r.state === 'menu' && r.worldHidden === false && r.focus === 'prologue', '简报返回未回到大地图并聚焦当前章节', r);
+  });
+  assertNoErrors(errors5, 'UI-01 动态简报');
+  await page.close();
+
+  /* ============================================================
+     6. UI-01 下一关/跨章解锁/结算返回大地图：合成 1-1/1-2 验证 v2 解锁链
+     ============================================================ */
+  opened = await openGame(browser, { width: 1440, height: 900, deviceScaleFactor: 1 }, { clearStorage: true });
+  page = opened.page;
+  const errors6 = opened.errors;
+  await page.evaluate(() => {
+    const Z = window.ZMXY;
+    const s11 = {
+      id: '1-1', chapterId: 'huaguoshan', index: 1, name: '水帘洞外', kind: 'mob', parTime: 100,
+      intro: { poem: '桃熟千年，水帘未卷，旧梦却先醒了。', copy: '花果山桃林深处，巨灵神奉旨镇山，守着一场不肯醒的齐天旧梦。穿水帘、上巅顶，让他看清眼前的路。', objective: '清理三波妖物' },
+      waves: [{ banner: { title: '第一波 · 石甲猴', sub: '石甲猴拳风沉猛', style: 'gold' }, enemies: [{ type: 'scout', x: 900 }] }]
+    };
+    const s12 = {
+      id: '1-2', chapterId: 'huaguoshan', index: 2, name: '花果山巅', kind: 'boss', parTime: 160,
+      intro: { poem: '水帘尽处，山巅落日正红。', copy: '巨灵神守在山巅，齐天旧梦未醒。', objective: '击败巨灵神' },
+      waves: [{ banner: { title: '花果山巅 · 巨灵神', sub: '法天象地', style: 'danger' }, enemies: [{ type: 'chiyan', x: 1118 }] }]
+    };
+    const ch = {
+      id: 'huaguoshan', order: 1, name: '花果山', subtitle: '齐天旧梦', themeId: 'huaguoshan',
+      intro: { poem: '桃熟千年，水帘未卷，旧梦却先醒了。', copy: '花果山桃林深处，巨灵神奉旨镇山，守着一场不肯醒的齐天旧梦。' },
+      stages: [s11, s12]
+    };
+    Z.CHAPTERS.push(ch); Z.CHAPTER_BY_ID.huaguoshan = ch;
+    Z.STAGES.push(s11, s12); Z.STAGE_BY_ID['1-1'] = s11; Z.STAGE_BY_ID['1-2'] = s12;
+  });
+  await openWorld(page);
+
+  await reporter.group('UI-01 下一关与跨章解锁：0-1 首通解锁第一章，1-1→1-2 同章下一关，结算返回大地图', async () => {
+    let r = await page.evaluate(() => ({ hua: document.querySelector('#worldNodes [data-world-chapter="huaguoshan"]').className, prog: document.getElementById('worldProgressText').innerText.replace(/\s+/g, ' ') }));
+    check(r.hua.includes('is-locked') && r.prog.includes('已启 1 / 6 章'), '未通序章时合成第一章应保持锁定', r);
+    await page.click('#worldNodes [data-world-chapter="prologue"]'); await sleep(220);
+    await page.click('#worldDossier [data-world-enter]'); await waitState(page, 'intro'); await sleep(100);
+    await page.click('#btnEnter'); await waitState(page, 'playing'); await sleep(80);
+    await page.evaluate(() => ZMXY_APP.game.finish(true)); await waitState(page, 'victory'); await sleep(120);
+    r = await page.evaluate(() => {
+      const A = ZMXY_APP, res = A.game.result, btn = document.getElementById('btnNextStage');
+      return {
+        ui: A.ui.current, focus: document.activeElement && document.activeElement.id, nextHidden: btn.hidden,
+        nextText: btn.innerText.replace(/\s+/g, ' '), retryGhost: document.getElementById('btnRetry').classList.contains('btn-ghost'),
+        record: document.getElementById('resultRecord').textContent,
+        nextStageId: res.nextStageId, unlockedStageId: res.unlockedStageId, unlockedChapterId: res.unlockedChapterId,
+        resultStage: res.stageId, progress: A.storage.getProgress()
+      };
+    });
+    check(r.ui === 'result' && r.nextHidden === false && r.focus === 'btnNextStage', '首通后应显示并聚焦下一关按钮', r);
+    check(r.nextStageId === '1-1' && r.unlockedStageId === '1-1' && r.unlockedChapterId === 'huaguoshan', '0-1 首通未解锁 1-1/第一章', r);
+    check(r.nextText.includes('解锁第一章 · 花果山') && r.nextText.includes('下一关 · 1-1 水帘洞外'), '跨章下一关按钮文案错误', r.nextText);
+    check(r.record.includes('解锁第一章') && r.retryGhost === true, '首通纪录/按钮主次未更新', r);
+    check(r.progress.stages['0-1'].clears === 1 && r.progress.stages['1-1'] === undefined, '首通进度不应提前写入 1-1', r.progress);
+
+    await page.click('#btnNextStage'); await waitState(page, 'intro'); await sleep(120);
+    r = await page.evaluate(() => ({
+      ui: ZMXY_APP.ui.current, stageId: ZMXY_APP.game.stageId, title: document.getElementById('introTitle').textContent,
+      objective: document.getElementById('introObjective').textContent, boss: document.getElementById('introBoss').textContent,
+      poem: document.getElementById('introPoem').textContent, focus: document.activeElement && document.activeElement.id
+    }));
+    check(r.ui === 'intro' && r.stageId === '1-1' && r.title === '水帘洞外' && r.objective === '清理三波妖物' && r.boss === '—' && r.poem.includes('桃熟千年') && r.focus === 'btnEnter', '下一关未进入 1-1 动态简报', r);
+
+    await page.click('#btnEnter'); await waitState(page, 'playing'); await sleep(80);
+    await page.evaluate(() => ZMXY_APP.game.finish(true)); await waitState(page, 'victory'); await sleep(120);
+    r = await page.evaluate(() => {
+      const A = ZMXY_APP, res = A.game.result, btn = document.getElementById('btnNextStage');
+      return {
+        nextHidden: btn.hidden, nextText: btn.innerText.replace(/\s+/g, ' '), focus: document.activeElement && document.activeElement.id,
+        unlockedStageId: res.unlockedStageId, unlockedChapterId: res.unlockedChapterId, nextStageId: res.nextStageId,
+        title: document.getElementById('resultTitle').textContent, kicker: document.getElementById('resultKicker').textContent,
+        record: document.getElementById('resultRecord').textContent, stats: document.getElementById('resultStats').innerText
+      };
+    });
+    check(r.nextHidden === false && r.nextText.includes('下一关 · 花果山巅') && !r.nextText.includes('解锁第一章'), '同章下一关按钮文案错误', r);
+    check(r.focus === 'btnNextStage' && r.unlockedStageId === '1-2' && r.unlockedChapterId === null && r.nextStageId === '1-2', '1-1 首通未解锁 1-2', r);
+    check(r.title === '试炼已定' && r.kicker.includes('花果山 · 玄猿 · 战报') && r.record.includes('首次通关水帘洞外') && r.record.includes('解锁花果山巅') && r.stats.includes('/ 1'), '非序章胜利结算未使用关卡/角色数据或未显示解锁', r);
+
+    await page.click('#btnNextStage'); await waitState(page, 'intro'); await sleep(120);
+    r = await page.evaluate(() => ({ stageId: ZMXY_APP.game.stageId, title: document.getElementById('introTitle').textContent, objective: document.getElementById('introObjective').textContent }));
+    check(r.stageId === '1-2' && r.title === '花果山巅' && r.objective === '击败巨灵神', '1-2 动态简报错误', r);
+    await page.keyboard.press('Escape'); await waitState(page, 'menu'); await sleep(220);
+    r = await page.evaluate(() => {
+      const d = document.getElementById('worldDossier');
+      const hua = document.querySelector('#worldNodes [data-world-chapter="huaguoshan"]');
+      return { ui: ZMXY_APP.ui.current, hua: hua.className, focus: document.activeElement && document.activeElement.dataset.worldChapter, prog: document.getElementById('worldProgressText').innerText.replace(/\s+/g, ' ') };
+    });
+    check(r.ui === 'world' && r.hua.includes('is-unlocked') && r.focus === 'huaguoshan' && r.prog.includes('已启 2 / 6 章'), '通关后返回大地图的状态/焦点/进度错误', r);
+    await page.click('#worldNodes [data-world-chapter="huaguoshan"]'); await sleep(240);
+    r = await page.evaluate(() => ({
+      chips: [...document.querySelectorAll('#worldDossier .world-stage-chip')].map((x) => ({ text: x.innerText.replace(/\s+/g, ' '), cls: x.className, disabled: x.disabled, stage: x.dataset.worldStage })),
+      primary: document.querySelector('#worldDossier [data-world-enter]') ? document.querySelector('#worldDossier [data-world-enter]').dataset.worldStage : null,
+      text: document.getElementById('worldDossier').innerText.replace(/\s+/g, ' ')
+    }));
+    check(r.chips.length === 2 && r.chips[0].text.includes('1-1') && r.chips[0].text.includes('已通') && r.chips[0].text.includes('甲') && r.chips[0].cls.includes('is-done'), '1-1 已通记录/最佳成绩未显示', r.chips[0]);
+    check(r.chips[1].text.includes('1-2') && r.chips[1].text.includes('可挑战') && r.chips[1].cls.includes('is-current') && r.chips[1].stage === '1-2', '1-2 解锁后可挑战状态错误', r.chips[1]);
+    check(r.primary === '1-2' && r.text.includes('花果山') && r.text.includes('可挑战'), '大地图未以 v2 进度显示第一章可挑战', r);
+
+    await page.click('#worldDossier [data-world-enter]'); await waitState(page, 'intro'); await sleep(100);
+    await page.click('#btnEnter'); await waitState(page, 'playing'); await sleep(80);
+    await page.evaluate(() => ZMXY_APP.game.finish(false)); await waitState(page, 'defeat'); await sleep(120);
+    r = await page.evaluate(() => ({ title: document.getElementById('resultTitle').textContent, ribbon: document.getElementById('resultRibbon').textContent, menuText: document.getElementById('btnResultMenu').textContent, nextHidden: document.getElementById('btnNextStage').hidden, focus: document.activeElement && document.activeElement.id }));
+    check(r.title === '道心未折' && r.ribbon.includes('暂别花果山') && r.menuText.includes('返回大地图') && r.nextHidden === true && r.focus === 'btnRetry', '非序章失败结算/按钮状态错误', r);
+    await page.click('#btnResultMenu'); await sleep(260);
+    r = await page.evaluate(() => ({ ui: ZMXY_APP.ui.current, state: ZMXY_APP.game.state, worldHidden: document.getElementById('screen-world').hidden, focus: document.activeElement && document.activeElement.dataset.worldChapter }));
+    check(r.ui === 'world' && r.state === 'menu' && r.worldHidden === false && r.focus === 'huaguoshan', '结算返回大地图失败', r);
+  });
+  assertNoErrors(errors6, 'UI-01 下一关');
   await page.close();
 
   console.log('\n大地图测试通过：' + reporter.passed.length + ' 项，0 失败。');

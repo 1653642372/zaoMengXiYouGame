@@ -1,7 +1,7 @@
 # 进度、解锁、存档与设置
 
-> 状态：已批准 · 规划中（尚未实现）
-> 最后更新：2026-12-25
+> 状态：已批准 · SAVE-01/02 进度 v2 存储 API、迁移/损坏/清档/存储不可用加固与测试已实现；UI-01 已把大地图/动态简报结算/下一关切到 v2（选人屏仍归 CHAR-01）
+> 最后更新：2026-12-27
 > 关联任务：SAVE-01、SAVE-02、UI-01、DATA-03
 > 字段级 schema 见 [../tech/data-schema.md](../tech/data-schema.md)；接口见 [../tech/architecture.md](../tech/architecture.md)
 
@@ -126,6 +126,8 @@ score = 100
 
 ## 6. Storage 接口（行为约定）
 
+> SAVE-01/02 已实现 `Z.Storage` 的 v2 API（`getProgress/getStageRecord/isStageUnlocked/getNextStage/submitStageResult/setLastHero/setLastStage/resetProgress`、`isProgressLocked()`、`getResumeStage()`）与旧 `getRecords/submitWin/clearRecords` 兼容层；`Game.finish` 已接 `submitStageResult` 并输出 `saved/locked`，`tests/progression.mjs` 11 组通过（第 8 节 1–12 + 80 组 fuzz + 存储不可用/写入失败）。未知版本锁定、损坏/旧档边界口径见 ADR-0010；UI-01 尚未改用 `getProgress/isStageUnlocked/getResumeStage`。
+
 保持现有 `Z.Storage` 结构，新增/调整（名字可微调，但行为一致；最终以 architecture 文档为准）：
 
 | 方法 | 返回 | 说明 |
@@ -158,16 +160,18 @@ score = 100
 - 章节默认选中：上次 `lastStageId` 所在章；若未解锁则选第一个已解锁章。焦点放当前可玩关卡；`Esc` 返回主菜单（如现有弹层行为一致）。
 - 首通/刷新/返回后都会重新渲染状态，不缓存旧 DOM。
 
-> **先行切片 UI-MAP-01（2026-12-26，临时接线）**：主菜单主按钮现在会打开 `screen-world`；地图只用现有 `zmxy.records.v1` 的 `0-1.clears > 0` 推导「序章已通 + 第一章已解锁」，不读/写 `zmxy.progress.v2`。因 1-1..5-3 尚未实现，解锁章节的关卡标「待开放」且进入按钮禁用；第二至五章锁定。完整 v2 推导、角色卡、动态简报、下一关仍由 UI-01 在 DATA-03/SAVE-01 后替换。UI-MAP-02 将地图改为深色云海长卷、玉璧徽章/玉牌与古籍卷轴面板，但以上接线与解锁边界不变。详见 [decisions.md](../process/decisions.md) ADR-0009/ADR-0010。
+> **UI-01 已落地（2026-12-27）**：大地图状态源改为 `getProgress()/isStageUnlocked()/getStageRecord()/getResumeStage()`；注册章节按 `Z.CHAPTERS`/`Z.STAGES` 生成关卡、解锁与最佳成绩，未注册章节保留 `Z.WORLD_CHAPTERS` 展示元数据并标「待开放」不可进入（当前正式内容仍只有 0-1）。关卡 chip/主按钮选关进入简报；桌面/手机角色卡显示 `Z.HEROES[game.heroId]`（选人屏与切换仍归 CHAR-01）；简报/结算返回大地图，Esc 层级为简报→大地图→主菜单。UI-MAP-02 只重做地图视觉（深色云海长卷、玉璧徽章/玉牌、古籍卷轴面板），以上 v2 接线与解锁边界不变。详见 ADR-0009/0010/0011/0013 与 [UI-01 材料](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)。
 
 ### 7.3 角色选择（`screen-heroes`）
 
+- **现状（UI-01 后）**：`Game#setHero(id)` 已提供（校验存在、非战斗/暂停可切、重置玩家配置），启动时 UI 从 `lastHeroId` 同步；大地图仅显示当前行者角色卡。`screen-heroes` 三卡选择/切换 UI、HERO_HOOKS/HERO_ART 分派仍归 **CHAR-01**，未伪造多角色。
 - 三张卡片：名字/称号、定位、上手难度、普攻名、技能（耗蓝/冷却/效果）、被动说明、当前选中标记（高亮 + `aria-pressed`/`aria-checked`）、头像。
 - 点击卡片：`game.setHero(id)` + `storage.setLastHero(id)`；卡片与主菜单/大地图角色卡同步（`game.onStateChange` 后刷新）；选完可点返回（回到入口屏）；手机竖/横屏可滚动不遮挡。
 - 战斗进行中/暂停中不允许换角色（UI 入口禁用或隐藏）；重开/再战/下一关沿用当前选择。
 
 ### 7.4 简报/结算
 
+- **现状（UI-01 后）**：`UI._renderIntro(stageId)` 由 `stage.intro`/`chapter.intro`/波次 Boss/`Z.HEROES` 生成；`UI._fillResult(result)` 按 `stageId/chapterId/heroId` 显示关卡/章节/角色/击败总数/新纪录/解锁提示；胜利且下一关已解锁时显示 `#btnNextStage`（跨章「解锁第X章 · 章名」，同章「下一关 · 关卡名」），无下一关/失败时保持再战/重新挑战主按钮；简报返回与结算「返回大地图」均回大地图。序章 0-1 保留 V0.2 标题/失败/提示文案兼容覆盖；新关卡使用通用/首领模板。
 - 简报由 `stage.intro` 数据生成：标题（关卡名）、副题（章节/第几关）、诗句、描述、试炼目标、首领名、基础键位提示、「迎战 / 返回」。序章保留现有文案风格。
 - 结算：沿用现有纸页+评级印章；显示关卡名/章节名/角色名；五项数据 + 最高连击；「新纪录」标记；「下一关」按钮（如果存在）+「再战」+「返回大地图」；胜利时若解锁章节/关卡显示提示。
 - 最终关 5-3 胜利：显示终局横幅/文案「问心五境 · 全通」；仍可重玩/返回；没有新隐藏关。
@@ -175,10 +179,12 @@ score = 100
 ### 7.5 设置
 
 - 增加「画质」三选一（流畅/均衡/高清，默认均衡）与「顿帧强度」三选一（标准/减弱/关闭，默认标准）；切换立即生效并写入 `zmxy.settings.v1`。
-- 战绩区改名为「本地进度」；按钮「清除本地进度与战绩」→ 第一次点击变为「再次点击 · 确认清除」（3.2s 内有效，沿用现有两次确认逻辑）→ 第二次调用 `resetProgress`；提示「本地进度已清除」；不动设置。
-- 保存状态仍在：`本地存档可用` / 不可用提示 / 版本不兼容提示。`prefers-reduced-motion` 默认仍关震动。
+- 战绩区已改名「本地进度」；按钮「清除本地进度与战绩」→ 第一次点击变为「再次点击 · 确认清除」（3.2s 内有效）→ 第二次调用 `resetProgress`；提示「本地进度已清除 · 设置保留」；不动设置（SAVE-02 已落地）。
+- 保存状态：`本地存档可用` / 存储不可用提示 / 写入失败提示 / 未知版本「存档版本不兼容，本次进度不保存」提示；未知版本下清档入口保持可用，清档后解除锁定并可重新保存。`prefers-reduced-motion` 默认仍关震动。
 
 ## 8. 边界情况清单（必须写测试）
+
+> 以下 1–12 已由 `tests/progression.mjs` 11 组覆盖（2026-12-27 SAVE-02）；第 11 条“UI 回退”由 `Z.Storage#getResumeStage()` 提供（lastStageId 未解锁时回退首个已解锁关），UI-01 已用于大地图主按钮与焦点；第 12 条暂停/设置/切后台/重复 finish 由组 7 覆盖。UI-01 另在 `tests/worldmap.mjs` 验证 v2 解锁、下一关、跨章解锁、动态简报/结算与返回大地图。证据见 [SAVE-02 材料](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)、[UI-01 材料](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)。
 
 1. 新玩家：仅 `0-1` 可玩；通关前不能选 `1-1`；`0-1` 胜利后 `1-1`、`1-2` 顺序开放。
 2. 旧档 `clears=3, bestCombo=40, bestTime=48.1, bestGrade='乙'` → 新进度有 `0-1` 记录且解锁 `1-1`；旧键仍在；刷新不再重复迁移。

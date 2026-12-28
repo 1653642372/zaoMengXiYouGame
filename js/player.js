@@ -20,6 +20,7 @@
     if (!def) throw new Error('未注册英雄数据：' + heroId + '（需要 js/content/heroes.js）');
     this.heroId = def.id;
     this.heroDef = def;
+    this.heroHooks = (Z.HERO_HOOKS && Z.HERO_HOOKS[def.id]) || null;
     this.attacks = def.attacks;
     this.skill = def.skill;
     this.dodge = def.dodge;
@@ -65,6 +66,7 @@
     this.deadTime = 0;
     this.lastSkillAt = 0;
     this.slamFxDone = false;
+    if (this.heroHooks && typeof this.heroHooks.reset === 'function') this.heroHooks.reset(this);
   };
 
   Player.prototype.isAlive = function () { return this.action !== 'dead'; };
@@ -124,13 +126,13 @@
 
   Player.prototype._tryStartSkill = function (autoFace) {
     if (this.skillCooldown > 0) {
-      this.game.toast('流火棍调息中 · ' + this.skillCooldown.toFixed(1) + ' 秒', 'warn');
+      this.game.toast(this.skill.name + '调息中 · ' + this.skillCooldown.toFixed(1) + ' 秒', 'warn');
       this.game.audio.play('deny');
       this.skillBuffer = 0;
       return false;
     }
     if (this.mp < this.skill.cost) {
-      this.game.toast('灵力不足 · 流火棍需 ' + this.skill.cost + ' 灵力', 'warn');
+      this.game.toast('灵力不足 · ' + this.skill.name + '需 ' + this.skill.cost + ' 灵力', 'warn');
       this.game.audio.play('deny');
       this.skillBuffer = 0;
       return false;
@@ -176,7 +178,7 @@
 
   Player.prototype._spawnDodgeGhost = function () {
     this.game.fx.afterimage({
-      kind: 'player', x: this.x, y: this.y, face: this.face, action: this.action,
+      kind: 'player', heroId: this.heroId, x: this.x, y: this.y, face: this.face, action: this.action,
       actionTime: this.actionTime, attackStage: this.attackStage, onGround: this.onGround,
       vy: this.vy, animTime: this.animTime, dodgeDir: this.dodgeDir, vx: this.vx
     }, { color: '#8ce9dc', life: 0.30 });
@@ -200,6 +202,7 @@
     this.dodgeRewarded = true;
     this.mp = Math.min(this.maxMp, this.mp + 6);
     this.game.onDodgeSuccess(this);
+    if (this.heroHooks && typeof this.heroHooks.afterPerfectDodge === 'function') this.heroHooks.afterPerfectDodge(this, this.game);
   };
 
   Player.prototype.takeHit = function (amount, sourceX, opts, game) {
@@ -208,6 +211,13 @@
     if (this.isInvulnerable()) {
       if (this.isDodgeInvulnerable()) this.onDodgeSuccess();
       return 'avoid';
+    }
+    if (this.heroHooks && typeof this.heroHooks.beforeTakeHit === 'function') {
+      var blocked = this.heroHooks.beforeTakeHit(this, amount, opts, game);
+      if (blocked && blocked.blocked) {
+        this.invuln = Math.max(this.invuln, blocked.invuln || 0.35);
+        return 'blocked';
+      }
     }
     var dmg = Math.max(1, Math.round(amount));
     this.hp = Math.max(0, this.hp - dmg);
@@ -354,6 +364,7 @@
     this.attackBuffer = Math.max(0, this.attackBuffer - dt);
     this.skillBuffer = Math.max(0, this.skillBuffer - dt);
     this.dodgeBuffer = Math.max(0, this.dodgeBuffer - dt);
+    if (this.heroHooks && typeof this.heroHooks.update === 'function') this.heroHooks.update(this, dt);
 
     if (this.action === 'dead') {
       this.deadTime += dt;
@@ -463,13 +474,6 @@
     }
   };
 
-  /* DATA-02 过渡别名：actors/hud 与旧测试暂仍读 Player.SKILL/DODGE；M3 CHAR-01 改为按 heroId 查表后删除。 */
-  var XY = Z.HEROES && Z.HEROES.xuanyuan;
-  if (XY) {
-    Player.ATTACKS = XY.attacks;
-    Player.SKILL = XY.skill;
-    Player.DODGE = XY.dodge;
-  }
   Player.HURT_DURATION = HURT_DURATION;
   Z.Player = Player;
 })();

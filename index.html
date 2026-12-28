@@ -38,6 +38,7 @@
               </div>
 
               <p class="lede">暮色燃尽群山，妖雾封锁古道。巡山行者玄猿提棍入谷，要在这赤霞落尽之前，问一问妖王的斤两。</p>
+              <div id="menuHeroLine" class="menu-hero-line" aria-live="polite">当前行者：玄猿 · 巡山行者</div>
 
               <div class="menu-actions">
                 <button id="btnStart" class="btn btn-primary btn-wide" type="button">
@@ -46,6 +47,7 @@
                   <span class="btn-arrow" aria-hidden="true">→</span>
                 </button>
                 <div class="menu-secondary">
+                  <button id="btnHeroes" class="btn btn-ghost" type="button">角色</button>
                   <button id="btnGuide" class="btn btn-ghost" type="button">战斗指南</button>
                   <button id="btnSettings" class="btn btn-ghost" type="button">设置</button>
                 </div>
@@ -103,6 +105,7 @@
                     <div class="world-footer-center">山河万里 · 问心一程</div>
                     <div class="world-footer-right"><span><kbd>Tab</kbd> 选章</span><span><kbd>Enter</kbd> 阅志</span><span><kbd>Esc</kbd> 归山</span></div>
                   </footer>
+                  <button id="worldHeroCard" class="world-hero-card" type="button" data-open-heroes aria-label="当前行者"></button>
                   <section id="worldDossier" class="world-dossier" role="dialog" aria-label="章节旧志" aria-hidden="true" hidden></section>
                   <div class="world-toast" id="worldToast" role="status" aria-live="polite"></div>
                   <div class="world-frame" aria-hidden="true"></div>
@@ -115,6 +118,7 @@
                   <div class="wm-title"><span>造梦西游 · 六章行迹</span><h2>山河问心图</h2></div>
                   <span class="wm-count" id="wmProgress">已启 1 / 6</span>
                 </header>
+                <button id="wmHeroCard" class="wm-hero-card" type="button" data-open-heroes aria-label="当前行者"></button>
                 <div class="wm-map-wrap" aria-hidden="true">
                   <svg id="wmArt" class="wm-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet"></svg>
                 </div>
@@ -126,29 +130,42 @@
             </div>
           </section>
 
-          <section id="screen-intro" class="screen modal-screen" data-screen="intro" aria-label="落霞谷试炼简报" hidden>
+          <section id="screen-heroes" class="screen modal-screen" data-screen="heroes" aria-label="选择行者" hidden>
+            <div class="paper-card heroes-card">
+              <button id="btnHeroesBackX" class="icon-close" type="button" aria-label="关闭角色选择">×</button>
+              <div class="card-kicker">三界行者</div>
+              <h2 class="card-title card-title-small">选择行者</h2>
+              <p class="card-copy card-copy-tight">三名行者共用同一套操作，差异在普攻节奏、技能与一个被动。战斗中不可更换，选择会记入本地进度。</p>
+              <div id="heroCards" class="hero-grid" role="group" aria-label="可选行者"></div>
+              <div class="card-actions card-actions-end">
+                <button id="btnHeroesBack" class="btn btn-primary" type="button">完成 · 返回</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="screen-intro" class="screen modal-screen" data-screen="intro" aria-label="试炼简报" hidden>
             <div class="paper-card intro-card">
-              <button id="btnIntroBackX" class="icon-close" type="button" aria-label="返回主菜单">×</button>
-              <div class="card-kicker">第一卷 · 第一战</div>
-              <h2 class="card-title">落霞谷</h2>
-              <p class="poem">“赤霞落尽处，妖雾锁山门。”</p>
-              <p class="card-copy">妖王赤魇盘踞谷中，三阵妖物守着入谷古道。破开前阵，逼出妖王，在暮色完全沉没之前了结此战。</p>
+              <button id="btnIntroBackX" class="icon-close" type="button" aria-label="返回大地图">×</button>
+              <div class="card-kicker" id="introKicker">序章 · 第一战</div>
+              <h2 class="card-title" id="introTitle">落霞谷</h2>
+              <p class="poem" id="introPoem">“暮色燃尽群山，妖雾封锁古道。”</p>
+              <p class="card-copy" id="introCopy">妖王赤魇盘踞谷中，三阵妖物守着入谷古道。破开前阵，逼出妖王，在暮色完全沉没之前了结此战。</p>
 
               <div class="brief-grid">
                 <div class="brief-item">
                   <span class="brief-no">01</span>
                   <small>试炼目标</small>
-                  <strong>破三阵 · 讨妖王</strong>
+                  <strong id="introObjective">破三阵 · 讨妖王</strong>
                 </div>
                 <div class="brief-item">
                   <span class="brief-no">02</span>
                   <small>本战首领</small>
-                  <strong>赤魇妖王</strong>
+                  <strong id="introBoss">赤魇妖王</strong>
                 </div>
                 <div class="brief-item">
                   <span class="brief-no">03</span>
-                  <small>玄猿底牌</small>
-                  <strong>四连棍 · 无敌闪</strong>
+                  <small id="introHeroLabel">玄猿底牌</small>
+                  <strong id="introHeroPerk">流火棍 · 踏云步</strong>
                 </div>
               </div>
 
@@ -162,10 +179,10 @@
 
               <div class="card-actions">
                 <button id="btnEnter" class="btn btn-primary btn-wide" type="button">
-                  <span class="btn-label"><strong>迎战 · 踏入山谷</strong><small>按 Enter 亦可开始</small></span>
+                  <span class="btn-label"><strong id="introEnterStrong">迎战 · 落霞谷</strong><small id="introEnterSmall">按 Enter 亦可开始</small></span>
                   <span class="btn-arrow" aria-hidden="true">→</span>
                 </button>
-                <button id="btnIntroBack" class="btn btn-ghost" type="button">返回山门</button>
+                <button id="btnIntroBack" class="btn btn-ghost" type="button">返回大地图</button>
               </div>
             </div>
           </section>
@@ -263,8 +280,8 @@
               </div>
 
               <div class="danger-zone">
-                <div><strong>本地战绩</strong><small>最高连击、最快通关与通关次数</small></div>
-                <button id="btnClearRecord" class="btn btn-small btn-quiet" type="button">清除最佳战绩</button>
+                <div><strong>本地进度</strong><small>通关记录、最佳评级、最快用时与最高连击；清除后不可恢复，设置保留</small></div>
+                <button id="btnClearRecord" class="btn btn-small btn-quiet" type="button">清除本地进度与战绩</button>
               </div>
 
               <div class="card-actions card-actions-end">
@@ -309,11 +326,15 @@
               <p id="resultTip" class="result-tip"></p>
 
               <div class="card-actions result-actions">
+                <button id="btnNextStage" class="btn btn-primary btn-wide" type="button" hidden>
+                  <span class="btn-label"><strong>下一关</strong><small>继续问心之旅</small></span>
+                  <span class="btn-arrow" aria-hidden="true">→</span>
+                </button>
                 <button id="btnRetry" class="btn btn-primary btn-wide" type="button">
                   <span class="btn-label"><strong>再战落霞谷</strong><small>从第一阵重新出发</small></span>
                   <span class="btn-arrow" aria-hidden="true">→</span>
                 </button>
-                <button id="btnResultMenu" class="btn btn-ghost" type="button">返回山门</button>
+                <button id="btnResultMenu" class="btn btn-ghost" type="button">返回大地图</button>
               </div>
             </div>
           </section>
@@ -359,6 +380,8 @@
   <script src="js/fx.js"></script>
   <script src="js/player.js"></script>
   <script src="js/enemies.js"></script>
+  <script src="js/bossbase.js"></script>
+  <script src="js/bosses/chiyan.js"></script>
   <script src="js/backdrop.js"></script>
   <script src="js/actors.js"></script>
   <script src="js/enemyart.js"></script>

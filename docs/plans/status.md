@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-26（M2 内容地基进行中：DATA-01~03 与 UI-MAP-01/02 大地图先行切片/视觉重构完成；下一项 DATA-04 BossEnemyBase + chiyan 拆分）
+> 最后更新：2026-12-28（M3 三角色进行中：CHAR-01 角色框架/三英雄数据/选人/HUD 完成；下一项 CHAR-02 孙悟空战斗。UI-MAP-02 视觉重构已合入 main。）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -12,10 +12,16 @@
 - **残余风险**：后台负载/调度下重复组仍偶发 A/B p95 33.3–33.5ms；不保证每次复测都 60fps。后续 M2 起按 [performance.md](../tech/performance.md) 红线做性能回归。
 - **M2 内容地基：进行中**。**DATA-01 完成**（2026-12-26）：`js/content/registry.js` 注册表/派生索引、分阶段 `Z.validateContent()`、`Z.resetContent()`、`main.boot()` 校验失败 bootNotice、`tests/content.mjs`（现 7 组）。材料：[DATA-01](../process/materials/2026-12-26-DATA-01-registry.md)。
 - **DATA-02 完成**（2026-12-26）：`js/content/heroes.js` 注册玄猿 stats/四段/流火棍/踏云步；`Player.reset` 按 `game.heroId` 读 hero def；`Player.ATTACKS/SKILL/DODGE` 过渡别名；V0.2 数值/时序不变；`test:content` 6/6、旧回归 19/19、6/6、1/1（46.4s）。材料：[DATA-02](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)。
-- **UI-MAP-01 六章大地图先行切片：done（2026-12-26）**：主菜单→「山河问心图」；六章一屏 + 五段道路 + 精修内联 SVG 地貌（重点三星洞）；旧志/地貌/人物浮窗、未解锁问号封存、序章通关→第一章解锁并显示「试炼筹备中」。只读 `zmxy.records.v1`，仅 0-1 可进入旧简报；UI-01 仍 todo，待 SAVE-01 接 v2、角色卡、动态简报与下一关。已与 DATA-01/02 合并，见 [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)、ADR-0009。
-- **UI-MAP-02 山河问心图视觉重构：done（2026-12-26）**：按用户要求重做构图/场景/入口/信息层级——深色云海东方幻想长卷、六章场景重绘（星汉斜月三星洞/天宫/金塔/雪宫等）、玉璧徽章+玉牌铭牌（取消黑色矩形标签）、细金线灵脉、古籍卷轴面板、手机通栏玉牌。保留世界观、章名、文案、v1 只读解锁与键盘/触屏/读屏。已与 DATA-03 合并；合并后回归见 [材料](../process/materials/2026-12-26-UI-MAP-02-world-map.md)、ADR-0010。UI-01 仍 todo。
+- **UI-MAP-01 六章大地图先行切片：done（2026-12-26）**：主菜单→「山河问心图」；六章一屏 + 五段道路 + 精修内联 SVG 地貌（重点三星洞）；旧志/地貌/人物浮窗、未解锁问号封存、序章通关→第一章解锁并显示「试炼筹备中」。只读 `zmxy.records.v1`，仅 0-1 可进入旧简报；UI-01 已完成接 v2、角色卡、动态简报与下一关。已与 DATA-01/02 合并，见 [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)、ADR-0009。
+- **UI-MAP-02 山河问心图视觉重构：done（2026-12-26）**：按用户要求重做构图/场景/入口/信息层级——深色云海东方幻想长卷、六章场景重绘（星汉斜月三星洞/天宫/金塔/雪宫等）、玉璧徽章+玉牌铭牌（取消黑色矩形标签）、细金线灵脉、古籍卷轴面板、手机通栏玉牌。保留世界观、章名、文案、解锁与键盘/触屏/读屏。已与 DATA-03、UI-01、QLT-01、CHAR-01 合并；最终回归 19/7/11/5/8/6/1（50.3s、甲）。见 [材料](../process/materials/2026-12-26-UI-MAP-02-world-map.md)、ADR-0013。
 - **DATA-03 完成**（2026-12-26）：`js/content/enemies.js`（4 敌人 + `chiyan`）、`chapters.js`（0-1 三波/回息/横幅）、`themes.js`；`Game` 通用导演读 `stage.waves`（phase `wave|boss|intermission|clear` + `waveIndex` 0-based），旧 `_spawnBoss` 删除；旧 `boss` id 改 `chiyan`；旧断言等价迁移；`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（47.3s）。材料：[DATA-03](../process/materials/2026-12-26-DATA-03-chapters-director.md)。
-- **下一步：DATA-04 BossEnemyBase + chiyan 拆分迁移**（从旧 `BossEnemy` 抽公共破绽/阶段/转场；赤魇行为/数值不变；新 Boss 可继承 Base）。
+- **DATA-04 完成**（2026-12-26）：`js/bossbase.js` 的 `BossEnemyBase`（阶段阈值/转场无敌/破绽/displayName/钩子）+ `js/bosses/chiyan.js` 的 `ChiyanBoss`；赤魇状态机原样迁移；`js/enemies.js` 移除 BossEnemy；`index.html` 顺序 `enemies → bossbase → bosses/chiyan`；`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（51.3s）。材料：[DATA-04](../process/materials/2026-12-26-DATA-04-boss-base.md)。
+- **SAVE-01 完成**（2026-12-26）：`Z.Storage` 进度 v2 API（`getProgress/getStageRecord/isStageUnlocked/getNextStage/submitStageResult/setLastHero/setLastStage/resetProgress`）、读-合并-写、旧 records 基础迁移、`Game.finish` 接 `submitStageResult`；新增 `tests/progression.mjs` 4 组、`test:progression`；`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（47.9s）、progression 4/4。材料：[SAVE-01](../process/materials/2026-12-26-SAVE-01-progress-v2.md)。
+- **SAVE-02 完成（2026-12-27）**：`Z.Storage` 加固（显式未知版本锁定不覆盖、缺失 version 按损坏 v2 清洗、损坏 v2 回退可解析旧档、旧档损坏不写新键、原型键拒绝、`isProgressLocked()`、`getResumeStage()`、并发快照未知版本保护）；`Game.finish` 标记 `saved/locked` 并容错，`Game.update` 返回步数修复慢帧/高刷新率输入丢失；设置/结算增加未知版本与写入失败提示，清档文案改为本地进度；`tests/progression.mjs` 扩为 11 组（第 8 节 1–12 + 80 组 fuzz + 存储不可用/写入失败）；`test:progression` 11/11、`test:content` 7/7、`test:all` 桌面 19/19、大地图 6/6、移动 6/6、自动通关 1/1（51.3s、甲、最高连击 34、承伤 20、命中 65、技能 8、拾取 2）。材料：[SAVE-02](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)、ADR-0010。
+- **UI-01 完成（2026-12-27）**：大地图接 v2 进度（`getProgress/isStageUnlocked/getStageRecord/getResumeStage`）、动态章节/关卡/最佳成绩与「待开放」诚实态；动态简报（`stage.intro`/章节/Boss/英雄数据）、动态结算（关卡/章节/角色/击败总数/解锁提示，序章保留 V0.2 文案兼容）、下一关与跨章「解锁第X章」、角色卡（桌面/手机）、简报/结算返回大地图与 Esc 逐层返回；`Game#setStage/setHero`、`Game.finish` 记录改当前关卡；`tests/worldmap.mjs` 扩为 8 组（含合成 1-1/1-2 验证下一关/跨章解锁）；smoke/progression/mobile 对应导航断言等价更新。验证：`test:progression` 11/11、`test:content` 7/7、`test:all` 桌面 19/19、大地图 8/8、移动 6/6、自动通关 1/1（46.6s、甲、连击 39、承伤 0、命中 63、技能 7、拾取 2）。材料：[UI-01](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)、ADR-0011。
+- **QLT-01 完成（2026-12-27）**：`package.json` 的 `test:all` 纳入 `test:content`/`test:progression`；smoke/playthrough/worldmap/progression 主流程迁 `submitStageResult/getStageRecord`（worldmap 的 seedRecord 改 v2 API；兼容层断言保留在 progression 组 2/4/8）；`npm run test:all` 依次通过桌面 19/19、内容 7/7、进度 11/11、大地图 8/8、移动 6/6、自动通关 1/1（51.7s、甲、连击 19、承伤 10、命中 64、技能 8、拾取 4）；`node --check` 24 文件通过。材料：[QLT-01](../process/materials/2026-12-27-QLT-01-test-scripts.md)。**M2 内容地基（v0.3.0）全部任务收口。**
+- **CHAR-01 完成（2026-12-28）**：`js/content/heroes.js` 补齐孙悟空/小白龙数据（玄猿 V0.2 不变）；`Player` 读 hero def、`heroState/heroHooks`、`HERO_HOOKS` 六类分派（reset/prepareHit/afterHitLanded/afterPerfectDodge/beforeTakeHit/update）、`beforeTakeHit` 通用格挡；`HERO_ART` 分派（玄猿原绘制注册，悟空/小白龙未注册前回退占位）；移除 `Player.ATTACKS/SKILL/DODGE` 静态别名；新增 `screen-heroes` 三卡选人（主菜单「角色」/大地图角色卡入口、键盘/触屏/Escape/焦点、`lastHeroId` 持久化、刷新保持、简报/地图同步）；HUD 按 heroId 动态名称/称号/配色/技能栏/被动区，提示与阶段名读数据；`tests/heroes.mjs` 5 组并纳入 `test:all`。验证：`npm run test:all` 桌面 19/19、内容 7/7、进度 11/11、角色 5/5、大地图 8/8、移动 6/6、自动通关 1/1（47.3s、甲、连击 31、承伤 15、命中 63、技能 8、拾取 3）；`node --check` 24 文件通过。材料：[CHAR-01](../process/materials/2026-12-28-CHAR-01-hero-framework.md)、ADR-0012。残余：斗势/潮湿/龙鳞行为与悟空/小白龙专属美术音效待 CHAR-02~05。
+- **下一步：M3 CHAR-02 孙悟空战斗实现**（斗势层数/8s/上限3、技能加算消耗、伤害公式扩展、HUD pips；C-WK-01~03）；随后 CHAR-03 美术音效、CHAR-04 小白龙、CHAR-05、QLT-02。
 - 当前阻塞：无。
 
 ## M0 文档（已完成）
@@ -49,19 +55,19 @@
 | DATA-01 | 注册表 + 内容校验 + 测试骨架 | done | lead | 68a7ffd（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-01-registry.md)；当时 `npm run test:content` 5/5；旧回归 19/19、6/6、1/1（49.0s）；boot 失败提示已测 |
 | DATA-02 | 玄猿配置数据化（行为不变） | done | lead | 5fc0f23（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-02-xuanyuan-data.md)；当时 `test:content` 6/6、旧回归 19/19、6/6、1/1（46.4s）；玄猿数据与 Player 绑定/过渡别名 |
 | DATA-03 | 章节/关卡/波次数据 + 导演改造 + 序章适配 | done | lead | aec6c4b（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-03-chapters-director.md)；`test:content` 7/7；旧回归 19/19、大地图 6/6、6/6、1/1（47.3s）；序章波次/回息/横幅/chiyan 等价 |
-| DATA-04 | BossEnemyBase + chiyan 拆分迁移 | todo | 待认领 | — | — |
-| SAVE-01 | 进度 v2 存储 API + 设置新字段 | todo | 待认领 | — | — |
-| SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | todo | 待认领 | — | — |
-| UI-01 | 大地图/选关/动态简报结算/导航/响应式 | todo | 待认领 | — | — |
+| DATA-04 | BossEnemyBase + chiyan 拆分迁移 | done | lead | 7eae9a7（已推送 origin/main） | [材料](../process/materials/2026-12-26-DATA-04-boss-base.md)；`test:content` 7/7；旧回归 19/19、大地图 6/6、6/6、1/1（51.3s）；ChiyanBoss 继承 Base、赤魇等价 |
+| SAVE-01 | 进度 v2 存储 API + 设置新字段 | done | lead | 9e002d2（已推送 origin/main） | [材料](../process/materials/2026-12-26-SAVE-01-progress-v2.md)；`test:progression` 4/4、`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（47.9s）；v2 API/合并/迁移/设置默认 |
+| SAVE-02 | 迁移/损坏/清档/存储不可用 + 测试 | done | lead | `dd1aeba` → `03d73b0`（已推送 origin/main） | [材料](../process/materials/2026-12-27-SAVE-02-storage-hardening.md)；`test:progression` 11/11（第 8 节 1–12 + 80 组 fuzz）、`test:content` 7/7、`test:all` 19/19、6/6、6/6、1/1（51.3s、甲、连击 34、承伤 20）；ADR-0010 |
+| UI-01 | 大地图/选关/动态简报结算/导航/响应式 | done | lead | `ca59615`（已推送 origin/main） | [材料](../process/materials/2026-12-27-UI-01-v2-map-intro-result.md)；`test:worldmap` 8/8、`test:progression` 11/11、`test:content` 7/7、`test:all` 19/19、8/8、6/6、1/1（46.6s）；ADR-0011 |
 | UI-MAP-01 | 先行切片：六章全屏「山河问心图」+ 情报浮窗 + 精修地图（重点三星洞）+ 主菜单入口 | done | lead | da4bcae → 99bcd56 → e07eb36（合并 DATA-01/02，已推送 origin/main） | [材料](../process/materials/2026-12-26-UI-MAP-01-world-map.md)；`tests/worldmap.mjs` 6/6；最终回归 19/19、6/6、6/6、1/1；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png` |
-| UI-MAP-02 | 大地图视觉重构：东方幻想长卷构图、六章环境重绘、玉牌徽章/金线灵脉入口、古籍卷轴面板 | done | lead | feat/UI-MAP-02-visual-redesign（提交见日志） | [材料](../process/materials/2026-12-26-UI-MAP-02-world-map.md)；与 DATA-03 合并后最终回归 19/19、内容 7/7、大地图 6/6、手机 6/6、通关 1/1（46.3s、甲）；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png`、`11-world-map-scroll.png` |
-| QLT-01 | content/progression 测试与 npm scripts | todo | 待认领 | — | — |
+| UI-MAP-02 | 大地图视觉重构：东方幻想长卷构图、六章环境重绘、玉牌徽章/金线灵脉入口、古籍卷轴面板 | done | lead | feat/UI-MAP-02-visual-redesign（见日志；最终合入 main） | [材料](../process/materials/2026-12-26-UI-MAP-02-world-map.md)；与 UI-01/CHAR-01 合并后最终回归 19/7/11/5/8/6/1（50.3s、甲）；截图 `docs/screenshots/09-world-map.png`、`10-world-map-xianyue.png`、`11-world-map-scroll.png` |
+| QLT-01 | content/progression 测试与 npm scripts | done | lead | `3a1bc8c`（已推送 origin/main） | [材料](../process/materials/2026-12-27-QLT-01-test-scripts.md)；`test:all` 19/7/11/8/6/1；`node --check` 24 文件 |
 
 ## M3 三角色（v0.4.0）
 
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| CHAR-01 | 角色框架/hook/注册/选人 UI/HUD | todo | 待认领 | — | — |
+| CHAR-01 | 角色框架/hook/注册/选人 UI/HUD | done | lead | `01c756c`（已推送 origin/main） | [材料](../process/materials/2026-12-28-CHAR-01-hero-framework.md)；`test:heroes` 5/5、`test:all` 19/7/11/5/8/6/1（47.3s）；ADR-0012 |
 | CHAR-02 | 孙悟空战斗实现（斗势） | todo | 待认领 | — | — |
 | CHAR-03 | 孙悟空程序化美术/音效 | todo | 待认领 | — | — |
 | CHAR-04 | 小白龙战斗实现（潮湿/龙鳞） | todo | 待认领 | — | — |
@@ -154,3 +160,20 @@
 | 2026-12-26 | lead | UI-MAP-02 大地图视觉重构 done：深色云海东方幻想长卷、六章场景重绘、玉璧徽章+玉牌铭牌、金线灵脉、古籍卷轴面板、手机通栏玉牌；保留六章/文案/解锁与键盘触屏；已与 DATA-03 合并，最终回归 19/19、内容 7/7、大地图 6/6、手机 6/6、通关 1/1（46.3s 甲、连击 34、承伤 15）；下一项 DATA-04。 |
 | 2026-12-26 | lead | DATA-03 done：新增 `js/content/enemies.js`/`chapters.js`/`themes.js`；序章三阵/回息/横幅/chiyan 数据化；`Game` 通用导演读 `stage.waves`（wave/boss/intermission/clear + waveIndex），旧 `_spawnBoss` 删除；敌人类/美术注册；smoke/perf fixture 迁移；`test:content` 7/7、大地图 6/6、旧回归 19/19、6/6、1/1；下一步 DATA-04。 |
 | 2026-12-26 | lead | 已提交并推送 GitHub：`aec6c4b feat(DATA-03): 迁移序章章节敌人数据并改造通用导演`（parent `e71d457` UI-MAP-01）→ origin/main；本记录随附文档提交；下一步 DATA-04。 |
+| 2026-12-26 | lead | DATA-04 done：`js/bossbase.js` 抽 `BossEnemyBase`（阈值/转场/破绽/名称/钩子）；`js/bosses/chiyan.js` 迁 `ChiyanBoss` 全状态机；`js/enemies.js` 移除 BossEnemy；`index.html` 顺序更新；content/smoke 增加继承与等价断言；`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（51.3s）；下一步 SAVE-01。 |
+| 2026-12-26 | lead | 已提交并推送 GitHub：`7eae9a7 feat(DATA-04): 拆分 BossEnemyBase 与 ChiyanBoss` → origin/main；本记录随附文档提交；下一步 SAVE-01。 |
+| 2026-12-26 | lead | SAVE-01 done：`Z.Storage` 进度 v2 API（读/写/合并/解锁推导/最后角色关卡/基础旧档迁移/兼容层），`Game.finish` 接 `submitStageResult`；设置旧数据补默认；新增 `tests/progression.mjs` 4 组与 `test:progression`；`test:progression` 4/4、`test:content` 7/7、旧回归 19/19、大地图 6/6、6/6、1/1（47.9s）；下一步 SAVE-02。 |
+| 2026-12-26 | lead | 已提交并推送 GitHub：`9e002d2 feat(SAVE-01): 实现进度 v2 存储 API` → origin/main；本记录随附文档提交；下一步 SAVE-02。 |
+| 2026-12-27 | lead | 认领 SAVE-02：状态改 doing，分支 `feat/SAVE-02-storage-hardening`（未提交）；下一步实现存储加固、UI 提示与第 8 节 1–12/fuzz 测试。 |
+| 2026-12-27 | lead | SAVE-02 done：`Z.Storage` 未知版本锁定/损坏回退旧档/原型键拒绝/`isProgressLocked`/`getResumeStage`/并发快照保护；UI 未知版本与写入失败提示、本地进度清档文案；`Game.finish` 容错、`Game.update` 返回步数修复输入丢失；`tests/progression.mjs` 11 组（第 8 节 1–12 + 80 组 fuzz + 存储不可用/写入失败）；移动端旧触控用例因无头时序失败经基线对比确认非回归并稳定化；`test:progression` 11/11、`test:content` 7/7、`test:all` 19/19、6/6、6/6、1/1（51.3s、甲、连击 34、承伤 20）；下一步 UI-01。 |
+| 2026-12-27 | lead | 本地提交 SAVE-02：`dd1aeba feat(SAVE-02): 加固进度存档边界并修复慢帧输入丢失`；`git push` 因当前环境无 GitHub 凭证且 github.com:443 连接重置未成功，待配置凭证后推送并合并 origin/main；工作区文档回填待随下一提交。 |
+| 2026-12-27 | lead | 已将 `feat/SAVE-02-storage-hardening` 快进合并到本地 `main`（`dd1aeba` → `221f577`，main ahead 2）；`git push origin main` 仍待 GitHub 凭证。 |
+| 2026-12-27 | lead | 用户指定以后直接在 `main` 开发；更新 `AGENTS.md`/`docs/process/README.md` 分支约定并删除已合并的本地特性分支；SAVE-02 本地 main 提交仍待推送 GitHub。 |
+| 2026-12-27 | lead | 用户手动 push 成功；`git fetch origin` 后 `origin/main=03d73b0` 与本地一致；SAVE-02 已推送 GitHub，工作区干净；下一步 UI-01。 |
+| 2026-12-27 | lead | 认领 UI-01：状态改 doing，直接在 main 开发；下一步大地图接 v2 进度、动态简报/结算、角色卡、下一关与导航。 |
+| 2026-12-27 | lead | UI-01 done：大地图接 v2 进度/最佳成绩/角色卡；动态简报/结算/下一关/跨章解锁/返回大地图；`Game#setStage/setHero`、`finish` 当前关卡记录；`tests/worldmap.mjs` 扩为 8 组（合成 1-1/1-2 验证下一关），smoke/progression/mobile 导航断言等价更新；`test:progression` 11/11、`test:content` 7/7、`test:all` 19/19、8/8、6/6、1/1（46.6s、甲、连击 39、承伤 0）；下一步 QLT-01。 |
+| 2026-12-27 | lead | 已提交并推送 GitHub：`ca59615 feat(UI-01): 大地图接 v2 并实现动态简报结算与下一关` → origin/main；下一步 QLT-01。 |
+| 2026-12-27 | lead | QLT-01 done：`test:all` 纳入 content/progression；旧测试主流程迁 `submitStageResult/getStageRecord`，兼容层断言保留；`npm run test:all` 通过 19/7/11/8/6/1（51.7s、甲、连击 19、承伤 10）；M2 内容地基收口；下一步 M3 CHAR-01。 |
+| 2026-12-27 | lead | 已提交并推送 GitHub：`3a1bc8c test(QLT-01): 将 content/progression 纳入 test:all 并迁移旧测试到 v2 API` → origin/main；M2 内容地基全部收口。 |
+| 2026-12-28 | lead | CHAR-01 done：三英雄数据、HERO_HOOKS/HERO_ART 分派、静态别名移除、screen-heroes 三卡选人/持久化/焦点/移动端、HUD 动态化与被动区；`tests/heroes.mjs` 5 组纳入 `test:all`；`test:all` 19/7/11/5/8/6/1（47.3s、甲、连击 31、承伤 15）；下一步 CHAR-02。 |
+| 2026-12-28 | lead | 已提交并推送 GitHub：`01c756c feat(CHAR-01): 补齐三英雄数据并实现角色框架、选人屏与动态 HUD` → origin/main；下一步 CHAR-02 孙悟空战斗。 |
