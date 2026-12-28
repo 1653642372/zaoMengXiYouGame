@@ -199,9 +199,12 @@
 ```js
 {
   id: 'huaguoshan', chapterId: 'huaguoshan',
-  palette: { skyTop:'#…', skyBottom:'#…', ground:'#…', accent:'#…', ink:'#…' }, // 语义见下
+  palette: { skyTop:'#…', skyBottom:'#…', ground:'#…', accent:'#…', ink:'#…', ridge:'#…', water:'#…', petal:'#…', blossom:'#…' }, // 语义见下
   ambient: { kind: 'petal', count: 18 },      // 可多个/组合，字段随 Backdrop 实现
-  music: { tempo: 96, scale: [...], melody: [...], bass: [...] }, // 复用现有音序器格式
+  music: {
+    battle: { tempo: 104, melody: [7,9,8,…], bass: [0,0,4,…] },
+    boss: { tempo: 124, melody: [8,10,9,…], bass: [0,3,0,…] }
+  }, // 复用现有音序器格式；按 mode 覆盖，未配置的 mode 回退旧 _patterns
   // build/draw 函数可另由章内容包注册（Z.registerThemeDrawer）或写在此对象；
   // 不允许内联 <img>/音频路径。
 }
@@ -210,9 +213,9 @@
 | 字段 | 说明 |
 | --- | --- |
 | `id` | 6 章主题 id（可等于 chapterId）；唯一 |
-| `palette` | 至少包含 sky/ground/accent 等语义色（具体 key 由 Backdrop 实现固定，写在主题文档/代码注释中）；只使用 CSS 颜色字符串 |
+| `palette` | 至少包含 skyTop/skyBottom/ground/accent/ink；CH1-04 的 `huaguoshan` 另用 `ridge/water/petal/blossom`；只使用 CSS 颜色字符串 |
 | `ambient` | 描述环境粒子/装饰的类型/数量（cap 建议 ≤ 24；性能预算）；不直接影响玩法 |
-| `music` | 现有 5 声音阶音序器的参数；可选时回退现有 `menu/battle/boss` 的 pattern |
+| `music` | 现有 5 声音阶音序器的参数；CH1-04 实现为按 `battle`/`boss` 分模式覆盖（`tempo/melody/bass`），未配置模式回退旧 `_patterns`；`menu` 不随主题替换以保持 V0.2 菜单曲 |
 | 绘制函数 | 程序的 build/ambient/foreground 可在此对象或单独注册函数；必须按 [performance.md](performance.md) 的缓存规则，不逐帧建大画布 |
 
 - 五章主题设计方向见 [../design/chapters.md](../design/chapters.md)（每个章节头部的“主题”），具体色值、粒子名在 M4–M8 对应任务卡中定稿并写回。
@@ -315,3 +318,4 @@
 - 2026-12-28：CH1-01 注册 `huaguoshan` 章节/`1-1`/`1-2`、`shijiahou/lingtaojing/juling` 数值与 `huaguoshan` 主题调色板占位；第一章敌人 `classId/artId` 暂映射序章类/美术（正式 AI/美术待 CH1-02/03），`Enemy.artId` 回退绘制。
 - 2026-12-28：CH1-02 `shijiahou/lingtaojing` 的 `classId/artId` 去占位，注册专属行为类与 `ENEMY_ART`（`drawFull` + `telegraph`）；`peachPit` 弹道；schema 字段不变。
 - 2026-12-28：CH1-03 `juling` 使用 `classId/artId='juling'`、`BossEnemyBase` 子类与 `BOSS_ART`（`drawFull` + `telegraph`）；Boss 可选 `phaseHints` 供通用阶段横幅；赤魇 `phaseHints` 保持旧文案。
+- 2026-12-28：CH1-04 `huaguoshan` theme 增加 `palette.ridge/water/petal/blossom` 与 `music.battle`/`music.boss`（按 mode 覆盖）；`ambient.kind='petal'` 18 片；`Backdrop` 支持 `build(ctx, themeId)`，`Game.themeId` 切主题、`menu` 回退 prologue。

@@ -1,6 +1,6 @@
 # 技术架构：从 V0.2 到 V1.0
 
-> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 CHAR-01 完成（CHAR-02~05 顺延）；M4 CH1-01/02/03 完成（本轮只本地提交，不推送 GitHub）**；下一步 CH1-04）
+> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 CHAR-01 完成（CHAR-02~05 顺延）；M4 CH1-01~04 完成（本轮只本地提交，不推送 GitHub）**；下一步 CH1-05）
 > 最后更新：2026-12-28
 > 关联任务：DATA-01 ~ DATA-04、SAVE-01/02、UI-01、CHAR-01、CH1~CH5
 > 配套阅读：[data-schema.md](data-schema.md)、[performance.md](performance.md)、[testing.md](testing.md)
@@ -23,7 +23,7 @@
 | `js/player.js` | 移动/连击/技能/闪避/受击；从 `Z.HEROES[game.heroId]` 读 stats/attacks/skill/dodge；CHAR-01：`heroState/heroHooks`、`reset/update/beforeTakeHit/afterPerfectDodge` 分派；静态别名已移除 | 斗势/龙鳞 hook 实现待 CHAR-02/04 |
 | `js/enemies.js` + `js/bossbase.js` + `js/bosses/chiyan.js` | DATA-04 后：`Enemy` + 三小妖/精英在 `enemies.js`；`BossEnemyBase` 在 `bossbase.js`；赤魇状态机在 `bosses/chiyan.js`（`ChiyanBoss`）；CH1-01 新敌人/Boss 的 `classId/artId` 暂映射 `scout/archer/chiyan` 占位 | 新 Boss 可继承 Base；旧 `Z.BossEnemy` 过渡别名暂留；CH1-02/03 替换正式 AI/美术 |
 | `js/game.js` | 战斗流程、碰撞、通用 `director` 读 `stage.waves`、Boss 阶段/结算/`Storage` 写入；UI-01：`setStage/setHero`、`finish` 当前关卡；CHAR-01：`playerMeleeHit` 调 `prepareHit/afterHitLanded`、`_hintText` 读角色 | 斗势/潮湿/龙鳞 hook 待 CHAR-02/04 |
-| `js/backdrop.js` | 落霞谷写死场景与动态环境；CH1-01 仅注册 `huaguoshan` 调色板占位，战斗仍显示落霞谷背景 | 需要按主题注册/切换（CH1-04） |
+| `js/backdrop.js` | 落霞谷写死场景与动态环境；CH1-04 已按 `themeId` 分派：`prologue` 原场景不变，`huaguoshan` 朝霞/祥云/远山/水帘洞崖壁+瀑布/桃林/石阶/18 桃花瓣/水帘流光薄雾（静态背景缓存） | 后续主题（xianyue/tianting/lingshan/yuxugong）按主题扩展 |
 | `js/actors.js` `js/enemyart.js` `js/bossart.js` + `js/chapters/huaguoshan.js` | 玄猿/小妖/赤魇的 Canvas 程序化绘制；CHAR-01：玄猿绘制注册 `Z.HERO_ART.xuanyuan`，`Actors.drawPlayer` 按 heroId 分派/回退；CH1-01：`Enemy.artId` 回退；CH1-02/03：石甲猴/灵桃精 `drawFull`/`telegraph` 注册到 `Z.ENEMY_ART`，巨灵神 `drawFull`/`telegraph` 注册到 `Z.BOSS_ART`，`A.drawEnemy`/`Renderer._drawTelegraphs` 优先自定义 | 孙悟空/小白龙专属美术待 CHAR-03/04；CH1-04 花果山主题 |
 | `js/fx.js` `js/renderer.js` `js/hud.js` | 粒子/绘制/HUD；CHAR-01：HUD 头像/名称/称号/配色/技能栏按 heroId 动态并缓存，新增被动区 | 性能热点；悟空/小白龙技能特效/图标待 CHAR-03/05 |
 | `js/ui.js` + `index.html` + `js/worldmap.js` | 屏幕/焦点/触控；UI-01 已接 v2 大地图/动态简报/结算/下一关/角色卡/返回大地图；CHAR-01 新增 `screen-heroes` 三卡选人、主菜单「角色」/地图角色卡入口、行者行 | 选人美术头像/卡片立绘待 CHAR-03/05 |
@@ -220,9 +220,9 @@ game.result = base;  // UI 读此渲染
 
 ### 5.5 主题、背景、音频
 
-- `Z.THEMES[themeId]` 描述调色板、背景层类型/参数、氛围粒子类型/数量、配乐 `{tempo, scale, melody, bass}` 等（字段详见 data-schema）。`Backdrop.build(ctx, themeId)` 按主题构建并缓存；`Renderer.resize()` 重建缓存；`drawAmbient/drawForeground` 读主题。旧的落霞谷主题通过 `prologue` 主题注册，行为/画面不变。
-- 一章内容包可注册自定义主题绘制函数（供程序化场景复杂时使用）；但渲染代码必须走缓存和性能规则。主题切换在 `game.beginBattle`/`setStage` 时应用，菜单回到默认落霞谷主题。
-- `SoundSystem`：保留现有 `play(name, {heavy,stage})` 调用；新增音效名在 `audio.js` switch（合成器）中实现（如 `shieldBreak`、`waterWave`、`wukongSkill`）；`musicMode` 仍先设 `'menu' | 'battle' | 'boss'` 并读取当前主题的音阶/速度配置（可在 `_patterns` 扩展）。不加载音频文件。
+- `Z.THEMES[themeId]` 描述调色板、背景层类型/参数、氛围粒子类型/数量、配乐 `{tempo, scale, melody, bass}` 等（字段详见 data-schema）。**CH1-04 已实现**：`Backdrop.build(ctx, themeId)` 按主题构建并缓存；`Renderer.resize()`/`draw()` 检测 `game.themeId` 变化重建背景；`drawAmbient` 按 `themeId` 分派（`huaguoshan` 水帘流光/薄雾/18 桃花瓣，`prologue` 旧场景逐行保留）。
+- 主题切换：`Game.themeId`（默认 `prologue`）+ `stageThemeId(stageId)`；`setStage`/`enterIntro`/`_startBattle` 切当前章主题，`toMenu` 回 `prologue` 并调用 `audio.setTheme`。`huaguoshan` palette 增加 `ridge/water/petal/blossom`、`music.battle tempo104`/`music.boss tempo124`（16 步旋律/低音）；旧序章画面/菜单曲未改。
+- `SoundSystem`：保留 `play(name, {heavy,stage})`；`musicMode` 仍 `menu|battle|boss`；CH1-04 增 `themeId/setTheme/_patternFor`，battle/boss 读主题 `music`，未配置主题回退旧 `_patterns`；不加载音频文件。
 - HUD：角色名牌/头像/被动区根据 `heroId` 与 `heroState` 绘制；Boss 血条/阶段名从当前 Boss 的 `name/phase` 读取（现有 `hud.js` 的 `赤魇妖王` 硬编码需去除）；关卡名/波次从 `director/chapter` 数据读。
 
 ### 5.6 UI（新增屏幕）
@@ -289,3 +289,4 @@ game.result = base;  // UI 读此渲染
 - 2026-12-28：CHAR-01 补齐三英雄数据、`HERO_HOOKS`/`HERO_ART` 分派、移除静态别名、`screen-heroes` 三卡选人/持久化/焦点/移动端、HUD 动态化与被动区；`tests/heroes.mjs` 5 组纳入 `test:all`；`test:all` 19/7/11/5/8/6/1（47.3s、甲、连击 31、承伤 15）；见 [CHAR-01 材料](../process/materials/2026-12-28-CHAR-01-hero-framework.md)、ADR-0012。
 - 2026-12-28：CH1-01 先行切片：`content/chapters.js` 注册 `huaguoshan`/1-1/1-2 数据与文案；`content/enemies.js` 落 `shijiahou/lingtaojing/juling` 数值（classId/artId 暂用 scout/archer/chiyan 占位）；`content/themes.js` 注册 `huaguoshan` 调色板占位；`Enemy.artId` 与 `enemyart/renderer` 回退分派；可进关占位，正式 AI/美术/主题留 CH1-02~04；见 [CH1-01 材料](../process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)。
 - 2026-12-28：CH1-02/03（本轮只本地提交，不推送 GitHub）：`js/chapters/huaguoshan.js` 石甲猴/灵桃精正式 AI/美术/预警 + 巨灵神美术/预警；`js/bosses/juling.js` 巨灵神 4 招式/2 阶段；`peachPit` 弹道；`Game.onBossPhase` 泛化；tests/chapters.mjs 6 组；见 [CH1-02 材料](../process/materials/2026-12-28-CH1-02-enemies.md)、[CH1-03 材料](../process/materials/2026-12-28-CH1-03-juling.md)。
+- 2026-12-28：CH1-04（本轮只本地提交，不推送 GitHub）：`Backdrop` 主题化（huaguoshan 朝霞/水帘/桃林/石阶/18 桃花瓣）；`Renderer` 切主题重建背景；`Game.themeId/stageThemeId` + `Audio.themeId/setTheme/_patternFor`（battle104/boss124，未配置回退旧曲）；见 [CH1-04 材料](../process/materials/2026-12-28-CH1-04-huaguoshan-theme.md)。

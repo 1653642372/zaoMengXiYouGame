@@ -11,7 +11,11 @@
   });
   Z.registerTheme({
     id: 'huaguoshan', chapterId: 'huaguoshan',
-    palette: { skyTop: '#f4b37b', skyBottom: '#f5dca0', ground: '#58452f', accent: '#f4d58a', ink: '#291c16' },
-    ambient: { kind: 'petal', count: 18 }
+    palette: { skyTop: '#263650', skyBottom: '#ffe0a3', ground: '#58452f', accent: '#f4d58a', ink: '#291c16', ridge: '#3d4c52', water: '#bfe6dd', petal: '#ffc5bf', blossom: '#ffe0c0' },
+    ambient: { kind: 'petal', count: 18 },
+    music: {
+      battle: { tempo: 104, melody: [7, 9, 8, 7, 5, -1, 7, 8, 10, 9, 8, 7, 5, -1, 4, 5], bass: [0, 0, 4, 3, 0, 0, 2, 3] },
+      boss: { tempo: 124, melody: [8, 10, 9, 8, 7, 8, 10, 9, 8, 7, 5, 7, 8, 9, 10, 9], bass: [0, 3, 0, 4, 0, 3, 4, 3] }
+    }
   });
 })();

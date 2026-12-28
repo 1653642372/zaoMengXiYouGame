@@ -13,6 +13,7 @@
     this.bgCanvas = null;
     this.bgCtx = null;
     this.backdrop = new Z.Backdrop();
+    this._backdropTheme = 'prologue';
     this.hud = new Z.Hud();
     this.resize();
   }
@@ -32,7 +33,8 @@
     this.bgCanvas.height = Math.round(Z.H * dpr);
     this.bgCtx = this.bgCanvas.getContext('2d');
     this.bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.backdrop.build(this.bgCtx);
+    this._backdropTheme = this.game.themeId || 'prologue';
+    this.backdrop.build(this.bgCtx, this._backdropTheme);
     if (this.canvas.parentNode) this.canvas.parentNode.insertBefore(this.bgCanvas, this.canvas);
     this.ctx.imageSmoothingEnabled = true;
   };
@@ -40,6 +42,11 @@
   Renderer.prototype.draw = function (dtRaw) {
     var g = this.ctx, game = this.game;
     var dt = Math.max(0, Math.min(dtRaw || 0, .05));
+    var themeId = game.themeId || 'prologue';
+    if (this.bgCtx && this._backdropTheme !== themeId) {
+      this._backdropTheme = themeId;
+      this.backdrop.build(this.bgCtx, themeId);
+    }
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';

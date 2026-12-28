@@ -1,6 +1,6 @@
 # 测试策略、命令与验收矩阵
 
-> 最后更新：2026-12-28（CH1-03 巨灵神正式 Boss 回归，本轮不推送 GitHub） · 关联：[performance.md](performance.md) · [AGENTS.md](../../AGENTS.md) · [协作规范](../process/README.md)
+> 最后更新：2026-12-28（CH1-04 花果山主题/背景/配乐回归，本轮不推送 GitHub） · 关联：[performance.md](performance.md) · [AGENTS.md](../../AGENTS.md) · [协作规范](../process/README.md)
 
 ## 1. 当前测试与命令
 
@@ -11,7 +11,7 @@
 | `tests/content.mjs`（**7 项**） | 注册表 API/派生索引；初始 DATA-02~04/CH1-01 内容默认校验 ok + warnings；DATA-02 玄猿/CHAR-01 静态别名移除；DATA-03 序章章节/波次/回息/横幅/chiyan；DATA-04 BossEnemyBase/ChiyanBoss 继承与合成 Boss 阶段/转场/破绽；CH1-01 花果山章节/1-1/1-2 波次与 shijiahou/lingtaojing/juling 数据；最小合法内容；重复 id/非法区间/未知 type/缺 class/art 错误路径；full 缺阵容；boot 失败 bootNotice 且不创建 Game | `npm run test:content`（已纳入 `test:all`） |
 | `tests/progression.mjs`（**11 项**） | 新档/解锁链；写入/合并/深拷贝；lastHeroId/lastStageId 校验、未知值回落、`getResumeStage()` 未解锁回退；旧 records.v1 只读迁移与旧设置默认；迁移边界（clears=0、空 v2 不复活、损坏旧档、非法字段、损坏 v2 回退旧档）；损坏/未知版本/原型键/80 组 fuzz；失败不写进度、暂停/设置/返回/切后台/重复 finish 幂等；清档（删 progress/backup/records、保留设置、刷新不复活）；未知版本 UI 提示与清档恢复；存储不可用（内存会话、提示、刷新丢失）；写入失败保留内存并恢复合并 | `npm run test:progression`（已纳入 `test:all`） |
 | `tests/heroes.mjs`（**5 项**） | 三英雄数据/校验/玄猿美术注册/静态别名移除；HERO_HOOKS 六类分派（合成 hook）；切换属性/攻击表/技能/闪避/HUD/战斗锁定/玄猿回归；选人 UI/键盘/焦点/刷新/地图/简报；手机竖屏选人/触控/无溢出/地图角色卡 | `npm run test:heroes`（已纳入 `test:all`） |
-| `tests/chapters.mjs`（**6 项**） | CH1-02 石甲猴/灵桃精专属类/美术/预警、AI 状态与桃核；CH1-03 巨灵神专属类/美术/预警、50% 转场/两阶段招式池、开山斧 18/20、力拔山 22/24 与落点 170/180、双斧连扫两段 20、5 落石 0.18s/16、破绽 1.5s/+25% | `npm run test:chapters`（CH1-02/03，已纳入 `test:all`） |
+| `tests/chapters.mjs`（**7 项**） | CH1-02 石甲猴/灵桃精专属类/美术/预警、AI 状态与桃核；CH1-03 巨灵神专属类/美术/预警、50% 转场/两阶段招式池、开山斧 18/20、力拔山 22/24 与落点 170/180、双斧连扫两段 20、5 落石 0.18s/16、破绽 1.5s/+25%；CH1-04 花果山主题数据/切关切主题/切配乐/回菜单恢复/18 花瓣背景 | `npm run test:chapters`（CH1-02~04，已纳入 `test:all`） |
 | `tests/mobile.mjs`（6 项） | 竖/横屏布局、弹层遮挡、真实触摸输入（长按位移用 `waitForFunction` 等实际位移，`touchTap` 按住下限 90ms）、暂停继续 | `npm run test:mobile` |
 | `tests/playthrough.mjs`（1 项） | 只用 `input.setVirtual` 的机器人打通序章 | `npm run test:playthrough` |
 | `tests/perf.mjs` | rAF 帧间隔 p50/p95/p99、>50ms 帧、longtask、CDP、CPU profile；`--quality` 等 | `npm run test:perf -- --runs=3 …`（见脚本头注释） |
@@ -30,6 +30,7 @@
 - 2026-12-28（CH1-01 后，Windows + Chrome headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、大地图 8/8、移动 6/6、输入闭环 1/1**（46.5s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 1）；`node --check` 通过。CH1-01：0-1 首通→1-1 简报→开战生成两只 `shijiahou`；1-2 直接冒烟生成 `juling`（巨灵神、boss、900）；序章首通结算焦点改 `btnNextStage`。正式敌人/Boss/主题仍待 CH1-02~04。
 - 2026-12-28（CH1-02 后，Windows + Chrome headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 3/3、大地图 8/8、移动 6/6、输入闭环 1/1**（47.2s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 2）；`node --check` 通过。CH1-02：石甲猴/灵桃精专属类+美术预警、桃核弹；临时截图两敌可见无错误。**本轮未提交（等待用户指令）**。
 - 2026-12-28（CH1-03 后，Windows + Chrome headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 6/6、大地图 8/8、移动 6/6、输入闭环 1/1**（50.0s、甲、最高连击 34、承伤 10、命中 64、技能 8、拾取 3）；`npm test` 19/19、`test:content` 7/7、`test:worldmap` 8/8。CH1-03：巨灵神 4 招式/2 阶段/专属美术预警；临时截图二阶段可见无错误。**本轮只做本地提交，不推送 GitHub**。
+- 2026-12-28（CH1-04 后，Windows + Chrome headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、输入闭环 1/1**（47.5s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 1）；`node --check` 通过。CH1-04：花果山朝霞/水帘/桃林/石阶/桃花瓣背景、battle tempo104/boss tempo124 主题配乐、切关切主题、回菜单恢复 prologue；`smoke` P 恢复与 `heroes` HUD 切换等待改为 waitForFunction 稳定时序。**本轮只做本地提交，不推送 GitHub**。
 - `npm run test:all` = smoke + content + progression + heroes + chapters + worldmap + mobile + playthrough（CH1-02 纳入 chapters）；性能测试不默认放进去（硬件相关、耗时）。
 - 需要 Node 18+、Chrome/Edge 与 `npm install` 的 `puppeteer-core`（仅开发依赖，装 D 盘 `node_modules`；npm cache 在 D 盘）。可用 `CHROME_PATH` 指定浏览器。
 - 旧 smoke/mobile/playthrough 的 16/6/1 数字是 V0.2 初版记录；当前以 19/6/1 为准（见根 README、[日志](../process/development-log.md)）。

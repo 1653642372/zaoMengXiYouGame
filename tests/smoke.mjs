@@ -383,7 +383,8 @@ async function main() {
     const b = await page4.evaluate(() => ZMXY_APP.game.battleTime);
     check(Math.abs(b - a.t) < 0.02, '暂停期间战斗时间仍在推进', { a: a.t, b });
     check(a.ui === 'pause' && a.input === false && a.focus === 'btnResume' && a.summary.includes('第一阵'), '暂停界面信息/焦点错误', a);
-    await page4.keyboard.press('p'); await waitState(page4, 'playing'); await sleep(360);
+    await page4.keyboard.press('p'); await waitState(page4, 'playing');
+    await page4.waitForFunction((t) => ZMXY_APP.game.battleTime > t + 0.25, { timeout: 1500 }, a.t).catch(() => {});
     const c = await page4.evaluate(() => ({ t: ZMXY_APP.game.battleTime, ui: ZMXY_APP.ui.current, hidden: document.getElementById('overlay').classList.contains('is-hidden'), input: ZMXY_APP.input.enabled }));
     check(c.t > a.t + 0.25 && c.ui === 'playing' && c.hidden && c.input, '按 P 未能恢复战斗', c);
   });

@@ -136,7 +136,8 @@ async function main() {
 
     await page.evaluate(() => ZMXY_APP.game.setHero('wukong'));
     await startPrologue(page);
-    await page.click('#btnEnter'); await waitState(page, 'playing'); await sleep(180);
+    await page.click('#btnEnter'); await waitState(page, 'playing');
+    await page.waitForFunction(() => { const h = ZMXY_APP.renderer.hud; return h._panelHero === 'wukong' && h._abilityCacheHero === 'wukong'; }, { timeout: 1500 }).catch(() => {});
     r = await page.evaluate(() => {
       const A = ZMXY_APP, g = A.game, p = g.player, h = A.renderer.hud;
       return {

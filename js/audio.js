@@ -13,6 +13,7 @@
     this.supported = true;
     this.lastAt = {};
     this.musicMode = 'menu';
+    this.themeId = 'prologue';
     this.musicPaused = false;
     this.musicStep = 0;
     this.nextMusicAt = 0;
@@ -104,6 +105,20 @@
     this.musicMode = mode;
     this.musicStep = 0;
     this.nextMusicAt = 0;
+  };
+
+  SoundSystem.prototype.setTheme = function (themeId) {
+    if (this.themeId === themeId) return;
+    this.themeId = themeId || 'prologue';
+    this.musicStep = 0;
+    this.nextMusicAt = 0;
+  };
+
+  SoundSystem.prototype._patternFor = function (mode) {
+    var theme = Z.THEMES && Z.THEMES[this.themeId];
+    var custom = theme && theme.music && theme.music[mode];
+    if (custom && typeof custom.tempo === 'number' && Array.isArray(custom.melody) && Array.isArray(custom.bass)) return custom;
+    return this._patterns[mode] || this._patterns.menu;
   };
 
   SoundSystem.prototype.setMusicPaused = function (paused) {
@@ -284,7 +299,7 @@
   /* 由主循环推进的小型程序化配乐；每 8 个八分音符调度一次。 */
   SoundSystem.prototype.updateMusic = function () {
     if (!this.ctx || !this.enabled || this.musicPaused || this.ctx.state !== 'running') return;
-    var pat = this._patterns[this.musicMode] || this._patterns.menu;
+    var pat = this._patternFor(this.musicMode);
     var stepDur = 60 / pat.tempo / 2;
     this._musicStepDur = stepDur;
     var now = this.ctx.currentTime;

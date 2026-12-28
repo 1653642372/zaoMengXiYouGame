@@ -20,6 +20,12 @@
     return false;
   }
 
+  function stageThemeId(stageId) {
+    var st = Z.STAGE_BY_ID && Z.STAGE_BY_ID[stageId];
+    var ch = st && Z.CHAPTER_BY_ID && Z.CHAPTER_BY_ID[st.chapterId];
+    return (ch && ch.themeId) || 'prologue';
+  }
+
   function Game(opts) {
     this.input = opts.input;
     this.audio = opts.audio;
@@ -31,6 +37,7 @@
     this.heroId = 'xuanyuan';
     this.stageId = (Z.STAGES && Z.STAGES[0]) ? Z.STAGES[0].id : '0-1';
     this.chapterId = (Z.STAGES && Z.STAGES[0]) ? Z.STAGES[0].chapterId : 'prologue';
+    this.themeId = 'prologue';
 
     this.fx = new Z.Effects(this);
     this.fx.setQuality((Z.QUALITY[this.settings.quality] || Z.QUALITY.balanced).particleScale);
@@ -91,6 +98,8 @@
     if (this.state === 'playing' || this.state === 'paused') return false;
     if (!Z.STAGE_BY_ID || !Object.prototype.hasOwnProperty.call(Z.STAGE_BY_ID, stageId)) return false;
     this.stageId = stageId;
+    this.themeId = stageThemeId(stageId);
+    if (this.audio && this.audio.setTheme) this.audio.setTheme(this.themeId);
     return true;
   };
 
@@ -162,6 +171,8 @@
   Game.prototype.toMenu = function () {
     this.state = 'menu';
     this.input.setEnabled(false);
+    this.themeId = 'prologue';
+    if (this.audio && this.audio.setTheme) this.audio.setTheme('prologue');
     this._resetIdleScene();
     this._announce();
   };
@@ -169,6 +180,8 @@
   Game.prototype.enterIntro = function () {
     this.state = 'intro';
     this.input.setEnabled(false);
+    this.themeId = stageThemeId(this.stageId);
+    if (this.audio && this.audio.setTheme) this.audio.setTheme(this.themeId);
     this.player.reset(350);
     this._clearBattle();
     this.audio.setMusicMode('menu');
@@ -185,6 +198,8 @@
     if (!stage) throw new Error('未注册当前关卡数据：' + this.stageId);
     this.stageId = stage.id;
     this.chapterId = stage.chapterId;
+    this.themeId = stageThemeId(stage.id);
+    if (this.audio && this.audio.setTheme) this.audio.setTheme(this.themeId);
     this.director = {
       stageId: stage.id, chapterId: stage.chapterId, waveIndex: 0,
       phase: waveHasBoss(stage.waves[0]) ? 'boss' : 'wave',

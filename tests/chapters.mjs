@@ -163,7 +163,30 @@ async function main() {
     await sleep(100);
   });
 
-  assertNoErrors(errors, 'CH1-02/03 章节页');
+  await reporter.group('CH1-04 花果山主题：切关/开战切背景与配乐，回菜单恢复落霞谷', async () => {
+    const r = await page.evaluate(() => {
+      const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY;
+      g.toMenu();
+      g.setStage('1-1');
+      const afterSet = { theme: g.themeId, audio: A.audio.themeId };
+      g.enterIntro();
+      const afterIntro = { theme: g.themeId, audio: A.audio.themeId };
+      g.beginBattle();
+      const afterBattle = { theme: g.themeId, audio: A.audio.themeId, battleTempo: A.audio._patternFor('battle').tempo, battleNotes: A.audio._patternFor('battle').melody.length, bossTempo: A.audio._patternFor('boss').tempo, bossNotes: A.audio._patternFor('boss').melody.length };
+      return { afterSet: afterSet, afterIntro: afterIntro, afterBattle: afterBattle, themeMusic: !!Z.THEMES.huaguoshan.music.battle, themePalette: Z.THEMES.huaguoshan.palette.water };
+    });
+    check(r.afterSet.theme === 'huaguoshan' && r.afterSet.audio === 'huaguoshan' && r.afterIntro.theme === 'huaguoshan' && r.afterBattle.theme === 'huaguoshan' && r.afterBattle.audio === 'huaguoshan', '切到 1-1/开战时主题或音频主题未切到 huaguoshan', r);
+    check(r.themeMusic && r.themePalette === '#bfe6dd' && r.afterBattle.battleTempo === 104 && r.afterBattle.battleNotes === 16 && r.afterBattle.bossTempo === 124 && r.afterBattle.bossNotes === 16, '花果山主题音乐/调色板数据错误', r);
+    await sleep(150);
+    const r2 = await page.evaluate(() => { const A = window.ZMXY_APP; return { renderer: A.renderer._backdropTheme, backdrop: A.renderer.backdrop.themeId, petals: A.renderer.backdrop.petals.length }; });
+    check(r2.renderer === 'huaguoshan' && r2.backdrop === 'huaguoshan' && r2.petals === 18, '花果山背景未重建/桃花瓣数量错误', r2);
+    await page.evaluate(() => ZMXY_APP.game.toMenu());
+    await sleep(150);
+    const r3 = await page.evaluate(() => { const A = window.ZMXY_APP; return { theme: A.game.themeId, audio: A.audio.themeId, menuTempo: A.audio._patternFor('menu').tempo, renderer: A.renderer._backdropTheme, backdrop: A.renderer.backdrop.themeId }; });
+    check(r3.theme === 'prologue' && r3.audio === 'prologue' && r3.menuTempo === 66 && r3.renderer === 'prologue' && r3.backdrop === 'prologue', '回菜单未恢复落霞谷主题/配乐', r3);
+  });
+
+  assertNoErrors(errors, 'CH1-02/03/04 章节页');
   console.log('\n章节敌人测试通过：' + reporter.passed.length + ' 项，0 失败。');
   await page.close();
   await browser.close();
