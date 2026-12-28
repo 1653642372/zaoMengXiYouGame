@@ -160,6 +160,171 @@ async function main() {
   });
 
   /* ============================================================
+     CHAR-02 · C-WK-01/02：悟空四段、斗势叠层/上限/刷新/8s 归零、完美闪避与重置边界
+     ============================================================ */
+  await reporter.group('CHAR-02 斗势：悟空四段 20/23/29/49、第4段+1、完美闪避+6灵/+1层、上限3/刷新/8s归零、受伤不清零/重置清零', async () => {
+    await page.evaluate(() => ZMXY_APP.game.setHero('wukong'));
+    await startPrologue(page);
+    await page.click('#btnEnter'); await waitState(page, 'playing');
+    await page.waitForFunction(() => ZMXY_APP.game.player.heroId === 'wukong' && ZMXY_APP.game.enemies.length >= 2, { timeout: 3000 }).catch(() => {});
+    const r = await page.evaluate(() => {
+      const Z = window.ZMXY, A = window.ZMXY_APP, g = A.game, p = g.player;
+      window.__heroTestUpdate = g.update;
+      g.update = function () {};
+      g.enemies.length = 0;
+      p.x = 300; p.y = Z.GROUND; p.face = 1; p.vx = 0; p.vy = 0; p.onGround = true;
+      p.action = null; p.actionTime = 0; p.invuln = 0; p.hp = p.maxHp;
+      function target(defense, x) {
+        const e = Z.spawnEnemy(g, 'scout', x);
+        e.x = x; e.y = Z.GROUND; e.vx = 0; e.vy = 0; e.onGround = true;
+        e.maxHp = 9999; e.hp = e.maxHp; e.defense = defense; e.invuln = 0;
+        e.state = 'idle'; e.cooldown = 999; e.idleDuration = 999; e.armor = true; e.dropChance = 0; e.poise = 0;
+        g.enemies.push(e);
+        return e;
+      }
+      function clear() { g.enemies.length = 0; }
+      function setStacks(n) { p.heroState.stacks = n; p.heroState.stackTimer = n > 0 ? 8.0 : 0; }
+      function hitDef(stage) {
+        p.action = null; p.actionTime = 0;
+        p.startAttack(stage);
+        g.playerMeleeHit(p, p.attacks[stage - 1], new Set(), { stage: stage });
+      }
+      const damages = [];
+      for (let stage = 1; stage <= 4; stage++) {
+        setStacks(0); clear();
+        const e = target(1, p.x + 80);
+        hitDef(stage);
+        damages.push(e.maxHp - e.hp);
+      }
+      const after4 = { stacks: p.heroState.stacks, timer: p.heroState.stackTimer };
+
+      setStacks(0); clear();
+      const m1 = target(1, p.x + 70), m2 = target(1, p.x + 120);
+      hitDef(4);
+      const multi4 = { stacks: p.heroState.stacks, timer: p.heroState.stackTimer, d1: m1.maxHp - m1.hp, d2: m2.maxHp - m2.hp };
+
+      setStacks(0); p.mp = 40; p.dodgeRewarded = false; p.action = null; p.hp = p.maxHp; p.invuln = 0;
+      p.onDodgeSuccess();
+      const dodge = { mp: p.mp, stacks: p.heroState.stacks, timer: p.heroState.stackTimer };
+
+      p.mp = 40; p.dodgeRewarded = false; p.onDodgeSuccess();
+      p.dodgeRewarded = false; p.onDodgeSuccess();
+      p.dodgeRewarded = false; p.onDodgeSuccess();
+      const cap = { stacks: p.heroState.stacks, timer: p.heroState.stackTimer };
+      const H = Z.HERO_HOOKS.wukong;
+      H.update(p, 5.0);
+      const mid = { stacks: p.heroState.stacks, timer: p.heroState.stackTimer };
+      p.dodgeRewarded = false; p.onDodgeSuccess();
+      const refreshed = { stacks: p.heroState.stacks, timer: p.heroState.stackTimer };
+      H.update(p, 7.9);
+      const near = { stacks: p.heroState.stacks, timer: p.heroState.stackTimer };
+      H.update(p, 0.11);
+      const expired = { stacks: p.heroState.stacks, timer: p.heroState.stackTimer };
+
+      setStacks(2); p.action = null; p.hp = p.maxHp; p.invuln = 0;
+      p.takeHit(10, p.x + 20, {}, g);
+      const hurt = { stacks: p.heroState.stacks, timer: p.heroState.stackTimer };
+
+      p.reset(300);
+      const reset = { stacks: p.heroState.stacks, timer: p.heroState.stackTimer };
+      setStacks(2); p.action = null; p.hp = 1; p.invuln = 0;
+      p.takeHit(10, p.x + 20, {}, g);
+      const deadAction = p.action;
+      H.update(p, 0.016);
+      const dead = { stacks: p.heroState.stacks, timer: p.heroState.stackTimer };
+      p.reset(300);
+
+      setStacks(3); clear(); const e3 = target(1, p.x + 80); hitDef(1);
+      const threeStackHit = e3.maxHp - e3.hp;
+      setStacks(1); clear(); const e1 = target(1, p.x + 80); hitDef(1);
+      const oneStackHit = e1.maxHp - e1.hp;
+      setStacks(3);
+      let hudDrawn = false;
+      try { A.renderer.hud._passive(A.renderer.ctx, g); hudDrawn = true; } catch (err) { hudDrawn = false; }
+      return { damages, after4, multi4, dodge, cap, mid, refreshed, near, expired, hurt, reset, deadAction, dead, threeStackHit, oneStackHit, hudDrawn };
+    });
+    check(r.damages.join('/') === '20/23/29/49', 'C-WK-01：悟空四段对 1 防伤害应为 20/23/29/49', r.damages);
+    check(r.after4.stacks === 1 && r.after4.timer === 8, 'C-WK-01：第 4 段命中后应斗势 1 层且计时 8 秒', r.after4);
+    check(r.multi4.stacks === 1 && r.multi4.d1 === 49 && r.multi4.d2 === 49, 'C-WK-01：同一次第 4 段命中多目标最多只 +1 层，且都按命中前 0 层结算 49', r.multi4);
+    check(r.dodge.mp === 46 && r.dodge.stacks === 1 && r.dodge.timer === 8, 'C-WK-02：完美闪避应 +6 灵、+1 斗势并刷新 8 秒', r.dodge);
+    check(r.cap.stacks === 3 && r.mid.stacks === 3 && Math.abs(r.mid.timer - 3) < 1e-6, 'C-WK-02：斗势上限应为 3 层且计时正常递减', { cap: r.cap, mid: r.mid });
+    check(r.refreshed.stacks === 3 && r.refreshed.timer === 8, 'C-WK-02：满层再次获得应刷新 8 秒', r.refreshed);
+    check(r.near.stacks === 3 && r.near.timer > 0 && r.expired.stacks === 0 && r.expired.timer === 0, 'C-WK-02：8 秒后斗势应归零', { near: r.near, expired: r.expired });
+    check(r.hurt.stacks === 2, '受伤不应主动清除斗势', r.hurt);
+    check(r.reset.stacks === 0 && r.reset.timer === 0, '重置战斗应清除斗势', r.reset);
+    check(r.deadAction === 'dead' && r.dead.stacks === 0 && r.dead.timer === 0, '角色死亡后斗势应清零', r.dead);
+    check(r.oneStackHit === 21 && r.threeStackHit === 23, '斗势每层 +4% 最终伤害未生效（1 层/3 层对 1 防应 21/23）', { one: r.oneStackHit, three: r.threeStackHit });
+    check(r.hudDrawn, '斗势 HUD 被动区绘制报错');
+  });
+
+  /* ============================================================
+     CHAR-02 · C-WK-03：千钧一棒 3 层对 4 防 = 81；首次命中清层；未命中不消耗；同次多目标旧层数
+     ============================================================ */
+  await reporter.group('CHAR-02 千钧一棒：3 层对 4 防=81、首次命中清层、未命中不消耗、同次多目标按旧层数', async () => {
+    const r = await page.evaluate(() => {
+      const Z = window.ZMXY, A = window.ZMXY_APP, g = A.game, p = g.player;
+      g.enemies.length = 0;
+      function target(defense, x) {
+        const e = Z.spawnEnemy(g, 'scout', x);
+        e.x = x; e.y = Z.GROUND; e.vx = 0; e.vy = 0; e.onGround = true;
+        e.maxHp = 9999; e.hp = e.maxHp; e.defense = defense; e.invuln = 0;
+        e.state = 'idle'; e.cooldown = 999; e.idleDuration = 999; e.armor = true; e.dropChance = 0; e.poise = 0;
+        g.enemies.push(e);
+        return e;
+      }
+      function clear() { g.enemies.length = 0; }
+      function setStacks(n) { p.heroState.stacks = n; p.heroState.stackTimer = n > 0 ? 8.0 : 0; }
+      function startSkill() {
+        p.action = null; p.actionTime = 0; p.mp = 100; p.skillCooldown = 0; p.skillBuffer = 0; p.invuln = 0;
+        p._tryStartSkill(false);
+      }
+      function skillHit() { g.playerMeleeHit(p, p.skill, new Set(), { skill: true }); }
+
+      clear(); setStacks(3);
+      const e = target(4, p.x + 80);
+      startSkill(); skillHit();
+      const single = { dmg: e.maxHp - e.hp, stacks: p.heroState.stacks, timer: p.heroState.stackTimer };
+
+      clear(); setStacks(3);
+      const a = target(4, p.x + 70), b = target(4, p.x + 120);
+      startSkill(); skillHit();
+      const multi = { a: a.maxHp - a.hp, b: b.maxHp - b.hp, stacks: p.heroState.stacks, timer: p.heroState.stackTimer };
+
+      clear(); setStacks(3);
+      startSkill(); skillHit();
+      const miss = { stacks: p.heroState.stacks, timer: p.heroState.stackTimer };
+
+      clear(); setStacks(0);
+      const c = target(4, p.x + 80);
+      startSkill(); skillHit();
+      const zero = { dmg: c.maxHp - c.hp, stacks: p.heroState.stacks };
+
+      clear(); setStacks(3);
+      const d = target(4, p.x + 80);
+      startSkill(); skillHit();
+      const first = d.maxHp - d.hp;
+      const e2 = target(4, p.x + 120);
+      skillHit();
+      const repeat = { dmg1: first, dmg2: e2.maxHp - e2.hp, stacks: p.heroState.stacks };
+
+      return { single, multi, miss, zero, repeat };
+    });
+    check(r.single.dmg === 81 && r.single.stacks === 0 && r.single.timer === 0, 'C-WK-03：3 层千钧一棒对 4 防应 = 81，并在首次命中后清层', r.single);
+    check(r.multi.a === 81 && r.multi.b === 81 && r.multi.stacks === 0, 'C-WK-03：同次技能多目标都应吃命中前 3 层并清层', r.multi);
+    check(r.miss.stacks === 3 && r.miss.timer === 8, 'C-WK-03：技能未命中不应消耗斗势', r.miss);
+    check(r.zero.dmg === 48 && r.zero.stacks === 0, 'C-WK-03：清层后千钧一棒对 4 防应回到 48', r.zero);
+    check(r.repeat.dmg1 === 81 && r.repeat.dmg2 === 81 && r.repeat.stacks === 0, 'C-WK-03：同一技能跨帧多目标仍应按旧层数 81', r.repeat);
+  });
+
+  await page.evaluate(() => {
+    const A = window.ZMXY_APP, g = A.game;
+    g.toMenu();
+    if (window.__heroTestUpdate) g.update = window.__heroTestUpdate;
+    delete window.__heroTestUpdate;
+    g.setHero('xuanyuan');
+  });
+
+  /* ============================================================
      4. 选人 UI：主菜单/大地图入口、卡片信息、焦点/Escape、持久化、简报同步
      ============================================================ */
   await reporter.group('选人 UI：主菜单/地图入口、三张卡、键盘选择、Escape 归还焦点、刷新保持、简报同步', async () => {

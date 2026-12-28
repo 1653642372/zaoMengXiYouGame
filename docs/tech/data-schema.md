@@ -66,7 +66,7 @@
 | `dodge` | object | `duration>invulnEnd>0`、`cooldown≥0`、`speed>0`、`name` 非空 |
 | `passive` | `{id,name,text}` | `text` 给玩家看的规则；具体行为由 hook 实现（见 architecture 5.3） |
 
-- CHAR-01 已注册 `xuanyuan/wukong/bailong` 三名英雄数据；`Z.HERO_ART` 当前只注册 `xuanyuan`（悟空/小白龙美术待 CHAR-03/05，未注册前绘制回退玄猿），`HERO_HOOKS` 分派框架已接入但斗势/潮湿/龙鳞 hook 待 CHAR-02/04。full 校验仍会报缺悟空/小白龙英雄美术。
+- CHAR-01 已注册 `xuanyuan/wukong/bailong` 三名英雄数据；CHAR-02 已注册 `Z.HERO_HOOKS.wukong`（斗势/千钧一棒），`Z.HERO_ART` 当前只注册 `xuanyuan`（悟空/小白龙美术待 CHAR-03/05，未注册前绘制回退玄猿）；潮湿/龙鳞 hook 待 CHAR-04。full 校验仍会报缺悟空/小白龙英雄美术。
 
 ### 2.1 AttackDef（普攻/技能共用字段）
 
@@ -315,6 +315,7 @@
 - 2026-12-27：SAVE-02 明确存档边界口径（ADR-0010）：有效 v2 清洗；显式非 2 版本锁定不覆盖；缺失 version 按损坏 v2 清洗；无效 v2 回退可解析旧档；旧档损坏不写新键；清档删 progress/backup/records、保留 settings；`isProgressLocked()`/`getResumeStage()`；schema 字段本身未变。
 - 2026-12-27：UI-01 大地图/动态简报/结算改读 v2 与 `Z.CHAPTERS`/`Z.STAGES`/`Z.HEROES`；`Z.WORLD_CHAPTERS` 保留为展示元数据（未注册章节旧志/地貌/人物与关卡名）；序章结算保留 V0.2 文案兼容；内容 schema 未变。
 - 2026-12-28：CHAR-01 注册孙悟空/小白龙完整数据（stats/四段/技能/闪避/被动）；Hero 新增可选 `comboName` 展示字段；`HERO_HOOKS`/`HERO_ART` 分派与选人屏/HUD 框架接入；斗势/潮湿/龙鳞行为与悟空/小白龙美术仍待 CHAR-02~05。
+- 2026-12-28：CHAR-02 注册 `HERO_HOOKS.wukong`（运行时状态 `stacks/stackTimer` 及起手快照字段，不进入内容数据 schema）；`hit` 运行时新增 `flat/stage/extraMul`，`Enemy.takeHit` 公式扩展 `flat/extraMul/wetMul`；Hero 内容字段不变。
 - 2026-12-28：CH1-01 注册 `huaguoshan` 章节/`1-1`/`1-2`、`shijiahou/lingtaojing/juling` 数值与 `huaguoshan` 主题调色板占位；第一章敌人 `classId/artId` 暂映射序章类/美术（正式 AI/美术待 CH1-02/03），`Enemy.artId` 回退绘制。
 - 2026-12-28：CH1-02 `shijiahou/lingtaojing` 的 `classId/artId` 去占位，注册专属行为类与 `ENEMY_ART`（`drawFull` + `telegraph`）；`peachPit` 弹道；schema 字段不变。
 - 2026-12-28：CH1-03 `juling` 使用 `classId/artId='juling'`、`BossEnemyBase` 子类与 `BOSS_ART`（`drawFull` + `telegraph`）；Boss 可选 `phaseHints` 供通用阶段横幅；赤魇 `phaseHints` 保持旧文案。

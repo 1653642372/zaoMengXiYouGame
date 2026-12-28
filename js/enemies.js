@@ -131,8 +131,11 @@
     takeHit(hit, dir, game) {
       if (this.state === 'dead' || this.invuln > 0) return null;
       var wasBroken = this.boss ? this.state === 'broken' : this.state === 'stagger';
-      var multiplier = wasBroken ? (this.boss ? 1.25 : 1.15) : 1;
-      var dmg = Math.max(1, Math.round((hit.damage || 1) * multiplier - (this.defense || 0)));
+      var breakMul = wasBroken ? (this.boss ? 1.25 : 1.15) : 1;
+      var wetMul = (this.wetTime || 0) > 0 ? 1.08 : 1;
+      var extraMul = hit.extraMul || 1;
+      var base = (hit.damage || 1) + (hit.flat || 0);
+      var dmg = Math.max(1, Math.round(base * breakMul * wetMul * extraMul - (this.defense || 0)));
       this.hp = Math.max(0, this.hp - dmg);
       this.hitFlash = 0.13;
       this.lastHitAt = game.worldTime;
