@@ -1,16 +1,17 @@
-=== npm run test:content ===
+=== merged UI-MAP-02 + DATA-03: npm run test:content ===
 
 > zaomeng-xiyou-v02@0.2.0 test:content
 > node tests/content.mjs
 
-  ✓ 注册表/校验器已加载：初始玄猿默认校验 ok，其余只报覆盖度警告
+  ✓ 注册表/校验器已加载：初始 DATA-02/03 内容默认校验 ok，其余只报覆盖度警告
   ✓ DATA-02：玄猿数据注册、Player 读取 hero def 与过渡静态别名
+  ✓ DATA-03：序章章节/波次数据、回息/横幅与 chiyan id
   ✓ 最小合法内容：注册、派生索引与引用校验通过
   ✓ 校验错误能定位到具体 id/字段
   ✓ full 模式要求完整 3 英雄/6 章/15 关阵容（当前部分内容会报缺）
   ✓ 启动校验接线：非法内容显示 bootNotice 且不创建 Game
 
-内容校验测试通过：6 项，0 失败。
+内容校验测试通过：7 项，0 失败。
 === npm run test:all ===
 
 > zaomeng-xiyou-v02@0.2.0 test:all
@@ -73,15 +74,15 @@
 
 自动通关摘要：
 {
-  "time": "46.1s",
+  "time": "46.3s",
   "grade": "甲",
   "kills": 6,
-  "maxCombo": 31,
-  "perfectDodges": 4,
+  "maxCombo": 34,
+  "perfectDodges": 7,
   "damageTaken": 15,
   "hits": 63,
   "skillsUsed": 8,
-  "pickups": 1
+  "pickups": 5
 }
 
 自动通关测试通过：1 项，0 失败。

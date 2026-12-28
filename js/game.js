@@ -7,6 +7,19 @@
     return { kills: 0, hits: 0, damageDealt: 0, damageTaken: 0, maxCombo: 0, perfectDodges: 0, pickups: 0, skillsUsed: 0 };
   }
 
+  function idleDirector() {
+    return { stageId: null, chapterId: null, waveIndex: 0, phase: 'idle', waveSpawned: false, delay: 0, bossId: null, clearDelay: 0 };
+  }
+
+  function waveHasBoss(wave) {
+    if (!wave || !Array.isArray(wave.enemies)) return false;
+    for (var i = 0; i < wave.enemies.length; i++) {
+      var def = Z.ENEMY_DEFS[wave.enemies[i].type];
+      if (def && def.boss) return true;
+    }
+    return false;
+  }
+
   function Game(opts) {
     this.input = opts.input;
     this.audio = opts.audio;
@@ -16,6 +29,8 @@
     this.onQualityChange = null;
     this.touchMode = false;
     this.heroId = 'xuanyuan';
+    this.stageId = (Z.STAGES && Z.STAGES[0]) ? Z.STAGES[0].id : '0-1';
+    this.chapterId = (Z.STAGES && Z.STAGES[0]) ? Z.STAGES[0].chapterId : 'prologue';
 
     this.fx = new Z.Effects(this);
     this.fx.setQuality((Z.QUALITY[this.settings.quality] || Z.QUALITY.balanced).particleScale);
@@ -41,7 +56,7 @@
     this.banner = { text: '', sub: '', style: 'gold', time: 0, max: 0 };
     this.hint = { text: '', time: 0, max: 0 };
     this.toastInfo = { text: '', style: 'warn', time: 0, max: 0 };
-    this.director = { phase: 'idle', wave: 0, spawned: false, delay: 0, clearDelay: 0, bossId: null, bossDefeatedHandled: false };
+    this.director = idleDirector();
 
     this.player.reset(350);
     this.audio.setEnabled(this.settings.sound);
@@ -110,7 +125,7 @@
     this.banner = { text: '', sub: '', style: 'gold', time: 0, max: 0 };
     this.hint = { text: '', time: 0, max: 0 };
     this.toastInfo = { text: '', style: 'warn', time: 0, max: 0 };
-    this.director = { phase: 'idle', wave: 0, spawned: false, delay: 0, clearDelay: 0, bossId: null, bossDefeatedHandled: false };
+    this.director = idleDirector();
     this.result = null;
   };
 
@@ -143,7 +158,15 @@
     this._clearBattle();
     this.player.reset(250);
     this.player.face = 1;
-    this.director = { phase: 'wave1', wave: 1, spawned: false, delay: 0.68, clearDelay: 0, bossId: null, bossDefeatedHandled: false };
+    var stage = Z.STAGE_BY_ID[this.stageId] || (Z.STAGES && Z.STAGES[0]);
+    if (!stage) throw new Error('未注册当前关卡数据：' + this.stageId);
+    this.stageId = stage.id;
+    this.chapterId = stage.chapterId;
+    this.director = {
+      stageId: stage.id, chapterId: stage.chapterId, waveIndex: 0,
+      phase: waveHasBoss(stage.waves[0]) ? 'boss' : 'wave',
+      waveSpawned: false, delay: 0.68, bossId: null, clearDelay: 0
+    };
     this.hint = {
       text: this.touchMode ? '点按【击】可连四段 · 【术】流火棍 · 【闪】踏云步无敌' : 'J 连按四段普攻 · K 流火棍 · Shift 踏云步（无敌帧）',
       time: 9.0, max: 9.0
@@ -424,34 +447,28 @@
     this._addHitstop(0.035);
   };
 
-  Game.prototype._spawnWave = function (wave) {
-    var positions;
-    if (wave === 1) {
-      positions = [['scout', 905], ['scout', 1080]];
-      this.showBanner('第一阵 · 妖卒拦路', '破军四式，连按成势', 'gold', 2.15);
-    } else {
-      positions = [['scout', 840], ['brute', 1030], ['archer', 1142]];
-      this.showBanner('第二阵 · 藤甲与赤羽', '力士的震地范围很广 · 跃起或闪身避开', 'gold', 2.35);
-    }
-    for (var i = 0; i < positions.length; i++) {
-      var e = Z.spawnEnemy(this, positions[i][0], positions[i][1]);
+  Game.prototype._spawnWave = function (wave, waveIndex) {
+    if (!wave) return;
+    var banner = wave.banner;
+    if (banner) this.showBanner(banner.title, banner.sub, banner.style || 'gold', banner.duration || 2.2);
+    var boss = null;
+    for (var i = 0; i < wave.enemies.length; i++) {
+      var spec = wave.enemies[i], def = Z.ENEMY_DEFS[spec.type];
+      var e = Z.spawnEnemy(this, spec.type, spec.x);
       this.enemies.push(e);
+      if (def && def.boss) boss = e;
       this.fx.burst(e.x, e.y - 46, { count: 10, colors: ['#d2b59a', '#ffd394', '#8b7a70'], speed: 160, minSpeed: 25, life: [0.3, 0.6], size: 14, gravity: -30, drag: 2, shape: 'smoke', alpha: 0.32, jitter: 22 });
       this.fx.addRing({ x: e.x, y: Z.GROUND, r0: 14, r1: 78, life: 0.34, color: '#d3ad83', width: 4, aspect: 0.31, fill: false });
     }
-    this.audio.play('banner');
-  };
-
-  Game.prototype._spawnBoss = function () {
-    var boss = Z.spawnEnemy(this, 'boss', 1118);
-    this.enemies.push(boss);
-    this.director.bossId = boss.id;
-    this.director.bossDefeatedHandled = false;
-    this.showBanner('妖王降世', '赤魇 · 镇守落霞谷', 'danger', 2.35);
-    this.audio.setMusicMode('boss');
-    this.audio.play('banner');
-    this.fx.dust(boss.x, Z.GROUND, 1, 18, '#bfa189');
-    this.shake = Math.max(this.shake, 10);
+    this.director.bossId = boss ? boss.id : null;
+    if (boss) {
+      this.audio.setMusicMode('boss');
+      this.audio.play('banner');
+      this.fx.dust(boss.x, Z.GROUND, 1, 18, '#bfa189');
+      this.shake = Math.max(this.shake, 10);
+    } else {
+      this.audio.play('banner');
+    }
   };
 
   Game.prototype._anyAlive = function () {
@@ -466,40 +483,34 @@
 
   Game.prototype._updateDirector = function (dt) {
     var d = this.director;
-    if (d.phase === 'wave1' || d.phase === 'wave2') {
-      if (!d.spawned) {
+    var stage = Z.STAGE_BY_ID[d.stageId];
+    if (!stage || !stage.waves || !stage.waves.length) return;
+    if (d.phase === 'wave' || d.phase === 'boss') {
+      if (!d.waveSpawned) {
         d.delay -= dt;
-        if (d.delay <= 0) { d.spawned = true; this._spawnWave(d.wave); }
+        if (d.delay <= 0) { d.waveSpawned = true; this._spawnWave(stage.waves[d.waveIndex], d.waveIndex); }
       } else if (!this._anyAlive()) {
-        var was = d.wave;
-        d.phase = was === 1 ? 'wave1_cleared' : 'wave2_cleared';
-        d.delay = 1.18;
-        var hpHeal = was === 1 ? 18 : 22, mpHeal = was === 1 ? 18 : 24;
-        this.player.heal(hpHeal, mpHeal);
-        this.showBanner('一阵已破', '灵息流转 · 气血 +' + hpHeal + ' · 灵力 +' + mpHeal, 'jade', 1.9);
-        this.audio.play('pickup');
-      }
-    } else if (d.phase === 'wave1_cleared' || d.phase === 'wave2_cleared') {
-      d.delay -= dt;
-      if (d.delay <= 0) {
-        if (d.phase === 'wave1_cleared') {
-          d.phase = 'wave2'; d.wave = 2;
+        var wave = stage.waves[d.waveIndex];
+        if (d.waveIndex < stage.waves.length - 1) {
+          var heal = wave.clearHeal || { hp: 16, mp: 16 };
+          this.player.heal(heal.hp, heal.mp);
+          var cb = wave.clearBanner || { title: '第' + (d.waveIndex + 1) + '阵已破', sub: '灵息流转 · 气血 +' + heal.hp + ' · 灵力 +' + heal.mp, style: 'jade', duration: 1.9 };
+          this.showBanner(cb.title, cb.sub, cb.style || 'jade', cb.duration || 1.9);
+          this.audio.play('pickup');
+          d.phase = 'intermission';
+          d.delay = 1.18;
         } else {
-          d.phase = 'boss'; d.wave = 3;
-        }
-        d.spawned = false; d.delay = 0.48;
-      }
-    } else if (d.phase === 'boss') {
-      if (!d.spawned) {
-        d.delay -= dt;
-        if (d.delay <= 0) { d.spawned = true; this._spawnBoss(); }
-      } else {
-        var boss = this.getBoss();
-        if ((!boss || boss.state === 'dead') && !d.bossDefeatedHandled) {
-          d.bossDefeatedHandled = true;
           d.phase = 'clear';
           d.clearDelay = 1.38;
         }
+      }
+    } else if (d.phase === 'intermission') {
+      d.delay -= dt;
+      if (d.delay <= 0) {
+        d.waveIndex++;
+        d.phase = waveHasBoss(stage.waves[d.waveIndex]) ? 'boss' : 'wave';
+        d.waveSpawned = false;
+        d.delay = 0.48;
       }
     }
   };
@@ -636,6 +647,10 @@
       hpRemaining: Math.max(0, Math.round(this.player.hp)),
       mpRemaining: Math.round(this.player.mp),
       pickups: this.stats.pickups,
+      stageId: this.stageId,
+      chapterId: this.chapterId,
+      heroId: this.heroId,
+      waveIndex: this.director.waveIndex,
       phase: this.director.phase
     };
     if (win) {
@@ -658,7 +673,7 @@
 
   Game.prototype.getScreenshotSafeState = function () {
     return {
-      state: this.state, wave: this.director.phase, combo: this.combo, maxCombo: this.maxCombo,
+      state: this.state, wave: this.director.phase, waveIndex: this.director.waveIndex, combo: this.combo, maxCombo: this.maxCombo,
       enemies: this.enemies.map(function (e) { return { type: e.type, hp: e.hp, maxHp: e.maxHp, state: e.state, x: Math.round(e.x), phase: e.phase || 0 }; }),
       player: { x: Math.round(this.player.x), y: Math.round(this.player.y), hp: this.player.hp, mp: Math.round(this.player.mp), action: this.player.action, attackStage: this.player.attackStage, dodgeCooldown: this.player.dodgeCooldown, skillCooldown: this.player.skillCooldown, onGround: this.player.onGround },
       elapsed: Math.round(this.battleTime * 10) / 10,

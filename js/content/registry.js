@@ -238,6 +238,15 @@
     if (!isObj(t.palette)) errAt(errors, base + '.palette', '必须是对象');
   }
 
+  function validateBanner(b, base, errors) {
+    if (b === undefined) return;
+    if (!isObj(b)) { errAt(errors, base, '必须是对象'); return; }
+    if (!isStr(b.title)) errAt(errors, base + '.title', '必须是非空字符串');
+    if (!isStr(b.sub)) errAt(errors, base + '.sub', '必须是非空字符串');
+    if (b.style !== undefined && ['gold', 'jade', 'danger'].indexOf(b.style) === -1) errAt(errors, base + '.style', '必须是 gold/jade/danger');
+    if (b.duration !== undefined && (!isNum(b.duration) || b.duration <= 0)) errAt(errors, base + '.duration', '必须 >0');
+  }
+
   function validateStage(st, ch, index, full, errors, seenStage) {
     var base = 'stages.' + (st && isStr(st.id) ? st.id : (ch.id + '.stages[' + index + ']'));
     if (!isObj(st)) { errAt(errors, base, '关卡定义必须是对象'); return; }
@@ -277,10 +286,8 @@
             if (!isNum(wave.clearHeal.mp) || wave.clearHeal.mp < 0) errAt(errors, base + '.waves[' + w + '].clearHeal.mp', '必须 ≥0');
           }
         }
-        if (wave.banner !== undefined) {
-          if (!isObj(wave.banner)) errAt(errors, base + '.waves[' + w + '].banner', '必须是对象');
-          else if (wave.banner.style !== undefined && ['gold', 'jade', 'danger'].indexOf(wave.banner.style) === -1) errAt(errors, base + '.waves[' + w + '].banner.style', '必须是 gold/jade/danger');
-        }
+        validateBanner(wave.banner, base + '.waves[' + w + '].banner', errors);
+        validateBanner(wave.clearBanner, base + '.waves[' + w + '].clearBanner', errors);
       }
     }
   }

@@ -75,7 +75,7 @@
 - 帧间隔 p50/p95/p99 为线性插值；基线 A 每次 `>50ms` 帧占比 100%，PERF-03/04 后中位约 5–7%。**命中数从 4→48** 说明低帧率导致的模拟停滞已消失。PERF-07 复测约 7.7% 帧 >20ms，平均约 55.7fps。
 - 材料：[PERF-01 基线](../process/materials/2026-12-25-PERF-01-baseline.md) · [PERF-02](../process/materials/2026-12-25-PERF-02-filter-removal.md) · [PERF-03](../process/materials/2026-12-25-PERF-03-effects.md) · [PERF-04](../process/materials/2026-12-25-PERF-04-quality.md) · [PERF-07](../process/materials/2026-12-26-PERF-07-residual-frame-cost.md) · [PERF-08](../process/materials/2026-12-26-PERF-08-hud-background.md) · [PERF-06 验收](../process/materials/2026-12-26-PERF-06-acceptance.md)；原始 JSON/profile 同目录。
 - 注意：测量噪声/机器状态会让 p50/p95 在 16.7/33.3/50ms 档之间摆动；两种轮次都要保留并写明。不要只看单次或只报 p50，必须同时看 p95、>50ms 占比、命中数和环境。
-- 非验收 sanity（2026-12-26，macOS Chrome 159 headless，UI-MAP-02，1×5s）：A 命中 p50 16.7 / p95 16.7ms（命中 24），C-battle p50 16.7 / p95 16.7ms；>50ms 帧 0、longtask 0。原始 [JSON](../process/materials/2026-12-26-UI-MAP-02-perf-sanity.json)。环境与轮次口径不同，**不计入上表或性能验收**；地图在战斗时隐藏，不改战斗热路径。
+- 非验收 sanity（2026-12-26，macOS Chrome 159 headless，UI-MAP-02 + DATA-03 合并后，1×5s）：A 命中 p50 16.7 / p95 16.8ms（命中 24），C-battle p50 16.7 / p95 16.8ms；>50ms 帧 0、longtask 0。原始 [JSON](../process/materials/2026-12-26-UI-MAP-02-perf-sanity.json)。环境与轮次口径不同，**不计入上表或性能验收**；地图在战斗时隐藏，不改战斗热路径。
 
 ## 4. M1 任务与结果
 

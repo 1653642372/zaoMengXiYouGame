@@ -287,8 +287,12 @@
   UI.prototype.tick = function () {
     if (!this.el.portraitStage || this.game.state !== 'playing') return;
     var g = this.game, c = this._portraitCache;
-    var labels = { wave1: '第一阵 · 妖卒拦路', wave1_cleared: '第一阵已破', wave2: '第二阵 · 藤甲赤羽', wave2_cleared: '第二阵已破', boss: '妖王 · 赤魇', clear: '试炼已定' };
-    var stage = '落霞谷 · ' + (labels[g.director.phase] || '试炼');
+    var d = g.director, label = '试炼';
+    if (d.phase === 'wave') label = d.waveIndex === 0 ? '第一阵 · 妖卒拦路' : d.waveIndex === 1 ? '第二阵 · 藤甲赤羽' : '第' + (d.waveIndex + 1) + '阵';
+    else if (d.phase === 'intermission') label = d.waveIndex === 0 ? '第一阵已破' : '第二阵已破';
+    else if (d.phase === 'boss') label = '妖王 · 赤魇';
+    else if (d.phase === 'clear') label = '试炼已定';
+    var stage = '落霞谷 · ' + label;
     if (c.stage !== stage) { c.stage = stage; this.el.portraitStage.textContent = stage; }
     var combo = g.combo >= 2 ? '连击 ×' + g.combo : '';
     if (c.combo !== combo) { c.combo = combo; this.el.portraitCombo.textContent = combo; }
@@ -300,11 +304,11 @@
 
   UI.prototype._pauseSummary = function () {
     var g = this.game;
-    var labels = {
-      wave1: '第一阵', wave1_cleared: '第一阵已破', wave2: '第二阵', wave2_cleared: '第二阵已破',
-      boss: '妖王亲临', clear: '试炼已定'
-    };
-    var label = labels[g.director.phase] || '落霞谷';
+    var d = g.director, label = '落霞谷';
+    if (d.phase === 'wave') label = d.waveIndex === 0 ? '第一阵' : d.waveIndex === 1 ? '第二阵' : '第' + (d.waveIndex + 1) + '阵';
+    else if (d.phase === 'intermission') label = d.waveIndex === 0 ? '第一阵已破' : '第二阵已破';
+    else if (d.phase === 'boss') label = '妖王亲临';
+    else if (d.phase === 'clear') label = '试炼已定';
     this.el.pauseSummary.textContent = '落霞谷 · ' + label + ' · 已战 ' + Z.formatTime(g.battleTime) + ' · 气血 ' + Math.max(0, Math.ceil(g.player.hp)) + ' / ' + g.player.maxHp;
   };
 
@@ -387,8 +391,8 @@
     };
     var tip = '';
     if (win) tip = r.grade === '甲' ? tips.jia : r.grade === '乙' ? tips.yi : tips.bing;
-    else if (r.phase === 'wave2' || r.phase === 'wave2_cleared') tip = tips.loseWave2;
-    else if (r.phase === 'boss' || r.phase === 'clear') tip = tips.loseBoss;
+    else if (r.waveIndex >= 2 || r.phase === 'boss' || r.phase === 'clear') tip = tips.loseBoss;
+    else if (r.waveIndex === 1) tip = tips.loseWave2;
     else tip = tips.loseWave1;
     this.el.resultTip.textContent = tip;
 

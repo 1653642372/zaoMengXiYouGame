@@ -124,10 +124,12 @@ async function main() {
     check(r.starts >= 2, '触摸连按普攻未触发多段起手', r);
     check(r.pressed === false, '普攻抬手后按钮卡在按下态', r);
     await sleep(900); // 等攻击收招
+    await page.waitForFunction(() => ZMXY_APP.game.player.action === null, { timeout: 1500 }).catch(() => {});
     // 3) 跳跃：先把可能干扰触控计时的敌人/飞行物移开，只验证跳跃输入本身
     await page.evaluate(() => { const g = ZMXY_APP.game; g.projectiles = []; g.enemies.forEach((e) => { e.x = 1150; e.cooldown = 999; e.state = 'idle'; e.idleDuration = 999; e.vx = 0; }); });
-    const yBefore = await page.evaluate(() => { const p = ZMXY_APP.game.player; p.action = null; p.actionTime = 0; p.invuln = 999; return p.y; });
-    await touchTap('.touch-btn[data-action="jump"]', 20, 30); await sleep(70);
+    const yBefore = await page.evaluate(() => { const p = ZMXY_APP.game.player; p.action = null; p.actionTime = 0; p.invuln = 999; p.attackBuffer = 0; p.skillBuffer = 0; p.dodgeBuffer = 0; p.jumpBuffer = 0; p.attackStage = 0; p.comboGrace = 0; return p.y; });
+    await touchTap('.touch-btn[data-action="jump"]', 20, 30);
+    await page.waitForFunction(() => !ZMXY_APP.game.player.onGround, { timeout: 1500 }).catch(() => {});
     r = await page.evaluate(() => ({ y: ZMXY_APP.game.player.y, onGround: ZMXY_APP.game.player.onGround }));
     check(r.onGround === false && r.y < yBefore - 15, '触摸跳跃未离地', { yBefore, r });
     await sleep(820);

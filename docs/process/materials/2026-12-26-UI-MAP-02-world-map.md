@@ -3,7 +3,7 @@
 - 日期：2026-12-26
 - 任务：UI-MAP-02（用户要求不局限原 UI 排版，重做构图/场景/入口/信息层级；保留六章世界观、名称、解锁与探索）
 - 分支：feat/UI-MAP-02-visual-redesign（基于已推送的 e71d457）
-- 合并/推送：待回填
+- 提交 / 合并（待回填）：UI-MAP-02 功能提交 `a2d5e21`（`feat(UI-MAP-02): 重构山河问心图东方幻想视觉`）；已合并 `origin/main` 的 DATA-03（`c3c4633` / `aec6c4b`），冲突合并提交与推送哈希在本文件与日志中回填。
 - 环境：macOS，Chrome 159.0.8154.113 headless，file:// 直开；测试 `TMPDIR="$PWD/.tmp"`
 
 ## 交付摘要
@@ -40,25 +40,25 @@
 
 ## 验证（最终回归）
 
-命令：`npm run test:content` + `npm run test:all`（`TMPDIR="$PWD/.tmp"`）。原始输出：[test-output.txt](2026-12-26-UI-MAP-02-test-output.txt)。
+命令：`npm run test:content` + `npm run test:all`（`TMPDIR="$PWD/.tmp"`），在合并 DATA-03 后重跑。原始输出：[test-output.txt](2026-12-26-UI-MAP-02-test-output.txt)。
 
 | 套件 | 结果 |
 | --- | --- |
-| 内容校验（DATA-01/02） | **6 / 6 通过** |
+| 内容校验（DATA-01~03） | **7 / 7 通过** |
 | 桌面 smoke | **19 / 19 通过** |
 | 大地图 worldmap | **6 / 6 通过** |
 | 手机 mobile | **6 / 6 通过** |
-| 输入闭环 playthrough | **1 / 1 通过**：46.1s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 1 |
+| 输入闭环 playthrough | **1 / 1 通过**：46.3s、甲、最高连击 34、承伤 15、命中 63、技能 8、拾取 5 |
 
 - `tests/worldmap.mjs` 已适配新卷轴：溢出断言改为检查正文/标题/按钮/关闭键是否超出 `.world-dossier-inner`（卷轴木杆/卷扣是装饰性绝对定位，不应当作内容溢出）；其余道路连通、六章一屏、六地貌、三星洞细节、问号遮蔽、v1 解锁→筹备态、键盘/手机断言保留并通过。
 - 节点坐标/路线更新后，五段道路端点与六章中心的距离均 <42（测试断言通过）。
 - 桌面 1600×900 截图含 0 console error；手机 390×844 @2x 与 844×390 @2x 亦 0 console error。
 - 单次打开观测（非性能验收）：点击「启程」到地图两帧绘制约 **28ms**；DOM 约 2445 节点，其中 `#worldArt` 1895 节点。
-- perf sanity（单次 5s，不是同机 A/B 验收）：[perf-sanity.json](2026-12-26-UI-MAP-02-perf-sanity.json) → A p50 16.7 / p95 16.7ms、无 >50ms、longtask 0、命中 24；C-battle p50 16.7 / p95 16.7ms。地图在战斗中隐藏，不改战斗热路径；旧 PERF-06 数据仍为性能验收依据。
+- perf sanity（合并 DATA-03 后，单次 5s，不是同机 A/B 验收）：[perf-sanity.json](2026-12-26-UI-MAP-02-perf-sanity.json) → A p50 16.7 / p95 16.8ms、无 >50ms、longtask 0、命中 24；C-battle p50 16.7 / p95 16.8ms。地图在战斗中隐藏，不改战斗热路径；旧 PERF-06 数据仍为性能验收依据。
 
 ## 边界与风险
 
 - 仍是 **UI-MAP-01 先行切片** 的展示层：只读 `zmxy.records.v1` + `Z.WORLD_CHAPTERS`；仅 0-1 可进入旧简报；第一章解锁后「试炼筹备中」，其它章锁定。UI-01（v2、动态简报、角色卡、下一关、其它章节战斗）仍 todo。
 - 美术仍为**程序化内联 SVG/纯 CSS**（项目无外部图片/运行时依赖约束），无位图贴图或生成式图像素材；观感以新截图为验收依据。
 - 真机触控仍未验收，沿用项目已知风险。
-- 下一步：按 status 做 **DATA-03 章节/关卡/波次数据**；DATA-03/SAVE-01 后由 UI-01 接管正式地图接线。
+- 已与 **DATA-03（序章 0-1 波次/敌人/通用导演）** 合并并重跑回归；DATA-03 只迁入序章 0-1，六章展示字段仍在 `Z.WORLD_CHAPTERS`，UI-01 仍待 SAVE-01 后接管正式地图接线。下一步按 status 做 **DATA-04 BossEnemyBase + chiyan 拆分迁移**。

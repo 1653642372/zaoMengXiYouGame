@@ -1,6 +1,6 @@
 # 数据 Schema 与校验规则
 
-> 状态：已批准 · 实施中（**DATA-01 注册表/分阶段校验、DATA-02 玄猿数据化已实现**；M2 数据迁移中）
+> 状态：已批准 · 实施中（**DATA-01 注册表/校验、DATA-02 玄猿、DATA-03 序章章节/敌人/导演已实现**；M2 数据迁移中）
 > 最后更新：2026-12-26
 > 关联任务：DATA-01 ~ DATA-03、SAVE-01、CHAR-01、CH1-01 ~ CH5-01
 > 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)
@@ -134,12 +134,15 @@
 | `intro` | object? | `poem/copy/objective` 等 UI 文案；缺省回退章节/模板 |
 | `waves` | WaveDef[] 非空 | 新关：mob/elite 3 波、boss 1 波；序章 3 波 |
 | `banner` | `{title, sub, style?}`? | 波前横幅；`style ∈ gold/jade/danger`（沿用现有） |
+| `waves[].banner.duration` | number? | 横幅停留秒数；缺省 2.2（DATA-03 增补，序章沿用 V0.2 的 2.15/2.35） |
 | `waves[].enemies` | `{type,x}[]` 非空 | `type` 必须是 `Z.ENEMY_DEFS` 的 id；`x` 是出生横坐标；同一波全员同时生成（沿用 V0.2 的节奏） |
 | `waves[].clearHeal` | `{hp,mp}`? | 该波清空后回复（新关卡默认 `{hp:16,mp:16}`；最终波不触发治疗直接清场）；序章保留 18/18、22/24 |
+| `waves[].clearBanner` | `{title, sub, style?, duration?}`? | 非最终波清空后的回息横幅（DATA-03 增补）；缺省生成通用文案，序章保留 V0.2 的「一阵已破」文案与 1.9s |
 | `waves[].boss` | — | 不单独设字段；Boss 就是 `enemies` 中的 `boss:true` 类型（如 `juling`） |
 
 - 每关至少 1 波；新关卡波与波之间沿用约 1.18s 的 `intermission`；首波生成延迟约 0.68s。
 - 序章 `0-1`：`kind:'trial'`、3 波；第 2 波（实际第二阵）用 `clearHeal {22,24}`，第 1 波 `{18,18}`；Boss 是该关第 3 波，Boss 死亡仍按现有 1.38s 后 finish。
+- DATA-03 已把序章数据落到 `js/content/chapters.js` / `enemies.js` / `themes.js`：波次 type/x、回息、波前/回息横幅、Boss 类型 `chiyan` 与 V0.2 逐项一致；`Game.director` 使用 `phase: wave|boss|intermission|clear` + `waveIndex`（0-based）+ `waveSpawned`。
 - 波次数据（含坐标）是难调的核心；坐标确定后不要用 `Math.random` 决定出生点。
 
 ## 4. Enemy 定义（`Z.ENEMY_DEFS[id]`）
@@ -277,7 +280,7 @@
 
 ## 10. UI-MAP-01 临时展示数据（先行切片）
 
-> 只为地图展示层服务，**不是**目标内容 schema 的替代品；DATA-03 落地时迁入 `Z.CHAPTERS`/`Z.STAGES` 并移除。唯一实现数据源：`js/worldmap.js` 的 `Z.WORLD_CHAPTERS`。
+> 只为地图展示层服务，**不是**目标内容 schema 的替代品。DATA-03 只迁入序章 `0-1`；六章地图展示数据仍保留在 `js/worldmap.js` 的 `Z.WORLD_CHAPTERS`，待 UI-01/后续章节内容落地时迁入 `Z.CHAPTERS`/`Z.STAGES` 并移除。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -299,3 +302,4 @@
 - 2026-12-26：补 §10 UI-MAP-01 临时展示数据（`Z.WORLD_CHAPTERS`、v1 只读解锁与筹备态边界）；目标 schema 未变。
 - 2026-12-26：DATA-01 实现注册表/校验器；补充“默认校验已注册内容、full 模式要求完整阵容”的分阶段口径（ADR-0008）。
 - 2026-12-26：DATA-02 实现 `js/content/heroes.js` 的 `xuanyuan`（stats/四段/技能/闪避/被动）；`Player` 读 `Z.HEROES[game.heroId]`；技能补 `cancelAt:0.56`/`slash:'skillArc'` 为 schema 字段、普攻补 `back:12`（均不改变 V0.2 行为）。
+- 2026-12-26：DATA-03 实现序章 `chapters.js`/`enemies.js`/`themes.js` 与通用波次导演；`waves[].banner.duration`、`waves[].clearBanner` 为兼容 V0.2 文案新增的可选字段；Boss id 由 `boss` 规范为 `chiyan`。

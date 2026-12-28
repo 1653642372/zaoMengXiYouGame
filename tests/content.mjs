@@ -80,7 +80,7 @@ async function main() {
     window.__CF = { attack, hero, enemyDef, theme, stage, chapter, registerMinimal };
   });
 
-  await reporter.group('注册表/校验器已加载：初始玄猿默认校验 ok，其余只报覆盖度警告', async () => {
+  await reporter.group('注册表/校验器已加载：初始 DATA-02/03 内容默认校验 ok，其余只报覆盖度警告', async () => {
     const r = await page.evaluate(() => {
       const Z = window.ZMXY;
       const report = Z.validateContent();
@@ -90,7 +90,7 @@ async function main() {
           .every(function (k) { return typeof Z[k] === 'function'; }),
         keys: Object.keys(Z.CONTENT).sort(),
         report: report,
-        counts: { heroes: Object.keys(Z.HEROES).length, chapters: Z.CHAPTERS.length, stages: Z.STAGES.length },
+        counts: { heroes: Object.keys(Z.HEROES).length, chapters: Z.CHAPTERS.length, stages: Z.STAGES.length, enemies: Object.keys(Z.ENEMY_DEFS).length, themes: Object.keys(Z.THEMES).length },
         hero: Z.HEROES.xuanyuan && Z.HEROES.xuanyuan.name,
         target: { heroes: Z.CONTENT_TARGETS.heroes.length, chapters: Z.CONTENT_TARGETS.chapters.length, stages: Z.CONTENT_TARGETS.stages.length }
       };
@@ -100,7 +100,7 @@ async function main() {
       .every(function (k) { return r.keys.indexOf(k) !== -1; }), 'Z.CONTENT 缺少 map', r.keys);
     check(r.report.ok === true && r.report.errors.length === 0, '初始内容默认校验应 ok', r.report);
     check(r.report.warnings.some(function (w) { return w.indexOf('尚未注册英雄') >= 0 && w.indexOf('wukong') >= 0; }), '应提示尚未注册其余英雄（分阶段迁移）', r.report);
-    check(r.counts.heroes === 1 && r.counts.chapters === 0 && r.counts.stages === 0 && r.hero === '玄猿', '初始应已注册 DATA-02 玄猿', r);
+    check(r.counts.heroes === 1 && r.counts.chapters === 1 && r.counts.stages === 1 && r.counts.enemies === 4 && r.counts.themes === 1 && r.hero === '玄猿', '初始应已注册 DATA-02/03 序章内容', r);
     check(r.target.heroes === 3 && r.target.chapters === 6 && r.target.stages === 15, '目标 id 表应为 3/6/15', r.target);
   });
 
@@ -127,6 +127,35 @@ async function main() {
     check(r.attacksRef && r.skillRef && r.dodgeRef, 'Player 应直接读取 hero def 的 attacks/skill/dodge', r);
     check(r.maxHp === 240 && r.maxMp === 100 && r.mp === 64 && r.mpStart === 64 && r.mpRegen === 2.4 && r.speed === 310 && r.jumpVel === -930, 'Player 属性应来自 hero stats', r);
     check(r.aliases.attacks && r.aliases.skill && r.aliases.dodge, 'Player.ATTACKS/SKILL/DODGE 过渡别名应指向玄猿数据', r.aliases);
+  });
+
+  await reporter.group('DATA-03：序章章节/波次数据、回息/横幅与 chiyan id', async () => {
+    const r = await page.evaluate(() => {
+      const Z = window.ZMXY, st = Z.STAGE_BY_ID['0-1'];
+      return {
+        chapter: Z.CHAPTERS[0] && { id: Z.CHAPTERS[0].id, order: Z.CHAPTERS[0].order, themeId: Z.CHAPTERS[0].themeId },
+        theme: !!Z.THEMES.prologue,
+        stage: st && {
+          id: st.id, chapterId: st.chapterId, kind: st.kind, parTime: st.parTime,
+          waves: st.waves.map(function (w) {
+            return { types: w.enemies.map(function (e) { return e.type; }), xs: w.enemies.map(function (e) { return e.x; }),
+              heal: w.clearHeal || null, banner: w.banner && w.banner.title, clearBanner: w.clearBanner && w.clearBanner.title };
+          })
+        },
+        chiyan: Z.ENEMY_DEFS.chiyan && { boss: Z.ENEMY_DEFS.chiyan.boss, hp: Z.ENEMY_DEFS.chiyan.hp, phaseThresholds: Z.ENEMY_DEFS.chiyan.phaseThresholds, phaseNames: Z.ENEMY_DEFS.chiyan.phaseNames },
+        chiyanClass: typeof Z.ENEMY_CLASSES.chiyan, chiyanArt: !!Z.BOSS_ART.chiyan,
+        bossTypeOld: !!Z.ENEMY_DEFS.boss
+      };
+    });
+    check(r.chapter && r.chapter.id === 'prologue' && r.chapter.order === 0 && r.chapter.themeId === 'prologue' && r.theme, '序章章节/主题数据错误', r.chapter);
+    check(r.stage && r.stage.id === '0-1' && r.stage.chapterId === 'prologue' && r.stage.kind === 'trial' && r.stage.parTime === 160, '0-1 关卡元数据错误', r.stage);
+    check(JSON.stringify(r.stage.waves[0].types) === '["scout","scout"]' && JSON.stringify(r.stage.waves[0].xs) === '[905,1080]', '第一阵数据未保持 V0.2', r.stage.waves[0]);
+    check(JSON.stringify(r.stage.waves[1].types) === '["scout","brute","archer"]' && JSON.stringify(r.stage.waves[1].xs) === '[840,1030,1142]', '第二阵数据未保持 V0.2', r.stage.waves[1]);
+    check(JSON.stringify(r.stage.waves[2].types) === '["chiyan"]' && r.stage.waves[2].xs[0] === 1118, 'Boss 波应使用 chiyan@1118', r.stage.waves[2]);
+    check(r.stage.waves[0].heal.hp === 18 && r.stage.waves[0].heal.mp === 18 && r.stage.waves[1].heal.hp === 22 && r.stage.waves[1].heal.mp === 24 && !r.stage.waves[2].heal, '序章回息数据错误', r.stage.waves);
+    check(r.stage.waves[0].banner === '第一阵 · 妖卒拦路' && r.stage.waves[1].banner === '第二阵 · 藤甲与赤羽' && r.stage.waves[2].banner === '妖王降世' && r.stage.waves[1].clearBanner === '一阵已破', '序章横幅数据错误', r.stage.waves);
+    check(r.chiyan && r.chiyan.boss && r.chiyan.hp === 1080 && JSON.stringify(r.chiyan.phaseThresholds) === '[0.6,0.3]' && JSON.stringify(r.chiyan.phaseNames) === '["赤魇","焚渊","烬灭"]', 'chiyan 数据错误', r.chiyan);
+    check(r.chiyanClass === 'function' && r.chiyanArt && r.bossTypeOld === false, 'chiyan 行为类/美术缺失或旧 boss id 仍存在', r);
   });
 
   await reporter.group('最小合法内容：注册、派生索引与引用校验通过', async () => {

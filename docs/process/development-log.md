@@ -19,15 +19,25 @@
 
 ### 2026-12-26 · UI-MAP-02 · 山河问心图东方幻想视觉重构 done
 
-- 提交 / 推送：分支 `feat/UI-MAP-02-visual-redesign`（基于 `e71d457`），提交/推送哈希待回填；本地分支，未推送。
+- 提交 / 推送：分支 `feat/UI-MAP-02-visual-redesign`（基于 `e71d457`），UI-MAP-02 功能提交 `a2d5e21 feat(UI-MAP-02): 重构山河问心图东方幻想视觉`；提交后迁移 `origin/main` 的 DATA-03（`c3c4633` / `aec6c4b`），解决 7 个文档冲突并回归；合并提交/推送哈希待回填。
 - 背景：用户 2026-12-26 明确要求不局限原 UI 排版，重新设计构图、场景布局、入口与信息层级；保留原世界观、六章名、解锁与探索功能，达到东方幻想 RPG 地图品质。按用户指令新增 UI-MAP-02，见 ADR-0010。
 - 做了什么：重写 `js/worldmap-art.js`（约 107KB、约 1895 个内联 SVG 节点）——浅色纸底改为 1600×900 深色云海东方幻想长卷：星野/天河/远山/雾带/前后景；六章场景重绘（落霞谷枫林重檐古亭与拱桥、花果山三叠悬瀑水帘洞桃林观瀑亭、斜月三星洞星汉斜月三连星听道崖重檐道宫匾额石阶镜池古松、天庭悬空岛重檐南天门金瓦斗拱玉阶配殿仙鹤、灵山莲瓣佛光五层金塔莲池渡船垂柳、玉虚宫昆仑雪峰悬浮冰阶重檐玉宫冰瀑北斗）。重排节点锚点与五段金线灵脉（天庭/玉虚宫改为徽章下方悬牌）。`js/worldmap.js` 节点改为圆形玉璧徽章（SVG 玉环纹饰）+ 玉牌铭牌（无黑色矩形标签），面板增补卷轴杆、卷扣、章节大字水印等；`index.html` 重排标题/星芒进度/图例/底部古籍信息栏；`css/game.css` 重写地图 + 卷轴 + 手机通栏玉牌 + 横屏不缩放浮卷样式。
 - 保留与测试：六章 id/名称/副题/旧志文案/v1 只读解锁/键盘触屏读屏/主菜单→地图→旧简报链路未变。`tests/worldmap.mjs` 仅把溢出断言改为检查 `.world-dossier-inner` 的标题/正文/按钮边界（卷轴木杆/卷扣是装饰性绝对定位），其余均保留；新增覆盖通过既有断言（六章一屏、五段连接、三星洞细节、问号遮蔽、v1 解锁→筹备态等）。手机竖屏由 2×3 卡改为 6 张通栏玉牌（完整章名，6 张仍在首屏）。
 - 改动文件：`js/worldmap-art.js`、`js/worldmap.js`、`css/game.css`、`index.html`、`tests/worldmap.mjs`、`README.md`、`docs/README.md`、`docs/design/chapters.md`、`docs/tech/architecture.md` / `testing.md`、`docs/plans/status.md` / `v1.0-master-plan.md`、`docs/process/decisions.md`（ADR-0010）、本日志、`docs/process/materials/2026-12-26-UI-MAP-02-*`、`docs/screenshots/09-world-map.png` / `10-world-map-xianyue.png` / `11-world-map-scroll.png`（旧 UI-MAP-01 截图保留在旧材料）。
-- 验证：`TMPDIR="$PWD/.tmp" npm run test:content` → 6/6；`npm run test:all` → 桌面 19/19、worldmap 6/6、手机 6/6、输入闭环 1/1（**46.1s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 1**）；0 未捕获 console error。截图：1600×900 总览/序章卷轴/花果山解锁/三星洞封存 + 手机 390×844 @2x 与 844×390 @2x，均 0 console error。单次打开观测：点击启程到地图两帧约 28ms、DOM 2445（#worldArt 1895 节点）。perf sanity（单次 5s，非 A/B 验收）A p50 16.7/p95 16.7ms、C-battle 16.7/16.7ms、>50ms 0、longtask 0，原始 JSON 在材料目录；无热路径改动，旧 PERF-06 仍为验收依据。
+- 验证（合并 DATA-03 后最终）：`TMPDIR="$PWD/.tmp" npm run test:content` → **7/7**；`npm run test:all` → 桌面 19/19、worldmap 6/6、手机 6/6、输入闭环 1/1（**46.3s、甲、最高连击 34、承伤 15、命中 63、技能 8、拾取 5**）；0 未捕获 console error。合并前首轮（DATA-01/02 基线）是 6/6 + 46.1s/连击 31/拾取 1；合并后已重跑并覆盖输出。截图：1600×900 总览/序章卷轴/花果山解锁/三星洞封存 + 手机 390×844 @2x 与 844×390 @2x，均 0 console error。单次打开观测：点击启程到地图两帧约 28ms、DOM 2445（#worldArt 1895 节点）。perf sanity（合并后单次 5s，非 A/B 验收）A p50 16.7/p95 16.8ms、C-battle 16.7/16.8ms、>50ms 0、longtask 0，原始 JSON 在材料目录；无热路径改动，旧 PERF-06 仍为验收依据。
 - 材料：[2026-12-26-UI-MAP-02-world-map.md](../process/materials/2026-12-26-UI-MAP-02-world-map.md) + 9 张截图 + [test-output.txt](../process/materials/2026-12-26-UI-MAP-02-test-output.txt) + [perf-sanity.json](../process/materials/2026-12-26-UI-MAP-02-perf-sanity.json)。
-- 未完成 / 风险：仍是 v1 展示层先行切片，仅序章可战斗，UI-01 仍 todo；真机触控未验收；美术为程序化内联 SVG/CSS（无位图/生成式外部素材）；DATA-03 后由 UI-01 接 v2/注册表/动态简报/角色卡/下一关。
-- 下一步：**DATA-03 章节/关卡/波次数据**（随后 DATA-04、SAVE-01/02、UI-01）。
+- 未完成 / 风险：仍是 v1 展示层先行切片，仅序章可战斗，UI-01 仍 todo；真机触控未验收；美术为程序化内联 SVG/CSS（无位图/生成式外部素材）；DATA-03 已迁序章 0-1 的波次/敌人数据，六章展示字段仍在 `Z.WORLD_CHAPTERS`，UI-01 待 SAVE-01 后接 v2/动态简报/角色卡/下一关。
+- 冲突处理：`README.md`、`docs/README.md`、`docs/design/chapters.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/process/development-log.md`、`docs/tech/testing.md`；逐项保留 DATA-03 的章节/Director/测试口径与 UI-MAP-02 的新视觉/测试/文档，无代码冲突，未强推。
+- 下一步：**DATA-04 BossEnemyBase + chiyan 拆分迁移**（随后 SAVE-01/02、UI-01）。
+
+### 2026-12-26 · DATA-03 · 序章章节/敌人/波次数据 + 通用导演（done；已 rebase UI-MAP-01）
+
+- 提交 / 推送：`aec6c4b feat(DATA-03): 迁移序章章节敌人数据并改造通用导演` → `origin/main`（2026-12-26，parent `e71d457`；经 api.github.com 上传并本地对齐；未强推）。
+- 做了什么：新增 `js/content/enemies.js`（scout/archer/brute/chiyan 四 def，数值逐项沿用 V0.2；`chiyan` 带 phaseThresholds [0.60,0.30]/phaseNames；旧 `boss` id 不保留）、`chapters.js`（prologue/0-1：三波类型与 x、18/18 与 22/24 回息、2.15/2.35/1.9s 横幅、Boss chiyan@1118）、`themes.js`（prologue 占位）。`js/enemies.js` 删除本地 DEFS，类构造改 `(game,def,x)`、读 `Z.ENEMY_DEFS`、`spawnEnemy` 查 def+`enemyClasses`、未知类型抛错；类注册到 registry。`enemyart.js`/`bossart.js` 注册现有绘制到 art map。`js/game.js` 默认 `stageId='0-1'`，`_startBattle` 从 `Z.STAGE_BY_ID` 初始化新 `director`，`_updateDirector` 读 `stage.waves`（phase `wave|boss|intermission|clear` + `waveIndex` 0-based），通用 `_spawnWave` 替换旧硬编码 `_spawnWave/_spawnBoss`；`finish()` 结果加 stage/chapter/hero/waveIndex。`hud.js`/`ui.js` 阶段文案改读 phase+waveIndex；registry 校验新增 banner.duration 与 clearBanner。
+- 同步/合并：按“提交前先同步远端”发现 origin/main 已有 UI-MAP-01（`e07eb36`/`e71d457`，且 e07eb36 已合并本地 DATA-01/02）；直接 `git fetch` 被网络阻断，改用 codeload/API 重建远端对象后 `git rebase origin/main`，解决 7 个文档冲突（README/docs README/status/masterplan/devlog/architecture/testing；AGENTS/index 已手动合并），保留 UI-MAP-01 大地图与全部 DATA-03 改动；mobile 的跳跃/技能/闪避等待改为 waitForFunction（合并后负载时序稳定）。**未强推**。
+- 测试/文档：`tests/smoke.mjs` 流程断言迁移到 `wave + waveIndex 0/1`、`boss + waveIndex 2`、最终 `clear`；`tests/perf.mjs` fixture B 从 `STAGE_BY_ID['0-1']` 找 Boss 波并调用 `_spawnWave`；`tests/content.mjs` 初始计数更新并新增 DATA-03 组（7 项）；data-schema/architecture/testing/README/status/master-plan 同步。
+- 验证（合并后）：`npm run test:content` **7/7**；`npm run test:all` **桌面 19/19、大地图 6/6、移动 6/6、输入闭环 1/1**（47.3s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 3）；`node --check` 全通过。逐项等价：两小怪/三敌人/Boss 波类型与 x、回息、横幅、0.68/1.18/0.48/1.38s 节奏、Boss 音乐/尘土/震屏。
+- 材料：[DATA-03 材料](../process/materials/2026-12-26-DATA-03-chapters-director.md)。风险/未完成：`A.drawEnemy`/`A.drawBoss` 仍 type 分派（美术注册表未迁）；Boss 仍 `BossEnemy`（DATA-04 拆 Base+chiyan）；`setHero/setStage` 与选关/选角未做（CHAR-01/UI-01）。下一步 **DATA-04 BossEnemyBase + chiyan 拆分迁移**。
 
 ### 2026-12-26 · UI-MAP-01 · 合并 origin/main 的 DATA-01/02，解决冲突并通过回归（done）
 

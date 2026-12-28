@@ -592,4 +592,8 @@
 
   A.bossPose = bossPose;
   A.bossPalette = palette;
+  /* DATA-03 过渡：注册现有赤魇绘制函数，供内容校验 artId 引用；后续 Boss 基类拆分沿用。 */
+  if (typeof Z.registerBossArt === 'function') {
+    Z.registerBossArt('chiyan', { draw: drawBossLocal, telegraph: A.drawBossTelegraph, aura: drawBossAura });
+  }
 })();
