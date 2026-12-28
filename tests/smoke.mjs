@@ -336,14 +336,14 @@ async function main() {
     check(flow.bossDead.state === 'dead' && flow.bossDead.hp === 0 && flow.bossDead.kills === 6 && flow.bossDead.projectiles === 0, 'Boss 击杀结算或清弹失败', flow.bossDead);
   });
 
-  await reporter.group('通关结算：战报、甲评、首通写入本地战绩', async () => {
+  await reporter.group('通关结算：战报、甲评、首通写入本地战绩并解锁下一关', async () => {
     check(flow.end.state === 'victory' && flow.end.ui === 'result', '清关后未进入胜利结算', flow.end);
     check(flow.end.result && flow.end.result.win === true && flow.end.result.kills === 6 && flow.end.result.grade === '甲', '结算数据不完整', flow.end.result);
     check(flow.end.result.newRecord === true && flow.end.result.records.clears === 1 && flow.end.result.records.bestCombo === flow.end.result.maxCombo, '本地战绩未写入', flow.end.result);
     check(flow.ui.title === '妖王伏诛' && flow.ui.sealHidden === false && flow.ui.resultHidden === false && flow.ui.overlayHidden === false, '结算界面状态错误', flow.ui);
     check(flow.ui.stats.includes('用时') && flow.ui.stats.includes('最高连击') && flow.ui.stats.includes('击败妖物') && flow.ui.stats.includes('踏云闪避'), '战报五项数据缺失', flow.ui.stats);
     check(flow.ui.record.includes('新纪录') && flow.ui.record.includes('首次通关'), '首通纪录提示缺失', flow.ui.record);
-    check(flow.ui.focus === 'btnRetry', '结算界面应聚焦重试按钮', flow.ui.focus);
+    check(flow.ui.focus === 'btnNextStage', '首通解锁 1-1 后结算界面应聚焦下一关按钮', flow.ui.focus);
   });
 
   await reporter.group('结算与暂停按钮：再战、重开、返回山门', async () => {

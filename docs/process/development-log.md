@@ -17,6 +17,15 @@
 
 ---
 
+### 2026-12-28 · CH1-01 · 花果山先行切片：1-1/1-2 数据、文案与可进关地图（done）
+
+- 提交 / 推送：`fdea046 feat(CH1-01): 新增花果山 1-1/1-2 先行切片与文案` → `origin/main`（2026-12-28，已推送）。
+- 背景/范围：用户指定先做一张新地图给剧情成员先用，暂缓 CHAR-02；按最低风险先落 **CH1-01 数据/文案**，并用现有 `scout/archer/chiyan` 行为与 `artId` 回退美术做可进关占位（不冒充正式 CH1-02~04）。
+- 做了什么：`js/content/chapters.js` 注册 `huaguoshan`（order 1、theme huaguoshan、诗句/引言）与 `1-1 水帘洞外`（3 波：2 石甲猴 → 2 石甲猴+1 灵桃精 → 3 石甲猴+2 灵桃精，16/16 回息、横幅/站位）、`1-2 花果山巅`（`juling@1118`）；两关 intro poem/copy/objective。`js/content/enemies.js` 落 `shijiahou 92/13/2/150`、`lingtaojing 56/9/0/130`、`juling 900/18/3/126/poise110/boss/阈值0.5/开山·法天象地`（classId/artId 暂映射 scout/archer/chiyan）。`js/content/themes.js` 注册 `huaguoshan` 调色板占位。`js/enemies.js` 增 `artId`，`js/enemyart.js`/`js/renderer.js` 绘制/预警按 `artId` 回退，旧序章不变。
+- 测试迁移：`tests/content.mjs` 初始计数 3/2/3/7/2 + CH1-01 章节/波次/敌人断言，缺章节警告改查 xianyue；`tests/worldmap.mjs` 第一章改真实可挑战，0-1 首通→1-1 简报→开战生成两只 shijiahou，移除合成 1-1/1-2 注入，真实数据跑 1-1→1-2/跨章/结算；`tests/smoke.mjs` 序章首通结算焦点改 btnNextStage。
+- 验证：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、大地图 8/8、移动 6/6、输入闭环 1/1**（46.5s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 1）；临时冒烟直接进 `1-2` 生成 `juling`（巨灵神、boss、hp 900），无页面错误；`node --check` 全通过。
+- 材料：[CH1-01 材料](../process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)。已知占位/未完成：CH1-02 正式石甲猴/灵桃精 AI/美术/预警；CH1-03 巨灵神正式招式/美术；CH1-04 花果山主题背景/音乐（当前战斗仍序章 Backdrop，主题仅调色板）；CH1-05 测试；多轮剧情对话 UI/结构仍未实现（`chapter.intro`/`stage.intro` 为文案入口）；CHAR-02~05 顺延。下一步 **CH1-02 石甲猴/灵桃精正式 AI/美术/预警**。
+
 ### 2026-12-28 · CHAR-01 · 角色框架 + 三英雄数据 + 选人 UI + HUD 扩展（done）
 
 - 提交 / 推送：`01c756c feat(CHAR-01): 补齐三英雄数据并实现角色框架、选人屏与动态 HUD` → `origin/main`（2026-12-28 已推送）。
@@ -98,18 +107,18 @@
 - 提交前同步：`git fetch origin` 成功，`origin/main=c3c4633` 与本地 HEAD 一致（无远端新提交）。
 - 材料：[DATA-04 材料](../process/materials/2026-12-26-DATA-04-boss-base.md)。风险/未完成：`Z.BossEnemy` 别名暂留；Boss 美术注册表未迁；下一步 **SAVE-01 进度 v2 存储 API + 设置新字段**。
 
-### 2026-12-26 · UI-MAP-02 · 山河问心图东方幻想视觉重构，合并 DATA-03 与 UI-01/QLT-01/CHAR-01 后合入 main（done）
+### 2026-12-26 · UI-MAP-02 · 山河问心图东方幻想视觉重构，合并 DATA-03、UI-01/QLT-01/CHAR-01 与 CH1-01 后合入 main（done）
 
-- 提交 / 合并：UI-MAP-02 功能提交 `a2d5e21 feat(UI-MAP-02): 重构山河问心图东方幻想视觉`；先合并 origin/main 的 DATA-03（`2c374ef merge(UI-MAP-02): 合并 origin/main DATA-03 并保留视觉重构`），再合并 origin/main 的 UI-01/QLT-01/CHAR-01 集成提交（最终合并提交与 main 推送哈希待回填）。未强推。
+- 提交 / 合并：UI-MAP-02 功能提交 `a2d5e21 feat(UI-MAP-02): 重构山河问心图东方幻想视觉`；先合并 origin/main 的 DATA-03（`2c374ef merge(UI-MAP-02): 合并 origin/main DATA-03 并保留视觉重构`），再合并 origin/main 的 UI-01/QLT-01/CHAR-01 集成提交（`8a3fa99`），最后合并 CH1-01 花果山 1-1/1-2 先行切片（`2c3aae8`）并解决 6 个冲突；最终合并提交与 main 推送哈希待回填。未强推。
 - 背景：用户 2026-12-26 明确要求不局限原 UI 排版，重新设计构图、场景布局、入口与信息层级；保留原世界观、六章名、解锁与探索功能。按用户指令新增 UI-MAP-02，见 ADR-0013（原编号 ADR-0010 与 SAVE-02 冲突，合并时改为 0013）。
 - 做了什么：重写 `js/worldmap-art.js`（约 107KB、约 1895 个内联 SVG 节点）——浅色纸底改为 1600×900 深色云海东方幻想长卷：星野/天河/远山/雾带/前后景；六章场景重绘（落霞谷枫林重檐古亭与拱桥、花果山三叠悬瀑水帘洞桃林观瀑亭、斜月三星洞星汉斜月三连星听道崖重檐道宫匾额石阶镜池古松、天庭悬空岛重檐南天门金瓦斗拱玉阶配殿仙鹤、灵山莲瓣佛光五层金塔莲池渡船垂柳、玉虚宫昆仑雪峰悬浮冰阶重檐玉宫冰瀑北斗）。重排节点锚点与五段金线灵脉（天庭/玉虚宫改为徽章下方悬牌）。`js/worldmap.js` 节点改为圆形玉璧徽章（SVG 玉环纹饰）+ 玉牌铭牌（无黑色矩形标签），面板增补卷轴杆、卷扣、章节大字水印等；`index.html` 重排标题/星芒进度/图例/底部古籍信息栏；`css/game.css` 重写地图 + 卷轴 + 手机通栏玉牌 + 横屏不缩放浮卷样式。合并 UI-01 时保留当前行者角色卡/选人屏与动态简报接口。
 - 保留与测试：六章 id/名称/副题/旧志文案/解锁与键盘触屏读屏链路保留；UI-01 已把状态源接 v2 并扩 worldmap 至 8 组（角色卡/动态简报/合成 1-1·1-2 下一关/跨章解锁/返回大地图）。`tests/worldmap.mjs` 仅把溢出断言改为检查 `.world-dossier-inner` 的标题/正文/按钮边界（卷轴木杆/卷扣是装饰性绝对定位），其余均保留；手机竖屏由 2×3 卡改为 6 张通栏玉牌（完整章名，仍首屏可见）。
-- 合并冲突：DATA-03 合并 7 个文档冲突；UI-01/QLT-01/CHAR-01 合并冲突 `README.md`、`css/game.css`、`index.html`、docs README/design/progression-save/plans/status/master-plan/process/decisions/dev-log/tech/architecture/testing；无代码逻辑冲突，保留双方功能与记录，ADR-0013。已把远端更新（M2 收口、CHAR-01、v2 世界）与 UI-MAP-02 视觉内容并存。
+- 合并冲突：DATA-03 合并 7 个文档冲突；UI-01/QLT-01/CHAR-01 合并冲突 `README.md`、`css/game.css`、`index.html`、docs README/design/progression-save/plans/status/master-plan/process/decisions/dev-log/tech/architecture/testing；CH1-01 合并冲突 `README.md`、docs README/plans/status/master-plan/tech/testing 与 `tests/worldmap.mjs`（以 CH1-01 的真实 1-1/1-2 可进关断言为准，并把溢出断言继续改为 `.world-dossier-inner` 内容边界）；无代码逻辑冲突，保留双方功能与记录（ADR-0013）。已把远端更新（M2 收口、CHAR-01、v2 世界、CH1-01 花果山切片）与 UI-MAP-02 视觉内容并存。
 - 改动文件：`js/worldmap-art.js`、`js/worldmap.js`、`css/game.css`、`index.html`、`tests/worldmap.mjs`、`README.md`、`docs/README.md`、`docs/design/chapters.md` / `progression-save.md`、`docs/tech/architecture.md` / `testing.md` / `performance.md`、`docs/plans/status.md` / `v1.0-master-plan.md`、`docs/process/decisions.md`（ADR-0013）、本日志、`docs/process/materials/2026-12-26-UI-MAP-02-*`、`docs/screenshots/09-world-map.png` / `10-world-map-xianyue.png` / `11-world-map-scroll.png`（旧 UI-MAP-01 截图保留在旧材料）。
-- 验证（最终合并后，macOS + Chrome 159 Headless）：`npm run test:all` → **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、大地图 8/8、手机 6/6、输入闭环 1/1（50.3s、甲、最高连击 34、承伤 0、命中 64、技能 8、拾取 1）**；`node --check` 通过；0 未捕获 console error。此前 DATA-03 合并后曾通过 19/7/6/6/1（46.3s、连击 34）。截图：1600×900 总览/序章卷轴/花果山解锁/三星洞封存 + 手机 390×844 @2x 与 844×390 @2x；合并 UI-01 的当前行者角色卡保留。单次打开观测：点击启程到地图两帧约 28ms、DOM 2445（#worldArt 1895 节点）。perf sanity（UI-MAP-02 + DATA-03 后单次 5s，合 UI-01 前）A p50 16.7/p95 16.8ms、C-battle 16.7/16.8ms、>50ms 0、longtask 0，原始 JSON 在材料目录；无热路径改动，旧 PERF-06 仍为验收依据。
+- 验证（最终合并 CH1-01 后，macOS + Chrome 159 Headless）：`npm run test:all` → **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、大地图 8/8、手机 6/6、输入闭环 1/1（48.9s、甲、最高连击 25、承伤 24、命中 62、技能 8、拾取 2）**；`node --check` 通过；0 未捕获 console error。此前 UI-01/CHAR-01 合并后曾通过 19/7/11/5/8/6/1（50.3s、连击 34）。截图：1600×900 总览/序章卷轴/花果山解锁/三星洞封存 + 手机 390×844 @2x 与 844×390 @2x；合并 UI-01 的当前行者角色卡保留。单次打开观测：点击启程到地图两帧约 28ms、DOM 2445（#worldArt 1895 节点）。perf sanity（UI-MAP-02 + DATA-03 后单次 5s，合 UI-01 前）A p50 16.7/p95 16.8ms、C-battle 16.7/16.8ms、>50ms 0、longtask 0，原始 JSON 在材料目录；无热路径改动，旧 PERF-06 仍为验收依据。
 - 材料：[2026-12-26-UI-MAP-02-world-map.md](../process/materials/2026-12-26-UI-MAP-02-world-map.md) + 9 张截图 + [test-output.txt](../process/materials/2026-12-26-UI-MAP-02-test-output.txt) + [perf-sanity.json](../process/materials/2026-12-26-UI-MAP-02-perf-sanity.json)。
-- 未完成 / 风险：v1 展示层已完成但 UI-01 已接 v2；正式可战斗内容仅序章 0-1，章节 2-6 待 M4+；真机触控未验收；美术为程序化内联 SVG/CSS（无位图/生成式外部素材）；CHAR-02 斗势等尚未做。
-- 下一步：**M3 CHAR-02 孙悟空战斗实现**（随后 CHAR-03~05、QLT-02、M4 花果山）。
+- 未完成 / 风险：v1 展示层已完成但 UI-01 已接 v2；CH1-01 后正式可进序章 0-1 + 花果山 1-1/1-2 先行占位（敌人 AI/美术/巨灵神招式/花果山主题待 CH1-02~04），章节 2-6 待实现；真机触控未验收；美术为程序化内联 SVG/CSS（无位图/生成式外部素材）；CHAR-02 斗势等顺延。
+- 下一步：**CH1-02 石甲猴/灵桃精正式 AI/美术**（随后 CH1-03/04、CHAR 顺延项）。
 
 ### 2026-12-26 · DATA-03 · 序章章节/敌人/波次数据 + 通用导演（done；已 rebase UI-MAP-01）
 

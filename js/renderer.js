@@ -187,7 +187,8 @@
   Renderer.prototype._warnIcon = function (g, e, time) {
     if (e.state !== 'windup' && e.state !== 'slamCrouch' && e.state !== 'swipeWind' && e.state !== 'comboWind' && e.state !== 'orbsWind') return;
     if (e.boss) return; /* Boss 以大型预警为主，避免头顶堆叠 */
-    var x = e.x, y = e.y - (e.type === 'archer' ? 0 : 0) - e.h - 35 + Math.sin(time * 10 + e.seed) * 3;
+    var art = e.artId || e.type;
+    var x = e.x, y = e.y - (art === 'archer' ? 0 : 0) - e.h - 35 + Math.sin(time * 10 + e.seed) * 3;
     var r = 11 + Math.sin(time * 17) * 1.5;
     g.save(); g.translate(x, y); g.rotate(Math.PI / 4);
     g.fillStyle = 'rgba(34, 18, 20, .82)'; g.strokeStyle = 'rgba(255, 170, 102, .92)'; g.lineWidth = 2.2;
@@ -208,20 +209,21 @@
         if (Z.Actors.drawBossTelegraph) Z.Actors.drawBossTelegraph(g, e, time);
         continue;
       }
-      if (e.type === 'scout') {
+      var art = e.artId || e.type;
+      if (art === 'scout') {
         if (e.state === 'windup') {
           var p = Z.clamp(e.stateTime / .42, 0, 1);
           this._drawWedge(g, e, 135, .67, .03, p, '#ff9b64', .24, e.y - 54, time);
           this._warnIcon(g, e, time);
         }
-      } else if (e.type === 'brute') {
+      } else if (art === 'brute') {
         if (e.state === 'windup') {
           var bp = Z.clamp(e.stateTime / .74, 0, 1);
           var bx = e.x + e.face * 26;
           this._drawGroundWarning(g, bx, 158, bp, '#bce2ba', time, true, .27);
           this._warnIcon(g, e, time);
         }
-      } else if (e.type === 'archer') {
+      } else if (art === 'archer') {
         if (e.state === 'windup') {
           var ap = Z.clamp(e.stateTime / .55, 0, 1);
           var pl = game.player;

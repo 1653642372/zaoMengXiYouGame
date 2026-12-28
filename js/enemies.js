@@ -8,6 +8,7 @@
       this.game = game;
       this.id = game.nextEntityId();
       this.type = def.id || def.type;
+      this.artId = def.artId || def.id || def.type;
       this.name = def.name;
       this.def = def;
       this.w = def.w; this.h = def.h;

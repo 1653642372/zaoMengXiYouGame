@@ -3,7 +3,7 @@
 - 日期：2026-12-26
 - 任务：UI-MAP-02（用户要求不局限原 UI 排版，重做构图/场景/入口/信息层级；保留六章世界观、名称、解锁与探索）
 - 分支：feat/UI-MAP-02-visual-redesign（基于已推送的 e71d457）
-- 提交 / 合并（待回填）：UI-MAP-02 功能提交 `a2d5e21`；已合并 `origin/main` 的 DATA-03（`c3c4633`，合并提交 `2c374ef`），继而合并 `origin/main` 的 SAVE-02/UI-01/QLT-01/CHAR-01（`e7b6f0b`，最终合并提交与 main 推送哈希在本文件与日志中回填）。
+- 提交 / 合并（待回填）：UI-MAP-02 功能提交 `a2d5e21`；已合并 `origin/main` 的 DATA-03（`c3c4633`，合并提交 `2c374ef`）、SAVE-02/UI-01/QLT-01/CHAR-01（`e7b6f0b`，合并提交 `8a3fa99`）与 CH1-01 花果山先行切片（`2c3aae8`）；最终合并提交与 main 推送哈希在文件中回填。
 - 环境：macOS，Chrome 159.0.8154.113 headless，file:// 直开；测试 `TMPDIR="$PWD/.tmp"`
 
 ## 交付摘要
@@ -40,7 +40,7 @@
 
 ## 验证（最终回归）
 
-命令：`npm run test:all`（`TMPDIR="$PWD/.tmp"`），在合并 DATA-03 与 UI-01/QLT-01/CHAR-01 后重跑。原始输出：[test-output.txt](2026-12-26-UI-MAP-02-test-output.txt)。
+命令：`npm run test:all`（`TMPDIR="$PWD/.tmp"`），在合并 DATA-03、UI-01/QLT-01/CHAR-01 与 CH1-01 后重跑。原始输出：[test-output.txt](2026-12-26-UI-MAP-02-test-output.txt)。
 
 | 套件 | 结果 |
 | --- | --- |
@@ -50,7 +50,7 @@
 | 桌面 smoke | **19 / 19 通过** |
 | 大地图 worldmap（含 UI-01 2 组） | **8 / 8 通过** |
 | 手机 mobile | **6 / 6 通过** |
-| 输入闭环 playthrough | **1 / 1 通过**：50.3s、甲、最高连击 34、承伤 0、命中 64、技能 8、拾取 1 |
+| 输入闭环 playthrough | **1 / 1 通过**：48.9s、甲、最高连击 25、承伤 24、命中 62、技能 8、拾取 2 |
 
 - `tests/worldmap.mjs` 已适配新卷轴：溢出断言改为检查正文/标题/按钮/关闭键是否超出 `.world-dossier-inner`（卷轴木杆/卷扣是装饰性绝对定位，不应当作内容溢出）；其余道路连通、六章一屏、六地貌、三星洞细节、问号遮蔽、v1 解锁→筹备态、键盘/手机断言保留并通过。
 - 节点坐标/路线更新后，五段道路端点与六章中心的距离均 <42（测试断言通过）。

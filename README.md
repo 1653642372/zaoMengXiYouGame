@@ -68,7 +68,7 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 
 - 章节入口改为**圆形玉璧徽章 + 玉牌铭牌**（没有黑色矩形标签）：已解锁暖金描边、未解锁灰金带锁、当前选中为克制金环光晕；五段「问心之路」用细金线灵脉相连；顶部是鎏金书法题名、六星芒进度与返回山门，底部是古籍式信息栏。
 - 点击徽章/玉牌（手机竖屏点击通栏玉牌）展开**古籍卷轴浮窗**（鎏金卷轴杆、卷扣、纸纹、朱砂印、首字大墨、章节大字水印）：已解锁显示「旧志 / 地貌 / 人物」完整情报、诗句与关卡；未解锁只留残言、问号/封存条与解锁条件，主按钮禁用。
-- 新档只开序章；`0-1` 通关后（v2 进度，旧 `zmxy.records.v1` 仍自动迁移）序章已通、第一章解锁并显示完整旧志。**正式内容仍只有序章 0-1 可进入战斗**；未注册章节的关卡标「待开放」、按钮显示「试炼筹备中」，第二至五章保持锁定——不伪造可玩关卡。
+- 新档只开序章；`0-1` 通关后（v2 进度，旧 `zmxy.records.v1` 仍自动迁移）序章已通、第一章解锁。当前可进关：**序章 0-1 + 第一章 1-1/1-2 先行占位切片**（1-1/1-2 的敌人/Boss 暂复用序章行为与美术，正式 AI/美术/巨灵神招式/花果山主题待 CH1-02~04）；未注册章节的关卡标「待开放」、按钮显示「试炼筹备中」，第二至五章保持锁定——不伪造后续可玩章节。
 - 关卡节点/主按钮可点击选关：校验解锁 → `game.setStage` → 记住 `lastStageId` → 进入动态试炼简报；续玩关优先 `getResumeStage()`，未解锁时回退首个已解锁关。
 - 动态简报由 `stage.intro`/`chapter.intro`/波次 Boss/`Z.HEROES` 生成（标题、副题、诗句、描述、目标、首领、当前行者底牌、迎战按钮）；动态结算按 `stageId/chapterId/heroId` 显示关卡/章节/角色/击败总数/新纪录/解锁提示，序章 0-1 保留 V0.2 标题/失败/提示文案兼容。
 - 胜利且下一关已解锁时显示「下一关 · 关卡名」主按钮（跨章显示「解锁第X章 · 章名」并聚焦）；简报返回与结算「返回大地图」均回大地图，Esc 层级为简报 → 大地图 → 主菜单。
@@ -207,19 +207,19 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 - 游戏采用 1/60 秒固定步长；顿帧只冻结模拟，HUD 横幅与震屏仍平滑衰减。
 - 所有角色、怪物、地图、特效均由代码原创绘制；所有音频由 Web Audio 合成，不复制任何已有游戏素材。
 
-## 测试结果（2026-12-28，DATA-01~04 + SAVE-01/02 + UI-MAP-01/02 + UI-01 + QLT-01 + CHAR-01 后，macOS + Chrome 159 Headless，file:// 直开）
+## 测试结果（2026-12-28，DATA-01~04 + SAVE-01/02 + UI-MAP-01/02 + UI-01 + QLT-01 + CHAR-01 + CH1-01 后，macOS + Chrome 159 Headless，file:// 直开）
 
 | 测试 | 命令 | 结果 |
 | --- | --- | --- |
 | 桌面端冒烟（界面、设置/战绩、输入、四段连击、技能冷却、无敌帧、波次、Boss 三阶段、结算、暂停、失败重试；新增命中闪白/衰减、画质档/DPR、顿帧强度断言） | `npm test` | **19 / 19 通过** |
-| 大地图（六章一屏、五段道路首尾相连、六种主题地貌/三星洞细节、玉璧徽章/古籍卷轴面板正文不越界、浮窗情报/遮蔽、v2 解锁→筹备态、键盘/触屏、手机竖横屏；UI-01 角色卡/动态简报、合成 1-1/1-2 跨章解锁/下一关/动态结算/返回大地图） | `npm run test:worldmap` | **8 / 8 通过** |
-| 内容注册表/校验（DATA-01~04：初始内容 ok+警告、最小合法内容、错误字段定位、full 缺阵容、boot 失败提示、Player 读取 hero def、序章波次/回息/横幅/chiyan、BossEnemyBase/ChiyanBoss） | `npm run test:content` | **7 / 7 通过** |
+| 大地图（六章一屏、五段道路首尾相连、六种主题地貌/三星洞细节、浮窗情报/遮蔽、v2 解锁→可挑战/待开放、键盘/触屏、手机竖横屏；UI-01 角色卡/动态简报、CH1-01 真实 1-1/1-2 跨章解锁/下一关/动态结算/返回大地图，1-1 开战生成石甲猴） | `npm run test:worldmap` | **8 / 8 通过** |
+| 内容注册表/校验（DATA-01~04/CH1-01：初始内容 ok+警告、最小合法内容、错误字段定位、full 缺阵容、boot 失败提示、Player 读取 hero def、序章波次/回息/横幅/chiyan、BossEnemyBase/ChiyanBoss、花果山 1-1/1-2 与 shijiahou/lingtaojing/juling 数据） | `npm run test:content` | **7 / 7 通过** |
 | 进度 v2 存储（SAVE-01/02：新档/解锁链、写入合并与深拷贝、lastHero/lastStage/续玩回退、旧 records 迁移与旧设置默认、迁移边界、损坏/未知版本/原型键/80 组 fuzz、失败/暂停/后台/重复 finish、清档、未知版本 UI、存储不可用、写入失败恢复） | `npm run test:progression` | **11 / 11 通过** |
 | 角色框架（CHAR-01：三英雄数据/校验/玄猿美术注册/静态别名移除、HERO_HOOKS 六类分派、切换属性/技能/闪避/HUD/战斗锁定/玄猿回归、选人 UI/键盘/焦点/刷新/地图/简报、手机竖屏选人/触控/无溢出） | `npm run test:heroes` | **5 / 5 通过** |
 | 手机端（竖屏/横屏布局、弹层遮挡、真实 CDP 触摸按住/连点/跳跃/技能/闪避、暂停继续） | `npm run test:mobile` | **6 / 6 通过** |
-| 输入闭环自动通关（机器人只通过 `input.setVirtual` 发操作，不修改任何数值/位置/波次） | `npm run test:playthrough` | **1 / 1 通过**，50.3s、评级「甲」、最高连击 34、承伤 0 |
+| 输入闭环自动通关（机器人只通过 `input.setVirtual` 发操作，不修改任何数值/位置/波次） | `npm run test:playthrough` | **1 / 1 通过**，48.9s、评级「甲」、最高连击 25、承伤 24 |
 
-最新回归数字（`npm run test:all`，UI-MAP-02 + CHAR-01 合并后，macOS + Chrome 159）：**桌面 19/19、内容校验 7/7、进度存储 11/11、角色 5/5、大地图 8/8、移动端 6/6、输入闭环 1/1（50.3s、甲、最高连击 34、承伤 0、命中 64、技能 8、拾取 1）**；`test:content`/`test:progression`/`test:heroes` 已纳入 `test:all`，`test:perf` 仍独立。旧测试只把「主菜单 → 简报」的导航改为经大地图（`tests/helpers.mjs` 的 `startPrologue`），原有战斗/数值/暂停等断言未删减；smoke/playthrough/worldmap/progression 主流程已迁 `submitStageResult/getStageRecord`（兼容层与旧档迁移断言保留）；UI-01 将简报/结算返回路径改为大地图并等价更新旧断言；CHAR-01 新增三英雄数据、HERO_HOOKS/HERO_ART 分派、选人屏与 HUD 动态化，玄猿回归不变。最终回归与截图见 [UI-MAP-02 验收材料](docs/process/materials/2026-12-26-UI-MAP-02-world-map.md)、[UI-MAP-01 验收材料](docs/process/materials/2026-12-26-UI-MAP-01-world-map.md)、[UI-01 材料](docs/process/materials/2026-12-27-UI-01-v2-map-intro-result.md)、[QLT-01 材料](docs/process/materials/2026-12-27-QLT-01-test-scripts.md)、[CHAR-01 材料](docs/process/materials/2026-12-28-CHAR-01-hero-framework.md)、[DATA-03 材料](docs/process/materials/2026-12-26-DATA-03-chapters-director.md)、[DATA-04 材料](docs/process/materials/2026-12-26-DATA-04-boss-base.md)、[SAVE-01 材料](docs/process/materials/2026-12-26-SAVE-01-progress-v2.md)、[SAVE-02 材料](docs/process/materials/2026-12-27-SAVE-02-storage-hardening.md)、[合并材料](docs/process/materials/2026-12-26-UI-MAP-01-data-merge.md) 与 [日志](docs/process/development-log.md)。历史记录：V0.2 初版 49.2s/甲/连击 30；DATA-02 后 Windows 46.4s/甲/连击 31/承伤 15；PERF-06 Windows 50.2s/甲/连击 34/承伤 0；DATA-03 合并后 Windows 47.3s/甲/连击 31/承伤 15；DATA-04 后 Windows 51.3s/甲/连击 34/承伤 0；SAVE-01 后 Windows 47.9s/甲/连击 31/承伤 15；SAVE-02 后 Windows 51.3s/甲/连击 34/承伤 20；UI-01 后 Windows 46.6s/甲/连击 39/承伤 0；QLT-01 后 Windows 51.7s/甲/连击 19/承伤 10；CHAR-01 后 Windows 47.3s/甲/连击 31/承伤 15；不同随机掉落与 AI 冷却会带来正常波动。
+最新回归数字（`npm run test:all`，UI-MAP-02 + CH1-01 合并后，macOS + Chrome 159）：**桌面 19/19、内容校验 7/7、进度存储 11/11、角色 5/5、大地图 8/8、移动端 6/6、输入闭环 1/1（48.9s、甲、最高连击 25、承伤 24、命中 62、技能 8、拾取 2）**；`test:content`/`test:progression`/`test:heroes` 已纳入 `test:all`，`test:perf` 仍独立。旧测试只把「主菜单 → 简报」的导航改为经大地图（`tests/helpers.mjs` 的 `startPrologue`），原有战斗/数值/暂停等断言未删减；smoke/playthrough/worldmap/progression 主流程已迁 `submitStageResult/getStageRecord`（兼容层与旧档迁移断言保留）；UI-01 将简报/结算返回路径改为大地图并等价更新旧断言；CHAR-01 新增三英雄数据、HERO_HOOKS/HERO_ART 分派、选人屏与 HUD 动态化，玄猿回归不变；CH1-01 新增花果山 1-1/1-2 数据/文案与可进关占位（现有 scout/archer/chiyan 行为/美术回退），正式敌人/Boss/主题待 CH1-02~04。最终回归与截图见 [UI-MAP-02 验收材料](docs/process/materials/2026-12-26-UI-MAP-02-world-map.md)、[UI-MAP-01 验收材料](docs/process/materials/2026-12-26-UI-MAP-01-world-map.md)、[UI-01 材料](docs/process/materials/2026-12-27-UI-01-v2-map-intro-result.md)、[QLT-01 材料](docs/process/materials/2026-12-27-QLT-01-test-scripts.md)、[CHAR-01 材料](docs/process/materials/2026-12-28-CHAR-01-hero-framework.md)、[CH1-01 材料](docs/process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)、[DATA-03 材料](docs/process/materials/2026-12-26-DATA-03-chapters-director.md)、[DATA-04 材料](docs/process/materials/2026-12-26-DATA-04-boss-base.md)、[SAVE-01 材料](docs/process/materials/2026-12-26-SAVE-01-progress-v2.md)、[SAVE-02 材料](docs/process/materials/2026-12-27-SAVE-02-storage-hardening.md)、[合并材料](docs/process/materials/2026-12-26-UI-MAP-01-data-merge.md) 与 [日志](docs/process/development-log.md)。历史记录：V0.2 初版 49.2s/甲/连击 30；DATA-02 后 Windows 46.4s/甲/连击 31/承伤 15；PERF-06 Windows 50.2s/甲/连击 34/承伤 0；DATA-03 合并后 Windows 47.3s/甲/连击 31/承伤 15；DATA-04 后 Windows 51.3s/甲/连击 34/承伤 0；SAVE-01 后 Windows 47.9s/甲/连击 31/承伤 15；SAVE-02 后 Windows 51.3s/甲/连击 34/承伤 20；UI-01 后 Windows 46.6s/甲/连击 39/承伤 0；QLT-01 后 Windows 51.7s/甲/连击 19/承伤 10；CHAR-01 后 Windows 47.3s/甲/连击 31/承伤 15；CH1-01 后 Windows 46.5s/甲/连击 31/承伤 15；不同随机掉落与 AI 冷却会带来正常波动。
 
 测试覆盖的关键事实：
 
@@ -245,7 +245,7 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 - **音乐/音效听感未在本环境人工监听**：Web Audio 节点、调度与无报错已验证，但无声设备环境无法评价合成音色与最终混音响度，建议在真实扬声器/耳机上再听一遍后微调音量。
 - **真机触控未做实物验收**：已做 Chrome 设备模拟 + CDP 真实触摸事件的多指/按住/连点测试；不同 iOS/Android 浏览器对 Pointer Capture 与安全区域的细微差异仍需真机验证。
 - **竖屏战斗画布较小**：已提供独立的竖屏信息板和大号触控按钮，并提示“横过屏幕，山谷更辽阔”；追求更清晰的战斗画面请横屏游玩。
-- **范围边界**：当前可战斗内容仍仅「落霞谷」一幕；CHAR-01 起可选玄猿/孙悟空/小白龙并切换基础四段/技能/闪避/HUD，但斗势/潮湿/龙鳞被动行为与悟空/小白龙专属美术音效待 CHAR-02~05（当前模型/HUD 头像暂回退玄猿占位）；没有等级/经验、装备/背包或中途存档。六章大地图/动态简报结算/下一关/角色卡已在 UI-01 落地并接 v2 进度：序章通关只解锁第一章旧志，第一章关卡仍「待开放」，第二至五章锁定；不伪造可玩关卡。
+- **范围边界**：当前可进关为「落霞谷」序章 0-1 + 第一章先行占位切片 1-1/1-2（暂用序章 `scout/archer/chiyan` 行为与美术、战斗背景仍序章；正式石甲猴/灵桃精 AI/美术、巨灵神招式/美术、花果山主题/音乐待 CH1-02~04）；CHAR-01 起可选玄猿/孙悟空/小白龙并切换基础四段/技能/闪避/HUD，但斗势/潮湿/龙鳞被动行为与悟空/小白龙专属美术音效待 CHAR-02~05（当前模型/HUD 头像暂回退玄猿占位）；没有等级/经验、装备/背包或中途存档。六章大地图/动态简报结算/下一关/角色卡已在 UI-01 落地并接 v2 进度；第一章 1-1/1-2 可进，第二至五章保持锁定；不伪造后续可玩关卡。
 - **游戏难度偏向动作游戏新手可通关**：输入闭环机器人能以甲评通关；如需要更硬核的 Boss，可在 V0.2.x 增加“夜战”难度或调整 Boss 血量/攻击频率。
 - **Chrome/Edge 目标**：不支持 Internet Explorer；较旧浏览器若不支持 Canvas 2D、Pointer Events 或 ES6 class 会有兼容性问题。
 - 旧原型文件 `yunhai_fuyao_demo.html` 未被修改，也不是新项目的运行入口；请使用新的 `index.html`。
@@ -270,6 +270,6 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD（CHAR-01；已�
 - **CHAR-01 新增**：三英雄数据（玄猿 V0.2 不变）、HERO_HOOKS/HERO_ART 分派、`heroState`、移除静态别名；`screen-heroes` 三卡选人（主菜单「角色」/大地图角色卡、键盘/触屏/Escape/焦点、`lastHeroId` 持久化）；HUD 动态名称/称号/配色/技能栏/被动区；`tests/heroes.mjs` 5 项并纳入 `test:all`。
 - **新增/修改文件**：全部为本次新建（`index.html`、`css/game.css`、`js/*.js`、`tests/*.mjs`、`README.md`、`package.json`、`docs/screenshots/*`）；旧文件 `yunhai_fuyao_demo.html` 未改动。
 - **运行方法**：双击 `index.html`；或 `python3 -m http.server 8080` 后访问 `http://localhost:8080`。
-- **测试结果**：桌面 19/19、内容校验 7/7、进度存储 11/11、角色 5/5、大地图 8/8、移动端 6/6、输入闭环自动通关 1/1（详见上表；DATA-01~04 + SAVE-01/02 + UI-MAP-01 + UI-01 + QLT-01 + CHAR-01 最终回归）。
+- **测试结果**：桌面 19/19、内容校验 7/7、进度存储 11/11、角色 5/5、大地图 8/8、移动端 6/6、输入闭环自动通关 1/1（详见上表；DATA-01~04 + SAVE-01/02 + UI-MAP-01 + UI-01 + QLT-01 + CHAR-01 + CH1-01 最终回归）。
 - **已知问题**：见上节。
 - **开发文档与下一步**：见 [文档索引](docs/README.md) 与 [V1.0 开发计划](docs/plans/v1.0-master-plan.md)（V1.0 规划中，尚未实现）。

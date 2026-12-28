@@ -534,15 +534,16 @@
   /* ============ 分发与预警 ============ */
   A.drawEnemy = function (g, e, time) {
     if (e.boss) { A.drawBoss(g, e, time); return; }
-    shadow(g, e.x, e.y + (e.type === 'archer' ? 0 : 0), e.type === 'brute' ? 48 : 24, .42);
-    if (e.type === 'brute') A.drawBruteAura ? A.drawBruteAura(g, e, time) : null;
+    var art = e.artId || e.type;
+    shadow(g, e.x, e.y + (art === 'archer' ? 0 : 0), art === 'brute' ? 48 : 24, .42);
+    if (art === 'brute') A.drawBruteAura ? A.drawBruteAura(g, e, time) : null;
     enemyBegin(g, e);
-    if (e.type === 'scout') drawScoutLocal(g, e);
-    else if (e.type === 'archer') drawArcherLocal(g, e);
-    else if (e.type === 'brute') drawBruteLocal(g, e);
+    if (art === 'scout') drawScoutLocal(g, e);
+    else if (art === 'archer') drawArcherLocal(g, e);
+    else if (art === 'brute') drawBruteLocal(g, e);
     g.restore();
     Z.Flash.hit(g, e);
-    if (e.type === 'scout') {
+    if (art === 'scout') {
       g.save();
       /* 预警/挥刀弧线需要按实体朝向和位置还原 */
       g.translate(e.x, e.y); g.scale(e.face, 1);
