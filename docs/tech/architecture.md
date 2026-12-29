@@ -1,6 +1,6 @@
 # 技术架构：从 V0.2 到 V1.0
 
-> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 CHAR-01/02/03 完成，CHAR-04/05 顺延；M4 CH1-01~05 完成并已推送；CHAR-03 仅本地提交，不推送 GitHub**；下一步 CHAR-04）
+> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 CHAR-01/02/03 完成并已推送 `origin/main` `8879780`，CHAR-04/05 顺延；M4 CH1-01~05 完成并已推送**；下一步 CHAR-04）
 > 最后更新：2026-12-28
 > 关联任务：DATA-01 ~ DATA-04、SAVE-01/02、UI-01、CHAR-01~05、CH1~CH5
 > 配套阅读：[data-schema.md](data-schema.md)、[performance.md](performance.md)、[testing.md](testing.md)

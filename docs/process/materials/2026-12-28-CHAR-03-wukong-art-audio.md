@@ -1,6 +1,6 @@
 # 2026-12-28 · CHAR-03 · 孙悟空程序化美术/音效
 
-> 任务：CHAR-03 · 状态：**本地提交 `cdfa9fb`（仅本地提交，不推送 GitHub；等待用户指令）**
+> 任务：CHAR-03 · 状态：**已推送 `origin/main` `8879780`**（功能提交 `cdfa9fb`、文档回填 `8879780`；推送后本地与远端一致）
 > 关联：[characters.md](../../design/characters.md) 4.2/6.2/6.3、[architecture.md](../../tech/architecture.md) 5.3/5.5、[data-schema.md](../../tech/data-schema.md)、[testing.md](../../tech/testing.md)、[performance.md](../../tech/performance.md)、[status.md](../../plans/status.md)、[development-log.md](../development-log.md)
 
 ## 1. 做了什么
@@ -59,7 +59,7 @@
 
 ## 3. 边界与残余
 
-- **按用户指令只做本地提交，不推送 GitHub**；`origin/main` 保持 `f2bae7f`（CHAR-02 已推送状态）。
+- **已按用户指令推送 GitHub**：`git push origin main` 将 `f2bae7f..8879780`（CHAR-03 功能 `cdfa9fb` 与回填 `8879780`）推送到 `origin/main`；未强推，推送后本地与远端一致；随后状态回填提交亦已推送。
 - 小白龙潮湿/龙鳞与专属美术/音效仍待 CHAR-04/05；当前小白龙仍回退玄猿绘制/占位头像，选人卡保留「白」字印章。
 - 多轮剧情对话 UI/结构仍未实现；人工长时试玩/真机触控与音频听感未做。
 - 性能：D-wukong 数据表明本次悟空美术没有相对 A 的明显退化，但 A/B 仍未回到 M1 基线；该风险继续保留，QLT-02 再统一验收。
