@@ -1,4 +1,4 @@
-﻿# 数据 Schema 与校验规则
+# 数据 Schema 与校验规则
 
 > 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 CHAR-01 完成；M4 CH1-01/02 完成（CH1-02 工作区未提交）**；下一步 CH1-03）
 > 最后更新：2026-12-28
@@ -66,7 +66,7 @@
 | `dodge` | object | `duration>invulnEnd>0`、`cooldown≥0`、`speed>0`、`name` 非空 |
 | `passive` | `{id,name,text}` | `text` 给玩家看的规则；具体行为由 hook 实现（见 architecture 5.3） |
 
-- CHAR-01 已注册 `xuanyuan/wukong/bailong` 三名英雄数据；CHAR-02 已注册 `Z.HERO_HOOKS.wukong`（斗势/千钧一棒）；CHAR-03 已注册 `Z.HERO_ART.wukong`（全套姿态/残影/头像/选人卡）；CHAR-04 已注册 `Z.HERO_HOOKS.bailong`（潮湿/龙鳞）。当前 `Z.HERO_ART` 含 `xuanyuan/wukong`（小白龙美术待 CHAR-05，未注册前绘制回退玄猿）。full 校验仍会报缺小白龙英雄美术。
+- CHAR-01 已注册 `xuanyuan/wukong/bailong` 三名英雄数据；CHAR-02 已注册 `Z.HERO_HOOKS.wukong`（斗势/千钧一棒）；CHAR-03 已注册 `Z.HERO_ART.wukong`（全套姿态/残影/头像/选人卡）；CHAR-04 已注册 `Z.HERO_HOOKS.bailong`（潮湿/龙鳞）；CHAR-05 已注册 `Z.HERO_ART.bailong`（全套姿态/残影/头像/选人卡）。当前 `Z.HERO_ART` 含 `xuanyuan/wukong/bailong` 三名英雄；full 校验仍会报缺后续章节/Boss 等未注册内容，但英雄美术已齐。
 
 ### 2.1 AttackDef（普攻/技能共用字段）
 
@@ -318,6 +318,7 @@
 - 2026-12-28：CHAR-02 注册 `HERO_HOOKS.wukong`（运行时状态 `stacks/stackTimer` 及起手快照字段，不进入内容数据 schema）；`hit` 运行时新增 `flat/stage/extraMul`，`Enemy.takeHit` 公式扩展 `flat/extraMul/wetMul`；Hero 内容字段不变。
 - 2026-12-28：CHAR-03 注册 `HERO_ART.wukong`（`draw/portrait/card`），内容 Hero 字段不变；选人卡头像 canvas 与音频 `opts.heroId` 为运行时/表现层扩展，不改变数据 schema。
 - 2026-12-29：CHAR-04 注册 `HERO_HOOKS.bailong`（运行时 `heroState.shield/shieldRecharge` 与 `Enemy.wetTime`，不进入内容数据 schema）；`hit.applyStatus` 与 `Enemy.moveSpeed` 为运行时字段；Hero/Enemy 内容字段不变。
+- 2026-12-29：CHAR-05 注册 `HERO_ART.bailong`（`draw/portrait/card`），三英雄美术/头像/选人卡均已接入；Hero 内容字段不变。
 - 2026-12-28：CH1-01 注册 `huaguoshan` 章节/`1-1`/`1-2`、`shijiahou/lingtaojing/juling` 数值与 `huaguoshan` 主题调色板占位；第一章敌人 `classId/artId` 暂映射序章类/美术（正式 AI/美术待 CH1-02/03），`Enemy.artId` 回退绘制。
 - 2026-12-28：CH1-02 `shijiahou/lingtaojing` 的 `classId/artId` 去占位，注册专属行为类与 `ENEMY_ART`（`drawFull` + `telegraph`）；`peachPit` 弹道；schema 字段不变。
 - 2026-12-28：CH1-03 `juling` 使用 `classId/artId='juling'`、`BossEnemyBase` 子类与 `BOSS_ART`（`drawFull` + `telegraph`）；Boss 可选 `phaseHints` 供通用阶段横幅；赤魇 `phaseHints` 保持旧文案。

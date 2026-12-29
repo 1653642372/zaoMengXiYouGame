@@ -547,6 +547,71 @@ async function main() {
     check(r.hudOk && r.audioCalls.indexOf('longlinBreak') !== -1 && r.audioCalls.indexOf('longlinReady') !== -1, 'C-BL-03：龙鳞 HUD 绘制/破裂与回充音效异常', { hudOk: r.hudOk, audioCalls: r.audioCalls });
   });
 
+  /* ============================================================
+     CHAR-05 · 小白龙程序化美术/音效：HERO_ART、全套状态、残影、头像、音效分支
+     ============================================================ */
+  await reporter.group('CHAR-05 小白龙美术/音效：HERO_ART 注册、全套状态与残影绘制无错、头像像素非空、小白龙专属音效分支', async () => {
+    const r = await page.evaluate(() => {
+      const Z = window.ZMXY, A = window.ZMXY_APP, g = A.game, p = g.player;
+      const art = Z.HERO_ART && Z.HERO_ART.bailong;
+      const out = {
+        hasArt: !!(art && typeof art.draw === 'function' && typeof art.portrait === 'function'),
+        hasHead: typeof Z.Actors.drawBailongHead === 'function',
+        errors: [], states: [], portraitPixels: 0, calls: []
+      };
+      const canvas = document.createElement('canvas');
+      canvas.width = 520; canvas.height = 440;
+      const ctx = canvas.getContext('2d');
+      function drawState(name, patch) {
+        p.x = 240; p.y = 300; p.face = 1; p.vx = 0; p.vy = 0; p.onGround = true;
+        p.action = null; p.actionTime = 0; p.attackStage = 0; p.deadTime = 0; p.animTime = 1; p.runTime = .5; p.invuln = 0;
+        p.heroState.shield = 1; p.heroState.shieldRecharge = 0;
+        if (patch) for (const k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) p[k] = patch[k];
+        try { art.draw(ctx, p, {}); out.states.push(name); } catch (err) { out.errors.push(name + ': ' + err.message); }
+      }
+      try {
+        drawState('idle');
+        drawState('run', { vx: 300 });
+        drawState('jump', { onGround: false, vy: -400 });
+        drawState('fall', { onGround: false, vy: 400 });
+        for (let s = 1; s <= 4; s++) drawState('attack' + s, { action: 'attack', attackStage: s, actionTime: (p.attacks[s - 1].hitStart + p.attacks[s - 1].hitEnd) / 2 });
+        drawState('skill', { action: 'skill', actionTime: (p.skill.hitStart + p.skill.hitEnd) / 2 });
+        drawState('dodge', { action: 'dodge', actionTime: .12 });
+        drawState('hurt', { action: 'hurt', actionTime: .12 });
+        drawState('dead', { action: 'dead', deadTime: .25 });
+        p.action = 'dodge'; p.actionTime = .12; p.deadTime = 0; p.onGround = true; p.y = 300;
+        try { art.draw(ctx, p, { ghost: true, alpha: .3 }); out.states.push('ghost'); } catch (err) { out.errors.push('ghost: ' + err.message); }
+      } catch (err) { out.errors.push('setup: ' + err.message); }
+      const pc = document.createElement('canvas'); pc.width = 128; pc.height = 128;
+      const pctx = pc.getContext('2d');
+      try {
+        pctx.save(); pctx.translate(64, 68); pctx.scale(2, 2); art.portrait(pctx); pctx.restore();
+        const data = pctx.getImageData(0, 0, 128, 128).data;
+        for (let i = 3; i < data.length; i += 4) if (data[i] > 0) out.portraitPixels++;
+      } catch (err) { out.errors.push('portrait: ' + err.message); }
+
+      const origPlay = g.audio.play;
+      g.audio.play = function (name, opts) { out.calls.push(name); return origPlay.apply(this, arguments); };
+      try {
+        g.audio.play('swing', { stage: 4, heroId: 'bailong' });
+        g.audio.play('hit', { heavy: true, heroId: 'bailong' });
+        g.audio.play('skill', { heroId: 'bailong' });
+        g.audio.play('dodge', { heroId: 'bailong' });
+        g.audio.play('dodgePerfect', { heroId: 'bailong' });
+        g.audio.play('longlinBreak');
+        g.audio.play('longlinReady');
+        g.audio.play('wetApply');
+      } catch (err) { out.errors.push('audio: ' + err.message); }
+      g.audio.play = origPlay;
+      return out;
+    });
+    check(r.hasArt && r.hasHead, 'CHAR-05：应注册 Z.HERO_ART.bailong.draw/portrait 与 Actors.drawBailongHead', r);
+    check(r.errors.length === 0 && r.states.length === 13, 'CHAR-05：小白龙全套状态/残影绘制报错或遗漏', { states: r.states, errors: r.errors });
+    check(r.portraitPixels > 100, 'CHAR-05：小白龙 HUD 头像绘制为空', r.portraitPixels);
+    const need = ['swing', 'hit', 'skill', 'dodge', 'dodgePerfect', 'longlinBreak', 'longlinReady', 'wetApply'];
+    check(need.every(function (n) { return r.calls.indexOf(n) !== -1; }), 'CHAR-05：小白龙专属/龙鳞/潮湿音效分支未触发', r.calls);
+  });
+
   await page.evaluate(() => {
     const A = window.ZMXY_APP, g = A.game;
     g.toMenu();
@@ -570,7 +635,7 @@ async function main() {
     }));
     check(r.ui === 'heroes' && r.hidden === false, '主菜单角色按钮未打开选人屏', r);
     check(r.cards.length === 3 && r.cards.map((c) => c.id).join() === 'xuanyuan,wukong,bailong', '选人屏应展示三名行者', r.cards);
-    check(r.portraits.some((c) => c.id === 'xuanyuan' && c.w === 84 && c.h === 84 && c.pixels > 100) && r.portraits.some((c) => c.id === 'wukong' && c.w === 84 && c.h === 84 && c.pixels > 100), '选人卡未绘制玄猿/悟空程序化头像', r.portraits);
+    check(r.portraits.some((c) => c.id === 'xuanyuan' && c.w === 84 && c.h === 84 && c.pixels > 100) && r.portraits.some((c) => c.id === 'wukong' && c.w === 84 && c.h === 84 && c.pixels > 100) && r.portraits.some((c) => c.id === 'bailong' && c.w === 84 && c.h === 84 && c.pixels > 100), '选人卡未绘制玄猿/悟空/小白龙程序化头像', r.portraits);
     check(r.cards[0].pressed === 'true' && r.cards[1].pressed === 'false' && r.cards[2].pressed === 'false' && r.cards[0].cls.includes('is-selected'), '新档默认选中玄猿', r.cards);
     check(r.cards[0].text.includes('破军四式') && r.cards[0].text.includes('流火棍') && r.cards[0].text.includes('踏云步') && r.cards[0].text.includes('巡山行者'), '玄猿卡片信息不完整', r.cards[0].text);
     check(r.cards[1].text.includes('如意四式') && r.cards[1].text.includes('千钧一棒') && r.cards[1].text.includes('斗势') && r.cards[2].text.includes('龙吟潮生') && r.cards[2].text.includes('龙鳞'), '悟空/小白龙卡片信息不完整', r.cards);

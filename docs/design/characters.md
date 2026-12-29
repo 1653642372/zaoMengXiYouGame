@@ -1,6 +1,6 @@
-﻿# 角色设计：玄猿 / 孙悟空 / 小白龙
+# 角色设计：玄猿 / 孙悟空 / 小白龙
 
-> 状态：已批准 · 玄猿数据化（DATA-02）与 CHAR-01 三英雄数据/选人/HUD 框架已实现；CHAR-02 孙悟空斗势/千钧一棒/伤害公式扩展、CHAR-03 孙悟空程序化美术/音效、CHAR-04 小白龙潮湿/龙鳞已实现；小白龙专属美术音效待 CHAR-05
+> 状态：已批准 · 玄猿数据化（DATA-02）与 CHAR-01 三英雄数据/选人/HUD 框架已实现；CHAR-02/03 孙悟空战斗/美术音效、CHAR-04/05 小白龙潮湿/龙鳞/美术音效全部实现；M3 三角色内容完成，待 QLT-02 统一回归/性能/试玩验收
 > 最后更新：2026-12-28
 > 关联任务：CHAR-01 ~ CHAR-05、QLT-02
 > 数值均为**初版设计值**，实现时写入 `js/content/heroes.js`；试玩调参按第 6 节流程记录。
@@ -96,7 +96,7 @@
 
 ### 4.3 小白龙（`bailong`）
 
-> **实现状态（CHAR-04，2026-12-29）**：stats/四段/龙吟潮生/游龙步/龙鳞描述在 `js/content/heroes.js`；`js/heroes/bailong.js` 已注册 `Z.HERO_HOOKS.bailong`，实现技能命中后挂潮湿 4 秒、潮湿目标移速 ×0.8 与受伤 ×1.08、`Enemy._tick` 计时；龙鳞每场 1 层，格挡伤害/致死、无 hurt/承伤、0.35 秒无敌、18 秒充能、重置回满、闪避不掉盾；HUD 龙鳞护盾/倒计时读取真实 `heroState`；`Renderer._drawWetStatus` 绘制脚下水纹与头顶水滴。**专属美术/音效待 CHAR-05**（当前模型/HUD 头像仍回退玄猿占位）。
+> **实现状态（CHAR-04/05，2026-12-29）**：stats/四段/龙吟潮生/游龙步/龙鳞描述在 `js/content/heroes.js`；`js/heroes/bailong.js` 已注册 `Z.HERO_HOOKS.bailong`，实现技能命中后挂潮湿 4 秒、潮湿目标移速 ×0.8 与受伤 ×1.08、`Enemy._tick` 计时；龙鳞每场 1 层，格挡伤害/致死、无 hurt/承伤、0.35 秒无敌、18 秒充能、重置回满、闪避不掉盾；HUD 龙鳞护盾/倒计时读取真实 `heroState`；`Renderer._drawWetStatus` 绘制脚下水纹与头顶水滴。`js/heroart-bailong.js` 已实现全套状态/残影/月白长发/龙角/青蓝长枪/潮生水浪，HUD 头像与选人卡改用程序化小白龙头像；`js/audio.js` 增小白龙专属枪风/命中/潮生/游龙步/完美闪避音效。
 
 **普攻「游龙四式」**（距离逐段加长，整体略慢；伤害 18 / 21 / 27 / 43）
 
@@ -201,3 +201,4 @@ final     = max(1, round(base × mult − 目标防御))
 - 2026-12-28：CHAR-02 实现孙悟空斗势/千钧一棒：`js/heroes/wukong.js` 注册钩子，`Player` 增加攻击/技能起手序号，`Enemy.takeHit` 扩展统一公式（`flat`/`extraMul`/`wetMul`），HUD pips 接真实状态；`tests/heroes.mjs` 扩为 7 组（C-WK-01~03、多目标/未命中/重置边界）；玄猿/小白龙数值不变。专属美术/音效待 CHAR-03，潮湿/龙鳞待 CHAR-04。
 - 2026-12-28：CHAR-03 实现孙悟空程序化美术/音效：`js/heroart-wukong.js` 注册 `HERO_ART.wukong`（全套姿态/残影/HUD 头像/选人卡），选人卡 canvas 头像与悟空专属音效（棍击/技能/闪避/完美闪避/斗势提示）接入；`tests/heroes.mjs` 扩为 8 组，`tests/perf.mjs` 增 `D-wukong` 场景；未改战斗数值。潮湿/龙鳞待 CHAR-04，小白龙美术待 CHAR-05。
 - 2026-12-29：CHAR-04 实现小白龙潮湿/龙鳞：`js/heroes/bailong.js` 注册钩子，`Enemy` 增 `wetTime/moveSpeed` 与潮湿标记，`Enemy.takeHit` 的 `wetMul` 正式启用，`Renderer._drawWetStatus` 绘制水纹/水滴，`longlinBreak/longlinReady/wetApply` 音效接入；`tests/heroes.mjs` 扩为 10 组（C-BL-01~03），`tests/perf.mjs` 增 `D-bailong` 场景；专属美术/音效待 CHAR-05。
+- 2026-12-29：CHAR-05 实现小白龙程序化美术/音效：`js/heroart-bailong.js` 注册 `HERO_ART.bailong`（全套姿态/残影/月白长发/龙角/青蓝长枪/潮生水浪/HUD 头像/选人卡），`js/audio.js` 增小白龙专属枪风/命中/潮生/游龙步/完美闪避音效；`tests/heroes.mjs` 扩为 11 组，选人卡三张头像断言补齐；`D-bailong` 使用真实美术复测 p95 16.8ms；未改战斗数值。

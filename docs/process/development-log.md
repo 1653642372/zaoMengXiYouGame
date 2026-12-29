@@ -17,6 +17,16 @@
 
 ---
 
+### 2026-12-29 · CHAR-05 · 小白龙程序化美术/音效（本地完成，不推送 GitHub）
+
+- 状态：**按用户指令先推送 CHAR-04 再做下一步；但 GitHub 网络连接失败（fetch/push 均 128），CHAR-04 本地提交仍在本地待推送**。CHAR-05 仅本地提交，`origin/main` 保持 `a058c59`；本地提交 hash 待回填。
+- 做了什么：新增 `js/heroart-bailong.js` 注册 `Z.HERO_ART.bailong = {draw, portrait, card}`——待机/跑动/起跳/下落/四段/龙吟潮生/游龙步/受击/倒地全套姿态、残影、月白长发+青蓝龙角+额心龙鳞印+青蓝瞳孔、月白长袍/银蓝胸甲/青蓝披帛、银蓝长枪（青白叶形枪头+月白缨穗）、四段/技能青蓝月白水波枪影与潮生水浪/飞沫；无 `ctx.filter`/`shadowBlur`/逐帧大渐变。`js/audio.js` 为 `swing/hit/skill/dodge/dodgePerfect` 增加 `heroId==='bailong'` 专属分支；`index.html` 在 heroart-wukong 后加载 heroart-bailong；选人卡 canvas 头像自动支持小白龙（三张卡均为程序化头像）；`tests/heroes.mjs` 增 CHAR-05 组（11 组）并把选人卡头像断言扩为三张；`D-bailong` 使用真实小白龙美术。
+- 验证：`npm run test:heroes` **11/11**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 11/11、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（49.2s、甲、连击 27、承伤 10、命中 63、技能 8、拾取 2）、第一章自动通关 2/2（1-1 30.1s/甲/10 杀、连击 9、承伤 54、命中 32、技能 5；1-2 29.1s/乙/1 杀、连击 12、承伤 88、命中 34、技能 4）**；`node --check` 通过。视觉截图：选人屏三卡头像、小白龙战斗待机、龙吟潮生 40 + 潮湿水纹、游龙步 3 残影，无 console error。
+- 性能：`npm run test:perf -- --runs=3 --scenarios=A,D-bailong`（A p95 33.4ms、>50ms 1、longtask 0、命中 48；D-bailong 真实小白龙美术 p95 16.8ms、>50ms 0、longtask 0、命中 48）。**D-bailong 稳定 16.8ms 档，但 A 仍为 33.4ms，整体未复现 M1 统一 16.8ms 基线**；未发现小白龙美术额外退化，不声明整体性能改善；QLT-02 统一验收。原始 JSON：`docs/process/materials/2026-12-29-CHAR-05-bailong-perf.json`。
+- 改动文件：`js/heroart-bailong.js`、`js/audio.js`、`index.html`、`tests/heroes.mjs`、`docs/process/materials/2026-12-29-CHAR-05-bailong-art-audio.md`、4 张截图、性能 JSON、`docs/design/characters.md`、`docs/tech/architecture.md`、`docs/tech/data-schema.md`、`docs/tech/testing.md`、`docs/tech/performance.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`README.md`、`AGENTS.md`、本日志。
+- 材料：[CHAR-05 材料](../process/materials/2026-12-29-CHAR-05-bailong-art-audio.md)。边界：M3 三角色内容完成，待 QLT-02 统一回归/移动端/性能/试玩；人工长时试玩/真机触控与音频听感未做；**CHAR-04/05 仅本地提交、尚未推送 GitHub**。
+- 下一步：**QLT-02 三角色回归/移动端/性能/试玩**。
+
 ### 2026-12-29 · CHAR-04 · 小白龙战斗实现：潮湿与龙鳞（本地完成，不推送 GitHub）
 
 - 状态：本地提交 `30b5e7f feat(CHAR-04): 实现小白龙潮湿与龙鳞`；**按用户指令不推送 GitHub**，`origin/main` 保持 `a058c59`（CHAR-03 已推送状态）。

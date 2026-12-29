@@ -207,6 +207,10 @@
             this._noise(0.19, p >= 3 ? 0.2 : 0.14, 'bandpass', 760 + p * 120, 360 + p * 70, 0.5, 0);
             this._tone('sine', 150 + p * 18, 62, 0.16, p === 1 ? 0.15 : 0.085, 0);
             this._tone('triangle', 240 + p * 20, 110, 0.12, 0.045, 0.01);
+          } else if (opts.heroId === 'bailong') {
+            this._noise(0.15, p >= 3 ? 0.14 : 0.1, 'bandpass', 1050 + p * 130, 520 + p * 70, 0.62, 0);
+            this._tone('triangle', 210 + p * 18, 118, 0.12, p === 1 ? 0.09 : 0.05, 0);
+            this._tone('sine', 330 + p * 22, 190, 0.1, 0.03, 0.01);
           } else {
             this._noise(0.16, p >= 3 ? 0.16 : 0.11, 'bandpass', 900 + p * 140, 480 + p * 80, 0.55, 0);
             this._tone('sine', 170 + p * 16, 85, 0.12, p === 1 ? 0.12 : 0.06, 0);
@@ -221,6 +225,9 @@
           if (opts.heroId === 'wukong') {
             this._tone('sine', 84, 38, heavy ? 0.26 : 0.14, heavy ? 0.22 : 0.14, 0.01);
             this._noise(heavy ? 0.13 : 0.08, heavy ? 0.12 : 0.08, 'lowpass', 620, 180, 0.7, 0);
+          } else if (opts.heroId === 'bailong') {
+            this._noise(heavy ? 0.13 : 0.08, heavy ? 0.11 : 0.075, 'bandpass', 1300, 700, 0.7, 0);
+            this._tone('triangle', heavy ? 220 : 260, heavy ? 105 : 150, 0.12, 0.055, 0.01);
           }
           break;
         }
@@ -231,6 +238,11 @@
             this._tone('sawtooth', 150, 62, 0.28, 0.10, 0.26);
             this._noise(0.38, 0.18, 'lowpass', 700, 140, 0.7, 0.24);
             this._tone('sine', 70, 34, 0.36, 0.2, 0.27);
+          } else if (opts.heroId === 'bailong') {
+            this._noise(0.32, 0.14, 'bandpass', 480, 2200, 0.62, 0);
+            this._tone('triangle', 260, 520, 0.24, 0.055, 0.02);
+            this._pluck(587.33, 0.10, 0.26, 0.045);
+            this._noise(0.26, 0.12, 'highpass', 1500, 700, 0.7, 0.18);
           } else {
             this._noise(0.34, 0.16, 'bandpass', 760, 2900, 0.62, 0);
             this._tone('sawtooth', 140, 360, 0.3, 0.075, 0);
@@ -243,6 +255,9 @@
             this._noise(0.22, 0.095, 'highpass', 600, 2800, 0.7, 0);
             this._tone('triangle', 620, 1120, 0.13, 0.04, 0);
             this._tone('sine', 160, 260, 0.16, 0.035, 0.02);
+          } else if (opts.heroId === 'bailong') {
+            this._noise(0.2, 0.085, 'highpass', 700, 3000, 0.72, 0);
+            this._tone('sine', 540, 980, 0.13, 0.035, 0);
           } else {
             this._noise(0.19, 0.09, 'highpass', 520, 2500, 0.7, 0);
             this._tone('triangle', 760, 1220, 0.11, 0.035, 0);
@@ -253,6 +268,10 @@
             this._pluck(659.25, 0, 0.16, 0.07);
             this._pluck(987.77, 0.05, 0.2, 0.06);
             this._tone('sine', 1318.5, 1318.5, 0.14, 0.035, 0.04);
+          } else if (opts.heroId === 'bailong') {
+            this._pluck(783.99, 0, 0.16, 0.06);
+            this._pluck(1046.5, 0.05, 0.2, 0.05);
+            this._noise(0.18, 0.045, 'highpass', 1600, 3000, 0.65, 0.02);
           } else {
             this._pluck(880, 0, 0.16, 0.075);
             this._pluck(1174.66, 0.055, 0.2, 0.06);
