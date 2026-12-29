@@ -1,6 +1,6 @@
 # 2026-12-29 · QLT-02 · 三角色回归、移动端/焦点、性能复测与试玩记录
 
-> 任务：QLT-02 · 状态：**本地提交 `55f3195`（仅本地提交，不推送 GitHub；等待用户指令）**
+> 任务：QLT-02 · 状态：**已推送 `origin/main` `1c7c0f0`**（功能/测试提交 `55f3195`、文档回填 `1c7c0f0`；推送后本地与远端一致）
 > 关联：[status.md](../../plans/status.md)、[v1.0-master-plan.md](../../plans/v1.0-master-plan.md)、[testing.md](../../tech/testing.md)、[performance.md](../../tech/performance.md)、[characters.md](../../design/characters.md)、[development-log.md](../development-log.md)
 
 ## 1. 本轮改动
@@ -80,7 +80,7 @@
 
 ## 7. 边界与下一步
 
-- **按用户指令只做本地提交，不推送 GitHub**；`origin/main` 为 `743c4ff`（CHAR-05 已推送状态）。
+- **已按用户指令推送 GitHub**：`git push origin main` 将 `743c4ff..1c7c0f0`（QLT-02 测试 `55f3195` 与回填 `1c7c0f0`）推送到 `origin/main`；未强推，推送后本地与远端一致；随后状态回填提交亦已推送。
 - M3 三角色（CHAR-01~05）与 QLT-02 验收完成；M4 第一章 CH1-01~05 已完成。
 - 性能残余风险继续保留（A/B/D-wukong p95 约 50ms；M1 16.8ms 基线未复现）；`test:perf` 仍独立。
 - 人工长时试玩/真机触控/音频听感未做；多轮剧情对话 UI/结构未实现。
