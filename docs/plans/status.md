@@ -82,7 +82,7 @@
 | CHAR-03 | 孙悟空程序化美术/音效 | done | lead | cdfa9fb + 8879780（已推送 origin/main） | [材料](../process/materials/2026-12-28-CHAR-03-wukong-art-audio.md)；`test:heroes` 8/8、`test:all` 19/7/11/8/7/8/6/1/1/2；D-wukong p95 33.4ms；4 张截图 |
 | CHAR-04 | 小白龙战斗实现（潮湿/龙鳞） | done | lead | 30b5e7f + 9146dae（已推送 origin/main） | [材料](../process/materials/2026-12-29-CHAR-04-bailong-wet-longlin.md)；`test:heroes` 10/10、`test:all` 19/7/11/10/7/8/6/1/1/2；D-bailong p95 16.8ms；潮湿/龙鳞截图 |
 | CHAR-05 | 小白龙程序化美术/音效 | done | lead | e01bff5 + 3a0570a（已推送 origin/main） | [材料](../process/materials/2026-12-29-CHAR-05-bailong-art-audio.md)；`test:heroes` 11/11、`test:all` 19/7/11/11/7/8/6/1/1/2；D-bailong p95 16.8ms；4 张截图 |
-| QLT-02 | 三角色回归/移动端/性能/试玩 | done | lead | 本地提交（待回填 hash；未推送 GitHub） | [材料](../process/materials/2026-12-29-QLT-02-three-heroes.md)；`test:all` 19/7/11/11/7/8/6/1/3/2；三角色自动通关 3/3；性能残余风险记录 |
+| QLT-02 | 三角色回归/移动端/性能/试玩 | done | lead | 55f3195（本地提交，未推送 GitHub） | [材料](../process/materials/2026-12-29-QLT-02-three-heroes.md)；`test:all` 19/7/11/11/7/8/6/1/3/2；三角色自动通关 3/3；性能残余风险记录 |
 
 ## M4 第一章 · 花果山（v0.5.0）
 

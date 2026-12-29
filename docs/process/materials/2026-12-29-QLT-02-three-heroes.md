@@ -1,6 +1,6 @@
 # 2026-12-29 · QLT-02 · 三角色回归、移动端/焦点、性能复测与试玩记录
 
-> 任务：QLT-02 · 状态：**本地完成（仅本地提交，不推送 GitHub；等待用户指令）**
+> 任务：QLT-02 · 状态：**本地提交 `55f3195`（仅本地提交，不推送 GitHub；等待用户指令）**
 > 关联：[status.md](../../plans/status.md)、[v1.0-master-plan.md](../../plans/v1.0-master-plan.md)、[testing.md](../../tech/testing.md)、[performance.md](../../tech/performance.md)、[characters.md](../../design/characters.md)、[development-log.md](../development-log.md)
 
 ## 1. 本轮改动
