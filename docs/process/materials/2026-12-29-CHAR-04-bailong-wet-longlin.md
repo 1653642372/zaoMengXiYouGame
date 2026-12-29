@@ -1,6 +1,6 @@
-﻿# 2026-12-29 · CHAR-04 · 小白龙战斗实现：潮湿与龙鳞
+# 2026-12-29 · CHAR-04 · 小白龙战斗实现：潮湿与龙鳞
 
-> 任务：CHAR-04 · 状态：**本地完成（仅本地提交，不推送 GitHub；等待用户指令）**
+> 任务：CHAR-04 · 状态：**本地提交 `30b5e7f`（仅本地提交，不推送 GitHub；等待用户指令）**
 > 关联：[characters.md](../../design/characters.md) 4.3/5/6.4、[architecture.md](../../tech/architecture.md) 5.3/5.5、[data-schema.md](../../tech/data-schema.md)、[testing.md](../../tech/testing.md)、[performance.md](../../tech/performance.md)、[status.md](../../plans/status.md)、[development-log.md](../development-log.md)
 
 ## 1. 做了什么
