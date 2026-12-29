@@ -58,4 +58,4 @@
 - 协作流程：`docs/process/README.md` · 日志：`docs/process/development-log.md` · 决策：`docs/process/decisions.md`
 - 性能：`docs/tech/performance.md` · 测试：`docs/tech/testing.md` · 架构：`docs/tech/architecture.md` · schema：`docs/tech/data-schema.md`
 
-> 当前进度以 `status.md` 为准（本文件不重复硬编码状态）。最后更新：2026-12-29（M1 已收口；M2 内容地基完成；M4 第一章 CH1-01~05 与 M3 CHAR-01~05/QLT-02 均已推送 `origin/main` `1c7c0f0`；M3 三角色验收完成，下一步 M5 CH2-01 第二章三星坪/听道崖/三星殿前波次数据）。
+> 当前进度以 `status.md` 为准（本文件不重复硬编码状态）。最后更新：2026-12-29（M1 已收口；M2 内容地基完成；M4 第一章 CH1-01~05 与 M3 CHAR-01~05/QLT-02 均已推送 `origin/main`；M5 CH2-01 第二章数据/文案切片完成但仅本地提交、未推送 GitHub；下一步 CH2-02 三星道童/观星灵鹤/镇洞石狮正式 AI/美术/预警）。

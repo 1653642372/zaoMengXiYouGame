@@ -1,8 +1,8 @@
 # 数据 Schema 与校验规则
 
-> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 CHAR-01 完成；M4 CH1-01/02 完成（CH1-02 工作区未提交）**；下一步 CH1-03）
-> 最后更新：2026-12-28
-> 关联任务：DATA-01 ~ DATA-03、SAVE-01、CHAR-01、CH1-01 ~ CH5-01
+> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 三角色 CHAR-01~05 与 QLT-02 完成；M4 CH1-01~05 完成；M5 CH2-01 第二章数据/文案切片完成（本地提交，未推送 GitHub）**；下一步 CH2-02）
+> 最后更新：2026-12-29
+> 关联任务：DATA-01 ~ DATA-04、SAVE-01/02、CHAR-01~05、CH1-01~05、CH2-01~05
 > 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)
 
 本文件是数据的**唯一字段口径**。实现时以这些字段名为准；需要改字段先改这里 + `architecture.md`，在 [../process/decisions.md](../process/decisions.md) 记录，再改代码与测试。
@@ -146,6 +146,7 @@
 - 每关至少 1 波；新关卡波与波之间沿用约 1.18s 的 `intermission`；首波生成延迟约 0.68s。
 - 序章 `0-1`：`kind:'trial'`、3 波；第 2 波（实际第二阵）用 `clearHeal {22,24}`，第 1 波 `{18,18}`；Boss 是该关第 3 波，Boss 死亡仍按现有 1.38s 后 finish。
 - DATA-03 已把序章数据落到 `js/content/chapters.js` / `enemies.js` / `themes.js`：波次 type/x、回息、波前/回息横幅、Boss 类型 `chiyan` 与 V0.2 逐项一致；`Game.director` 使用 `phase: wave|boss|intermission|clear` + `waveIndex`（0-based）+ `waveSpawned`。
+- CH2-01 已注册 `xianyue` 章节与 `2-1`/`2-2`/`2-3` 的波次/文案/坐标；非最终波 `clearHeal {hp:16,mp:16}` 与 `clearBanner` 沿用既有可选字段；`Game.director` 无需新分支；2-1 首通解锁 2-2、2-2 首通解锁 2-3 由进度层按 `STAGES` 顺序推导。
 - 波次数据（含坐标）是难调的核心；坐标确定后不要用 `Math.random` 决定出生点。
 
 ## 4. Enemy 定义（`Z.ENEMY_DEFS[id]`）
@@ -191,6 +192,7 @@
 | `guangchengzi` | 1750 | 26 | 6 | 160 | 108×178 | 170 | `[0.60, 0.30]` | `['番天印','阴阳镜','三宝齐鸣']` |
 
 - 普通小怪/精英的初版数值表、招式/预警细节在 [../design/chapters.md](../design/chapters.md)（不要在此重复）。“招式数值”可放类内配置或 def，但必须与文档对应；`Z.validateContent()` 校验上表这些元字段（hp/attack/defense/poiseMax/阶段阈值单调递减等）。
+- CH2-01 已注册 `sanxing_daotong`（108/15/2/176/48×100/破势 0/掉落 0.34）、`guanxing_linghe`（68/11/0/136/46×98/破势 0/掉落 0.36）、`zhendong_shishi`（320/24/5/90/92×148/破势 105/护甲/精英/掉落 0.82）、`nezha`（1350/20/4/150/112×176/破势 130/护甲/Boss/阈值 0.65,0.30/阶段名莲花化身·三头六臂·业火红莲）；四者 `classId/artId` 暂映射 `scout/archer/brute/chiyan`（占位），`Enemy.artId` 回退绘制；正式类/美术/预警待 CH2-02/03。
 - `chiyan` 的数据来源是 V0.2 的 `BossEnemy`（DATA-04 后为 `ChiyanBoss`）数值与 `phaseNames`；不改阶段阈值/阶段效果。
 - 精英 `elite:true, armor:true, poiseMax>0`；普通小怪 `elite:false` 且 `poiseMax:0`（可击退/硬直）。
 
@@ -219,6 +221,7 @@
 | 绘制函数 | 程序的 build/ambient/foreground 可在此对象或单独注册函数；必须按 [performance.md](performance.md) 的缓存规则，不逐帧建大画布 |
 
 - 五章主题设计方向见 [../design/chapters.md](../design/chapters.md)（每个章节头部的“主题”），具体色值、粒子名在 M4–M8 对应任务卡中定稿并写回。
+- CH2-01 注册 `xianyue` 主题占位：palette 冷青/月白（`skyTop/skyBottom/ground/accent/ink/ridge/mist/star/pine`）+ `ambient {kind:'star', count:18}`；**未配置 `music`**，`Backdrop` 与 `Audio` 对 `xianyue` 仍回退序章；正式星雾松月主题待 CH2-04。
 - 主题校验：6 个主题存在；每章 `themeId` 有效；不存在外部资源 URL。
 
 ## 6. 设置（`zmxy.settings.v1`，沿用旧键并追加）
@@ -323,3 +326,4 @@
 - 2026-12-28：CH1-02 `shijiahou/lingtaojing` 的 `classId/artId` 去占位，注册专属行为类与 `ENEMY_ART`（`drawFull` + `telegraph`）；`peachPit` 弹道；schema 字段不变。
 - 2026-12-28：CH1-03 `juling` 使用 `classId/artId='juling'`、`BossEnemyBase` 子类与 `BOSS_ART`（`drawFull` + `telegraph`）；Boss 可选 `phaseHints` 供通用阶段横幅；赤魇 `phaseHints` 保持旧文案。
 - 2026-12-28：CH1-04 `huaguoshan` theme 增加 `palette.ridge/water/petal/blossom` 与 `music.battle`/`music.boss`（按 mode 覆盖）；`ambient.kind='petal'` 18 片；`Backdrop` 支持 `build(ctx, themeId)`，`Game.themeId` 切主题、`menu` 回退 prologue。
+- 2026-12-29：CH2-01 注册 `xianyue` 章节/`2-1`~`2-3`、`sanxing_daotong/guanxing_linghe/zhendong_shishi/nezha` 数据与 `xianyue` 主题占位；四敌人 `classId/artId` 暂映射 `scout/archer/brute/chiyan`，主题未配置 `music`，背景/配乐回退序章；schema 字段不变。

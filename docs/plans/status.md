@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-29（M3 三角色 CHAR-01~05 与 QLT-02 验收完成并推送 `origin/main` `1c7c0f0`；M4 第一章 CH1-01~05 已推送；下一项 M5 CH2-01 第二章三星坪/听道崖/三星殿前波次数据）
+> 最后更新：2026-12-29（M5 CH2-01 第二章数据/文案切片完成，本地提交未推送 GitHub；M3 三角色与 M4 第一章均已推送；下一项 CH2-02 三星道童/观星灵鹤/镇洞石狮正式 AI/美术/预警）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -31,7 +31,8 @@
 - **CH1-03 完成（2026-12-28，已推送 `origin/main` `15c03cc`，含 `b25180f`）**：新增 `js/bosses/juling.js` 的 `JulingBoss extends BossEnemyBase`：一阶段开山斧 18/210/0.80 与力拔山 22/170；二阶段开山斧 20、力拔山 24/180、双斧连扫 2×20/220、落石 5×16（0.18s 间隔/半径70）、≤50% 转场 `roar` invuln 1.10、速度 145、破绽 1.5s/+25%；`js/chapters/huaguoshan.js` 新增巨灵神专属美术/预警并注册 `Z.BOSS_ART.juling`；`content/enemies.js` juling classId/artId 正式去占位，`chiyan/juling` 加 `phaseHints`；`Game.onBossPhase` 泛化为 `phaseNames+phaseHints`（赤魇文案保持）；`enemyart/renderer` 支持 Boss `drawFull/telegraph`；`tests/chapters.mjs` 扩为 6 组。验证：`test:chapters` 6/6、`test:all` 19/7/11/5/6/8/6/1（50.0s、甲、连击 34、承伤 10）、`npm test` 19/19。材料：[CH1-03](../process/materials/2026-12-28-CH1-03-juling.md)。
 - **CH1-04 完成（2026-12-28，已推送 `origin/main` `15c03cc`，含 `dd5fd1c`）**：`content/themes.js` `huaguoshan` 补 palette（ridge/water/petal/blossom）与 `music`（battle tempo104、boss tempo124，16 步旋律/低音；menu 回退旧曲）；`js/backdrop.js` 增 `themeId`/18 片桃花瓣与 `_buildHuaguoshan` 朝霞/祥云/远山/水帘洞崖壁+瀑布/桃林/石阶、`_drawHuaguoshanAmbient` 水帘流光/薄雾/桃花瓣（静态层缓存，不逐帧建渐变）；`Renderer` 按 `game.themeId` 重建背景；`Game` `themeId`/`stageThemeId` 在 setStage/enterIntro/beginBattle 切换、toMenu 回 prologue；`Audio` `themeId/setTheme/_patternFor` 读主题旋律、未配置回退旧 patterns；旧序章画面/配乐不变。`tests/chapters` 扩为 7 组（主题数据/切关切主题/回菜单/18 花瓣/104/124 tempo）；`smoke` P 恢复与 `heroes` HUD 切换等待改为 waitForFunction 稳定时序。视觉截图花果山朝霞水帘桃林石阶可见无错误。验证：`test:all` 19/7/11/5/7/8/6/1（47.5s、甲、连击 31、承伤 15）；`test:chapters` 7/7、`test:content` 7/7、`test:worldmap` 8/8。材料：[CH1-04](../process/materials/2026-12-28-CH1-04-huaguoshan-theme.md)。
 - **CH1-05 完成（2026-12-28，已推送 `origin/main` `15c03cc`；已合入 UI-MAP-02）**：新增 `tests/chapter1-playthrough.mjs`（2 组：1-1 三波 29.3s/甲/10 杀、1-2 巨灵神 26.9s/乙/1 杀）与 `tests/chapter1-mobile.mjs`（1 组：手机竖屏章节卡→1-1 简报→战斗/六个触控按钮/首波两只石甲猴）；`package.json` `test:all` 追加 `test:chapter1-mobile`/`test:chapter1`；截图 `2026-12-28-CH1-05-huaguoshan.png`；性能 4 场景 3× 首测 + A/B 3× 复测原始 JSON 归档。合并 UI-MAP-02 后最终 `test:all`：**桌面 19/19、内容 7/7、进度 11/11、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章通关 1/1（50.8s、甲、连击 34、承伤 10）、第一章通关 2/2**。性能复测 p95 33.4ms（A/B 复测、合并前 CH1-04 基线）、未复现 M1 16.8ms 基线，作为残余风险记录（未声称性能改善）。材料：[CH1-05](../process/materials/2026-12-28-CH1-05-testing.md)。
-- **下一步：CH2-01 第二章斜月三星洞 · 三星坪/听道崖/三星殿前波次数据**（随后 CH2-02~05）；QLT-02 已推送 `origin/main` `1c7c0f0`。
+- **CH2-01 完成（2026-12-29，本地提交，不推送 GitHub）**：`js/content/chapters.js` 注册第二章 `xianyue`（order 2）与 `2-1 三星坪`（小怪 3 波）/`2-2 听道崖`（精英 3 波）/`2-3 三星殿前`（Boss 1 波）的文案、波次、坐标、回息与横幅；`js/content/enemies.js` 注册 `sanxing_daotong`（108/15/2/176/48×100/破势 0/掉落 0.34）、`guanxing_linghe`（68/11/0/136/46×98/破势 0/掉落 0.36）、`zhendong_shishi`（320/24/5/90/92×148/破势 105/护甲/精英/掉落 0.82）、`nezha`（1350/20/4/150/112×176/破势 130/护甲/Boss/阈值 0.65,0.30/莲花化身·三头六臂·业火红莲）；`js/content/themes.js` 注册 `xianyue` 占位 palette 与 18 枚 `star`；`tests/content.mjs` 补第二章断言、`tests/worldmap.mjs` 扩为 9 组（1-2 首通→第二章解锁→2-1 可挑战→2-1 首波/胜利→2-2 简报）。验证：`npm run test:content` **7/7**、`npm run test:worldmap` **9/9**、`npm run test:all` **19/7/11/11/7/9/6/1/3/2**；`node --check` 通过。材料：[CH2-01](../process/materials/2026-12-29-CH2-01-xianyue-data.md)（含解锁/简报/首波截图）。边界：四敌人暂映射 `scout/archer/brute/chiyan` 占位类与美术，`xianyue` 背景/配乐仍回退序章；正式敌人 AI/美术/预警留 CH2-02、哪吒正式 Boss 留 CH2-03、星雾松月主题留 CH2-04、第二章自动通关/移动端/性能/试玩留 CH2-05。
+- **下一步：CH2-02 三星道童/观星灵鹤/镇洞石狮正式 AI、预警、弹道与专属程序化美术**（随后 CH2-03~05）；CH2-01 已本地完成，未推送 GitHub。
 - 当前阻塞：无。
 
 ## M0 文档（已完成）
@@ -98,7 +99,7 @@
 
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| CH2-01 | 三星坪/听道崖/三星殿前波次数据 | todo | 待认领 | — | — |
+| CH2-01 | 三星坪/听道崖/三星殿前波次数据 | done | lead | 本地提交（待回填 hash；未推送 GitHub） | [材料](../process/materials/2026-12-29-CH2-01-xianyue-data.md)；`test:content` 7/7、`test:worldmap` 9/9、`test:all` 19/7/11/11/7/9/6/1/3/2；2-1 可进入、2-2/2-3 顺序解锁 |
 | CH2-02 | 三星道童/观星灵鹤/镇洞石狮 | todo | 待认领 | — | — |
 | CH2-03 | 哪吒 3 阶段 Boss | todo | 待认领 | — | — |
 | CH2-04 | 斜月三星洞主题背景/音乐 | todo | 待认领 | — | — |
@@ -206,3 +207,4 @@
 | 2026-12-29 | lead | 按用户指令推送 GitHub：`git push origin main` 将 `9146dae..3a0570a`（CHAR-05 功能 `e01bff5` 与回填 `3a0570a`）推送到 `origin/main`；未强推，推送后本地与远端一致；下一步 QLT-02。 |
 | 2026-12-29 | lead | QLT-02 done（**本轮只本地提交，不推送 GitHub**）：`tests/playthrough.mjs` 扩为三角色序章自动通关（玄猿 48.1s/甲/连击 31/承伤 15；悟空 34.9s/甲/连击 31/承伤 0；小白龙 48.3s/甲/连击 46/承伤 0）；`tests/heroes.mjs` 手机组补选回玄猿；`test:all` 19/7/11/11/7/8/6/1/3/2；统一性能 A p95 49.9、B 50.1、D-wukong 50.0、D-bailong 33.4（机器负载偏高、未达 M1 验收线，残余风险）；`origin/main` 保持 `743c4ff`；下一步 CH2-01。 |
 | 2026-12-29 | lead | 按用户指令推送 GitHub：`git push origin main` 将 `743c4ff..1c7c0f0`（QLT-02 测试 `55f3195` 与回填 `1c7c0f0`）推送到 `origin/main`；未强推，推送后本地与远端一致；下一步 CH2-01。 |
+| 2026-12-29 | lead | CH2-01 done（**本轮只本地提交，不推送 GitHub**）：`chapters.js` 注册第二章 `xianyue` 与 2-1/2-2/2-3 波次/文案；`enemies.js` 注册三星道童/观星灵鹤/镇洞石狮/哪吒数值（行为/美术暂占位）；`themes.js` 注册 `xianyue` 占位；`tests/content.mjs` 补第二章断言、`tests/worldmap.mjs` 扩为 9 组（第二章解锁/2-1 进关/2-2 简报）；`test:all` 19/7/11/11/7/9/6/1/3/2；`origin/main` 保持 `b2fb666`；下一步 CH2-02。 |

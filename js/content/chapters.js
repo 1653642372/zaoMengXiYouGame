@@ -90,4 +90,81 @@
       }
     ]
   });
+
+  /* 第二章 · 斜月三星洞（CH2-01 数据/文案切片；敌人行为/美术与主题画面在 CH2-02~04 前暂用现有占位映射） */
+  Z.registerChapter({
+    id: 'xianyue', order: 2, name: '斜月三星洞', subtitle: '三星问心', themeId: 'xianyue',
+    intro: {
+      poem: '斜月三星，洞中无岁月；问心一棒，照见来时路。',
+      copy: '菩提祖师的道场星雾缭绕，三关问心。哪吒三太子镇守三星殿前，火尖枪下没有虚招，只有你能否接住的当下。'
+    },
+    stages: [
+      {
+        id: '2-1', chapterId: 'xianyue', index: 1, name: '三星坪', kind: 'mob', parTime: 100,
+        intro: {
+          poem: '三星坪上星屑落，松影深处听道声。',
+          copy: '三星道童持木剑守坪，观星灵鹤在松影间盘旋。穿过星雾，向听道崖去。',
+          objective: '清理三波妖物'
+        },
+        waves: [
+          {
+            banner: { title: '第一波 · 三星道童', sub: '木剑连刺，看准蓄力再进身', style: 'gold', duration: 2.15 },
+            enemies: [{ type: 'sanxing_daotong', x: 840 }, { type: 'sanxing_daotong', x: 1000 }],
+            clearHeal: { hp: 16, mp: 16 },
+            clearBanner: { title: '第一波已破', sub: '灵息流转 · 气血 +16 · 灵力 +16', style: 'jade', duration: 1.9 }
+          },
+          {
+            banner: { title: '第二波 · 星羽掠空', sub: '观星灵鹤会连发三枚星羽，先贴近它', style: 'gold', duration: 2.35 },
+            enemies: [{ type: 'sanxing_daotong', x: 820 }, { type: 'sanxing_daotong', x: 960 }, { type: 'guanxing_linghe', x: 1120 }],
+            clearHeal: { hp: 16, mp: 16 },
+            clearBanner: { title: '第二波已破', sub: '灵息流转 · 气血 +16 · 灵力 +16', style: 'jade', duration: 1.9 }
+          },
+          {
+            banner: { title: '第三波 · 三星坪合围', sub: '道童与灵鹤齐出，优先清掉远程', style: 'gold', duration: 2.35 },
+            enemies: [{ type: 'sanxing_daotong', x: 780 }, { type: 'sanxing_daotong', x: 900 }, { type: 'sanxing_daotong', x: 1020 }, { type: 'guanxing_linghe', x: 1100 }, { type: 'guanxing_linghe', x: 1160 }]
+          }
+        ]
+      },
+      {
+        id: '2-2', chapterId: 'xianyue', index: 2, name: '听道崖', kind: 'elite', parTime: 130,
+        intro: {
+          poem: '听道崖前松风静，一石镇洞百年心。',
+          copy: '镇洞石狮守在听道崖，石扑与震地吼封住去路。破其护甲，才能踏上三星殿前。',
+          objective: '击败镇洞石狮'
+        },
+        waves: [
+          {
+            banner: { title: '第一波 · 听道崖前', sub: '道童与灵鹤引路，先破近身再避星羽', style: 'gold', duration: 2.15 },
+            enemies: [{ type: 'sanxing_daotong', x: 820 }, { type: 'sanxing_daotong', x: 960 }, { type: 'guanxing_linghe', x: 1120 }],
+            clearHeal: { hp: 16, mp: 16 },
+            clearBanner: { title: '第一波已破', sub: '灵息流转 · 气血 +16 · 灵力 +16', style: 'jade', duration: 1.9 }
+          },
+          {
+            banner: { title: '第二波 · 松影星羽', sub: '两只灵鹤会交错连发，贴近后逐一击破', style: 'gold', duration: 2.35 },
+            enemies: [{ type: 'sanxing_daotong', x: 800 }, { type: 'sanxing_daotong', x: 940 }, { type: 'guanxing_linghe', x: 1080 }, { type: 'guanxing_linghe', x: 1160 }],
+            clearHeal: { hp: 16, mp: 16 },
+            clearBanner: { title: '第二波已破', sub: '灵息流转 · 气血 +16 · 灵力 +16', style: 'jade', duration: 1.9 }
+          },
+          {
+            banner: { title: '第三波 · 镇洞石狮', sub: '石狮护甲厚重，破势打满才能创造破绽', style: 'danger', duration: 2.35 },
+            enemies: [{ type: 'zhendong_shishi', x: 900 }, { type: 'sanxing_daotong', x: 1040 }, { type: 'guanxing_linghe', x: 1140 }]
+          }
+        ]
+      },
+      {
+        id: '2-3', chapterId: 'xianyue', index: 3, name: '三星殿前', kind: 'boss', parTime: 160,
+        intro: {
+          poem: '三星殿前星河流转，火尖枪下只问当下。',
+          copy: '哪吒三太子镇守三星殿前，火尖枪下没有虚招，只有你能否接住的当下。',
+          objective: '击败哪吒'
+        },
+        waves: [
+          {
+            banner: { title: '三星殿前 · 哪吒', sub: '莲花化身 · 三头六臂 · 业火红莲', style: 'danger', duration: 2.35 },
+            enemies: [{ type: 'nezha', x: 1118 }]
+          }
+        ]
+      }
+    ]
+  });
 })();

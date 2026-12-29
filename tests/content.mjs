@@ -80,7 +80,7 @@ async function main() {
     window.__CF = { attack, hero, enemyDef, theme, stage, chapter, registerMinimal };
   });
 
-  await reporter.group('注册表/校验器已加载：初始 DATA-02~04/CH1-01 内容默认校验 ok，其余只报覆盖度警告', async () => {
+  await reporter.group('注册表/校验器已加载：初始 DATA-02~04/CH1-01/CH2-01 内容默认校验 ok，其余只报覆盖度警告', async () => {
     const r = await page.evaluate(() => {
       const Z = window.ZMXY;
       const report = Z.validateContent();
@@ -99,6 +99,19 @@ async function main() {
           })
         },
         ch1Enemies: { shijiahou: Z.ENEMY_DEFS.shijiahou && { hp: Z.ENEMY_DEFS.shijiahou.hp, attack: Z.ENEMY_DEFS.shijiahou.attack, defense: Z.ENEMY_DEFS.shijiahou.defense }, lingtaojing: Z.ENEMY_DEFS.lingtaojing && { hp: Z.ENEMY_DEFS.lingtaojing.hp, attack: Z.ENEMY_DEFS.lingtaojing.attack }, juling: Z.ENEMY_DEFS.juling && { hp: Z.ENEMY_DEFS.juling.hp, boss: Z.ENEMY_DEFS.juling.boss, phaseThresholds: Z.ENEMY_DEFS.juling.phaseThresholds, phaseNames: Z.ENEMY_DEFS.juling.phaseNames } },
+        ch2: Z.CHAPTER_BY_ID.xianyue && {
+          order: Z.CHAPTER_BY_ID.xianyue.order, subtitle: Z.CHAPTER_BY_ID.xianyue.subtitle, theme: Z.CHAPTER_BY_ID.xianyue.themeId,
+          stages: Z.CHAPTER_BY_ID.xianyue.stages.map(function (s) {
+            return { id: s.id, name: s.name, kind: s.kind, parTime: s.parTime, waves: s.waves.map(function (w) { return w.enemies.map(function (e) { return e.type; }); }) };
+          })
+        },
+        ch2Enemies: {
+          sanxing_daotong: Z.ENEMY_DEFS.sanxing_daotong && { hp: Z.ENEMY_DEFS.sanxing_daotong.hp, attack: Z.ENEMY_DEFS.sanxing_daotong.attack, defense: Z.ENEMY_DEFS.sanxing_daotong.defense, speed: Z.ENEMY_DEFS.sanxing_daotong.speed, w: Z.ENEMY_DEFS.sanxing_daotong.w, h: Z.ENEMY_DEFS.sanxing_daotong.h, poiseMax: Z.ENEMY_DEFS.sanxing_daotong.poiseMax },
+          guanxing_linghe: Z.ENEMY_DEFS.guanxing_linghe && { hp: Z.ENEMY_DEFS.guanxing_linghe.hp, attack: Z.ENEMY_DEFS.guanxing_linghe.attack, defense: Z.ENEMY_DEFS.guanxing_linghe.defense, speed: Z.ENEMY_DEFS.guanxing_linghe.speed, w: Z.ENEMY_DEFS.guanxing_linghe.w, h: Z.ENEMY_DEFS.guanxing_linghe.h },
+          zhendong_shishi: Z.ENEMY_DEFS.zhendong_shishi && { hp: Z.ENEMY_DEFS.zhendong_shishi.hp, attack: Z.ENEMY_DEFS.zhendong_shishi.attack, defense: Z.ENEMY_DEFS.zhendong_shishi.defense, speed: Z.ENEMY_DEFS.zhendong_shishi.speed, w: Z.ENEMY_DEFS.zhendong_shishi.w, h: Z.ENEMY_DEFS.zhendong_shishi.h, poiseMax: Z.ENEMY_DEFS.zhendong_shishi.poiseMax, armor: Z.ENEMY_DEFS.zhendong_shishi.armor, elite: Z.ENEMY_DEFS.zhendong_shishi.elite },
+          nezha: Z.ENEMY_DEFS.nezha && { hp: Z.ENEMY_DEFS.nezha.hp, attack: Z.ENEMY_DEFS.nezha.attack, defense: Z.ENEMY_DEFS.nezha.defense, speed: Z.ENEMY_DEFS.nezha.speed, w: Z.ENEMY_DEFS.nezha.w, h: Z.ENEMY_DEFS.nezha.h, poiseMax: Z.ENEMY_DEFS.nezha.poiseMax, boss: Z.ENEMY_DEFS.nezha.boss, phaseThresholds: Z.ENEMY_DEFS.nezha.phaseThresholds, phaseNames: Z.ENEMY_DEFS.nezha.phaseNames }
+        },
+        xianyueTheme: Z.THEMES.xianyue && { skyTop: Z.THEMES.xianyue.palette.skyTop, accent: Z.THEMES.xianyue.palette.accent, ambient: Z.THEMES.xianyue.ambient },
         target: { heroes: Z.CONTENT_TARGETS.heroes.length, chapters: Z.CONTENT_TARGETS.chapters.length, stages: Z.CONTENT_TARGETS.stages.length }
       };
     });
@@ -106,13 +119,20 @@ async function main() {
     check(['heroes', 'chapters', 'enemyDefs', 'themes', 'enemyClasses', 'enemyArt', 'bossArt', 'heroArt', 'heroHooks']
       .every(function (k) { return r.keys.indexOf(k) !== -1; }), 'Z.CONTENT 缺少 map', r.keys);
     check(r.report.ok === true && r.report.errors.length === 0, '初始内容默认校验应 ok', r.report);
-    check(r.report.warnings.some(function (w) { return w.indexOf('尚未注册章节') >= 0 && w.indexOf('xianyue') >= 0 && w.indexOf('huaguoshan') === -1; }), '应提示尚未注册其余章节（分阶段迁移）', r.report);
+    check(r.report.warnings.some(function (w) { return w.indexOf('尚未注册章节') >= 0 && w.indexOf('tianting') >= 0 && w.indexOf('huaguoshan') === -1 && w.indexOf('xianyue') === -1; }), '应提示尚未注册其余章节（分阶段迁移）', r.report);
     check(!r.report.warnings.some(function (w) { return w.indexOf('尚未注册英雄') >= 0; }), '三名英雄已由 CHAR-01 注册，不应再提示缺英雄', r.report);
-    check(r.counts.heroes === 3 && r.counts.chapters === 2 && r.counts.stages === 3 && r.counts.enemies === 7 && r.counts.themes === 2 && r.hero === '玄猿', '初始应已注册三名英雄、序章与 CH1-01 花果山内容', r);
+    check(r.counts.heroes === 3 && r.counts.chapters === 3 && r.counts.stages === 6 && r.counts.enemies === 11 && r.counts.themes === 3 && r.hero === '玄猿', '初始应已注册三名英雄、序章、CH1-01 花果山与 CH2-01 斜月三星洞内容', r);
     check(r.ch1 && r.ch1.order === 1 && r.ch1.subtitle === '齐天旧梦' && r.ch1.theme === 'huaguoshan' && r.ch1.stages.length === 2, 'CH1-01 花果山章节元数据错误', r.ch1);
     check(r.ch1.stages[0].id === '1-1' && r.ch1.stages[0].name === '水帘洞外' && r.ch1.stages[0].kind === 'mob' && r.ch1.stages[0].parTime === 100 && r.ch1.stages[0].waves.length === 3 && r.ch1.stages[1].id === '1-2' && r.ch1.stages[1].name === '花果山巅' && r.ch1.stages[1].kind === 'boss' && r.ch1.stages[1].parTime === 160 && r.ch1.stages[1].waves.length === 1, 'CH1-01 两张关卡/波次数错误', r.ch1.stages);
     check(JSON.stringify(r.ch1.stages[0].waves) === '[["shijiahou","shijiahou"],["shijiahou","shijiahou","lingtaojing"],["shijiahou","shijiahou","shijiahou","lingtaojing","lingtaojing"]]' && JSON.stringify(r.ch1.stages[1].waves) === '[["juling"]]', 'CH1-01 波次敌人构成错误', r.ch1.stages);
     check(r.ch1Enemies.shijiahou.hp === 92 && r.ch1Enemies.shijiahou.attack === 13 && r.ch1Enemies.shijiahou.defense === 2 && r.ch1Enemies.lingtaojing.hp === 56 && r.ch1Enemies.lingtaojing.attack === 9 && r.ch1Enemies.juling.hp === 900 && r.ch1Enemies.juling.boss === true && JSON.stringify(r.ch1Enemies.juling.phaseThresholds) === '[0.5]' && JSON.stringify(r.ch1Enemies.juling.phaseNames) === '["开山","法天象地"]', 'CH1-01 敌人/巨灵神数据错误', r.ch1Enemies);
+    check(r.ch2 && r.ch2.order === 2 && r.ch2.subtitle === '三星问心' && r.ch2.theme === 'xianyue' && r.ch2.stages.length === 3, 'CH2-01 斜月三星洞章节元数据错误', r.ch2);
+    check(r.ch2.stages[0].id === '2-1' && r.ch2.stages[0].name === '三星坪' && r.ch2.stages[0].kind === 'mob' && r.ch2.stages[0].parTime === 100 && r.ch2.stages[0].waves.length === 3 && r.ch2.stages[1].id === '2-2' && r.ch2.stages[1].name === '听道崖' && r.ch2.stages[1].kind === 'elite' && r.ch2.stages[1].parTime === 130 && r.ch2.stages[1].waves.length === 3 && r.ch2.stages[2].id === '2-3' && r.ch2.stages[2].name === '三星殿前' && r.ch2.stages[2].kind === 'boss' && r.ch2.stages[2].parTime === 160 && r.ch2.stages[2].waves.length === 1, 'CH2-01 三张关卡/波次/parTime 错误', r.ch2.stages);
+    check(JSON.stringify(r.ch2.stages[0].waves) === '[["sanxing_daotong","sanxing_daotong"],["sanxing_daotong","sanxing_daotong","guanxing_linghe"],["sanxing_daotong","sanxing_daotong","sanxing_daotong","guanxing_linghe","guanxing_linghe"]]' && JSON.stringify(r.ch2.stages[1].waves) === '[["sanxing_daotong","sanxing_daotong","guanxing_linghe"],["sanxing_daotong","sanxing_daotong","guanxing_linghe","guanxing_linghe"],["zhendong_shishi","sanxing_daotong","guanxing_linghe"]]' && JSON.stringify(r.ch2.stages[2].waves) === '[["nezha"]]', 'CH2-01 波次敌人构成错误', r.ch2.stages);
+    check(r.ch2Enemies.sanxing_daotong.hp === 108 && r.ch2Enemies.sanxing_daotong.attack === 15 && r.ch2Enemies.sanxing_daotong.defense === 2 && r.ch2Enemies.sanxing_daotong.speed === 176 && r.ch2Enemies.sanxing_daotong.w === 48 && r.ch2Enemies.sanxing_daotong.h === 100 && r.ch2Enemies.guanxing_linghe.hp === 68 && r.ch2Enemies.guanxing_linghe.attack === 11 && r.ch2Enemies.guanxing_linghe.defense === 0 && r.ch2Enemies.guanxing_linghe.speed === 136, 'CH2-01 三星道童/观星灵鹤数值错误', r.ch2Enemies);
+    check(r.ch2Enemies.zhendong_shishi.hp === 320 && r.ch2Enemies.zhendong_shishi.attack === 24 && r.ch2Enemies.zhendong_shishi.defense === 5 && r.ch2Enemies.zhendong_shishi.speed === 90 && r.ch2Enemies.zhendong_shishi.w === 92 && r.ch2Enemies.zhendong_shishi.h === 148 && r.ch2Enemies.zhendong_shishi.poiseMax === 105 && r.ch2Enemies.zhendong_shishi.armor === true && r.ch2Enemies.zhendong_shishi.elite === true, 'CH2-01 镇洞石狮数值错误', r.ch2Enemies.zhendong_shishi);
+    check(r.ch2Enemies.nezha.hp === 1350 && r.ch2Enemies.nezha.attack === 20 && r.ch2Enemies.nezha.defense === 4 && r.ch2Enemies.nezha.speed === 150 && r.ch2Enemies.nezha.w === 112 && r.ch2Enemies.nezha.h === 176 && r.ch2Enemies.nezha.poiseMax === 130 && r.ch2Enemies.nezha.boss === true && JSON.stringify(r.ch2Enemies.nezha.phaseThresholds) === '[0.65,0.3]' && JSON.stringify(r.ch2Enemies.nezha.phaseNames) === '["莲花化身","三头六臂","业火红莲"]', 'CH2-01 哪吒 Boss 数值/阶段错误', r.ch2Enemies.nezha);
+    check(r.xianyueTheme && r.xianyueTheme.skyTop === '#0c1730' && r.xianyueTheme.accent === '#cfe8f5' && r.xianyueTheme.ambient.kind === 'star' && r.xianyueTheme.ambient.count === 18, 'CH2-01 xianyue 主题占位数据错误', r.xianyueTheme);
     check(r.target.heroes === 3 && r.target.chapters === 6 && r.target.stages === 15, '目标 id 表应为 3/6/15', r.target);
   });
 
