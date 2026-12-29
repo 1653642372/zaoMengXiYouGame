@@ -58,4 +58,4 @@
 - 协作流程：`docs/process/README.md` · 日志：`docs/process/development-log.md` · 决策：`docs/process/decisions.md`
 - 性能：`docs/tech/performance.md` · 测试：`docs/tech/testing.md` · 架构：`docs/tech/architecture.md` · schema：`docs/tech/data-schema.md`
 
-> 当前进度以 `status.md` 为准（本文件不重复硬编码状态）。最后更新：2026-12-29（M1 已收口；M2 内容地基完成；M4 第一章 CH1-01~05 与 M3 CHAR-01~05 均已推送 `origin/main` `3a0570a`；M3 三角色内容完成，下一步 QLT-02 三角色回归/性能/试玩）。
+> 当前进度以 `status.md` 为准（本文件不重复硬编码状态）。最后更新：2026-12-29（M1 已收口；M2 内容地基完成；M4 第一章 CH1-01~05 与 M3 CHAR-01~05 已推送 `origin/main` `3a0570a`；QLT-02 三角色回归/移动端/性能/试玩完成但仅本地提交、不推送 GitHub；下一步 M5 CH2-01 第二章三星坪/听道崖/三星殿前波次数据）。

@@ -17,6 +17,18 @@
 
 ---
 
+### 2026-12-29 · QLT-02 · 三角色回归、移动端/焦点、性能复测与试玩记录（本地完成，不推送 GitHub）
+
+- 状态：**按用户指令只做本地提交，不推送 GitHub**；`origin/main` 保持 `743c4ff`（CHAR-05 已推送状态）。本地提交 hash 待回填。
+- 做了什么：`tests/playthrough.mjs` 由单角色扩为三角色独立序章输入闭环自动通关（玄猿/悟空/小白龙各开新页、独立清档；机器人仍只通过 `input.setVirtual` 操作、固定 60Hz 驱动真实游戏；技能门槛改读 `p.skill.cost` 覆盖 28/30/32 灵力）；`tests/heroes.mjs` 手机竖屏组在悟空/小白龙之外补选回玄猿并校验角色卡，覆盖三角色手机选择/持久化/地图同步；`tests/perf.mjs` 统一复测 A/B/D-wukong/D-bailong（原始 JSON 归档）；新增 QLT-02 材料与最终 `test:all` 原始输出文件。无运行时代码/数值/时序/schema 改动。
+- 验证：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 11/11、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 3/3、第一章自动通关 2/2**；`node --check` 通过。最终回归原始输出：`docs/process/materials/2026-12-29-QLT-02-three-heroes-test-output.txt`。
+  - 序章三角色：玄猿 48.1s/甲/6 杀/连击 31/承伤 15/命中 63/技能 8/拾取 2；悟空 34.9s/甲/6 杀/连击 31/承伤 0/命中 49/技能 5/拾取 2；小白龙 48.3s/甲/6 杀/连击 46/承伤 0/命中 68/技能 5/拾取 1。
+  - 第一章：1-1 27.9s/甲/10 杀/连击 11/承伤 58；1-2 26.9s/乙/1 杀/连击 14/承伤 88。
+- 性能：`npm run test:perf -- --runs=3 --scenarios=A,B,D-wukong,D-bailong`——A p95 49.9ms（>50ms 12）、B 50.1ms（>50ms 20、longtask 1）、D-wukong 50.0ms（>50ms 12）、D-bailong 33.4ms（>50ms 2）；D-wukong run1 p95 86.09/longtask 23、B run3 p99 147.83/longtask 9、D-bailong run3 longtask 9，机器负载偏高。**未达 3.3 的 A/B p95≤20ms、无 >50ms 帧验收线，未复现 M1 16.8ms 统一基线**；整体作为残余风险记录，不声明性能验收通过或整体改善；未发现某角色专属美术/状态带来可复现额外退化；`test:perf` 仍不进 `test:all`。原始 JSON：`docs/process/materials/2026-12-29-QLT-02-three-heroes-perf.json`。
+- 改动文件：`tests/playthrough.mjs`、`tests/heroes.mjs`、`docs/process/materials/2026-12-29-QLT-02-three-heroes.md`、`2026-12-29-QLT-02-three-heroes-test-output.txt`、`2026-12-29-QLT-02-three-heroes-perf.json`、`docs/tech/testing.md`、`docs/tech/performance.md`、`docs/tech/architecture.md`、`docs/design/characters.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`README.md`、`AGENTS.md`、本日志。
+- 材料：[QLT-02 材料](../process/materials/2026-12-29-QLT-02-three-heroes.md)。边界：M3 三角色（CHAR-01~05 + QLT-02）验收完成；性能残余风险保留；人工长时试玩/真机触控/音频听感未做；多轮剧情对话 UI/结构未实现；**本轮不推送 GitHub**。
+- 下一步：**CH2-01 第二章斜月三星洞 · 三星坪/听道崖/三星殿前波次数据**。
+
 ### 2026-12-29 · CHAR-05 · 小白龙程序化美术/音效（完成并推送 GitHub）
 
 - 状态：本地提交 `e01bff5 feat(CHAR-05): 接入小白龙程序化美术与专属音效` + 文档回填 `3a0570a docs(CHAR-05): 回填本地提交与验证记录`；**已按用户指令推送 `origin/main`（`9146dae..3a0570a`）**，未强推；`origin/main` 为 `3a0570a`。

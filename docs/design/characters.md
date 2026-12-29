@@ -1,6 +1,6 @@
 # 角色设计：玄猿 / 孙悟空 / 小白龙
 
-> 状态：已批准 · 玄猿数据化（DATA-02）与 CHAR-01 三英雄数据/选人/HUD 框架已实现；CHAR-02/03 孙悟空战斗/美术音效、CHAR-04/05 小白龙潮湿/龙鳞/美术音效全部实现；M3 三角色内容完成，待 QLT-02 统一回归/性能/试玩验收
+> 状态：已批准 · 玄猿数据化（DATA-02）与 CHAR-01 三英雄数据/选人/HUD 框架已实现；CHAR-02/03 孙悟空战斗/美术音效、CHAR-04/05 小白龙潮湿/龙鳞/美术音效全部实现；M3 三角色与 QLT-02 回归/移动端/性能/试玩验收完成（性能残余风险已记录）
 > 最后更新：2026-12-28
 > 关联任务：CHAR-01 ~ CHAR-05、QLT-02
 > 数值均为**初版设计值**，实现时写入 `js/content/heroes.js`；试玩调参按第 6 节流程记录。
@@ -202,3 +202,4 @@ final     = max(1, round(base × mult − 目标防御))
 - 2026-12-28：CHAR-03 实现孙悟空程序化美术/音效：`js/heroart-wukong.js` 注册 `HERO_ART.wukong`（全套姿态/残影/HUD 头像/选人卡），选人卡 canvas 头像与悟空专属音效（棍击/技能/闪避/完美闪避/斗势提示）接入；`tests/heroes.mjs` 扩为 8 组，`tests/perf.mjs` 增 `D-wukong` 场景；未改战斗数值。潮湿/龙鳞待 CHAR-04，小白龙美术待 CHAR-05。
 - 2026-12-29：CHAR-04 实现小白龙潮湿/龙鳞：`js/heroes/bailong.js` 注册钩子，`Enemy` 增 `wetTime/moveSpeed` 与潮湿标记，`Enemy.takeHit` 的 `wetMul` 正式启用，`Renderer._drawWetStatus` 绘制水纹/水滴，`longlinBreak/longlinReady/wetApply` 音效接入；`tests/heroes.mjs` 扩为 10 组（C-BL-01~03），`tests/perf.mjs` 增 `D-bailong` 场景；专属美术/音效待 CHAR-05。
 - 2026-12-29：CHAR-05 实现小白龙程序化美术/音效：`js/heroart-bailong.js` 注册 `HERO_ART.bailong`（全套姿态/残影/月白长发/龙角/青蓝长枪/潮生水浪/HUD 头像/选人卡），`js/audio.js` 增小白龙专属枪风/命中/潮生/游龙步/完美闪避音效；`tests/heroes.mjs` 扩为 11 组，选人卡三张头像断言补齐；`D-bailong` 使用真实美术复测 p95 16.8ms；未改战斗数值。
+- 2026-12-29：QLT-02 三角色回归：`tests/playthrough.mjs` 扩为玄猿/悟空/小白龙各一次序章输入闭环自动通关（3 组，均甲）；`tests/heroes.mjs` 手机组补选回玄猿；统一性能 A/B/D-wukong/D-bailong 复测未达 M1 验收线（残余风险）；未改角色数值。

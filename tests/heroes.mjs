@@ -722,6 +722,12 @@ async function main() {
     await mp.tap('#btnHeroesBack'); await sleep(180);
     r = await mp.evaluate(() => ({ ui: ZMXY_APP.ui.current, hero: ZMXY_APP.game.heroId, heroCard: document.getElementById('wmHeroCard').innerText.replace(/\s+/g, ' ') }));
     check(r.ui === 'world' && r.hero === 'bailong' && r.heroCard.includes('小白龙'), '手机从地图选小白龙返回后角色卡未更新', r);
+    await mp.tap('#wmHeroCard'); await sleep(180);
+    await mp.tap('#heroCards [data-hero="xuanyuan"]'); await sleep(160);
+    await mp.evaluate(() => { const b = document.getElementById('btnHeroesBack'); if (b) b.scrollIntoView({ block: 'center' }); }); await sleep(80);
+    await mp.tap('#btnHeroesBack'); await sleep(180);
+    r = await mp.evaluate(() => ({ ui: ZMXY_APP.ui.current, hero: ZMXY_APP.game.heroId, stored: ZMXY_APP.storage.getProgress().lastHeroId, heroCard: document.getElementById('wmHeroCard').innerText.replace(/\s+/g, ' ') }));
+    check(r.ui === 'world' && r.hero === 'xuanyuan' && r.stored === 'xuanyuan' && r.heroCard.includes('玄猿'), '手机从地图选回玄猿返回后角色卡未更新', r);
   });
   assertNoErrors(mErrors, '手机角色测试页');
   await mp.close();

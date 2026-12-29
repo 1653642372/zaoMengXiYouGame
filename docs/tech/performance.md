@@ -1,7 +1,7 @@
 # 性能：命中卡顿、测量协议与验收
 
-> 状态：已批准 · **M1 完成**（2026-12-26 PERF-06 验收：最终统一组 A/B/C p95 均 16.8ms）；CH1-05/CHAR-03（2026-12-28）、CHAR-04/05（2026-12-29）复测未复现统一 16.8ms 基线，作为残余风险记录；CHAR-03/04 新增 D-wukong/D-bailong 场景
-> 最后更新：2026-12-29（CHAR-05 小白龙真实美术后 A/D-bailong 复测）
+> 状态：已批准 · **M1 完成**（2026-12-26 PERF-06 验收：最终统一组 A/B/C p95 均 16.8ms）；CH1-05/CHAR-03（2026-12-28）、CHAR-04/05 与 QLT-02（2026-12-29）复测未复现统一 16.8ms 基线，作为残余风险记录；CHAR-03/04 新增 D-wukong/D-bailong 场景
+> 最后更新：2026-12-29（QLT-02 三角色统一性能复测；未达 M1 验收线，残余风险记录）
 > 相关：[architecture.md](architecture.md) · [testing.md](testing.md) · [流程模板](../process/README.md) · [材料目录](../process/materials/)
 
 ## 1. 问题与范围
@@ -87,6 +87,10 @@
 | 2026-12-29 | CHAR-04 3×（A/D-bailong，balanced） | D-bailong | 16.7 | 16.8 | 33.3 | 0 | 0 | 48 |
 | 2026-12-29 | CHAR-05 3×（A/D-bailong 真实美术，balanced） | A 命中 | 16.7 | 33.4 | 33.6 | 1 | 0 | 48 |
 | 2026-12-29 | CHAR-05 3×（A/D-bailong 真实美术，balanced） | D-bailong | 16.7 | 16.8 | 16.8 | 0 | 0 | 48 |
+| 2026-12-29 | QLT-02 统一复测 3×（balanced） | A 命中 | 33.3 | 49.9 | 50.35 | 12 | 0 | 48 |
+| 2026-12-29 | QLT-02 统一复测 3×（balanced） | B Boss | 33.3 | 50.1 | 58.93 | 20 | 1 | 22 |
+| 2026-12-29 | QLT-02 统一复测 3×（balanced） | D-wukong | 33.3 | 50.0 | 50.2 | 12 | 0 | 52 |
+| 2026-12-29 | QLT-02 统一复测 3×（balanced） | D-bailong | 16.7 | 33.4 | 33.6 | 2 | 0 | 48 |
 
 - 环境（除 C-menu 外）：Windows 10 x64、i7-7700HQ 4C8T、Intel HD 630 ANGLE D3D11、Chrome 157.0.8103.51 headless、1280×720、DPR2、puppeteer-core 26.3.0、seed 20261225；基线 commit `7d22680`，PERF-02~04 基于 `404cd9f`，PERF-07 基于 `de86ce5`+工作区，PERF-08 基于 `087a02a`+工作区，PERF-06 基于 `4d121be`。PERF-08 测量期间 JetBrains `idea64` 有后台 CPU（2s 采样 78–766ms）；PERF-06 首次统一组前有游戏/Edge 等后台负载，是波动来源。
 - 帧间隔 p50/p95/p99 为线性插值；基线 A 每次 `>50ms` 帧占比 100%，PERF-03/04 后中位约 5–7%。**命中数从 4→48** 说明低帧率导致的模拟停滞已消失。PERF-07 复测约 7.7% 帧 >20ms，平均约 55.7fps。
@@ -96,6 +100,7 @@
 - **CHAR-03 性能复测（2026-12-28）**：新增 `D-wukong` 场景（`setHero('wukong')` + A 命中夹具）。首轮 A p95 50.2ms（>50ms 44）、B p95 50.2ms（>50ms 43，longtask 3）、D-wukong p95 33.5ms（>50ms 1，longtask 0，命中 52）；同窗口复测 A p95 50.0ms（>50ms 15）、D-wukong p95 33.4ms（>50ms 5，longtask 0，命中 52）。**A/B 仍未复现 M1 16.8ms 基线**；D-wukong 在本次同窗口对比中不差于 A，未发现悟空美术引入额外退化，但不据此声明整体性能改善，也不替代 QLT-02 三角色验收。材料：[CHAR-03](../process/materials/2026-12-28-CHAR-03-wukong-art-audio.md)、[首轮 JSON](../process/materials/2026-12-28-CHAR-03-wukong-perf.json)、[复测 JSON](../process/materials/2026-12-28-CHAR-03-wukong-perf-retest.json)。
 - **CHAR-04 性能复测（2026-12-29）**：新增 `D-bailong` 场景（`setHero('bailong')` + A 夹具 + 目标 `wetTime=999`）。A p95 33.5ms（>50ms 3、longtask 0、命中 48）；D-bailong p95 16.8ms（>50ms 0、longtask 0、命中 48）。**D-bailong 本轮命中 16.8ms 档，但 A 仍为 33.5ms，整体未复现 M1 统一组 16.8ms 基线**；不声明整体性能改善，D-bailong 为占位模型（CHAR-05 未接专属美术）+ 潮湿标记，不替代 QLT-02 三角色验收。材料：[CHAR-04](../process/materials/2026-12-29-CHAR-04-bailong-wet-longlin.md)、[JSON](../process/materials/2026-12-29-CHAR-04-bailong-perf.json)。
 - **CHAR-05 性能复测（2026-12-29）**：`D-bailong` 已使用真实小白龙美术 + 潮湿标记；A p95 33.4ms（>50ms 1、longtask 0、命中 48）；D-bailong p95 16.8ms（>50ms 0、longtask 0、命中 48）。**D-bailong 稳定 16.8ms 档，但 A 仍为 33.4ms，整体未复现 M1 统一组 16.8ms 基线**；未发现小白龙美术额外退化，不声明整体性能改善，QLT-02 再做三角色统一验收。材料：[CHAR-05](../process/materials/2026-12-29-CHAR-05-bailong-art-audio.md)、[JSON](../process/materials/2026-12-29-CHAR-05-bailong-perf.json)。
+- **QLT-02 三角色统一性能复测（2026-12-29）**：A p95 49.9ms（>50ms 12）、B 50.1ms（>50ms 20、longtask 1）、D-wukong 50.0ms（>50ms 12）、D-bailong 33.4ms（>50ms 2）；D-wukong run1 出现 p95 86.09ms/longtask 23、B run3 p99 147.83ms/longtask 9、D-bailong run3 longtask 9，显示本轮机器负载明显偏高。**未达到 3.3 的 A/B p95≤20ms、无 >50ms 帧验收线；未复现 M1 16.8ms 统一基线**，整体作为残余性能风险记录，不声明性能验收通过或整体改善。角色对比未发现可复现的额外退化（D-wukong/D-bailong 与 A 同档）；`test:perf` 仍不进入 `test:all`。材料：[QLT-02](../process/materials/2026-12-29-QLT-02-three-heroes.md)、[JSON](../process/materials/2026-12-29-QLT-02-three-heroes-perf.json)。
 - 非验收 sanity（2026-12-26，macOS Chrome 159 headless，UI-MAP-02 + DATA-03 合并后，1×5s）：A 命中 p50 16.7 / p95 16.8ms（命中 24），C-battle p50 16.7 / p95 16.8ms；>50ms 帧 0、longtask 0。原始 [JSON](../process/materials/2026-12-26-UI-MAP-02-perf-sanity.json)。环境与轮次口径不同，**不计入上表或性能验收**；地图在战斗时隐藏，不改战斗热路径。
 
 ## 4. M1 任务与结果
@@ -148,3 +153,4 @@
 - 2026-12-28：CHAR-03 悟空美术/音效后复测——A/B p95 50.2/50.2、D-wukong 33.5；同窗口复测 A 50.0、D-wukong 33.4（>50ms 5、longtask 0、命中 52）；未复现 16.8 基线，未发现悟空美术额外退化；新增 D-wukong 场景；下一步 CHAR-04。
 - 2026-12-29：CHAR-04 小白龙潮湿/龙鳞后复测——A p95 33.5、D-bailong p95 16.8（>50ms 0、longtask 0、命中 48）；A 仍未复现统一 16.8 基线；新增 D-bailong 场景；下一步 CHAR-05。
 - 2026-12-29：CHAR-05 小白龙真实美术后复测——A p95 33.4、D-bailong p95 16.8（>50ms 0、longtask 0、命中 48）；A 仍未复现统一 16.8 基线，未发现小白龙美术额外退化；下一步 QLT-02。
+- 2026-12-29：QLT-02 三角色统一复测——A p95 49.9、B 50.1、D-wukong 50.0、D-bailong 33.4；机器负载偏高、未达 M1 验收线，作为残余风险记录；下一步 CH2-01。
