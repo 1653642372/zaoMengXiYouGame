@@ -1,6 +1,6 @@
 # 2026-12-29 · CHAR-05 · 小白龙程序化美术/音效
 
-> 任务：CHAR-05 · 状态：**本地完成（仅本地提交，不推送 GitHub；等待用户指令）**
+> 任务：CHAR-05 · 状态：**本地提交 `e01bff5`（仅本地提交，不推送 GitHub；等待用户指令）**
 > 关联：[characters.md](../../design/characters.md) 4.3/6.2/6.3、[architecture.md](../../tech/architecture.md) 5.3/5.5、[data-schema.md](../../tech/data-schema.md)、[testing.md](../../tech/testing.md)、[performance.md](../../tech/performance.md)、[status.md](../../plans/status.md)、[development-log.md](../development-log.md)
 
 ## 1. 做了什么
@@ -51,7 +51,7 @@
 
 ## 3. 边界与残余
 
-- **按用户指令只做本地提交，不推送 GitHub**；`origin/main` 保持 `a058c59`（CHAR-04 推送未成功前的远端状态；本轮开始时网络无法连接 GitHub，CHAR-04 本地提交仍在本地，待网络恢复后由用户指令推送）。
+- **CHAR-04 已按用户指令推送 `origin/main` `9146dae`（首次网络失败，重试成功）**；**CHAR-05 仅本地提交，不推送 GitHub**；`origin/main` 为 `9146dae`（含 CHAR-04），CHAR-05 提交 `e01bff5` 保留在本地。
 - 三英雄专属程序化美术/音效已全部接入（玄猿原绘制 + 悟空 + 小白龙）；剩余 M3 工作为 **QLT-02 三角色回归/移动端/性能/试玩**。
 - 多轮剧情对话 UI/结构仍未实现；人工长时试玩/真机触控与音频听感未做。
 - 性能：D-bailong 16.8ms 但 A 33.4ms，整体未复现 M1 16.8ms 统一基线；残余风险保留，QLT-02 统一验收。

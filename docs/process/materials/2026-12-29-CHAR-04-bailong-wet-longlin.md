@@ -1,6 +1,6 @@
 # 2026-12-29 · CHAR-04 · 小白龙战斗实现：潮湿与龙鳞
 
-> 任务：CHAR-04 · 状态：**本地提交 `30b5e7f`（仅本地提交，不推送 GitHub；等待用户指令）**
+> 任务：CHAR-04 · 状态：**已推送 `origin/main` `9146dae`**（功能提交 `30b5e7f`、文档回填 `9146dae`；推送后本地与远端一致）
 > 关联：[characters.md](../../design/characters.md) 4.3/5/6.4、[architecture.md](../../tech/architecture.md) 5.3/5.5、[data-schema.md](../../tech/data-schema.md)、[testing.md](../../tech/testing.md)、[performance.md](../../tech/performance.md)、[status.md](../../plans/status.md)、[development-log.md](../development-log.md)
 
 ## 1. 做了什么
@@ -56,7 +56,7 @@
 
 ## 3. 边界与残余
 
-- **按用户指令只做本地提交，不推送 GitHub**；`origin/main` 保持 `a058c59`（CHAR-03 已推送状态）。
+- **已按用户指令推送 GitHub**：首次因网络连接失败未果，重试成功执行 `git push origin 9146dae:main`，将 `a058c59..9146dae`（CHAR-04 功能 `30b5e7f` 与回填 `9146dae`）推送到 `origin/main`；未强推，随后 CHAR-05 提交保留在本地。
 - 小白龙专属程序化美术/音效仍待 **CHAR-05**；当前模型/头像为玄猿占位，HUD 名称/技能/被动已按 `bailong` 切换。
 - 潮湿的计时在 `Enemy._tick` 中递减（随顿帧/暂停暂停）；`moveSpeed` 只影响移动/追击，攻击动作时序不变。
 - 龙鳞充能在 `Player.update` 中递减（随暂停/顿帧暂停）；盾存在时不累计；`Player.reset` 恢复满盾。

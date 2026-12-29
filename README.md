@@ -280,6 +280,6 @@ npm run test:heroes  # 角色框架/三英雄数据/选人/HUD/斗势与千钧�
 - **CHAR-05 新增**：`js/heroart-bailong.js` 全套程序化姿态/残影/月白长发/龙角/青蓝长枪/潮生水浪；HUD 头像与选人卡 canvas 头像；小白龙专属枪风/命中/潮生/游龙步/完美闪避音效；`tests/heroes.mjs` 扩为 11 项；选人卡三张头像断言补齐；`D-bailong` 使用真实美术复测 p95 16.8ms。
 - **新增/修改文件**：全部为本次新建（`index.html`、`css/game.css`、`js/*.js`、`tests/*.mjs`、`README.md`、`package.json`、`docs/screenshots/*`）；旧文件 `yunhai_fuyao_demo.html` 未改动。
 - **运行方法**：双击 `index.html`；或 `python3 -m http.server 8080` 后访问 `http://localhost:8080`。
-- **测试结果**：桌面 19/19、内容校验 7/7、进度存储 11/11、角色 11/11、章节 7/7、大地图 8/8、移动端 6/6、第一章移动 1/1、序章自动通关 1/1、第一章自动通关 2/2（详见上表；DATA-01~04 + SAVE-01/02 + UI-MAP-01/02 + UI-01 + QLT-01 + CHAR-01~05 + CH1-01~05 最终回归；CHAR-04/05 仅本地提交，未推送）。
+- **测试结果**：桌面 19/19、内容校验 7/7、进度存储 11/11、角色 11/11、章节 7/7、大地图 8/8、移动端 6/6、第一章移动 1/1、序章自动通关 1/1、第一章自动通关 2/2（详见上表；DATA-01~04 + SAVE-01/02 + UI-MAP-01/02 + UI-01 + QLT-01 + CHAR-01~05 + CH1-01~05 最终回归；CHAR-01~04 已推送 `origin/main` `9146dae`，CHAR-05 仅本地提交，未推送）。
 - **已知问题**：见上节。
 - **开发文档与下一步**：见 [文档索引](docs/README.md) 与 [V1.0 开发计划](docs/plans/v1.0-master-plan.md)（V1.0 规划中，尚未实现）。
