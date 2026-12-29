@@ -136,7 +136,7 @@
         }
         case 'chase': {
           this.face = dx >= 0 ? 1 : -1;
-          var desired = pAlive && dist > 190 ? this.face * this.speed : 0;
+      var desired = pAlive && dist > 190 ? this.face * this.moveSpeed : 0;
           this.vx = Z.damp(this.vx, desired, 8, dt);
           this._physics(dt, game, false);
           if (pAlive && this.cooldown <= 0) {

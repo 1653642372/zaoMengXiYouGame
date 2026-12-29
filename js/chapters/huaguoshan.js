@@ -38,8 +38,8 @@
           this.face = dx >= 0 ? 1 : -1;
           var desired = 0;
           if (pAlive) {
-            if (dist > 102) desired = this.face * this.speed;
-            else if (dist < 62) desired = -this.face * this.speed * 0.58;
+      if (dist > 102) desired = this.face * this.moveSpeed;
+      else if (dist < 62) desired = -this.face * this.moveSpeed * 0.58;
           }
           this.vx = Z.damp(this.vx, desired, 11, dt);
           if (pAlive && dist < 138 && this.cooldown <= 0 && Math.abs((p.y - p.h * 0.5) - (this.y - this.h * 0.5)) < 120) {
@@ -129,9 +129,9 @@
           this.face = dx >= 0 ? 1 : -1;
           var desired = 0;
           if (pAlive) {
-            if (dist < 235) desired = -this.face * this.speed;
-            else if (dist > 470) desired = this.face * this.speed * 0.9;
-            else desired = this.face * this.speed * 0.14 * Math.sin(game.worldTime * 1.4 + this.seed);
+      if (dist < 235) desired = -this.face * this.moveSpeed;
+      else if (dist > 470) desired = this.face * this.moveSpeed * 0.9;
+      else desired = this.face * this.moveSpeed * 0.14 * Math.sin(game.worldTime * 1.4 + this.seed);
           }
           this.vx = Z.damp(this.vx, desired, 5.6, dt);
           this._float(dt);

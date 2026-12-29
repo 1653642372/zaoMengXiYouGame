@@ -1,7 +1,7 @@
 # 性能：命中卡顿、测量协议与验收
 
-> 状态：已批准 · **M1 完成**（2026-12-26 PERF-06 验收：最终统一组 A/B/C p95 均 16.8ms）；CH1-05/CHAR-03（2026-12-28）复测未复现 16.8ms 基线，作为残余风险记录；CHAR-03 新增 D-wukong 场景
-> 最后更新：2026-12-28（CHAR-03 孙悟空美术/音效后 A/B/D-wukong 复测）
+> 状态：已批准 · **M1 完成**（2026-12-26 PERF-06 验收：最终统一组 A/B/C p95 均 16.8ms）；CH1-05/CHAR-03（2026-12-28）、CHAR-04（2026-12-29）复测未复现统一 16.8ms 基线，作为残余风险记录；CHAR-03/04 新增 D-wukong/D-bailong 场景
+> 最后更新：2026-12-29（CHAR-04 小白龙潮湿/龙鳞后 A/D-bailong 复测）
 > 相关：[architecture.md](architecture.md) · [testing.md](testing.md) · [流程模板](../process/README.md) · [材料目录](../process/materials/)
 
 ## 1. 问题与范围
@@ -33,6 +33,7 @@
 | B Boss 高压 | 清当前波、`director.phase='boss'` 并 `_spawnBoss()`；Boss `maxHp=1e7/hp=2.5e6`（首次命中触发三阶段）；玩家无敌并跟随，持续攻击 10s |
 | C-menu / C-battle | 菜单空闲 5s；进入战斗等第一波生成后无玩家输入空闲 5s（敌人 AI 正常） |
 | D-wukong | 与 A 相同的命中密集夹具，先把角色设为 `wukong`；衡量悟空专属美术/四段/技能在命中场景的帧预算（CHAR-03） |
+| D-bailong | 与 A 相同的命中密集夹具，先把角色设为 `bailong` 并让目标 `wetTime=999`；衡量小白龙战斗与潮湿标记绘制（CHAR-04） |
 
 ### 3.3 验收线（参考机）
 
@@ -82,6 +83,8 @@
 | 2026-12-28 | CHAR-03 首轮 3×（A/B/D-wukong，balanced） | D-wukong | 16.7 | 33.5 | 33.8 | 1 | 0 | 52 |
 | 2026-12-28 | CHAR-03 同窗口复测 3×（A/D-wukong，balanced） | A 命中 | 33.2 | 50.0 | 50.26 | 15 | 0 | 48 |
 | 2026-12-28 | CHAR-03 同窗口复测 3×（A/D-wukong，balanced） | D-wukong | 16.7 | 33.4 | 50.02 | 5 | 0 | 52 |
+| 2026-12-29 | CHAR-04 3×（A/D-bailong，balanced） | A 命中 | 16.7 | 33.5 | 50.0 | 3 | 0 | 48 |
+| 2026-12-29 | CHAR-04 3×（A/D-bailong，balanced） | D-bailong | 16.7 | 16.8 | 33.3 | 0 | 0 | 48 |
 
 - 环境（除 C-menu 外）：Windows 10 x64、i7-7700HQ 4C8T、Intel HD 630 ANGLE D3D11、Chrome 157.0.8103.51 headless、1280×720、DPR2、puppeteer-core 26.3.0、seed 20261225；基线 commit `7d22680`，PERF-02~04 基于 `404cd9f`，PERF-07 基于 `de86ce5`+工作区，PERF-08 基于 `087a02a`+工作区，PERF-06 基于 `4d121be`。PERF-08 测量期间 JetBrains `idea64` 有后台 CPU（2s 采样 78–766ms）；PERF-06 首次统一组前有游戏/Edge 等后台负载，是波动来源。
 - 帧间隔 p50/p95/p99 为线性插值；基线 A 每次 `>50ms` 帧占比 100%，PERF-03/04 后中位约 5–7%。**命中数从 4→48** 说明低帧率导致的模拟停滞已消失。PERF-07 复测约 7.7% 帧 >20ms，平均约 55.7fps。
@@ -89,6 +92,7 @@
 - 注意：测量噪声/机器状态会让 p50/p95 在 16.7/33.3/50ms 档之间摆动；两种轮次都要保留并写明。不要只看单次或只报 p50，必须同时看 p95、>50ms 占比、命中数和环境。
 - **CH1-05 残余风险（2026-12-28）**：CH1-04 接入花果山主题后按相同协议复测，首次 3× A p95 49.33ms（>50ms 11，其中 run1 10 个 longtask）、B p95 33.5ms（>50ms 8），C-menu/C-battle p95 30.2/33.29ms；A/B 复测 3× p95 均 33.4ms、>50ms 0（A longTasks 中位 1、B 0）。**未复现 M1 的 p95 16.8ms 基线**，不声明性能改善；当前归为已记录残余风险。材料：[CH1-05](../process/materials/2026-12-28-CH1-05-testing.md)、[首次 JSON](../process/materials/2026-12-28-CH1-05-perf.json)、[A/B 复测 JSON](../process/materials/2026-12-28-CH1-05-perf-ab-retest.json)。夹具仍为 A/B/C 固定场景（序章环境），CH1-05 未新增花果山专属性能夹具。测量基于合并前 CH1-04 基线（`eb8b8c0`+CH1-05 工作区）；本地合入 `origin/main` UI-MAP-02 后仅重跑功能全量回归，未重测性能（地图在战斗时隐藏，不改战斗热路径；UI-MAP-02 自身非验收 sanity 见下）。
 - **CHAR-03 性能复测（2026-12-28）**：新增 `D-wukong` 场景（`setHero('wukong')` + A 命中夹具）。首轮 A p95 50.2ms（>50ms 44）、B p95 50.2ms（>50ms 43，longtask 3）、D-wukong p95 33.5ms（>50ms 1，longtask 0，命中 52）；同窗口复测 A p95 50.0ms（>50ms 15）、D-wukong p95 33.4ms（>50ms 5，longtask 0，命中 52）。**A/B 仍未复现 M1 16.8ms 基线**；D-wukong 在本次同窗口对比中不差于 A，未发现悟空美术引入额外退化，但不据此声明整体性能改善，也不替代 QLT-02 三角色验收。材料：[CHAR-03](../process/materials/2026-12-28-CHAR-03-wukong-art-audio.md)、[首轮 JSON](../process/materials/2026-12-28-CHAR-03-wukong-perf.json)、[复测 JSON](../process/materials/2026-12-28-CHAR-03-wukong-perf-retest.json)。
+- **CHAR-04 性能复测（2026-12-29）**：新增 `D-bailong` 场景（`setHero('bailong')` + A 夹具 + 目标 `wetTime=999`）。A p95 33.5ms（>50ms 3、longtask 0、命中 48）；D-bailong p95 16.8ms（>50ms 0、longtask 0、命中 48）。**D-bailong 本轮命中 16.8ms 档，但 A 仍为 33.5ms，整体未复现 M1 统一组 16.8ms 基线**；不声明整体性能改善，D-bailong 为占位模型（CHAR-05 未接专属美术）+ 潮湿标记，不替代 QLT-02 三角色验收。材料：[CHAR-04](../process/materials/2026-12-29-CHAR-04-bailong-wet-longlin.md)、[JSON](../process/materials/2026-12-29-CHAR-04-bailong-perf.json)。
 - 非验收 sanity（2026-12-26，macOS Chrome 159 headless，UI-MAP-02 + DATA-03 合并后，1×5s）：A 命中 p50 16.7 / p95 16.8ms（命中 24），C-battle p50 16.7 / p95 16.8ms；>50ms 帧 0、longtask 0。原始 [JSON](../process/materials/2026-12-26-UI-MAP-02-perf-sanity.json)。环境与轮次口径不同，**不计入上表或性能验收**；地图在战斗时隐藏，不改战斗热路径。
 
 ## 4. M1 任务与结果
@@ -139,3 +143,4 @@
 - 2026-12-26：PERF-06 验收——最终统一组 A/B/C-menu/C-battle p95 16.8ms、无 >50ms、longtask 0；A high 16.9；A 相对基线 1028.29→16.8（−98.4%）；旧测试 19/19、6/6、1/1；手工证据归档 → 3.3 通过，M1 收口；下一 M2 DATA-01。
 - 2026-12-28：CH1-05 第一章后复测——首次 A/B p95 49.33/33.5、C-menu/C-battle 30.2/33.29；A/B 复测 p95 均 33.4、>50ms 0；未复现 16.8 基线，作为残余风险记录（未声明改善）；下一步 CHAR-02。
 - 2026-12-28：CHAR-03 悟空美术/音效后复测——A/B p95 50.2/50.2、D-wukong 33.5；同窗口复测 A 50.0、D-wukong 33.4（>50ms 5、longtask 0、命中 52）；未复现 16.8 基线，未发现悟空美术额外退化；新增 D-wukong 场景；下一步 CHAR-04。
+- 2026-12-29：CHAR-04 小白龙潮湿/龙鳞后复测——A p95 33.5、D-bailong p95 16.8（>50ms 0、longtask 0、命中 48）；A 仍未复现统一 16.8 基线；新增 D-bailong 场景；下一步 CHAR-05。

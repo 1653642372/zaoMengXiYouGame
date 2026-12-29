@@ -14,6 +14,7 @@
  *   C-menu    菜单空闲 5s
  *   C-battle  战斗空闲 5s（不进输入、不接敌）
  *   D-wukong  孙悟空命中密集：A 夹具 + 悟空程序化美术/四段（CHAR-03 角色美术回归）
+ *   D-bailong 小白龙命中密集：A 夹具 + 潮湿状态标记（CHAR-04 战斗/状态绘制回归）
  *
  * 场景夹具只设置测试状态（血量/位置/冷却/输入）来稳定产生目标负载，
  * 不替换 render/update/step，也不修改游戏代码。基线/优化后必须同机、同浏览器、
@@ -26,7 +27,7 @@ import { execFileSync } from 'node:child_process';
 import puppeteer from 'puppeteer-core';
 import { ROOT, GAME_URL, findBrowser, waitForApp, waitState, sleep, startPrologue } from './helpers.mjs';
 
-const ALL_SCENARIOS = ['A', 'B', 'C-menu', 'C-battle', 'D-wukong'];
+const ALL_SCENARIOS = ['A', 'B', 'C-menu', 'C-battle', 'D-wukong', 'D-bailong'];
 const DEFAULT_SEED = 20261225;
 const VIEWPORT = { width: 1280, height: 720, deviceScaleFactor: 2, isMobile: false, hasTouch: false };
 const LAUNCH_ARGS = [
@@ -96,7 +97,7 @@ function installSeededRandom(seed) {
  * 场景夹具（在页面里执行）。所有夹具幂等、只影响测试状态。
  * ------------------------------------------------------------------ */
 
-function fixtureA() {
+function fixtureA(wet) {
   const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY, p = g.player;
   p.x = 520; p.y = Z.GROUND; p.vx = 0; p.vy = 0; p.onGround = true;
   p.hp = p.maxHp; p.mp = p.maxMp; p.invuln = 999; p.face = 1;
@@ -107,7 +108,7 @@ function fixtureA() {
     e.maxHp = 1e7; e.hp = 1e7; e.defense = 0;
     e.x = xs[i % xs.length]; e.y = Z.GROUND; e.vx = 0; e.vy = 0; e.onGround = true;
     e.state = 'idle'; e.stateTime = 0; e.idleDuration = 999; e.cooldown = 999;
-    e.invuln = 0; e.hitFlash = 0; e.dropChance = 0;
+    e.invuln = 0; e.hitFlash = 0; e.dropChance = 0; e.wetTime = wet ? 999 : 0;
   }
   window.__perfCleanup = function () {
     clearInterval(window.__perfPin);
@@ -123,6 +124,7 @@ function fixtureA() {
       if (e.state === 'dead') continue;
       e.x = xs[i % xs.length]; e.y = Z.GROUND; e.vx = 0; e.vy = 0; e.onGround = true;
       e.state = 'idle'; e.stateTime = 0; e.idleDuration = 999; e.cooldown = 999;
+      e.wetTime = wet ? 999 : 0;
     }
   }, 80);
   window.__perfFeed = setInterval(function () {
@@ -228,12 +230,14 @@ async function prepareScenario(page, scenario) {
   if (scenario === 'C-menu') { await sleep(250); return; }
   if (scenario === 'D-wukong') {
     await page.evaluate(() => window.ZMXY_APP.game.setHero('wukong'));
+  } else if (scenario === 'D-bailong') {
+    await page.evaluate(() => window.ZMXY_APP.game.setHero('bailong'));
   }
   await startBattle(page);
   if (scenario === 'C-battle') { await waitForWave(page); return; }
   await waitForWave(page);
-  if (scenario === 'A' || scenario === 'D-wukong') {
-    await page.evaluate(fixtureA);
+  if (scenario === 'A' || scenario === 'D-wukong' || scenario === 'D-bailong') {
+    await page.evaluate(fixtureA, scenario === 'D-bailong');
   } else if (scenario === 'B') {
     await page.evaluate(fixtureB);
   } else {

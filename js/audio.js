@@ -269,6 +269,20 @@
           this._tone('sine', 260, 120, 0.22, 0.06, 0.02);
           this._noise(0.16, 0.055, 'highpass', 1700, 600, 0.7, 0);
           break;
+        case 'longlinBreak':
+          this._noise(0.24, 0.12, 'highpass', 1800, 3200, 0.6, 0);
+          this._pluck(987.77, 0, 0.18, 0.07);
+          this._tone('triangle', 520, 240, 0.2, 0.07, 0.02);
+          break;
+        case 'longlinReady':
+          this._pluck(659.25, 0, 0.16, 0.055);
+          this._pluck(987.77, 0.05, 0.22, 0.05);
+          this._tone('sine', 1318.5, 1318.5, 0.16, 0.03, 0.06);
+          break;
+        case 'wetApply':
+          this._noise(0.16, 0.06, 'bandpass', 700, 1400, 0.7, 0);
+          this._pluck(587.33, 0, 0.14, 0.04);
+          break;
         case 'jump':
           this._tone('sine', 250, 440, 0.13, 0.055, 0);
           this._noise(0.07, 0.035, 'highpass', 700, 1400, 0.6, 0);

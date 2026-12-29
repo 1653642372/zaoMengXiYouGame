@@ -74,7 +74,11 @@
       this._drawAfterimages(g, game);
       this._drawPickups(g, game);
       this._drawProjectiles(g, game);
-      for (var i = 0; i < game.enemies.length; i++) Z.Actors.drawEnemy(g, game.enemies[i], game.worldTime);
+      for (var i = 0; i < game.enemies.length; i++) {
+        var en = game.enemies[i];
+        Z.Actors.drawEnemy(g, en, game.worldTime);
+        if ((en.wetTime || 0) > 0 && en.state !== 'dead') this._drawWetStatus(g, en, game.worldTime);
+      }
       Z.Actors.drawPlayer(g, game.player);
       this._drawSlashes(g, game);
       this._drawParticles(g, game);
@@ -263,6 +267,29 @@
         }
       }
     }
+  };
+
+  /* CHAR-04：潮湿目标脚下低频水纹 + 头顶小水滴，不建渐变/不使用滤镜。 */
+  Renderer.prototype._drawWetStatus = function (g, e, time) {
+    var alpha = Math.min(1, (e.wetTime || 0) / .5);
+    var pulse = .5 + .5 * Math.sin(time * 2.1 + e.id);
+    g.save();
+    g.globalAlpha = alpha;
+    g.strokeStyle = 'rgba(159, 232, 242, ' + (.32 + pulse * .18) + ')';
+    g.lineWidth = 2;
+    g.beginPath(); g.ellipse(e.x, Z.GROUND + 2, 30 + pulse * 4, 7.5, 0, 0, TAU); g.stroke();
+    g.strokeStyle = 'rgba(201, 244, 250, ' + (.16 + pulse * .12) + ')';
+    g.beginPath(); g.ellipse(e.x, Z.GROUND + 2, 20 + pulse * 3, 4.8, 0, 0, TAU); g.stroke();
+    g.fillStyle = 'rgba(159, 232, 242, ' + (.55 + pulse * .25) + ')';
+    var bx = e.x + e.w * .28, by = e.y - e.h - 12 - pulse * 2;
+    for (var i = 0; i < 3; i++) {
+      var dx = (i - 1) * 7, dy = i === 1 ? 0 : 4;
+      g.beginPath(); g.moveTo(bx + dx, by + dy - 5);
+      g.quadraticCurveTo(bx + dx + 4, by + dy + 1, bx + dx, by + dy + 4);
+      g.quadraticCurveTo(bx + dx - 4, by + dy + 1, bx + dx, by + dy - 5);
+      g.fill();
+    }
+    g.restore();
   };
 
   Renderer.prototype._drawAfterimages = function (g, game) {

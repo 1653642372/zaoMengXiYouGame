@@ -17,6 +17,16 @@
 
 ---
 
+### 2026-12-29 · CHAR-04 · 小白龙战斗实现：潮湿与龙鳞（本地完成，不推送 GitHub）
+
+- 状态：**按用户指令只做本地提交，不推送 GitHub**；`origin/main` 保持 `a058c59`（CHAR-03 已推送状态）。本地提交 hash 待回填。
+- 做了什么：新增 `js/heroes/bailong.js` 注册 `Z.HERO_HOOKS.bailong`——`reset` 每场 `shield=1/shieldRecharge=0`；`afterHitLanded` 在技能伤害结算后对存活目标写 `wetTime=max(wetTime,4.0)` 并触发 `wetApply`；`beforeTakeHit` 有龙鳞时完全格挡（无 hurt/承伤/不打断动作，`shield=0`、`shieldRecharge=18`，返回 `{blocked:true, invuln:0.35}`，飘字「龙鳞」/青环/粒子/`longlinBreak`）；`update` 无盾时递减 18 秒充能，归零恢复 1 层并播放 `longlinReady`，有盾时不累计。`js/enemies.js`：`Enemy` 增 `wetTime=0`、`_tick` 递减、`moveSpeed` getter（潮湿 ×0.8，仅移动/追击）；小妖/精英/巨灵神/赤魇/花果山敌人追击速度改用 `moveSpeed`；`Enemy.takeHit` 的 `wetMul=1.08` 正式生效。`js/game.js` 的 `hit` 增 `applyStatus`；`js/renderer.js` 增 `_drawWetStatus`（脚下低频水纹+头顶 3 水滴，无渐变/滤镜/shadowBlur）；`js/audio.js` 增 `longlinBreak/longlinReady/wetApply`；`index.html` 加载 `js/heroes/bailong.js`；`tests/heroes.mjs` 扩为 10 组（C-BL-01~03 + 边界）；`tests/perf.mjs` 增 `D-bailong`（小白龙 + A 夹具 + 目标 `wetTime=999`）。
+- 验证：`npm run test:heroes` **10/10**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 10/10、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（47.4s、甲、连击 31、承伤 15、命中 63、技能 8、拾取 3）、第一章自动通关 2/2（1-1 30.5s/甲/10 杀、连击 11、承伤 45、命中 34、技能 5；1-2 27.3s/乙/1 杀、连击 11、承伤 104、命中 33、技能 4）**；`node --check` 通过。截图：潮湿水纹/水滴、技能 40 + 潮湿、龙鳞破裂 18.0s 充能，无 console error。
+- 性能：`npm run test:perf -- --runs=3 --scenarios=A,D-bailong`（A p95 33.5ms、>50ms 3、longtask 0、命中 48；D-bailong p95 16.8ms、>50ms 0、longtask 0、命中 48）。**D-bailong 本轮命中 16.8ms 档，但 A 仍为 33.5ms，整体未复现 M1 统一 16.8ms 基线**；不声明整体性能改善；D-bailong 为占位模型（CHAR-05 未接专属美术）+ 潮湿标记，不替代 QLT-02。原始 JSON：`docs/process/materials/2026-12-29-CHAR-04-bailong-perf.json`。
+- 改动文件：`js/heroes/bailong.js`、`js/enemies.js`、`js/game.js`、`js/renderer.js`、`js/audio.js`、`index.html`、`tests/heroes.mjs`、`tests/perf.mjs`、`docs/process/materials/2026-12-29-CHAR-04-bailong-wet-longlin.md`、3 张截图、性能 JSON、`docs/design/characters.md`、`docs/tech/architecture.md`、`docs/tech/data-schema.md`、`docs/tech/testing.md`、`docs/tech/performance.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`README.md`、`AGENTS.md`、本日志。
+- 材料：[CHAR-04 材料](../process/materials/2026-12-29-CHAR-04-bailong-wet-longlin.md)。边界：小白龙专属程序化美术/音效待 CHAR-05；人工长时试玩/真机触控与音频听感未做；未改角色数值/时序；**本轮不推送 GitHub**。
+- 下一步：**CHAR-05 小白龙程序化美术/音效**。
+
 ### 2026-12-28 · CHAR-03 · 孙悟空程序化美术/音效（完成并推送 GitHub）
 
 - 状态：本地提交 `cdfa9fb feat(CHAR-03): 接入孙悟空程序化美术与专属音效` + 文档回填 `8879780 docs(CHAR-03): 回填本地提交与验证记录`；**已按用户指令推送 `origin/main`（`f2bae7f..8879780`）**，未强推，推送后本地与远端一致。

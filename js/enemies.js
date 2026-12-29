@@ -31,6 +31,7 @@
       this.idleDuration = Z.rand(def.idleMin, def.idleMax);
       this.hitFlash = 0;
       this.invuln = 0;
+      this.wetTime = 0;
       this.attackHit = false;
       this.hurtDuration = 0.28;
       this.armor = !!def.armor;
@@ -45,6 +46,8 @@
     }
 
     get box() { return { x1: this.x - this.w / 2, x2: this.x + this.w / 2, y1: this.y - this.h, y2: this.y }; }
+    /* 潮湿只降低移动/追击速度，不改攻击动作时序。 */
+    get moveSpeed() { return this.speed * ((this.wetTime || 0) > 0 ? 0.8 : 1); }
     get centerX() { return this.x; }
     get centerY() { return this.y - this.h * 0.54; }
     isAlive() { return this.state !== 'dead'; }
@@ -61,6 +64,7 @@
       /* hitFlash 由 Game.step 的视觉计时统一递减（包括顿帧期间，见 PERF-02）。 */
       this.invuln = Math.max(0, this.invuln - dt);
       this.cooldown = Math.max(0, this.cooldown - dt);
+      this.wetTime = Math.max(0, (this.wetTime || 0) - dt);
       if (this.poiseMax > 0 && this.poise > 0 && this.state !== 'broken' && this.state !== 'stagger') {
         this.poiseTimer -= dt;
         if (this.poiseTimer <= 0) {
@@ -212,8 +216,8 @@
           this.face = dx >= 0 ? 1 : -1;
           var desired = 0;
           if (pAlive) {
-            if (dist > 112) desired = this.face * this.speed;
-            else if (dist < 66) desired = -this.face * this.speed * 0.65;
+      if (dist > 112) desired = this.face * this.moveSpeed;
+      else if (dist < 66) desired = -this.face * this.moveSpeed * 0.65;
           }
           this.vx = Z.damp(this.vx, desired, 11, dt);
           if (pAlive && dist < 150 && this.cooldown <= 0 && Math.abs((p.y - p.h * 0.5) - (this.y - this.h * 0.5)) < 120) {
@@ -306,9 +310,9 @@
           this.face = dx >= 0 ? 1 : -1;
           var desired = 0;
           if (pAlive) {
-            if (dist < 255) desired = -this.face * this.speed;
-            else if (dist > 480) desired = this.face * this.speed * 0.9;
-            else desired = this.face * this.speed * 0.12 * Math.sin(game.worldTime * 1.3 + this.seed);
+      if (dist < 255) desired = -this.face * this.moveSpeed;
+      else if (dist > 480) desired = this.face * this.moveSpeed * 0.9;
+      else desired = this.face * this.moveSpeed * 0.12 * Math.sin(game.worldTime * 1.3 + this.seed);
           }
           this.vx = Z.damp(this.vx, desired, 5.4, dt);
           this._float(dt);
@@ -380,8 +384,8 @@
           this.face = dx >= 0 ? 1 : -1;
           var desired = 0;
           if (pAlive) {
-            if (dist > 148) desired = this.face * this.speed;
-            else if (dist < 84) desired = -this.face * this.speed * 0.35;
+      if (dist > 148) desired = this.face * this.moveSpeed;
+      else if (dist < 84) desired = -this.face * this.moveSpeed * 0.35;
           }
           this.vx = Z.damp(this.vx, desired, 6.5, dt);
           if (pAlive && dist < 198 && this.cooldown <= 0 && Math.abs((p.y - 45) - (this.y - this.h * 0.5)) < 155) {
