@@ -1,6 +1,6 @@
 # 2026-12-29 · CH2-01 · 第二章斜月三星洞数据/文案切片
 
-> 任务：CH2-01 三星坪/听道崖/三星殿前波次数据 · 状态：**本地完成（仅本地提交，不推送 GitHub；提交 hash 待回填）**
+> 任务：CH2-01 三星坪/听道崖/三星殿前波次数据 · 状态：**本地提交 `5572fce`（仅本地提交，不推送 GitHub）**
 > 关联：[status.md](../../plans/status.md)、[v1.0-master-plan.md](../../plans/v1.0-master-plan.md)、[chapters.md](../../design/chapters.md)、[data-schema.md](../../tech/data-schema.md)、[testing.md](../../tech/testing.md)、[development-log.md](../development-log.md)
 
 ## 1. 本轮范围与改动

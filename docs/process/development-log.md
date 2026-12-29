@@ -19,7 +19,7 @@
 
 ### 2026-12-29 · CH2-01 · 第二章斜月三星洞数据/文案切片（本地完成，不推送 GitHub）
 
-- 状态：本地提交（hash 待回填）；**按用户既定偏好只做本地提交，不推送 GitHub**；`origin/main` 保持 `b2fb666`（QLT-02 已推送状态）。
+- 状态：本地提交 `5572fce feat(CH2-01): 新增第二章斜月三星洞数据与文案`；**按用户既定偏好只做本地提交，不推送 GitHub**；`origin/main` 保持 `b2fb666`（QLT-02 已推送状态）。
 - 做了什么：`js/content/chapters.js` 注册第二章 `xianyue`（order 2，斜月三星洞/三星问心）与 `2-1 三星坪`（小怪 3 波）/`2-2 听道崖`（精英 3 波）/`2-3 三星殿前`（Boss 1 波），落章节诗句/引言、关卡诗句/描述/目标、波次敌人/坐标、非最终波 `clearHeal {hp:16,mp:16}` 与清波横幅；`js/content/enemies.js` 注册 `sanxing_daotong`、`guanxing_linghe`、`zhendong_shishi`、`nezha` 数值/阶段元数据（暂映射 `scout/archer/brute/chiyan` 占位类与美术）；`js/content/themes.js` 注册 `xianyue` 占位 palette/18 星屑；`tests/content.mjs` 补第二章断言与计数 3 章/6 关/11 敌/3 主题；`tests/worldmap.mjs` 扩为 9 组（1-2 首通→第二章解锁→2-1 可挑战/首波→2-1 胜利→2-2 简报）；新增材料、三张截图与最终 `test:all` 原始输出。
 - 改动文件：`js/content/chapters.js`、`js/content/enemies.js`、`js/content/themes.js`、`tests/content.mjs`、`tests/worldmap.mjs`；文档/材料见下。
 - 验证：`npm run test:content` **7/7**；`npm run test:worldmap` **9/9**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 11/11、章节 7/7、大地图 9/9、移动 6/6、第一章移动 1/1、序章自动通关 3/3、第一章自动通关 2/2**；`node --check` 通过。最终原始输出：`docs/process/materials/2026-12-29-CH2-01-test-output.txt`。

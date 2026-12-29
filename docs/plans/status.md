@@ -99,7 +99,7 @@
 
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| CH2-01 | 三星坪/听道崖/三星殿前波次数据 | done | lead | 本地提交（待回填 hash；未推送 GitHub） | [材料](../process/materials/2026-12-29-CH2-01-xianyue-data.md)；`test:content` 7/7、`test:worldmap` 9/9、`test:all` 19/7/11/11/7/9/6/1/3/2；2-1 可进入、2-2/2-3 顺序解锁 |
+| CH2-01 | 三星坪/听道崖/三星殿前波次数据 | done | lead | 5572fce（本地提交，未推送 GitHub） | [材料](../process/materials/2026-12-29-CH2-01-xianyue-data.md)；`test:content` 7/7、`test:worldmap` 9/9、`test:all` 19/7/11/11/7/9/6/1/3/2；2-1 可进入、2-2/2-3 顺序解锁 |
 | CH2-02 | 三星道童/观星灵鹤/镇洞石狮 | todo | 待认领 | — | — |
 | CH2-03 | 哪吒 3 阶段 Boss | todo | 待认领 | — | — |
 | CH2-04 | 斜月三星洞主题背景/音乐 | todo | 待认领 | — | — |
