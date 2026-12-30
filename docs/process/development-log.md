@@ -19,7 +19,7 @@
 
 ### 2026-12-29 · CH2-02 · 三星道童/观星灵鹤/镇洞石狮正式 AI、预警、弹道与专属美术（本地完成，不推送 GitHub）
 
-- 状态：本地提交（hash 待回填）；**按用户既定偏好只做本地提交，不推送 GitHub**；`origin/main` 保持 `6c10488`（CH2-01 已推送状态）。
+- 状态：本地提交 `1fb9768 feat(CH2-02): 实现三星道童、观星灵鹤与镇洞石狮正式 AI 美术`；**按用户既定偏好只做本地提交，不推送 GitHub**；`origin/main` 保持 `6c10488`（CH2-01 已推送状态）。
 - 做了什么：新增 `js/chapters/xianyue.js` 注册 `SanxingDaotongEnemy`（蓄力 0.46s、两连刺间隔 0.12s、每击 8 伤害/reach 140/击退 160、收招 0.4s、冷却 0.85s）、`GuanxingLingheEnemy`（蓄力 0.60s、三枚 `starFeather` ±0.22rad/430 速/12 半径/9 伤害/120 击退、收招 0.5s、冷却 1.35s）、`ZhendongShishiEnemy`（精英/护甲/105 破势；震地吼 0.72s 半径 170/圆心前 80/22 伤害/击退 420/挑飞 220；石扑 0.55s 直线 260×90/20 伤害/击退 380；收招 0.6s、冷却 1.2s；硬直 1.15s/+15% 承伤）及三套专属 `drawFull`/`telegraph`；`index.html` 在 `huaguoshan.js` 后加载；`content/enemies.js` 三类 `classId/artId` 去占位（哪吒仍 `chiyan`）；`renderer.js` 新增 `starFeather` 绘制，`game.js` 增加星羽青白尾迹/落地/命中粒子；`tests/chapters.mjs` 新增 5 组（扩为 12 组）、`tests/content.mjs` 补去占位断言、`tests/worldmap.mjs` 2-1 首波改专属类；新增材料、4 张截图与最终 `test:all` 原始输出。
 - 改动文件：`js/chapters/xianyue.js`（新增）、`index.html`、`js/content/enemies.js`、`js/renderer.js`、`js/game.js`、`tests/chapters.mjs`、`tests/content.mjs`、`tests/worldmap.mjs`；文档/材料见下。
 - 验证：`npm run test:chapters` **12/12**；`npm run test:content` **7/7**；`npm run test:worldmap` **9/9**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 11/11、章节 12/12、大地图 9/9、移动 6/6、第一章移动 1/1、序章自动通关 3/3、第一章自动通关 2/2**；`node --check` 通过。最终原始输出：`docs/process/materials/2026-12-29-CH2-02-test-output.txt`。
