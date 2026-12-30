@@ -1,6 +1,6 @@
 # 数据 Schema 与校验规则
 
-> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 三角色 CHAR-01~05 与 QLT-02 完成；M4 CH1-01~05 完成；M5 CH2-01 第二章数据/文案切片完成并已推送 `origin/main` `a66c7d2`**；下一步 CH2-02）
+> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 三角色 CHAR-01~05 与 QLT-02 完成；M4 CH1-01~05 完成；M5 CH2-01 第二章数据/文案切片完成并已推送 `origin/main` `a66c7d2`；CH2-02 三类敌人正式 AI/美术/预警完成（本地提交，未推送 GitHub）**；下一步 CH2-03）
 > 最后更新：2026-12-29
 > 关联任务：DATA-01 ~ DATA-04、SAVE-01/02、CHAR-01~05、CH1-01~05、CH2-01~05
 > 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)
@@ -192,7 +192,7 @@
 | `guangchengzi` | 1750 | 26 | 6 | 160 | 108×178 | 170 | `[0.60, 0.30]` | `['番天印','阴阳镜','三宝齐鸣']` |
 
 - 普通小怪/精英的初版数值表、招式/预警细节在 [../design/chapters.md](../design/chapters.md)（不要在此重复）。“招式数值”可放类内配置或 def，但必须与文档对应；`Z.validateContent()` 校验上表这些元字段（hp/attack/defense/poiseMax/阶段阈值单调递减等）。
-- CH2-01 已注册 `sanxing_daotong`（108/15/2/176/48×100/破势 0/掉落 0.34）、`guanxing_linghe`（68/11/0/136/46×98/破势 0/掉落 0.36）、`zhendong_shishi`（320/24/5/90/92×148/破势 105/护甲/精英/掉落 0.82）、`nezha`（1350/20/4/150/112×176/破势 130/护甲/Boss/阈值 0.65,0.30/阶段名莲花化身·三头六臂·业火红莲）；四者 `classId/artId` 暂映射 `scout/archer/brute/chiyan`（占位），`Enemy.artId` 回退绘制；正式类/美术/预警待 CH2-02/03。
+- CH2-01 已注册 `sanxing_daotong`（108/15/2/176/48×100/破势 0/掉落 0.34）、`guanxing_linghe`（68/11/0/136/46×98/破势 0/掉落 0.36）、`zhendong_shishi`（320/24/5/90/92×148/破势 105/护甲/精英/掉落 0.82）、`nezha`（1350/20/4/150/112×176/破势 130/护甲/Boss/阈值 0.65,0.30/阶段名莲花化身·三头六臂·业火红莲）；CH2-02 起 `sanxing_daotong`/`guanxing_linghe`/`zhendong_shishi` 的 `classId/artId` 已改为同名专属 id（`Z.ENEMY_CLASSES` + `Z.ENEMY_ART` 的 `drawFull/telegraph` 已注册）；`nezha` 仍映射 `chiyan`（占位），CH2-03 再改专属类/美术。
 - `chiyan` 的数据来源是 V0.2 的 `BossEnemy`（DATA-04 后为 `ChiyanBoss`）数值与 `phaseNames`；不改阶段阈值/阶段效果。
 - 精英 `elite:true, armor:true, poiseMax>0`；普通小怪 `elite:false` 且 `poiseMax:0`（可击退/硬直）。
 
@@ -327,3 +327,4 @@
 - 2026-12-28：CH1-03 `juling` 使用 `classId/artId='juling'`、`BossEnemyBase` 子类与 `BOSS_ART`（`drawFull` + `telegraph`）；Boss 可选 `phaseHints` 供通用阶段横幅；赤魇 `phaseHints` 保持旧文案。
 - 2026-12-28：CH1-04 `huaguoshan` theme 增加 `palette.ridge/water/petal/blossom` 与 `music.battle`/`music.boss`（按 mode 覆盖）；`ambient.kind='petal'` 18 片；`Backdrop` 支持 `build(ctx, themeId)`，`Game.themeId` 切主题、`menu` 回退 prologue。
 - 2026-12-29：CH2-01 注册 `xianyue` 章节/`2-1`~`2-3`、`sanxing_daotong/guanxing_linghe/zhendong_shishi/nezha` 数据与 `xianyue` 主题占位；四敌人 `classId/artId` 暂映射 `scout/archer/brute/chiyan`，主题未配置 `music`，背景/配乐回退序章；schema 字段不变；已推送 `origin/main` `a66c7d2`。
+- 2026-12-29：CH2-02 `sanxing_daotong/guanxing_linghe/zhendong_shishi` 的 `classId/artId` 去占位并注册专属类/美术/预警；`nezha` 仍 `chiyan` 占位；新增运行时弹道 kind `starFeather`（不进入内容 schema，`Game._updateProjectiles`/`Renderer._drawProjectiles` 已接入）；Enemy 字段不变。

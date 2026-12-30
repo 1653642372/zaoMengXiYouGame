@@ -452,7 +452,7 @@ async function main() {
   await page.reload({ waitUntil: 'load' }); await waitForApp(page); await sleep(140);
   await openWorld(page);
 
-  await reporter.group('CH2-01 + UI-01 跨章解锁：1-2 首通解锁第二章，2-1 可进入、2-2/2-3 未解锁', async () => {
+  await reporter.group('CH2-01/CH2-02 + UI-01 跨章解锁：1-2 首通解锁第二章，2-1 可进入、2-2/2-3 未解锁', async () => {
     let r = await page.evaluate(() => ({
       progress: document.getElementById('worldProgressText').innerText.replace(/\s+/g, ' '),
       states: Object.fromEntries([...document.querySelectorAll('#worldNodes .world-node')].map((n) => [n.dataset.worldChapter, n.className.replace('world-node ', '')]))
@@ -483,7 +483,7 @@ async function main() {
       types: ZMXY_APP.game.enemies.map((e) => e.type),
       cls: ZMXY_APP.game.enemies.map((e) => e.constructor && e.constructor.name)
     }));
-    check(r.state === 'playing' && r.stage === '2-1' && r.types.length === 2 && r.types.every((t) => t === 'sanxing_daotong') && r.cls.every((n) => n === 'ScoutEnemy'), '2-1 应能进入战斗并生成两只三星道童占位类', r);
+    check(r.state === 'playing' && r.stage === '2-1' && r.types.length === 2 && r.types.every((t) => t === 'sanxing_daotong') && r.cls.every((n) => n === 'SanxingDaotongEnemy'), '2-1 应能进入战斗并生成两只三星道童专属类', r);
     await page.evaluate(() => ZMXY_APP.game.finish(true)); await waitState(page, 'victory'); await sleep(120);
     r = await page.evaluate(() => {
       const res = ZMXY_APP.game.result, btn = document.getElementById('btnNextStage');

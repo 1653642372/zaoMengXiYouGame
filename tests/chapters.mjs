@@ -186,7 +186,176 @@ async function main() {
     check(r3.theme === 'prologue' && r3.audio === 'prologue' && r3.menuTempo === 66 && r3.renderer === 'prologue' && r3.backdrop === 'prologue', '回菜单未恢复落霞谷主题/配乐', r3);
   });
 
-  assertNoErrors(errors, 'CH1-02/03/04 章节页');
+  await reporter.group('CH2-02 注册：三星道童/观星灵鹤/镇洞石狮使用专属类与美术预警，哪吒仍占位', async () => {
+    const r = await page.evaluate(() => {
+      const Z = window.ZMXY, A = window.ZMXY_APP, g = A.game;
+      const canvas = document.createElement('canvas'); canvas.width = 480; canvas.height = 320;
+      const ctx = canvas.getContext('2d');
+      const names = ['sanxing_daotong', 'guanxing_linghe', 'zhendong_shishi'];
+      const drawn = {};
+      g.state = 'playing'; g.director.phase = 'idle'; g.enemies = []; g.projectiles = [];
+      for (const id of names) {
+        const e = Z.spawnEnemy(g, id, 240); e.face = -1; e.state = 'windup'; e.stateTime = 0.2; e.attackKind = 'slam';
+        Z.ENEMY_ART[id].drawFull(ctx, e, 0.5);
+        Z.ENEMY_ART[id].telegraph(ctx, e, 0.5, A.renderer);
+        e.state = id === 'sanxing_daotong' ? 'thrust' : id === 'guanxing_linghe' ? 'recover' : 'attack';
+        e.stateTime = 0.1; e.attackKind = 'pounce';
+        Z.ENEMY_ART[id].drawFull(ctx, e, 0.6);
+        Z.ENEMY_ART[id].telegraph(ctx, e, 0.6, A.renderer);
+        if (id === 'zhendong_shishi') { e.state = 'stagger'; e.stateTime = 0.2; Z.ENEMY_ART[id].drawFull(ctx, e, 0.7); }
+        drawn[id] = e.constructor.name;
+      }
+      return {
+        classes: { daotong: typeof Z.SanxingDaotongEnemy, linghe: typeof Z.GuanxingLingheEnemy, shishi: typeof Z.ZhendongShishiEnemy },
+        registered: { daotong: Z.ENEMY_CLASSES.sanxing_daotong === Z.SanxingDaotongEnemy, linghe: Z.ENEMY_CLASSES.guanxing_linghe === Z.GuanxingLingheEnemy, shishi: Z.ENEMY_CLASSES.zhendong_shishi === Z.ZhendongShishiEnemy },
+        defs: { daotong: { cls: Z.ENEMY_DEFS.sanxing_daotong.classId, art: Z.ENEMY_DEFS.sanxing_daotong.artId }, linghe: { cls: Z.ENEMY_DEFS.guanxing_linghe.classId, art: Z.ENEMY_DEFS.guanxing_linghe.artId }, shishi: { cls: Z.ENEMY_DEFS.zhendong_shishi.classId, art: Z.ENEMY_DEFS.zhendong_shishi.artId } },
+        art: { daotong: { drawFull: typeof Z.ENEMY_ART.sanxing_daotong.drawFull, telegraph: typeof Z.ENEMY_ART.sanxing_daotong.telegraph }, linghe: { drawFull: typeof Z.ENEMY_ART.guanxing_linghe.drawFull, telegraph: typeof Z.ENEMY_ART.guanxing_linghe.telegraph }, shishi: { drawFull: typeof Z.ENEMY_ART.zhendong_shishi.drawFull, telegraph: typeof Z.ENEMY_ART.zhendong_shishi.telegraph } },
+        drawn: drawn,
+        nezha: { cls: Z.ENEMY_DEFS.nezha.classId, art: Z.ENEMY_DEFS.nezha.artId }
+      };
+    });
+    check(r.classes.daotong === 'function' && r.classes.linghe === 'function' && r.classes.shishi === 'function' && r.registered.daotong && r.registered.linghe && r.registered.shishi, 'CH2-02 新敌人没有注册专属行为类', r);
+    check(r.defs.daotong.cls === 'sanxing_daotong' && r.defs.daotong.art === 'sanxing_daotong' && r.defs.linghe.cls === 'guanxing_linghe' && r.defs.linghe.art === 'guanxing_linghe' && r.defs.shishi.cls === 'zhendong_shishi' && r.defs.shishi.art === 'zhendong_shishi', 'CH2-02 defs 仍映射占位类/美术', r.defs);
+    check(r.art.daotong.drawFull === 'function' && r.art.daotong.telegraph === 'function' && r.art.linghe.drawFull === 'function' && r.art.linghe.telegraph === 'function' && r.art.shishi.drawFull === 'function' && r.art.shishi.telegraph === 'function', 'CH2-02 新敌人缺少完整绘制/预警函数', r.art);
+    check(r.drawn.sanxing_daotong === 'SanxingDaotongEnemy' && r.drawn.guanxing_linghe === 'GuanxingLingheEnemy' && r.drawn.zhendong_shishi === 'ZhendongShishiEnemy', 'CH2-02 生成实例类型错误', r.drawn);
+    check(r.nezha.cls === 'chiyan' && r.nezha.art === 'chiyan', 'CH2-03 前哪吒仍应保持 chiyan 占位', r.nezha);
+  });
+
+  await reporter.group('三星道童：蓄力 0.46s、两连刺间隔 0.12s、每击 8 伤害、收招 0.4s', async () => {
+    const r = await page.evaluate(() => {
+      const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY, p = g.player;
+      g.update = function () {}; g.state = 'playing'; g.hitstop = 0; g.director.phase = 'idle'; g.enemies = []; g.projectiles = [];
+      function setup(px, ex) {
+        g.hitstop = 0; g.enemies = []; g.projectiles = [];
+        p.reset(320); p.x = px; p.y = Z.GROUND; p.vx = 0; p.vy = 0; p.onGround = true; p.invuln = 0; p.action = null; p.hp = p.maxHp;
+        const e = Z.spawnEnemy(g, 'sanxing_daotong', ex); e.state = 'windup'; e.stateTime = 0; e.cooldown = 0; e.face = -1; g.enemies.push(e);
+        return e;
+      }
+      let e = setup(700, 800);
+      const calls = [], transitions = [e.state]; let last = e.state, tThrust = 0, tRecover = 0, tChase = 0, cooldownAtChase = null;
+      const orig = g.tryHitPlayer;
+      g.tryHitPlayer = function (box, dmg, opts) {
+        calls.push({ dmg: dmg, t: +e.stateTime.toFixed(3), reach: +(e.face > 0 ? box.x2 - e.x : e.x - box.x1).toFixed(1), knockX: opts.knockX });
+        return false;
+      };
+      for (let i = 0; i < 115; i++) {
+        g.step(Z.STEP);
+        if (e.state !== last) {
+          if (e.state === 'thrust') tThrust = i + 1;
+          if (e.state === 'recover') tRecover = i + 1;
+          if (e.state === 'chase' && last === 'recover') { tChase = i + 1; cooldownAtChase = +e.cooldown.toFixed(2); }
+          transitions.push(e.state); last = e.state;
+        }
+      }
+      g.tryHitPlayer = orig;
+      const thrustHits = e.thrustHits;
+      const gap = calls.length === 2 ? +(calls[1].t - calls[0].t).toFixed(3) : null;
+      e = setup(700, 800);
+      const hp0 = p.hp; let realHit = 0;
+      for (let i = 0; i < 36; i++) { g.step(Z.STEP); if (p.hp < hp0) { realHit = hp0 - p.hp; break; } }
+      return { calls: calls, transitions: transitions, gap: gap, tThrust: tThrust, tRecover: tRecover, tChase: tChase, recoverFrames: tChase - tRecover, cooldownAtChase: cooldownAtChase, thrustHits: thrustHits, realHit: realHit, cls: e.constructor === Z.SanxingDaotongEnemy };
+    });
+    check(r.cls && r.transitions.indexOf('windup') !== -1 && r.transitions.indexOf('thrust') !== -1 && r.transitions.indexOf('recover') !== -1 && r.transitions.indexOf('chase') !== -1, '三星道童未按 windup→thrust→recover→chase 循环', r.transitions);
+    check(r.calls.length === 2 && r.thrustHits === 2 && r.calls.every((c) => c.dmg === 8 && c.reach === 140 && c.knockX === 160), '三星道童应两连刺、每击 8 伤害、reach 140、击退 160', r.calls);
+    check(r.gap !== null && r.gap >= 0.10 && r.gap <= 0.14, '三星道童两连刺间隔应约 0.12s', r.gap);
+    check(r.tThrust >= 26 && r.tThrust <= 30 && r.recoverFrames >= 22 && r.recoverFrames <= 26 && r.cooldownAtChase === 0.85, '三星道童蓄力 0.46s/收招 0.4s/冷却 0.85s 时序错误', r);
+    check(r.realHit === 8, '三星道童木剑连刺单次实际伤害应为 8', r.realHit);
+  });
+
+  await reporter.group('观星灵鹤：蓄力 0.60s、星羽三连 ±0.22rad / 430 速 / 12 半径 / 9 伤害 / 收招 0.5s', async () => {
+    const r = await page.evaluate(() => {
+      const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY, p = g.player;
+      g.update = function () {}; g.state = 'playing'; g.hitstop = 0; g.director.phase = 'idle'; g.enemies = []; g.projectiles = [];
+      p.reset(320); p.x = 300; p.y = Z.GROUND; p.vx = 0; p.vy = 0; p.onGround = true; p.invuln = 99; p.action = null; p.hp = p.maxHp;
+      const e = Z.spawnEnemy(g, 'guanxing_linghe', 900); e.state = 'windup'; e.stateTime = 0; e.cooldown = 0; e.face = -1; g.enemies.push(e);
+      function norm(a) { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
+      let captured = null, fireFrame = 0, recoverFrame = 0, chaseFrame = 0, cooldownAtChase = null, last = e.state;
+      const transitions = [e.state];
+      for (let i = 0; i < 140; i++) {
+        g.step(Z.STEP);
+        if (!captured && g.projectiles.length) {
+          fireFrame = i + 1;
+          captured = g.projectiles.map((q) => ({ kind: q.kind, speed: Math.round(Math.hypot(q.vx, q.vy)), radius: q.radius, damage: q.damage, knockX: q.knockX, angle: Math.atan2(q.vy, q.vx) }));
+        }
+        if (e.state !== last) {
+          transitions.push(e.state);
+          if (e.state === 'recover') recoverFrame = i + 1;
+          if (e.state === 'chase' && last === 'recover') { chaseFrame = i + 1; cooldownAtChase = +e.cooldown.toFixed(2); }
+          last = e.state;
+        }
+      }
+      const diffs = captured && captured.length === 3 ? [+norm(captured[0].angle - captured[1].angle).toFixed(3), +norm(captured[2].angle - captured[1].angle).toFixed(3)] : null;
+      return { cls: e.constructor === Z.GuanxingLingheEnemy, shots: e.shotsFired, captured: captured, diffs: diffs, fireFrame: fireFrame, recoverFrames: chaseFrame - recoverFrame, cooldownAtChase: cooldownAtChase, transitions: transitions };
+    });
+    check(r.cls && r.shots === 3 && r.captured && r.captured.length === 3, '观星灵鹤应一次发射 3 枚星羽', r);
+    check(r.captured && r.captured.every((q) => q.kind === 'starFeather' && q.speed === 430 && q.radius === 12 && q.damage === 9 && q.knockX === 120), '星羽应为 starFeather/430 速/12 半径/9 伤害/击退 120', r.captured);
+    check(r.diffs && Math.abs(r.diffs[0] + 0.22) < 0.02 && Math.abs(r.diffs[1] - 0.22) < 0.02, '星羽三连角度应为 -0.22 / 0 / +0.22rad', r.diffs);
+    check(r.fireFrame >= 34 && r.fireFrame <= 38 && r.recoverFrames >= 28 && r.recoverFrames <= 32 && r.cooldownAtChase === 1.35, '观星灵鹤蓄力 0.60s/收招 0.5s/冷却 1.35s 时序错误', r);
+  });
+
+  await reporter.group('镇洞石狮：震地吼/石扑两招式、0.72s/0.55s 蓄力、22/20 伤害与收招 0.6s', async () => {
+    const r = await page.evaluate(() => {
+      const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY, p = g.player;
+      g.update = function () {}; g.state = 'playing'; g.hitstop = 0; g.director.phase = 'idle'; g.enemies = []; g.projectiles = [];
+      function setup(px, ex) {
+        g.hitstop = 0; g.enemies = []; g.projectiles = []; g.shake = 0;
+        p.reset(320); p.x = px; p.y = Z.GROUND; p.vx = 0; p.vy = 0; p.onGround = true; p.invuln = 0; p.action = null; p.hp = p.maxHp;
+        const e = Z.spawnEnemy(g, 'zhendong_shishi', ex); e.state = 'chase'; e.cooldown = 99; e.face = -1; e.invuln = 0; g.enemies.push(e);
+        return e;
+      }
+      const chooser = Z.spawnEnemy(g, 'zhendong_shishi', 800); const pool = [];
+      for (let i = 0; i < 8; i++) { const m = chooser._chooseMove(200); pool.push(m); chooser.lastMove = m; }
+      const boxE = Z.spawnEnemy(g, 'zhendong_shishi', 800); boxE.face = -1;
+      const sb = boxE._slamBox(), pb = boxE._pounceBox();
+      const boxes = { slamW: sb.x2 - sb.x1, slamCenter: (sb.x1 + sb.x2) / 2, pounceReach: boxE.x - pb.x1, pounceH: pb.y2 - pb.y1 };
+      function runMove(move, px, frames) {
+        const e = setup(px, 800); e._startMove(move, g);
+        let last = e.state, states = [e.state], hp0 = p.hp, hit = null, attackFrame = 0, recoverFrame = 0, chaseFrame = 0, cooldownAtChase = null;
+        for (let i = 0; i < frames; i++) {
+          g.step(Z.STEP);
+          if (!hit && p.hp < hp0) hit = { damage: hp0 - p.hp, vx: +p.vx.toFixed(0), vy: +p.vy.toFixed(0), frame: i + 1 };
+          if (e.state !== last) {
+            states.push(e.state);
+            if (e.state === 'attack') attackFrame = i + 1;
+            if (e.state === 'recover') recoverFrame = i + 1;
+            if (e.state === 'chase' && last === 'recover') { chaseFrame = i + 1; cooldownAtChase = +e.cooldown.toFixed(2); }
+            last = e.state;
+          }
+        }
+        return { states: states, hit: hit, attackFrame: attackFrame, recoverFrames: chaseFrame - recoverFrame, cooldownAtChase: cooldownAtChase };
+      }
+      return { pool: pool, boxes: boxes, slam: runMove('slam', 700, 130), pounce: runMove('pounce', 600, 100), cls: chooser.constructor === Z.ZhendongShishiEnemy };
+    });
+    check(r.cls && r.pool.indexOf('slam') !== -1 && r.pool.indexOf('pounce') !== -1, '镇洞石狮 AI 应在震地吼/石扑之间选择', r.pool);
+    check(r.boxes.slamW === 340 && r.boxes.slamCenter === 720 && r.boxes.pounceReach === 260 && r.boxes.pounceH === 90, '镇洞石狮落点圈半径 170/圆心前 80 与石扑 260×90 判定错误', r.boxes);
+    check(r.slam.states.indexOf('windup') !== -1 && r.slam.states.indexOf('attack') !== -1 && r.slam.states.indexOf('recover') !== -1 && r.slam.states.indexOf('chase') !== -1, '震地吼状态循环不完整', r.slam.states);
+    check(r.slam.hit && r.slam.hit.damage === 22 && r.slam.hit.vx <= -380 && r.slam.hit.vy <= -180, '震地吼应 22 伤害/击退 420/挑飞 220', r.slam.hit);
+    check(r.slam.attackFrame >= 42 && r.slam.attackFrame <= 46 && r.slam.recoverFrames >= 34 && r.slam.recoverFrames <= 38 && r.slam.cooldownAtChase === 1.2, '震地吼 0.72s 蓄力/收招 0.6s/冷却 1.2s 时序错误', r.slam);
+    check(r.pounce.states.indexOf('windup') !== -1 && r.pounce.states.indexOf('attack') !== -1 && r.pounce.states.indexOf('recover') !== -1 && r.pounce.states.indexOf('chase') !== -1, '石扑状态循环不完整', r.pounce.states);
+    check(r.pounce.hit && r.pounce.hit.damage === 20 && r.pounce.hit.vx <= -340 && r.pounce.hit.vy > -50, '石扑应 20 伤害/击退 380/不挑飞', r.pounce.hit);
+    check(r.pounce.attackFrame >= 31 && r.pounce.attackFrame <= 35 && r.pounce.recoverFrames >= 34 && r.pounce.recoverFrames <= 38 && r.pounce.cooldownAtChase === 1.2, '石扑 0.55s 蓄力/收招 0.6s/冷却 1.2s 时序错误', r.pounce);
+  });
+
+  await reporter.group('镇洞石狮：破势 105 打满进入硬直，硬直承伤 +15%，1.15s 后恢复', async () => {
+    const r = await page.evaluate(() => {
+      const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY, p = g.player;
+      g.update = function () {}; g.state = 'playing'; g.hitstop = 0; g.director.phase = 'idle'; g.enemies = []; g.projectiles = [];
+      p.reset(320); p.x = 600; p.y = Z.GROUND; p.vx = 0; p.vy = 0; p.onGround = true; p.invuln = 0; p.action = null; p.hp = p.maxHp;
+      const e = Z.spawnEnemy(g, 'zhendong_shishi', 800); e.state = 'chase'; e.cooldown = 99; e.face = -1; e.poise = 95; e.poiseShow = 0.8; e.poiseTimer = 2.8; g.enemies.push(e);
+      const first = e.takeHit({ damage: 1, poise: 20, knockX: 0, lift: 0, hitstop: 0, heavy: false }, 1, g);
+      const stateAfterFirst = e.state, poiseAfterFirst = e.poise, hpAfterFirst = e.hp;
+      const second = e.takeHit({ damage: 20, poise: 0, knockX: 0, lift: 0, hitstop: 0, heavy: false }, 1, g);
+      const bonusDamage = hpAfterFirst - e.hp;
+      for (let i = 0; i < 72; i++) g.step(Z.STEP);
+      return { armor: e.armor, elite: e.elite, poiseMax: e.poiseMax, stateAfterFirst: stateAfterFirst, poiseAfterFirst: poiseAfterFirst, first: first, second: second, bonusDamage: bonusDamage, after: e.state, poiseAfter: e.poise };
+    });
+    check(r.armor === true && r.elite === true && r.poiseMax === 105, '镇洞石狮应为 105 破势精英/护甲', r);
+    check(r.stateAfterFirst === 'stagger' && r.poiseAfterFirst === 0, '破势打满应进入硬直并清零破势', r);
+    check(r.second && r.second.bonus === true && r.bonusDamage === 18, '硬直期承伤应 +15%：20×1.15−5=18', r);
+    check(r.after === 'chase' && r.poiseAfter === 0, '硬直 1.15s 后应恢复行动', r);
+  });
+
+  assertNoErrors(errors, 'CH1-02~04/CH2-02 章节页');
   console.log('\n章节敌人测试通过：' + reporter.passed.length + ' 项，0 失败。');
   await page.close();
   await browser.close();

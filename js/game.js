@@ -627,6 +627,8 @@
         q.trail = q.kind === 'fireOrb' ? 0.055 : 0.045;
         if (q.kind === 'fireOrb') {
           this.fx.burst(q.x - q.vx * 0.015, q.y - q.vy * 0.015, { count: 2, colors: ['#ffd180', '#ff8653', '#f65e4d'], speed: 50, minSpeed: 5, life: [0.22, 0.5], size: 7, gravity: -20, drag: 2.2, shape: 'ember', glow: true, jitter: 3 });
+        } else if (q.kind === 'starFeather') {
+          this.fx.burst(q.x - q.vx * 0.012, q.y - q.vy * 0.012, { count: 1, colors: ['#d9f8ff', '#8fe4ff', '#fff2b0'], speed: 30, minSpeed: 5, life: [0.18, 0.34], size: 4, gravity: 0, drag: 2, shape: 'ember', glow: true, jitter: 2 });
         } else {
           this.fx.burst(q.x - q.vx * 0.012, q.y - q.vy * 0.012, { count: 1, colors: ['#ffcc83', '#ff8b59'], speed: 30, minSpeed: 5, life: [0.18, 0.34], size: 4, gravity: 0, drag: 2, shape: 'ember', glow: true, jitter: 2 });
         }
@@ -634,14 +636,14 @@
       var out = q.x < -60 || q.x > Z.W + 60 || q.y < -70 || q.life <= 0;
       var groundHit = q.y > Z.GROUND - 10;
       if (groundHit) {
-        this.fx.burst(q.x, Z.GROUND - 8, { count: 10, colors: q.kind === 'fireOrb' ? ['#ffd082', '#ff8553', '#f25e4d'] : ['#ffd59c', '#ff925e'], angle: -Math.PI / 2, spread: 1.25, speed: 230, minSpeed: 35, life: [0.25, 0.55], size: 6, gravity: 500, drag: 2, shape: 'ember', glow: true });
-        this.fx.addRing({ x: q.x, y: Z.GROUND, r0: 8, r1: q.kind === 'fireOrb' ? 74 : 42, life: 0.26, color: q.kind === 'fireOrb' ? '#ff9d59' : '#ffd091', width: 4, aspect: 0.28, fill: true });
+        this.fx.burst(q.x, Z.GROUND - 8, { count: 10, colors: q.kind === 'fireOrb' ? ['#ffd082', '#ff8553', '#f25e4d'] : q.kind === 'starFeather' ? ['#d9f8ff', '#8fe4ff', '#fff2b0'] : ['#ffd59c', '#ff925e'], angle: -Math.PI / 2, spread: 1.25, speed: 230, minSpeed: 35, life: [0.25, 0.55], size: 6, gravity: 500, drag: 2, shape: 'ember', glow: true });
+        this.fx.addRing({ x: q.x, y: Z.GROUND, r0: 8, r1: q.kind === 'fireOrb' ? 74 : q.kind === 'starFeather' ? 48 : 42, life: 0.26, color: q.kind === 'fireOrb' ? '#ff9d59' : q.kind === 'starFeather' ? '#9fe8ff' : '#ffd091', width: 4, aspect: 0.28, fill: true });
         out = true;
       }
       if (!out && p.isAlive() && Z.circleRect(q.x, q.y, q.radius, p.getHurtBox())) {
         var res = p.takeHit(q.damage, q.sourceX, { knockX: q.knockX, lift: q.lift, source: 'projectile' }, this);
         if (res === 'hit' || res === 'killed') {
-          this.fx.burst(q.x, q.y, { count: 16, colors: q.kind === 'fireOrb' ? ['#ffdc99', '#ff9152', '#f25c48'] : ['#ffe5b0', '#ffad6f', '#ff7a55'], speed: 300, minSpeed: 40, life: [0.25, 0.55], size: 6, gravity: 230, drag: 2, shape: 'ember', glow: true });
+          this.fx.burst(q.x, q.y, { count: 16, colors: q.kind === 'fireOrb' ? ['#ffdc99', '#ff9152', '#f25c48'] : q.kind === 'starFeather' ? ['#e2fbff', '#9fe8ff', '#fff2b0'] : ['#ffe5b0', '#ffad6f', '#ff7a55'], speed: 300, minSpeed: 40, life: [0.25, 0.55], size: 6, gravity: 230, drag: 2, shape: 'ember', glow: true });
           out = true;
         }
       }

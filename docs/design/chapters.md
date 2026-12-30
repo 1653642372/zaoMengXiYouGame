@@ -1,6 +1,6 @@
 # 章节、关卡、敌人与 Boss 设计
 
-> 状态：已批准 · 序章落霞谷数据化与 BossEnemyBase/ChiyanBoss 拆分完成（DATA-03/04）；第一章 CH1-01~05 完成并已推送；第二章 CH2-01 数据/文案切片完成并已推送 `origin/main` `a66c7d2`（正式敌人/哪吒 Boss/主题背景与配乐待 CH2-02~04）
+> 状态：已批准 · 序章落霞谷数据化与 BossEnemyBase/ChiyanBoss 拆分完成（DATA-03/04）；第一章 CH1-01~05 完成并已推送；第二章 CH2-01 已推送 `origin/main` `a66c7d2`；CH2-02 三星道童/观星灵鹤/镇洞石狮正式 AI/美术/预警完成（本地提交，未推送 GitHub；哪吒 Boss/主题背景与配乐待 CH2-03/04）
 > 最后更新：2026-12-29
 > 关联任务：CH1-01 ~ CH5-05、DATA-03、QLT-01
 > 所有数值为**初版设计值**，落数据文件前不得当作已测试结果；调参按 [characters.md](characters.md) 第 6.1 节流程记录。
@@ -89,7 +89,7 @@
 
 ## 5. 第二章 · 斜月三星洞「三星问心」
 
-> **实现状态（CH2-01，2026-12-29，已推送 `origin/main` `a66c7d2`）**：`js/content/chapters.js` 已注册 `xianyue`（order 2）与 `2-1 三星坪`（小怪 3 波）/`2-2 听道崖`（精英 3 波）/`2-3 三星殿前`（Boss 1 波）；章节诗句/引言、关卡诗句/描述/目标、波次构成/坐标、非最终波 `clearHeal {hp:16,mp:16}` 与清波横幅均已落库。`js/content/enemies.js` 已注册 `sanxing_daotong`、`guanxing_linghe`、`zhendong_shishi`、`nezha` 的设计数值与阶段元数据；`js/content/themes.js` 已注册 `xianyue` 占位 palette/18 星屑。**边界**：四敌人当前仍映射 `scout/archer/brute/chiyan` 占位行为类与美术（哪吒暂由 `ChiyanBoss` 模式运行），`xianyue` 背景/配乐仍回退序章；正式敌人 AI/预警/弹道/专属美术留 CH2-02、哪吒正式 Boss 留 CH2-03、星雾松月主题留 CH2-04、第二章自动通关/移动端/性能/试玩留 CH2-05。测试与材料见 [CH2-01 材料](../process/materials/2026-12-29-CH2-01-xianyue-data.md)。
+> **实现状态（CH2-01/CH2-02，2026-12-29）**：CH2-01 已推送 `origin/main` `a66c7d2`，`js/content/chapters.js` 已注册 `xianyue`（order 2）与 `2-1 三星坪`（小怪 3 波）/`2-2 听道崖`（精英 3 波）/`2-3 三星殿前`（Boss 1 波）；章节诗句/引言、关卡诗句/描述/目标、波次构成/坐标、非最终波 `clearHeal {hp:16,mp:16}` 与清波横幅均已落库。**CH2-02（本地提交，未推送 GitHub）**：新增 `js/chapters/xianyue.js` 注册 `SanxingDaotongEnemy`（0.46s 蓄力、两连刺间隔 0.12s、每击 8 伤害、reach 140、收招 0.4s、冷却 0.85s）、`GuanxingLingheEnemy`（0.60s 蓄力、三枚 `starFeather` ±0.22rad、430 速/12 半径/9 伤害/120 击退、收招 0.5s、冷却 1.35s）、`ZhendongShishiEnemy`（精英/护甲/105 破势；震地吼 0.72s 半径 170/圆心前 80/22 伤害/击退 420/挑飞 220；石扑 0.55s 直线 260×90/20 伤害/击退 380；收招 0.6s、冷却 1.2s；硬直 1.15s/承伤 +15%）；三类敌人专属 `drawFull` + `telegraph` 与 `starFeather` 星羽弹道已接入；`tests/chapters.mjs` 扩为 12 组。**边界**：哪吒仍映射 `chiyan`/`ChiyanBoss` 占位（CH2-03 实现火尖枪/乾坤圈/混天绫/风火轮/业火红莲正式招式）；`xianyue` 背景/配乐仍回退序章（CH2-04）；第二章自动通关/移动端/性能/试玩留 CH2-05。材料：[CH2-01](../process/materials/2026-12-29-CH2-01-xianyue-data.md)、[CH2-02](../process/materials/2026-12-29-CH2-02-enemies.md)。
 
 - 主题：靛青夜色、星河倒悬、松影薄雾、洞府石阶；主色冷青/月白；飘落细小星屑。
 - 诗句/引言：*“斜月三星，洞中无岁月；问心一棒，照见来时路。”*
