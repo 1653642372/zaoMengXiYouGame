@@ -19,7 +19,7 @@
 
 ### 2026-12-30 · CH2-04 · 斜月三星洞主题背景与配乐（本地完成，不推送 GitHub）
 
-- 状态：本地提交（hash 待回填）；**按用户既定偏好只做本地提交，不推送 GitHub**。`origin/main` 代码/测试在 `859f6e7`（CH2-03 已推送）；CH2-03 的已推送状态文档提交 `e36858a docs(CH2-03): 记录已推送 GitHub 状态` 因 GitHub 连接重置/443 超时（重试 5 次）仍留在本地未推送。
+- 状态：本地提交 `66486e1 feat(CH2-04): 接入斜月三星洞星雾松月背景与主题配乐`；**按用户既定偏好只做本地提交，不推送 GitHub**。本地已知的 `origin/main` 为 `859f6e7`（提交前 `git fetch origin` 亦遇 `curl 56 Recv failure: Connection was reset` 未成功，基于上次成功 fetch/推送确认的 `859f6e7` 作为远端 HEAD，无本地落后迹象）；CH2-03 的状态文档提交 `e36858a docs(CH2-03): 记录已推送 GitHub 状态` 因网络超时/重置仍留在本地未推送。
 - 做了什么：`js/content/themes.js` 的 `xianyue` 正式化——冷青/月白 palette（`skyTop '#081228'`/`skyBottom '#23465e'`/`ground '#162633'`/`accent '#cfe8f5'`/ridge/mist/star/pine）、`ambient {kind:'star',count:18}`、`music.battle`（tempo 96，16 步旋律/4 步低音）与 `music.boss`（tempo 126），menu 回退 66；`js/backdrop.js` 新增 `_buildXianyue`/`_xianyueHall` 静态背景层（星河倒悬、斜月与三星连珠、三层远山、听道崖峭壁、三星殿三重檐道宫与石阶、古松群、石板地纹、青石星灯与蓝星旗幡替代火盆红幅）与 `_drawXianyueAmbient`（月晕呼吸、星灯辉、松间薄雾、18 星屑飘落），接入 `build`/`drawAmbient` 分支；无逐帧 `ctx.filter`/`shadowBlur`/全屏渐变。`tests/chapters.mjs` 新增主题组（扩为 18 组），`tests/content.mjs` 同步正式主题断言。
 - 视觉修正：首版 `destination-out` 在透明背景画布挖缺口形成黑圆、内弧角度反相导致月牙细窄且靠近提示条；改为双二次贝塞尔 C 形弯月放在左侧 `(330,238)` 避开中央横幅，截图复核确认斜月/三星/道宫/松影/星屑清晰。
 - 验证：`npm run test:chapters` **18/18**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 11/11、章节 18/18、大地图 9/9、移动 6/6、第一章移动 1/1、序章自动通关 3/3、第一章自动通关 2/2**；`node --check` 通过。原始输出：`docs/process/materials/2026-12-30-CH2-04-test-output.txt`。

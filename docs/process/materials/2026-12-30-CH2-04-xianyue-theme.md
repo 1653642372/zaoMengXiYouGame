@@ -1,6 +1,6 @@
 # 2026-12-30 · CH2-04 · 斜月三星洞主题背景与配乐（星雾松月）
 
-> 任务：CH2-04 斜月三星洞主题背景/音乐 · 状态：**本地完成（仅本地提交，不推送 GitHub；提交 hash 待回填）**
+> 任务：CH2-04 斜月三星洞主题背景/音乐 · 状态：**本地提交 `66486e1`（仅本地提交，不推送 GitHub）**
 > 关联：[status.md](../../plans/status.md)、[v1.0-master-plan.md](../../plans/v1.0-master-plan.md)、[chapters.md](../../design/chapters.md)、[data-schema.md](../../tech/data-schema.md)、[testing.md](../../tech/testing.md)、[development-log.md](../development-log.md)
 
 ## 1. 本轮范围与改动
