@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-30（M5 CH2-01/CH2-02 已推送 `origin/main`（代码/测试至 `afe39c4`，状态文档提交 `16318c3` 网络超时待补推）；**CH2-03 哪吒 3 阶段 Boss 完成（本地提交，未推送 GitHub）**；下一项 CH2-04）
+> 最后更新：2026-12-30（M5 CH2-01/CH2-02 已推送 `origin/main`（代码/测试至 `afe39c4`，状态文档提交 `16318c3` 已补推 `origin/main`）；**CH2-03 哪吒 3 阶段 Boss 完成（本地提交，未推送 GitHub）**；下一项 CH2-04）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -103,7 +103,7 @@
 | --- | --- | --- | --- | --- | --- |
 | CH2-01 | 三星坪/听道崖/三星殿前波次数据 | done | lead | 5572fce + a66c7d2（已推送 origin/main） | [材料](../process/materials/2026-12-29-CH2-01-xianyue-data.md)；`test:content` 7/7、`test:worldmap` 9/9、`test:all` 19/7/11/11/7/9/6/1/3/2；2-1 可进入、2-2/2-3 顺序解锁 |
 | CH2-02 | 三星道童/观星灵鹤/镇洞石狮 | done | lead | 1fb9768 + afe39c4（已推送 origin/main） | [材料](../process/materials/2026-12-29-CH2-02-enemies.md)；`test:chapters` 12/12、`test:content` 7/7、`test:worldmap` 9/9；`test:all` 19/7/11/11/12/9/6/1/3/2；三类敌人正式 AI/预警/弹道/美术 |
-| CH2-03 | 哪吒 3 阶段 Boss | done | lead | 本地提交（待回填 hash；未推送 GitHub） | [材料](../process/materials/2026-12-30-CH2-03-nezha-boss.md)；`test:chapters` 17/17、`test:content` 7/7、`test:worldmap` 9/9；`test:all` 19/7/11/11/17/9/6/1/3/2；第二章四敌人全部去占位 |
+| CH2-03 | 哪吒 3 阶段 Boss | done | lead | b66c68f（本地提交，未推送 GitHub） | [材料](../process/materials/2026-12-30-CH2-03-nezha-boss.md)；`test:chapters` 17/17、`test:content` 7/7、`test:worldmap` 9/9；`test:all` 19/7/11/11/17/9/6/1/3/2；第二章四敌人全部去占位 |
 | CH2-04 | 斜月三星洞主题背景/音乐 | todo | 待认领 | — | — |
 | CH2-05 | 内容/通关/移动/性能测试与记录 | todo | 待认领 | — | — |
 
@@ -213,5 +213,5 @@
 | 2026-12-29 | lead | 按用户指令推送 GitHub：`git push origin main` 将 `b2fb666..a66c7d2`（CH2-01 功能 `5572fce` 与回填 `a66c7d2`）推送到 `origin/main`；未强推，推送后本地与远端一致；下一步 CH2-02。 |
 | 2026-12-29 | lead | CH2-02 done（**本轮只本地提交，不推送 GitHub**）：新增 `js/chapters/xianyue.js` 三类敌人正式 AI/预警/专属美术；`content/enemies.js` 三类 `classId/artId` 去占位；`renderer.js`/`game.js` 新增 `starFeather` 弹道与青白尾迹；`tests/chapters.mjs` 扩为 12 组、`tests/content.mjs` 补去占位、`tests/worldmap.mjs` 2-1 首波改专属类；`test:chapters` 12/12、`test:content` 7/7、`test:worldmap` 9/9、`test:all` 19/7/11/11/12/9/6/1/3/2；`origin/main` 保持 `6c10488`；下一步 CH2-03。 |
 | 2026-12-29 | lead | 按用户指令推送 GitHub：`git push origin main` 将 `6c10488..afe39c4`（CH2-02 功能 `1fb9768` 与回填 `afe39c4`）推送到 `origin/main`；未强推，推送后本地与远端一致；下一步 CH2-03。 |
-| 2026-12-30 | lead | 推送后状态文档提交 `16318c3 docs(CH2-02): 记录已推送 GitHub 状态` 在推送时遇 GitHub 连接超时/重置两次，暂留本地未推送（CH2-02 代码与测试已在远端 `afe39c4`）。 |
+| 2026-12-30 | lead | 推送后状态文档提交 `16318c3 docs(CH2-02): 记录已推送 GitHub 状态` 初推遇 GitHub 连接超时/重置，随后于 CH2-03 提交前重试推送成功，`origin/main` 已更新到 `16318c3`（CH2-03 功能仍为本地提交，未推送）。 |
 | 2026-12-30 | lead | CH2-03 done（**本轮只本地提交，不推送 GitHub**）：新增 `js/bosses/nezha.js` 三阶段 Boss、专属美术/预警、`ringDisc`（onceOnly/560 射程）与业火红莲 `groundZones`；`Player.takeHit` 支持 `zoneDamage`；哪吒去占位；`tests/chapters.mjs` 17 组；`tests/progression.mjs` 写入失败组 `battleTime` 竞态加固；`test:chapters` 17/17、`test:content` 7/7、`test:worldmap` 9/9，`test:all` 19/7/11/11/17/9/6/1/3/2；下一步 CH2-04。 |
