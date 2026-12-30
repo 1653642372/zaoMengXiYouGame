@@ -35,6 +35,15 @@
         hue: rng(), spin: (rng() - 0.5) * 1.7
       });
     }
+    /* CH2-04：xianyue 星屑环境粒子（18 枚，与 theme.ambient.count 对齐；预生成静态参数，热路径只算位置） */
+    this.stars = [];
+    var starCount = (Z.THEMES && Z.THEMES.xianyue && Z.THEMES.xianyue.ambient && Z.THEMES.xianyue.ambient.count) || 18;
+    for (var s = 0; s < starCount; s++) {
+      this.stars.push({
+        x: rng() * 1320, y: rng() * 560, vx: -4 + rng() * 9, vy: 10 + rng() * 20,
+        phase: rng() * 6.28, r: 1.6 + rng() * 2.4, hue: rng(), spin: (rng() - 0.5) * 1.4
+      });
+    }
   }
 
   Backdrop.prototype._roof = function (g, cx, y, halfW, h, color, edge) {
@@ -270,9 +279,204 @@
     }
   };
 
+  /* ---------------- CH2-04 斜月三星洞：星雾松月静态层（只在切主题时构建一次） ---------------- */
+  Backdrop.prototype._xianyueHall = function (g, cx, baseY, s) {
+    g.save(); g.translate(cx, baseY); g.scale(s, s);
+    /* 三层石台基 */
+    g.fillStyle = '#102232'; g.fillRect(-168, -18, 336, 30);
+    g.fillStyle = '#162e42'; g.fillRect(-146, -38, 292, 22);
+    g.strokeStyle = 'rgba(174, 224, 244, .32)'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(-146, -37); g.lineTo(146, -37); g.moveTo(-168, -17); g.lineTo(168, -17); g.stroke();
+    /* 下层廊柱与隔扇（青金窗灯） */
+    g.fillStyle = '#0f2133';
+    for (var i = 0; i < 6; i++) g.fillRect(-118 + i * 44, -96, 9, 60);
+    var win = g.createLinearGradient(0, -92, 0, -40);
+    win.addColorStop(0, 'rgba(214, 244, 255, .68)'); win.addColorStop(1, 'rgba(108, 180, 214, .30)');
+    g.fillStyle = win; g.fillRect(-92, -88, 32, 44); g.fillRect(60, -88, 32, 44);
+    g.fillStyle = 'rgba(12, 30, 46, .65)';
+    for (var w = 0; w < 4; w++) { g.fillRect(-84 + w * 8, -88, 2, 44); g.fillRect(68 + w * 8, -88, 2, 44); }
+    /* 第一层重檐 */
+    this._roof(g, 0, -96, 158, 54, '#13293d', 'rgba(172, 226, 248, .50)');
+    /* 中层 */
+    g.fillStyle = '#102537'; g.fillRect(-88, -148, 8, 34); g.fillRect(80, -148, 8, 34);
+    g.fillStyle = 'rgba(198, 236, 252, .42)'; g.fillRect(-72, -142, 144, 26);
+    g.fillStyle = 'rgba(14, 34, 52, .7)'; for (var m = 0; m < 12; m++) g.fillRect(-72 + m * 12, -142, 2, 26);
+    this._roof(g, 0, -148, 124, 44, '#12283b', 'rgba(184, 232, 250, .52)');
+    /* 上层与牌匾 */
+    g.fillStyle = '#0e2030'; g.fillRect(-52, -192, 6, 28); g.fillRect(46, -192, 6, 28);
+    g.fillStyle = '#1b3b4e'; Z.roundRect(g, -38, -186, 76, 20, 3); g.fill();
+    g.strokeStyle = 'rgba(220, 245, 255, .55)'; g.lineWidth = 1.2; g.strokeRect(-38, -186, 76, 20);
+    g.fillStyle = '#e3f7ff'; g.font = '600 12px ' + (Z.FONT_SERIF || 'serif'); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('三星殿', 0, -175);
+    this._roof(g, 0, -192, 92, 38, '#132c40', 'rgba(190, 236, 255, .60)');
+    /* 宝顶 */
+    g.fillStyle = '#b9e8fa'; g.beginPath(); g.moveTo(0, -244); g.lineTo(5, -228); g.lineTo(0, -222); g.lineTo(-5, -228); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(215, 244, 255, .85)'; g.beginPath(); g.arc(0, -232, 4, 0, Math.PI * 2); g.fill();
+    /* 两侧灯笼 */
+    for (var l = -1; l <= 1; l += 2) {
+      g.strokeStyle = '#1b3a4c'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(l * 132, -102); g.lineTo(l * 132, -84); g.stroke();
+      g.fillStyle = '#d9f4ff'; g.beginPath(); g.ellipse(l * 132, -78, 6, 8, 0, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  };
+
+  Backdrop.prototype._buildXianyue = function (g) {
+    var W = Z.W, H = Z.H, G = Z.GROUND, rng = mulberry32(31018);
+    var pal = (Z.THEMES && Z.THEMES.xianyue && Z.THEMES.xianyue.palette) || {};
+    g.save(); g.clearRect(0, 0, W, H);
+    /* 靛青夜色渐变天空 */
+    var sky = g.createLinearGradient(0, 0, 0, G + 40);
+    sky.addColorStop(0, pal.skyTop || '#081228');
+    sky.addColorStop(0.42, '#132b47');
+    sky.addColorStop(0.78, pal.skyBottom || '#23465e');
+    sky.addColorStop(1, '#1b384b');
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    /* 星河倒悬光带（静态层一次性渐变） */
+    g.save();
+    g.translate(W * 0.48, 210); g.rotate(-0.22);
+    var gal = g.createRadialGradient(0, 0, 10, 0, 0, 620);
+    gal.addColorStop(0, 'rgba(164, 224, 255, .20)');
+    gal.addColorStop(0.42, 'rgba(120, 182, 232, .09)');
+    gal.addColorStop(1, 'rgba(60, 110, 180, 0)');
+    g.fillStyle = gal; g.beginPath(); g.ellipse(0, 0, 650, 130, 0, 0, Math.PI * 2); g.fill();
+    g.restore();
+    /* 静态星野（远星点阵，不含逐帧开销） */
+    for (var st = 0; st < 110; st++) {
+      var sx = rng() * W, sy = rng() * 360, sr = 0.6 + rng() * 1.2;
+      g.fillStyle = 'rgba(215, 239, 255, ' + (0.20 + rng() * 0.45) + ')';
+      g.beginPath(); g.arc(sx, sy, sr, 0, Math.PI * 2); g.fill();
+    }
+    /* 斜月与月晕（左侧上空，避开中央横幅与提示条）：外左弧 + 内右凹弧闭合为清晰 C 形弯月 */
+    var mx = 330, my = 238;
+    var halo = g.createRadialGradient(mx, my, 20, mx, my, 190);
+    halo.addColorStop(0, 'rgba(216, 244, 255, .26)');
+    halo.addColorStop(0.45, 'rgba(160, 216, 245, .09)');
+    halo.addColorStop(1, 'rgba(120, 180, 230, 0)');
+    g.fillStyle = halo; g.fillRect(mx - 200, my - 200, 400, 400);
+    g.save();
+    g.translate(mx, my); g.rotate(-0.35);
+    g.fillStyle = '#eef9ff';
+    g.beginPath();
+    g.moveTo(22, -38);                                  /* 上尖角 */
+    g.quadraticCurveTo(-64, -46, -48, 10);              /* 左外弧 */
+    g.quadraticCurveTo(-34, 48, 24, 36);                /* 至下尖角 */
+    g.quadraticCurveTo(-12, -6, 22, -38);               /* 内凹弧回到上尖角 */
+    g.closePath();
+    g.fill();
+    g.restore();
+    /* 斜月旁三星连珠（呼应「斜月三星」，置于弯月右下方） */
+    for (var k = 0; k < 3; k++) {
+      var kx = mx + 62 + k * 24, ky = my + 18 + k * 20;
+      g.save(); g.translate(kx, ky);
+      g.fillStyle = '#eefbff';
+      g.beginPath(); g.moveTo(0, -7); g.lineTo(2, -2); g.lineTo(7, 0); g.lineTo(2, 2); g.lineTo(0, 7); g.lineTo(-2, 2); g.lineTo(-7, 0); g.lineTo(-2, -2); g.closePath(); g.fill();
+      g.restore();
+    }
+    /* 三层远山剪影 */
+    g.fillStyle = '#142940';
+    g.beginPath(); g.moveTo(0, 480); g.lineTo(150, 302); g.lineTo(260, 392); g.lineTo(410, 250); g.lineTo(560, 406); g.lineTo(735, 286); g.lineTo(900, 432); g.lineTo(1050, 314); g.lineTo(1280, 486); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill();
+    g.fillStyle = '#1b3a4d';
+    g.beginPath(); g.moveTo(0, 536); g.quadraticCurveTo(160, 398, 310, 488); g.quadraticCurveTo(480, 388, 640, 504); g.quadraticCurveTo(830, 396, 980, 496); g.quadraticCurveTo(1120, 428, W, 524); g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill();
+    /* 听道崖峭壁与洞门轮廓（左右两翼夹景） */
+    g.fillStyle = '#0e1f2f';
+    g.beginPath(); g.moveTo(0, G); g.lineTo(0, 226); g.quadraticCurveTo(86, 198, 158, 266); g.quadraticCurveTo(226, 326, 246, G); g.closePath(); g.fill();
+    g.fillStyle = '#122838';
+    g.beginPath(); g.moveTo(0, G); g.lineTo(0, 300); g.quadraticCurveTo(72, 286, 128, 350); g.quadraticCurveTo(170, 416, 188, G); g.closePath(); g.fill();
+    /* 右侧三星殿所在主峰与道宫 */
+    g.fillStyle = '#0f2434';
+    g.beginPath(); g.moveTo(872, G); g.quadraticCurveTo(914, 356, 1010, 294); g.quadraticCurveTo(1116, 248, 1232, 318); g.lineTo(W, 282); g.lineTo(W, G); g.closePath(); g.fill();
+    this._xianyueHall(g, 1034, 462, 0.86);
+    /* 盘山石阶由道宫延伸至坪前 */
+    g.fillStyle = 'rgba(90, 138, 164, .28)';
+    for (var st2 = 0; st2 < 8; st2++) {
+      var sx2 = 920 - st2 * 26, sy2 = 474 + st2 * 14;
+      g.fillRect(sx2 - st2 * 4, sy2, 120 + st2 * 9, 7);
+    }
+    /* 古松群（远景细松 + 近景左右探枝松） */
+    this._pine(g, 176, 592, 0.92, false);
+    this._pine(g, 290, 594, 0.74, true);
+    this._pine(g, 74, 600, 1.08, true);
+    this._pine(g, 1206, 596, 1.0, true);
+    this._pine(g, 1114, 592, 0.78, false);
+    /* 地面：冷青星辉石坪（平整战斗区域，边界清晰） */
+    var ground = g.createLinearGradient(0, G - 14, 0, H);
+    ground.addColorStop(0, '#234052'); ground.addColorStop(0.22, pal.ground || '#162633'); ground.addColorStop(1, '#09141f');
+    g.fillStyle = ground; g.fillRect(0, G - 12, W, H - G + 12);
+    g.strokeStyle = 'rgba(188, 232, 250, .42)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(0, G - 12); g.lineTo(W, G - 12); g.stroke();
+    /* 石板缝与太极八卦地纹暗示 */
+    g.strokeStyle = 'rgba(156, 208, 232, .14)'; g.lineWidth = 1.2;
+    for (var gx = 0; gx < W; gx += 96) { g.beginPath(); g.moveTo(gx, G - 12); g.lineTo(gx - 24, H); g.stroke(); }
+    g.beginPath(); g.ellipse(W * 0.5, G + 18, 220, 15, 0, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.ellipse(W * 0.5, G + 18, 110, 7, 0, 0, Math.PI * 2); g.stroke();
+    /* 两侧青石星灯（替代落霞谷火盆） */
+    for (var sb = -1; sb <= 1; sb += 2) {
+      var lx = sb < 0 ? 86 : W - 86;
+      g.fillStyle = '#182d3d'; g.fillRect(lx - 8, G - 52, 16, 42);
+      g.fillStyle = '#27485c'; g.fillRect(lx - 14, G - 60, 28, 10);
+      g.strokeStyle = 'rgba(196, 238, 255, .55)'; g.strokeRect(lx - 14, G - 60, 28, 10);
+      g.fillStyle = '#e4f8ff'; g.beginPath(); g.arc(lx, G - 55, 5, 0, Math.PI * 2); g.fill();
+    }
+    /* 两侧道观旗幡（青蓝星纹，替代「落霞/问道」红幅） */
+    for (var fb = -1; fb <= 1; fb += 2) {
+      var fx = fb < 0 ? 48 : W - 48;
+      g.strokeStyle = '#1a3446'; g.lineWidth = 3; g.beginPath(); g.moveTo(fx, G - 12); g.lineTo(fx, G - 250); g.stroke();
+      g.fillStyle = '#1b455e';
+      g.beginPath(); g.moveTo(fx + fb * 4, G - 246); g.lineTo(fx + fb * 42, G - 240); g.lineTo(fx + fb * 42, G - 134); g.lineTo(fx + fb * 23, G - 144); g.lineTo(fx + fb * 4, G - 134); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(210, 244, 255, .8)';
+      for (var st3 = 0; st3 < 3; st3++) { g.beginPath(); g.arc(fx + fb * 22, G - 218 + st3 * 26, 3.2, 0, Math.PI * 2); g.fill(); }
+    }
+    g.restore();
+  };
+
+  Backdrop.prototype._drawXianyueAmbient = function (g, t, state) {
+    var W = Z.W;
+    /* 星河呼吸微光与斜月光晕轻脉冲（无 filter/shadowBlur） */
+    g.save(); g.globalCompositeOperation = 'lighter';
+    var pulse = 0.5 + 0.5 * Math.sin(t * 0.7);
+    g.fillStyle = 'rgba(166, 224, 255, ' + (0.018 + pulse * 0.012) + ')';
+    g.beginPath(); g.arc(330, 238, 60, 0, Math.PI * 2); g.fill();
+    /* 石灯冷辉（用预缓存 glow 贴图 + 青色 tint 替代，避免建渐变；直接画低透明圆盘更轻） */
+    for (var s = -1; s <= 1; s += 2) {
+      var lx = s < 0 ? 86 : W - 86, ly = Z.GROUND - 55;
+      g.fillStyle = 'rgba(168, 232, 255, ' + (0.06 + 0.03 * Math.sin(t * 2.4 + s)) + ')';
+      g.beginPath(); g.arc(lx, ly, 30 + pulse * 4, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(222, 248, 255, ' + (0.14 + 0.06 * pulse) + ')';
+      g.beginPath(); g.arc(lx, ly, 12, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+    /* 松间薄雾横向缓移 */
+    g.save(); g.globalCompositeOperation = 'screen';
+    for (var c = 0; c < 5; c++) {
+      var cx = ((c * 310 + t * (6 + c * 1.5)) % (W + 360)) - 180;
+      var cy = 420 + c * 38;
+      g.fillStyle = 'rgba(172, 218, 236, ' + (0.025 + c * 0.004) + ')';
+      g.beginPath(); g.ellipse(cx, cy, 196 - c * 14, 13 + c * 1.6, 0, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+    /* 18 枚飘落细小星屑 */
+    for (var i = 0; i < this.stars.length; i++) {
+      var q = this.stars[i];
+      var px = ((q.x + t * q.vx) % 1380 + 1380) % 1380 - 50 + Math.sin(t * 0.8 + q.phase) * 22;
+      var py = ((q.y + t * q.vy) % 680 + 680) % 680 - 40;
+      var tw = 0.5 + 0.5 * Math.sin(t * 2.6 + q.phase * 2);
+      g.save(); g.translate(px, py); g.rotate(q.phase + t * q.spin);
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = 0.30 + tw * 0.58;
+      g.fillStyle = q.hue > 0.7 ? '#fff2c4' : q.hue > 0.3 ? '#d9f4ff' : '#a6e4ff';
+      g.beginPath();
+      g.moveTo(0, -q.r * 2.2); g.lineTo(q.r * 0.55, -q.r * 0.55); g.lineTo(q.r * 2.2, 0);
+      g.lineTo(q.r * 0.55, q.r * 0.55); g.lineTo(0, q.r * 2.2); g.lineTo(-q.r * 0.55, q.r * 0.55);
+      g.lineTo(-q.r * 2.2, 0); g.lineTo(-q.r * 0.55, -q.r * 0.55);
+      g.closePath(); g.fill();
+      g.restore();
+    }
+  };
+
   Backdrop.prototype.build = function (g, themeId) {
     this.themeId = themeId || 'prologue';
     if (this.themeId === 'huaguoshan') { this._buildHuaguoshan(g); return; }
+    if (this.themeId === 'xianyue') { this._buildXianyue(g); return; }
     var W = Z.W, H = Z.H, G = Z.GROUND;
     var rng = mulberry32(73119);
     g.save();
@@ -545,6 +749,7 @@
 
   Backdrop.prototype.drawAmbient = function (g, t, state) {
     if (this.themeId === 'huaguoshan') { this._drawHuaguoshanAmbient(g, t, state); return; }
+    if (this.themeId === 'xianyue') { this._drawXianyueAmbient(g, t, state); return; }
     var W = Z.W;
     /* 低空薄云，缓慢从左向右 */
     g.save();

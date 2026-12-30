@@ -1,6 +1,6 @@
 # 数据 Schema 与校验规则
 
-> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 三角色 CHAR-01~05 与 QLT-02 完成；M4 CH1-01~05 完成；M5 CH2-01 第二章数据/文案切片完成并已推送 `origin/main` `a66c7d2`；CH2-02 三类敌人正式 AI/美术/预警完成并已推送 `origin/main` `afe39c4`；CH2-03 哪吒 3 阶段 Boss 完成并已推送 `origin/main` `859f6e7`**；下一步 CH2-04）
+> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 三角色 CHAR-01~05 与 QLT-02 完成；M4 CH1-01~05 完成；M5 CH2-01 第二章数据/文案切片完成并已推送 `origin/main` `a66c7d2`；CH2-02 三类敌人正式 AI/美术/预警完成并已推送 `origin/main` `afe39c4`；CH2-03 哪吒 3 阶段 Boss 完成并已推送 `origin/main` `859f6e7`；CH2-04 星雾松月主题完成（本地提交，未推送 GitHub）**；下一步 CH2-05）
 > 最后更新：2026-12-29
 > 关联任务：DATA-01 ~ DATA-04、SAVE-01/02、CHAR-01~05、CH1-01~05、CH2-01~05
 > 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)
@@ -221,7 +221,7 @@
 | 绘制函数 | 程序的 build/ambient/foreground 可在此对象或单独注册函数；必须按 [performance.md](performance.md) 的缓存规则，不逐帧建大画布 |
 
 - 五章主题设计方向见 [../design/chapters.md](../design/chapters.md)（每个章节头部的“主题”），具体色值、粒子名在 M4–M8 对应任务卡中定稿并写回。
-- CH2-01 注册 `xianyue` 主题占位：palette 冷青/月白（`skyTop/skyBottom/ground/accent/ink/ridge/mist/star/pine`）+ `ambient {kind:'star', count:18}`；**未配置 `music`**，`Backdrop` 与 `Audio` 对 `xianyue` 仍回退序章；正式星雾松月主题待 CH2-04。
+- CH2-04 `xianyue` 主题正式化：palette 冷青/月白（`skyTop '#081228'`/`skyBottom '#23465e'`/`ground '#162633'`/`accent '#cfe8f5'`/`ink '#07101c'`/`ridge`/`mist`/`star`/`pine`）+ `ambient {kind:'star', count:18}` + `music.battle`（tempo 96，16 旋律/4 低音）与 `music.boss`（tempo 126）；`music.menu` 未配置，按回退规则沿用 66 tempo 菜单曲；`Backdrop` 支持 `xianyue` 背景构建与动态星屑层。
 - 主题校验：6 个主题存在；每章 `themeId` 有效；不存在外部资源 URL。
 
 ## 6. 设置（`zmxy.settings.v1`，沿用旧键并追加）
@@ -329,3 +329,4 @@
 - 2026-12-29：CH2-01 注册 `xianyue` 章节/`2-1`~`2-3`、`sanxing_daotong/guanxing_linghe/zhendong_shishi/nezha` 数据与 `xianyue` 主题占位；四敌人 `classId/artId` 暂映射 `scout/archer/brute/chiyan`，主题未配置 `music`，背景/配乐回退序章；schema 字段不变；已推送 `origin/main` `a66c7d2`。
 - 2026-12-29：CH2-02 `sanxing_daotong/guanxing_linghe/zhendong_shishi` 的 `classId/artId` 去占位并注册专属类/美术/预警；`nezha` 仍 `chiyan` 占位；新增运行时弹道 kind `starFeather`（不进入内容 schema，`Game._updateProjectiles`/`Renderer._drawProjectiles` 已接入）；Enemy 字段不变；已推送 `origin/main` `afe39c4`。
 - 2026-12-30：CH2-03 `nezha` `classId/artId` 去占位；Boss 运行时新增 `fireZones[]`（由 `Game.step` 聚合到 `game.groundZones` 供渲染读取），弹道 `opts` 增加 `range/onceOnly`、运行时 `hitPlayer`；`Player.takeHit` 的 `opts` 增加 `zoneDamage`/`invulnDuration`（均为运行时接口，不改内容 Enemy/Hero schema）；已推送 `origin/main` `859f6e7`。
+- 2026-12-30：CH2-04 `xianyue` theme 增加 `music.battle`（tempo 96）/`music.boss`（tempo 126）与正式 palette；`ambient.kind='star'` count 18 不变；schema 字段不变。

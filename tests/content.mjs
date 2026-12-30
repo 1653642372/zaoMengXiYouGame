@@ -111,7 +111,7 @@ async function main() {
           zhendong_shishi: Z.ENEMY_DEFS.zhendong_shishi && { hp: Z.ENEMY_DEFS.zhendong_shishi.hp, attack: Z.ENEMY_DEFS.zhendong_shishi.attack, defense: Z.ENEMY_DEFS.zhendong_shishi.defense, speed: Z.ENEMY_DEFS.zhendong_shishi.speed, w: Z.ENEMY_DEFS.zhendong_shishi.w, h: Z.ENEMY_DEFS.zhendong_shishi.h, poiseMax: Z.ENEMY_DEFS.zhendong_shishi.poiseMax, armor: Z.ENEMY_DEFS.zhendong_shishi.armor, elite: Z.ENEMY_DEFS.zhendong_shishi.elite, classId: Z.ENEMY_DEFS.zhendong_shishi.classId, artId: Z.ENEMY_DEFS.zhendong_shishi.artId },
           nezha: Z.ENEMY_DEFS.nezha && { hp: Z.ENEMY_DEFS.nezha.hp, attack: Z.ENEMY_DEFS.nezha.attack, defense: Z.ENEMY_DEFS.nezha.defense, speed: Z.ENEMY_DEFS.nezha.speed, w: Z.ENEMY_DEFS.nezha.w, h: Z.ENEMY_DEFS.nezha.h, poiseMax: Z.ENEMY_DEFS.nezha.poiseMax, boss: Z.ENEMY_DEFS.nezha.boss, phaseThresholds: Z.ENEMY_DEFS.nezha.phaseThresholds, phaseNames: Z.ENEMY_DEFS.nezha.phaseNames, classId: Z.ENEMY_DEFS.nezha.classId, artId: Z.ENEMY_DEFS.nezha.artId }
         },
-        xianyueTheme: Z.THEMES.xianyue && { skyTop: Z.THEMES.xianyue.palette.skyTop, accent: Z.THEMES.xianyue.palette.accent, ambient: Z.THEMES.xianyue.ambient },
+        xianyueTheme: Z.THEMES.xianyue && { skyTop: Z.THEMES.xianyue.palette.skyTop, accent: Z.THEMES.xianyue.palette.accent, ambient: Z.THEMES.xianyue.ambient, battleTempo: Z.THEMES.xianyue.music && Z.THEMES.xianyue.music.battle.tempo, bossTempo: Z.THEMES.xianyue.music && Z.THEMES.xianyue.music.boss.tempo },
         target: { heroes: Z.CONTENT_TARGETS.heroes.length, chapters: Z.CONTENT_TARGETS.chapters.length, stages: Z.CONTENT_TARGETS.stages.length }
       };
     });
@@ -134,7 +134,7 @@ async function main() {
     check(r.ch2Enemies.sanxing_daotong.classId === 'sanxing_daotong' && r.ch2Enemies.sanxing_daotong.artId === 'sanxing_daotong' && r.ch2Enemies.guanxing_linghe.classId === 'guanxing_linghe' && r.ch2Enemies.guanxing_linghe.artId === 'guanxing_linghe' && r.ch2Enemies.zhendong_shishi.classId === 'zhendong_shishi' && r.ch2Enemies.zhendong_shishi.artId === 'zhendong_shishi', 'CH2-02/CH2-03 四敌人应全部使用专属行为类/美术，不再映射占位', r.ch2Enemies);
     check(r.ch2Enemies.nezha.classId === 'nezha' && r.ch2Enemies.nezha.artId === 'nezha', 'CH2-03 哪吒应改用专属行为类与美术，不再映射 chiyan 占位', r.ch2Enemies.nezha);
     check(r.ch2Enemies.nezha.hp === 1350 && r.ch2Enemies.nezha.attack === 20 && r.ch2Enemies.nezha.defense === 4 && r.ch2Enemies.nezha.speed === 150 && r.ch2Enemies.nezha.w === 112 && r.ch2Enemies.nezha.h === 176 && r.ch2Enemies.nezha.poiseMax === 130 && r.ch2Enemies.nezha.boss === true && JSON.stringify(r.ch2Enemies.nezha.phaseThresholds) === '[0.65,0.3]' && JSON.stringify(r.ch2Enemies.nezha.phaseNames) === '["莲花化身","三头六臂","业火红莲"]', 'CH2-01 哪吒 Boss 数值/阶段错误', r.ch2Enemies.nezha);
-    check(r.xianyueTheme && r.xianyueTheme.skyTop === '#0c1730' && r.xianyueTheme.accent === '#cfe8f5' && r.xianyueTheme.ambient.kind === 'star' && r.xianyueTheme.ambient.count === 18, 'CH2-01 xianyue 主题占位数据错误', r.xianyueTheme);
+    check(r.xianyueTheme && r.xianyueTheme.skyTop === '#081228' && r.xianyueTheme.accent === '#cfe8f5' && r.xianyueTheme.ambient.kind === 'star' && r.xianyueTheme.ambient.count === 18 && r.xianyueTheme.battleTempo === 96 && r.xianyueTheme.bossTempo === 126, 'CH2-04 xianyue 正式主题 palette/ambient/music 数据错误', r.xianyueTheme);
     check(r.target.heroes === 3 && r.target.chapters === 6 && r.target.stages === 15, '目标 id 表应为 3/6/15', r.target);
   });
 

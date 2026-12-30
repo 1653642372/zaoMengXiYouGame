@@ -576,7 +576,49 @@ async function main() {
     await sleep(100);
   });
 
-  assertNoErrors(errors, 'CH1-02~04/CH2-02~03 章节页');
+  await reporter.group('CH2-04 斜月三星洞主题：星雾松月 palette、18 星屑背景层、切关切背景与 96/126 配乐、回菜单恢复', async () => {
+    const r = await page.evaluate(() => {
+      const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY, th = Z.THEMES.xianyue;
+      g.toMenu();
+      const menu = { theme: g.themeId, audio: A.audio.themeId, backdropTheme: A.renderer.backdrop.themeId, tempo: A.audio._patternFor('menu').tempo };
+      g.setStage('2-1');
+      const afterSet = { theme: g.themeId, audio: A.audio.themeId };
+      g.enterIntro(); g.beginBattle();
+      // 驱动真实 rAF 渲染帧以触发 Renderer.draw 内的背景重建分支
+      return { menu: menu, afterSet: afterSet, battle: { theme: g.themeId, audio: A.audio.themeId, battleTempo: A.audio._patternFor('battle').tempo, bossTempo: A.audio._patternFor('boss').tempo, menuTempo: A.audio._patternFor('menu').tempo }, music: th.music, pal: th.palette, ambient: th.ambient, starsLen: A.renderer.backdrop.stars.length };
+    });
+    check(r.menu.theme === 'prologue' && r.menu.audio === 'prologue' && r.menu.tempo === 66, 'CH2-04 测试前置菜单态错误', r.menu);
+    check(r.afterSet.theme === 'xianyue' && r.afterSet.audio === 'xianyue' && r.battle.theme === 'xianyue' && r.battle.audio === 'xianyue', '切到 2-1 时主题/音频主题未切到 xianyue', r);
+    check(r.pal.skyTop === '#081228' && r.pal.accent === '#cfe8f5' && !!r.pal.mist && !!r.pal.star && r.ambient.kind === 'star' && r.ambient.count === 18, 'xianyue 主题 palette/ambient 数据错误', { pal: r.pal, ambient: r.ambient });
+    check(r.battle.battleTempo === 96 && r.battle.bossTempo === 126 && r.battle.menuTempo === 66, 'xianyue 切主题后 battle/boss 应为 96/126 tempo 且 menu 保持 66', r.battle);
+    check(r.music.battle.melody.length === 16 && r.music.boss.melody.length === 16 && r.music.battle.melody.concat(r.music.boss.melody).every((n) => n >= -1 && n <= 10), 'xianyue 旋律长度或音阶索引越界', r.music);
+    await sleep(180);
+    const r2 = await page.evaluate(() => {
+      const A = window.ZMXY_APP, Z = window.ZMXY, bg = A.renderer.backdrop, cv = A.renderer.bgCanvas, ctx = cv.getContext('2d');
+      // 采样背景非暗色像素（确认静态层确实绘制了星月/道宫/地面）
+      const img = ctx.getImageData(0, 0, cv.width, cv.height).data;
+      let bright = 0; for (let i = 0; i < img.length; i += 16) { if (img[i] > 40 || img[i + 1] > 50) bright++; }
+      bg.drawAmbient(A.renderer.ctx, 1.2, 'playing');
+      bg.drawAmbient(A.renderer.ctx, 3.7, 'playing');
+      return { rendererTheme: A.renderer._backdropTheme, backdropTheme: bg.themeId, stars: bg.stars.length, bright: bright };
+    });
+    check(r2.rendererTheme === 'xianyue' && r2.backdropTheme === 'xianyue' && r2.stars === 18 && r2.bright > 200, 'xianyue 背景缓存画布未重建或星屑数量错误', r2);
+    const r3 = await page.evaluate(() => {
+      const A = window.ZMXY_APP, g = A.game;
+      g.toMenu();
+      g.setStage('1-1');
+      const ch1 = { theme: g.themeId, audio: A.audio.themeId, tempo: A.audio._patternFor('battle').tempo };
+      g.toMenu();
+      const back = { theme: g.themeId, audio: A.audio.themeId, tempo: A.audio._patternFor('battle').tempo, bossTempo: A.audio._patternFor('boss').tempo };
+      return { ch1: ch1, back: back };
+    });
+    await sleep(150);
+    const r4 = await page.evaluate(() => ({ rendererTheme: ZMXY_APP.renderer._backdropTheme, backdropTheme: ZMXY_APP.renderer.backdrop.themeId }));
+    check(r3.ch1.theme === 'huaguoshan' && r3.ch1.tempo === 104, '从 xianyue 切回 1-1 未恢复花果山主题配乐', r3.ch1);
+    check(r3.back.theme === 'prologue' && r3.back.audio === 'prologue' && r3.back.tempo === 92 && r3.back.bossTempo === 116 && r4.rendererTheme === 'prologue' && r4.backdropTheme === 'prologue', '回菜单未恢复落霞谷主题/92/116 配乐与背景', { back: r3.back, r4: r4 });
+  });
+
+  assertNoErrors(errors, 'CH1-02~04/CH2-02~04 章节页');
   console.log('\n章节敌人测试通过：' + reporter.passed.length + ' 项，0 失败。');
   await page.close();
   await browser.close();
