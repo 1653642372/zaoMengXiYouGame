@@ -225,7 +225,7 @@
     }
     var dmg = Math.max(1, Math.round(amount));
     this.hp = Math.max(0, this.hp - dmg);
-    this.invuln = 0.72;
+    this.invuln = opts.zoneDamage ? (opts.invulnDuration || 0.45) : 0.72;
     this.hurtFlash = 0.22;
     this.comboGrace = 0;
     this.attackStage = 0;
@@ -239,16 +239,21 @@
     var dir = Z.sign(this.x - (sourceX === undefined ? this.x : sourceX));
     if (sourceX === undefined || Math.abs(sourceX - this.x) < 0.01) dir = this.face > 0 ? -1 : 1;
     this.face = -dir;
-    this.vx = dir * (opts.knockX === undefined ? 230 : opts.knockX);
-    this.vy = -(opts.lift === undefined ? 170 : opts.lift);
-    this.onGround = false;
+    if (opts.zoneDamage) {
+      /* 场地持续伤害（如业火红莲）：不击退、不打断动作、不进入 hurt；仍受无敌帧/护盾保护。 */
+      if (this.hp > 0 && this.onGround && this.action !== 'dead') this.vx *= 0.6;
+    } else {
+      this.vx = dir * (opts.knockX === undefined ? 230 : opts.knockX);
+      this.vy = -(opts.lift === undefined ? 170 : opts.lift);
+      this.onGround = false;
+    }
     this.comboGrace = 0;
     this.attackStage = 0;
     if (this.hp <= 0) {
       this.action = 'dead';
       this.deadTime = 0;
       this.actionTime = 0;
-    } else {
+    } else if (!opts.zoneDamage) {
       this.action = 'hurt';
       this.actionTime = 0;
       this.hurtDuration = HURT_DURATION;

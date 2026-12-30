@@ -186,7 +186,7 @@ async function main() {
     check(r3.theme === 'prologue' && r3.audio === 'prologue' && r3.menuTempo === 66 && r3.renderer === 'prologue' && r3.backdrop === 'prologue', '回菜单未恢复落霞谷主题/配乐', r3);
   });
 
-  await reporter.group('CH2-02 注册：三星道童/观星灵鹤/镇洞石狮使用专属类与美术预警，哪吒仍占位', async () => {
+  await reporter.group('CH2-02 注册：三星道童/观星灵鹤/镇洞石狮使用专属类与美术预警（去占位）', async () => {
     const r = await page.evaluate(() => {
       const Z = window.ZMXY, A = window.ZMXY_APP, g = A.game;
       const canvas = document.createElement('canvas'); canvas.width = 480; canvas.height = 320;
@@ -218,7 +218,7 @@ async function main() {
     check(r.defs.daotong.cls === 'sanxing_daotong' && r.defs.daotong.art === 'sanxing_daotong' && r.defs.linghe.cls === 'guanxing_linghe' && r.defs.linghe.art === 'guanxing_linghe' && r.defs.shishi.cls === 'zhendong_shishi' && r.defs.shishi.art === 'zhendong_shishi', 'CH2-02 defs 仍映射占位类/美术', r.defs);
     check(r.art.daotong.drawFull === 'function' && r.art.daotong.telegraph === 'function' && r.art.linghe.drawFull === 'function' && r.art.linghe.telegraph === 'function' && r.art.shishi.drawFull === 'function' && r.art.shishi.telegraph === 'function', 'CH2-02 新敌人缺少完整绘制/预警函数', r.art);
     check(r.drawn.sanxing_daotong === 'SanxingDaotongEnemy' && r.drawn.guanxing_linghe === 'GuanxingLingheEnemy' && r.drawn.zhendong_shishi === 'ZhendongShishiEnemy', 'CH2-02 生成实例类型错误', r.drawn);
-    check(r.nezha.cls === 'chiyan' && r.nezha.art === 'chiyan', 'CH2-03 前哪吒仍应保持 chiyan 占位', r.nezha);
+    check(r.nezha.cls === 'nezha' && r.nezha.art === 'nezha', 'CH2-03 哪吒应使用专属类/美术去占位', r.nezha);
   });
 
   await reporter.group('三星道童：蓄力 0.46s、两连刺间隔 0.12s、每击 8 伤害、收招 0.4s', async () => {
@@ -355,7 +355,228 @@ async function main() {
     check(r.after === 'chase' && r.poiseAfter === 0, '硬直 1.15s 后应恢复行动', r);
   });
 
-  assertNoErrors(errors, 'CH1-02~04/CH2-02 章节页');
+  await reporter.group('CH2-03 哪吒注册：专属 NezhaBoss/美术/预警去占位，数值与三阶段名正确', async () => {
+    const r = await page.evaluate(() => {
+      const Z = window.ZMXY, A = window.ZMXY_APP, g = A.game;
+      g.toMenu(); g.setStage('2-3');
+      const themeId = g.themeId, stageId = g.stageId;
+      const canvas = document.createElement('canvas'); canvas.width = 480; canvas.height = 360;
+      const ctx = canvas.getContext('2d');
+      g.enemies = []; g.projectiles = []; g.groundZones = []; g.director.phase = 'idle'; g.state = 'playing';
+      const e = Z.spawnEnemy(g, 'nezha', 900); e.face = -1; g.enemies.push(e);
+      const states = ['intro', 'chase', 'spearWind', 'spearHit', 'ringWind', 'sashWind', 'thrustWind', 'chargeWind', 'chargeRun', 'lotusWind', 'lotusRec', 'roar', 'broken'];
+      for (let ph = 1; ph <= 3; ph++) {
+        e.phase = ph; e._ringSpec(); e._prepareFireZones(g);
+        for (const st of states) {
+          e.state = st; e.stateTime = 0.25; e.strikesTotal = 3; e.strikesFired = 1; e.strikeReach = 240;
+          Z.BOSS_ART.nezha.drawFull(ctx, e, 0.8);
+          Z.BOSS_ART.nezha.telegraph(ctx, e, 0.8, A.renderer);
+        }
+      }
+      e.phase = 3; e.state = 'chase'; e.fireZones = [{ x: e.x, r: 100, warm: 0.8, timer: 1.2, burning: true, ticks: 2, life: 2.0, tickTimer: 0.1 }];
+      g.groundZones = e.fireZones;
+      A.renderer.draw(0.016);
+      return {
+        cls: typeof Z.NezhaBoss, registered: Z.ENEMY_CLASSES.nezha === Z.NezhaBoss,
+        def: { cls: Z.ENEMY_DEFS.nezha.classId, art: Z.ENEMY_DEFS.nezha.artId, hp: Z.ENEMY_DEFS.nezha.hp, attack: Z.ENEMY_DEFS.nezha.attack, defense: Z.ENEMY_DEFS.nezha.defense, poiseMax: Z.ENEMY_DEFS.nezha.poiseMax, th: Z.ENEMY_DEFS.nezha.phaseThresholds, names: Z.ENEMY_DEFS.nezha.phaseNames },
+        inst: e instanceof Z.BossEnemyBase && e instanceof Z.NezhaBoss, name1: e.name, phase: e.phase,
+        art: { drawFull: typeof Z.BOSS_ART.nezha.drawFull, telegraph: typeof Z.BOSS_ART.nezha.telegraph },
+        stage: { stageId: stageId, themeId: themeId }
+      };
+    });
+    check(r.cls === 'function' && r.registered && r.inst && r.def.cls === 'nezha' && r.def.art === 'nezha', '哪吒专属类/美术注册或去占位失败', r);
+    check(r.def.hp === 1350 && r.def.attack === 20 && r.def.defense === 4 && r.def.poiseMax === 130 && JSON.stringify(r.def.th) === '[0.65,0.3]' && JSON.stringify(r.def.names) === '["莲花化身","三头六臂","业火红莲"]', '哪吒数值/阶段阈值/阶段名错误', r.def);
+    check(r.art.drawFull === 'function' && r.art.telegraph === 'function' && r.stage.stageId === '2-3' && r.stage.themeId === 'xianyue', '哪吒 BOSS_ART 或 2-3 主题配置错误', r);
+  });
+
+  await reporter.group('哪吒：65%/30% 各一次无敌转场不重复，三阶段招式池与乾坤圈 1→3→5 扇形升级', async () => {
+    const r = await page.evaluate(() => {
+      const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY, p = g.player;
+      g.update = function () {}; g.state = 'playing'; g.hitstop = 0; g.director.phase = 'idle'; g.enemies = []; g.projectiles = []; g.groundZones = [];
+      p.reset(320); p.x = 620; p.y = Z.GROUND; p.invuln = 0; p.action = null; p.hp = p.maxHp;
+      const e = Z.spawnEnemy(g, 'nezha', 900); e.state = 'chase'; e.invuln = 0; e.cooldown = 99; g.enemies.push(e);
+      const pool1 = [], pool2 = [], pool3 = [];
+      e.phase = 1; for (let i = 0; i < 12; i++) { const m = e._chooseMove(200); pool1.push(m); e.lastPattern = m; }
+      e.phase = 2; for (let i = 0; i < 12; i++) { const m = e._chooseMove(200); pool2.push(m); e.lastPattern = m; }
+      e.phase = 3; for (let i = 0; i < 16; i++) { const m = e._chooseMove(200); pool3.push(m); e.lastPattern = m; }
+      e.lastPattern = '';
+      e.phase = 1; e.hp = Math.floor(e.maxHp * 0.65); e.checkPhase(g);
+      const p2 = { phase: e.phase, state: e.state, invuln: +e.invuln.toFixed(2), name: e.displayName, banner: g.banner.text };
+      e.takeHit({ damage: 10, poise: 0, knockX: 0, lift: 0, hitstop: 0 }, 1, g); // 不应触发同阶段二次转场
+      const stillRoar = e.state === 'roar' && e.phase === 2;
+      g.hitstop = 0;
+      for (let i = 0; i < 70; i++) g.step(Z.STEP); // 1.0s 转场结束
+      const afterRoar2 = { state: e.state, invuln: +e.invuln.toFixed(2), phase: e.phase };
+      e.hp = Math.floor(e.maxHp * 0.30); e.checkPhase(g);
+      const p3 = { phase: e.phase, state: e.state, invuln: +e.invuln.toFixed(2), name: e.displayName, banner: g.banner.text };
+      g.hitstop = 0;
+      for (let i = 0; i < 75; i++) g.step(Z.STEP);
+      const afterRoar3 = { state: e.state, invuln: +e.invuln.toFixed(2), phase: e.phase };
+      /* 乾坤圈阶段升级 */
+      function ringsForPhase(ph) {
+        e.fireZones = []; e.phase = ph; e.x = 900; e.face = -1; e._startMove('ring', g);
+        const fired = [];
+        const orig = gameSpawn;
+        return (function () {
+          const list = [];
+          const old = g.spawnEnemyProjectile;
+          g.spawnEnemyProjectile = function (kind, x, y, vx, vy, dmg, opts) { list.push({ kind: kind, dmg: dmg, radius: opts.radius, speed: Math.round(Math.hypot(vx, vy)), angle: Math.atan2(vy, vx), range: opts.range, onceOnly: opts.onceOnly }); };
+          e.update(1 / 60, g); // first tick
+          for (let i = 0; i < 50; i++) e.update(1 / 60, g);
+          g.spawnEnemyProjectile = old;
+          return list;
+        })();
+      }
+      const oldSpawn = g.spawnEnemyProjectile;
+      const r1 = ringsForPhase(1), r2 = ringsForPhase(2), r3 = ringsForPhase(3);
+      function offsets(list) { if (!list.length) return []; const b = list[Math.floor(list.length / 2)].angle; return list.map(q => +Math.atan2(Math.sin(q.angle - b), Math.cos(q.angle - b)).toFixed(3)); }
+      return { pool1: pool1, pool2: pool2, pool3: pool3, p2: p2, stillRoar: stillRoar, afterRoar2: afterRoar2, p3: p3, afterRoar3: afterRoar3, r1: { count: r1.length, offsets: offsets(r1), sample: r1[0] }, r2: { count: r2.length, offsets: offsets(r2), sample: r2[0] }, r3: { count: r3.length, offsets: offsets(r3), sample: r3[0] } };
+      function gameSpawn() {}
+    });
+    check(!r.pool1.some((m) => ['triple', 'charge', 'lotus', 'quad'].indexOf(m) !== -1) && r.pool1.indexOf('spear') !== -1 && r.pool1.indexOf('ring') !== -1 && r.pool1.indexOf('sash') !== -1, '一阶段招式池不应出现阶段 2/3 招式', r.pool1);
+    check(['spear', 'ring', 'sash', 'triple', 'charge'].every((m) => r.pool2.indexOf(m) !== -1) && r.pool2.indexOf('lotus') === -1 && r.pool2.indexOf('quad') === -1, '二阶段招式池应含三连刺/风火轮且不含业火红莲/四连刺', r.pool2);
+    check(['lotus', 'quad', 'triple', 'charge', 'ring', 'spear'].every((m) => r.pool3.indexOf(m) !== -1), '三阶段招式池应包含火区/四连刺/风火轮等', r.pool3);
+    check(r.p2.phase === 2 && r.p2.state === 'roar' && r.p2.invuln === 1.0 && /三头六臂/.test(r.p2.name) && /三头六臂/.test(r.p2.banner) && r.stillRoar && r.afterRoar2.state === 'chase' && r.afterRoar2.invuln === 0, '65% 二阶段转场/无敌 1.0s/横幅或恢复错误', r.p2);
+    check(r.p3.phase === 3 && r.p3.state === 'roar' && r.p3.invuln === 1.1 && /业火红莲/.test(r.p3.name) && /业火红莲/.test(r.p3.banner) && r.afterRoar3.state === 'chase', '30% 三阶段转场/无敌 1.1s/横幅或恢复错误', r.p3);
+    check(r.r1.count === 1 && r.r1.sample.dmg === 16 && r.r1.sample.speed === 480 && r.r1.sample.radius === 22 && r.r1.sample.range === 560 && r.r1.sample.onceOnly === true, '一阶段乾坤圈应为 1 枚/16 伤害/480 速/22 半径/560 射程且只结算一次', r.r1);
+    check(r.r2.count === 3 && r.r2.sample.dmg === 14 && Math.abs(r.r2.offsets[0] + 0.25) < 0.02 && Math.abs(r.r2.offsets[2] - 0.25) < 0.02, '二阶段乾坤圈应升级为 3 枚扇形 ±0.25rad/14 伤害', r.r2);
+    check(r.r3.count === 5 && r.r3.sample.dmg === 12 && Math.abs(r.r3.offsets[0] + 0.4) < 0.02 && Math.abs(r.r3.offsets[4] - 0.4) < 0.02, '三阶段乾坤圈应升级为 5 枚扇形 ±0.40rad/12 伤害', r.r3);
+  });
+
+  await reporter.group('哪吒：火尖枪 20/混天绫 15/风火轮冲锋 22 与多段刺（三连×14 / 四连×14）逐段判定', async () => {
+    const r = await page.evaluate(() => {
+      const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY, p = g.player;
+      g.update = function () {}; g.state = 'playing'; g.hitstop = 0; g.director.phase = 'idle'; g.enemies = []; g.projectiles = []; g.groundZones = [];
+      function runAttack(move, phase, px, ex, frames, noInvuln) {
+        g.hitstop = 0; g.enemies = []; g.projectiles = []; g.groundZones = [];
+        p.reset(320); p.x = px; p.y = Z.GROUND; p.vx = 0; p.vy = 0; p.onGround = true; p.action = null; p.hp = p.maxHp; p.invuln = 0;
+        p.isInvulnerable = noInvuln ? () => false : Z.Player.prototype.isInvulnerable.bind(p);
+        const origTake = p.takeHit.bind(p);
+        const hits = [];
+        p.takeHit = function (d, sx, opts) { const r = origTake(d, sx, opts, g); if (r === 'hit' || r === 'killed') hits.push({ dmg: d, x: Math.round(p.x), frame: frameNow }); return r; };
+        let frameNow = 0;
+        const e = Z.spawnEnemy(g, 'nezha', ex); e.phase = phase; e.state = 'chase'; e.cooldown = 99; e.face = px >= ex ? 1 : -1; e.invuln = 0; g.enemies.push(e);
+        e._startMove(move, g);
+        const states = [e.state]; let last = e.state, hp0 = p.hp, firstHitAt = 0, recToChase = 0, recStart = 0, recCd = 0, endedAt = frames;
+        for (let i = 0; i < frames; i++) {
+          g.step(Z.STEP);
+          if (e.state !== last) {
+            states.push(e.state);
+            if (e.state.endsWith('Rec')) recStart = i + 1;
+            if (e.state === 'chase' && last.endsWith('Rec')) {
+              recToChase = i + 1 - recStart; recCd = +e.cooldown.toFixed(2);
+              endedAt = i + 1;
+              break; // 招式完整结束回到 chase 后停止统计，避免冷却归零接第二招干扰段数
+            }
+            last = e.state;
+          }
+          if (!firstHitAt && p.hp < hp0) firstHitAt = i + 1;
+        }
+        return { hits: hits.filter((h) => h.frame <= endedAt), rawHits: hits.length, damage: hp0 - p.hp, states: states, firstHitAt: firstHitAt, recToChase: recToChase, recCd: recCd, distMoved: Math.round(Math.abs(e.x - ex)) };
+      }
+      return {
+        spear: runAttack('spear', 1, 680, 800, 110, false),
+        sash: runAttack('sash', 1, 700, 800, 105, false),
+        charge: runAttack('charge', 2, 500, 820, 120, false),
+        triple: runAttack('triple', 2, 680, 800, 120, true),
+        quad: runAttack('quad', 3, 680, 800, 120, true)
+      };
+    });
+    check(r.spear.damage === 20 && r.spear.firstHitAt >= 31 && r.spear.firstHitAt <= 35 && r.spear.recToChase >= 25 && r.spear.recToChase <= 29, '火尖枪应 0.52s 蓄力/20 伤害/0.45s 收招', r.spear);
+    check(r.sash.damage === 15 && r.sash.firstHitAt >= 33 && r.sash.firstHitAt <= 37 && r.sash.recToChase >= 25 && r.sash.recToChase <= 29, '混天绫应 0.55s 蓄力/15 伤害/0.45s 收招', r.sash);
+    check(r.charge.damage === 22 && r.charge.states.indexOf('chargeRun') !== -1 && r.charge.recToChase >= 25 && r.charge.recToChase <= 29, '风火轮冲锋应预警 0.60s 后 720 速冲锋并造成 22 伤害', r.charge);
+    check(r.triple.hits.length === 3 && r.triple.hits.every((h) => h.dmg === 14) && r.triple.damage === 42, '三连刺应三段独立命中各 14（共 42）', r.triple);
+    check(r.quad.hits.length === 4 && r.quad.hits.every((h) => h.dmg === 14) && r.quad.damage === 56, '四连刺应四段独立命中各 14（共 56）', r.quad);
+  });
+
+  await reporter.group('哪吒：乾坤圈同目标只结算一次且射程 560 消失；业火红莲每 0.5s 6 伤害、离开不再受伤', async () => {
+    const r = await page.evaluate(() => {
+      const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY, p = g.player;
+      g.update = function () {}; g.state = 'playing'; g.hitstop = 0; g.director.phase = 'idle'; g.enemies = []; g.projectiles = []; g.groundZones = [];
+      /* 1. 乾坤圈同目标只一次 */
+      p.reset(320); p.x = 600; p.y = Z.GROUND; p.vx = 0; p.vy = 0; p.action = null; p.invuln = 0; p.hp = p.maxHp;
+      p.isInvulnerable = () => false; // 模拟低速重叠飞盘穿过身体时仍只结算一次（onceOnly 拦截）
+      g.spawnEnemyProjectile('ringDisc', 560, p.y - 60, 480, 0, 16, { radius: 22, life: 560 / 480, sourceX: 560, knockX: 260, lift: 140, range: 560, onceOnly: true });
+      const hp0 = p.hp;
+      for (let i = 0; i < 75; i++) { g._updateProjectiles(Z.STEP); p.invuln = 0; }
+      const ringDmg = hp0 - p.hp, ringLeft = g.projectiles.length;
+      p.isInvulnerable = Z.Player.prototype.isInvulnerable.bind(p);
+
+      /* 2. 业火红莲：0.8s 预热后燃烧 2s，0.5s 一跳 6 伤害 */
+      g.enemies = []; g.projectiles = []; g.groundZones = []; g.hitstop = 0;
+      p.reset(320); p.x = 800; p.y = Z.GROUND; p.vx = 0; p.vy = 0; p.onGround = true; p.action = null; p.hp = p.maxHp; p.invuln = 0;
+      const e = Z.spawnEnemy(g, 'nezha', 1050); e.phase = 3; e.state = 'chase'; e.cooldown = 99; e.face = -1; g.enemies.push(e);
+      e._startMove('lotus', g);
+      let burnStart = 0, firstBurnZone = null;
+      for (let i = 0; i < 52; i++) {
+        g.worldTime += Z.STEP; e.update(Z.STEP, g); g.groundZones = e.fireZones;
+        if (!burnStart && e.fireZones.some((z) => z.burning)) { burnStart = (i + 1) / 60; firstBurnZone = { count: e.fireZones.length, r: e.fireZones[0].r }; }
+      }
+      // 玩家站在中间火区（由 p.x 生成），让三火区中心都在玩家附近
+      p.x = Z.clamp(800, 0, 1280); // 不动，原 _prepareFireZones 以 p.x=800 生成偏移 [-150,0,150]，中圈恰为 800
+      let hpStartBurn = p.hp, tickTimes = [], prevHp = hpStartBurn;
+      const origTake = p.takeHit.bind(p);
+      p.takeHit = function (d, sx, opts) { const r = origTake(d, sx, opts, g); if (r === 'hit' || r === 'killed') tickTimes.push({ d: d, zoneDamage: !!(opts && opts.zoneDamage), invulnOpt: opts && opts.invulnDuration }); return r; };
+      for (let i = 0; i < 125; i++) { // 2.08s 燃烧窗口
+        g.hitstop = 0;
+        e.updateFireZones(Z.STEP, g); p.update(Z.STEP);
+        g.groundZones = e.fireZones;
+      }
+      const damageWhileInside = hpStartBurn - p.hp;
+      const insideTicks = tickTimes.length;
+      // 3. 离开火区后不再受伤：先推进到下一次剩余火区归零，再单独生成 1 个火区测试走出
+      for (let i = 0; i < 60; i++) { e.updateFireZones(Z.STEP, g); p.invuln = 0; }
+      const zonesAfter = e.fireZones.length;
+      e.fireZones = [{ x: 800, r: 100, warm: 0.8, timer: 0.01, burning: false, ticks: 0, life: 2.0, tickTimer: 0 }];
+      p.x = 800; p.invuln = 0; p.action = null;
+      for (let i = 0; i < 12; i++) { e.updateFireZones(Z.STEP, g); p.invuln = 0; } // 预热结束燃起
+      const hpAtExit = p.hp;
+      for (let i = 0; i < 25; i++) { e.updateFireZones(Z.STEP, g); p.invuln = 0; } // 在圈内再待约 0.4s
+      const beforeExitHit = hpAtExit - p.hp;
+      p.x = 950; // 距火心 150 > 半径 100，走出火区
+      for (let i = 0; i < 120; i++) { e.updateFireZones(Z.STEP, g); p.invuln = 0; } // 覆盖剩余燃烧时间
+      const afterLeaveDamage = (hpAtExit - beforeExitHit) - p.hp;
+      return { ringDmg: ringDmg, ringLeft: ringLeft, burnStart: +burnStart.toFixed(2), firstBurnZone: firstBurnZone, damageWhileInside: damageWhileInside, insideTicks: insideTicks, tickTimes: tickTimes, zonesBeforeExit: 1, afterLeaveDamage: afterLeaveDamage, zonesAfter: zonesAfter };
+    });
+    check(r.ringDmg === 16 && r.ringLeft === 0, '乾坤圈对同一目标只应命中一次并飞满 560 射程消失', r);
+    check(r.burnStart >= 0.78 && r.burnStart <= 0.86 && r.firstBurnZone && r.firstBurnZone.count === 3 && r.firstBurnZone.r === 100, '业火红莲应有 3 个半径 100 火区并在 0.8s 预热后燃起', r);
+    check(r.damageWhileInside === 24 && r.insideTicks === 4 && r.tickTimes.every((t) => t.d === 6 && t.zoneDamage), '站在火区内应每 0.5s 受 6 伤害、2s 内共 4 跳 24 伤害', r);
+    check(r.afterLeaveDamage === 0 && r.zonesBeforeExit > 0 && r.zonesAfter === 0, '离开火区后不应再受伤，燃烧 2s 后火区消散', r);
+  });
+
+  await reporter.group('哪吒：破绽 130 打满跪地 1.5s 承伤 +25%，重开清空弹道与火区', async () => {
+    const r = await page.evaluate(() => {
+      const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY;
+      g.toMenu(); g.setStage('2-3'); g.beginBattle();
+      g.update = function () {}; g.state = 'playing'; g.hitstop = 0; g.director.phase = 'idle';
+      g.enemies = []; g.projectiles = []; g.groundZones = [];
+      const p = g.player; p.reset(320); p.x = 600; p.y = Z.GROUND; p.invuln = 0; p.action = null; p.hp = p.maxHp;
+      const e = Z.spawnEnemy(g, 'nezha', 800); e.state = 'chase'; e.invuln = 0; e.cooldown = 99; e.poise = 126; g.enemies.push(e);
+      e.takeHit({ damage: 1, poise: 10, knockX: 0, lift: 0, hitstop: 0 }, 1, g);
+      const brokenState = e.state, poiseAfter = e.poise;
+      const hp0 = e.hp;
+      const res = e.takeHit({ damage: 20, poise: 0, knockX: 0, lift: 0, hitstop: 0 }, 1, g);
+      const bonusDmg = hp0 - e.hp;
+      g.hitstop = 0;
+      for (let i = 0; i < 95; i++) g.step(Z.STEP);
+      const afterState = e.state;
+      // 重开清理
+      e.fireZones = [{ x: e.x, r: 100, warm: 0.8, timer: 1, burning: true, ticks: 0, life: 2, tickTimer: 0 }];
+      g.groundZones = e.fireZones;
+      g.spawnEnemyProjectile('ringDisc', e.x, e.y - 100, 100, 0, 16, { onceOnly: true, range: 560 });
+      e.die(1, { knockX: 0, lift: 0 }, g);
+      g.registerHit(e, 100, {}, { died: true });
+      const clearedOnDeath = { projectiles: g.projectiles.length, groundZones: g.groundZones.length, fireZones: e.fireZones.length };
+      return { brokenState: brokenState, poiseAfter: poiseAfter, bonus: res.bonus, bonusDmg: bonusDmg, afterState: afterState, clearedOnDeath: clearedOnDeath, def: Z.ENEMY_DEFS.nezha.classId };
+    });
+    check(r.def === 'nezha' && r.brokenState === 'broken' && r.poiseAfter === 0, '哪吒破势打满应进入 broken 并清零破势', r);
+    check(r.bonus === true && r.bonusDmg === 21, '哪吒破绽承伤应 20×1.25−4=21', r);
+    check(r.afterState !== 'broken', '哪吒 1.5s 破绽后应恢复行动', r);
+    check(r.clearedOnDeath.projectiles === 0 && r.clearedOnDeath.groundZones === 0 && r.clearedOnDeath.fireZones === 0, 'Boss 死亡应立即清除弹道与残留火区', r.clearedOnDeath);
+    await sleep(100);
+  });
+
+  assertNoErrors(errors, 'CH1-02~04/CH2-02~03 章节页');
   console.log('\n章节敌人测试通过：' + reporter.passed.length + ' 项，0 失败。');
   await page.close();
   await browser.close();

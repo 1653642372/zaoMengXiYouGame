@@ -69,6 +69,7 @@
         g.translate((Math.sin(t * 171) * .62 + Math.sin(t * 97 + 1.4) * .38) * amp, (Math.cos(t * 143) * .65 + Math.sin(t * 113 + .4) * .35) * amp * .64);
       }
       this._drawCracks(g, game);
+      this._drawGroundZones(g, game);
       this._drawRings(g, game);
       this._drawTelegraphs(g, game);
       this._drawAfterimages(g, game);
@@ -269,6 +270,46 @@
     }
   };
 
+  /* CH2-03：业火红莲地面火区（预警期虚线圈，燃烧期火莲纹；不使用 shadowBlur/ctx.filter）。 */
+  Renderer.prototype._drawGroundZones = function (g, game) {
+    var zones = game.groundZones || [];
+    var time = game.worldTime;
+    for (var i = 0; i < zones.length; i++) {
+      var z = zones[i];
+      g.save(); g.translate(z.x, Z.GROUND + 2); g.scale(1, 0.28);
+      if (!z.burning) {
+        var p = clamp01(1 - z.timer / (z.warm || 0.8));
+        g.globalCompositeOperation = 'lighter';
+        g.fillStyle = 'rgba(255, 98, 74, ' + (0.06 + p * 0.15) + ')';
+        g.beginPath(); g.arc(0, 0, z.r, 0, TAU); g.fill();
+        g.strokeStyle = 'rgba(255, 186, 128, ' + (0.45 + p * 0.4) + ')'; g.lineWidth = 7;
+        g.setLineDash([18, 14]); g.lineDashOffset = -time * 36;
+        g.beginPath(); g.arc(0, 0, z.r, 0, TAU); g.stroke(); g.setLineDash([]);
+        g.strokeStyle = 'rgba(255, 236, 196, ' + (0.2 + p * 0.4) + ')'; g.lineWidth = 3;
+        g.beginPath(); g.arc(0, 0, z.r * (0.3 + 0.6 * p), 0, TAU); g.stroke();
+      } else {
+        var lifeP = clamp01(z.timer / (z.life || 2.0));
+        g.globalCompositeOperation = 'lighter';
+        var fade = Math.min(1, lifeP * 3);
+        g.fillStyle = 'rgba(232, 55, 44, ' + (0.20 * fade) + ')';
+        g.beginPath(); g.arc(0, 0, z.r, 0, TAU); g.fill();
+        for (var k = 0; k < 8; k++) {
+          var a = k * Math.PI / 4 + time * 0.6;
+          g.save(); g.rotate(a);
+          g.fillStyle = k % 2 ? 'rgba(255, 126, 74, ' + (0.42 * fade) + ')' : 'rgba(255, 82, 70, ' + (0.46 * fade) + ')';
+          g.beginPath(); g.ellipse(z.r * 0.46, 0, z.r * 0.44, z.r * 0.22, 0, 0, TAU); g.fill();
+          g.restore();
+        }
+        g.strokeStyle = 'rgba(255, 206, 132, ' + (0.6 * fade) + ')'; g.lineWidth = 5;
+        g.beginPath(); g.arc(0, 0, z.r, 0, TAU); g.stroke();
+        g.fillStyle = 'rgba(255, 236, 170, ' + (0.45 * fade) + ')';
+        g.beginPath(); g.arc(0, 0, z.r * 0.28, 0, TAU); g.fill();
+      }
+      g.restore();
+    }
+  };
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
   /* CHAR-04：潮湿目标脚下低频水纹 + 头顶小水滴，不建渐变/不使用滤镜。 */
   Renderer.prototype._drawWetStatus = function (g, e, time) {
     var alpha = Math.min(1, (e.wetTime || 0) / .5);
@@ -364,6 +405,26 @@
         Z.Actors._helpers.circle(g, 0, 0, 11, '#f4b28e', '#60343a', 2.2);
         Z.Actors._helpers.circle(g, 0, 0, 6.6, '#8b5a45', '#60343a', 1.3);
         Z.Actors._helpers.ellipse(g, -2, -2, 2.4, 1.3, '#ffd5b5', null, 0, -0.5);
+        g.restore();
+      } else if (q.kind === 'ringDisc') {
+        g.save(); g.translate(q.x, q.y);
+        g.globalCompositeOperation = 'lighter';
+        g.fillStyle = 'rgba(255, 152, 96, .18)';
+        g.beginPath(); g.arc(0, 0, q.radius * 1.55, 0, TAU); g.fill();
+        g.globalCompositeOperation = 'source-over';
+        g.rotate(q.age * 18);
+        g.strokeStyle = '#5a2625'; g.lineWidth = 9;
+        g.beginPath(); g.arc(0, 0, q.radius * 0.68, 0, TAU); g.stroke();
+        g.strokeStyle = '#f5c968'; g.lineWidth = 5.5;
+        g.beginPath(); g.arc(0, 0, q.radius * 0.68, 0, TAU); g.stroke();
+        g.strokeStyle = '#fff1b8'; g.lineWidth = 1.8;
+        g.beginPath(); g.arc(0, 0, q.radius * 0.78, 0.2, 2.4); g.stroke();
+        for (var rd = 0; rd < 4; rd++) {
+          g.save(); g.rotate(rd * Math.PI / 2);
+          g.fillStyle = '#ff6252'; g.strokeStyle = '#5a2625'; g.lineWidth = 1.4;
+          g.beginPath(); g.moveTo(q.radius * 0.45, 0); g.lineTo(q.radius * 1.08, -5); g.lineTo(q.radius * 1.08, 5); g.closePath(); g.fill(); g.stroke();
+          g.restore();
+        }
         g.restore();
       } else if (q.kind === 'starFeather') {
         g.save(); g.translate(q.x, q.y); g.rotate(q.rot);

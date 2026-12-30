@@ -744,4 +744,304 @@
     Z.registerEnemyArt('guanxing_linghe', { drawFull: drawGuanxingLinghe, telegraph: lingheTelegraph });
     Z.registerEnemyArt('zhendong_shishi', { drawFull: drawZhendongShishi, telegraph: shishiTelegraph });
   }
+
+  /* ============================================================
+     哪吒（CH2-03）：莲花化身 / 三头六臂 / 业火红莲
+     ============================================================ */
+  function lotusPetal(g, x, y, len, wid, angle, fill, stroke) {
+    g.save(); g.translate(x, y); g.rotate(angle);
+    path(g, fill, stroke, 1.6, function (c) {
+      c.moveTo(0, 0); c.quadraticCurveTo(-wid, -len * 0.48, 0, -len); c.quadraticCurveTo(wid, -len * 0.48, 0, 0); c.closePath();
+    });
+    g.restore();
+  }
+
+  function nezhaFireRing(g, x, y, r, time, alpha) {
+    g.save(); g.translate(x, y);
+    g.globalCompositeOperation = 'lighter';
+    g.fillStyle = 'rgba(255, 92, 56, ' + (0.16 * alpha) + ')';
+    g.beginPath(); g.arc(0, 0, r * 1.35, 0, TAU); g.fill();
+    g.globalCompositeOperation = 'source-over';
+    g.save(); g.rotate(time * 7);
+    for (var i = 0; i < 6; i++) {
+      var a = i * TAU / 6;
+      path(g, i % 2 ? '#ff7a45' : '#ffd166', '#7a261d', 1.2, function (c) {
+        c.moveTo(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55);
+        c.quadraticCurveTo(Math.cos(a + 0.35) * r * 1.35, Math.sin(a + 0.35) * r * 1.35, Math.cos(a + 0.12) * r * 1.15, Math.sin(a + 0.12) * r * 1.15);
+        c.quadraticCurveTo(Math.cos(a + 0.05) * r * 0.8, Math.sin(a + 0.05) * r * 0.8, Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55);
+        c.closePath();
+      });
+    }
+    g.strokeStyle = '#ffca66'; g.lineWidth = 4.2;
+    g.beginPath(); g.ellipse(0, 0, r, r * 0.38, 0, 0, TAU); g.stroke();
+    g.restore();
+    g.restore();
+  }
+
+  function nezhaSpear(g, hand, angle, glow) {
+    g.save(); g.translate(hand[0], hand[1]); g.rotate(angle);
+    g.lineCap = 'round';
+    g.strokeStyle = '#4c1c21'; g.lineWidth = 7;
+    g.beginPath(); g.moveTo(-58, 0); g.lineTo(78, 0); g.stroke();
+    g.strokeStyle = '#d0483e'; g.lineWidth = 3.8;
+    g.beginPath(); g.moveTo(-58, 0); g.lineTo(78, 0); g.stroke();
+    /* 红缨 */
+    poly(g, [[56, -2], [44, -13], [52, -3], [43, 0], [52, 2], [44, 13], [56, 2]], '#ff5a4f', '#5c1d1e', 1.2);
+    /* 枪尖 */
+    poly(g, [[72, -7], [100, 0], [72, 7], [79, 0]], glow > 0 ? '#fff3c4' : '#f5e6c8', '#3b2426', 2);
+    circle(g, 72, 0, 4.2, '#f4c969', '#5c1d1e', 1.4);
+    if (glow > 0.15) {
+      g.save(); g.globalCompositeOperation = 'lighter';
+      g.fillStyle = 'rgba(255, 128, 70, ' + (0.14 + 0.26 * glow) + ')';
+      g.beginPath(); g.ellipse(78, 0, 34, 12, 0, 0, TAU); g.fill();
+      g.restore();
+    }
+    g.restore();
+  }
+
+  function nezhaDisc(g, x, y, r, time) {
+    g.save(); g.translate(x, y);
+    g.strokeStyle = '#5a261f'; g.lineWidth = Math.max(3, r * 0.28);
+    g.beginPath(); g.arc(0, 0, r * 0.78, 0, TAU); g.stroke();
+    g.strokeStyle = '#f5cd6b'; g.lineWidth = Math.max(2, r * 0.16);
+    g.beginPath(); g.arc(0, 0, r * 0.78, 0, TAU); g.stroke();
+    g.rotate(time * 3);
+    g.strokeStyle = 'rgba(255, 242, 190, .7)'; g.lineWidth = 1.4;
+    g.beginPath(); g.moveTo(-r * 0.5, 0); g.lineTo(r * 0.5, 0); g.moveTo(0, -r * 0.5); g.lineTo(0, r * 0.5); g.stroke();
+    g.restore();
+  }
+
+  function nezhaArm(g, sx, sy, hx, hy, far) {
+    g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+    var mx = (sx + hx) * 0.5, my = (sy + hy) * 0.5 + (far ? 8 : -8);
+    g.strokeStyle = '#451b24'; g.lineWidth = 13;
+    g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(mx, my, hx, hy); g.stroke();
+    g.strokeStyle = far ? '#e5b993' : '#f6cfaa'; g.lineWidth = 8;
+    g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(mx, my, hx, hy); g.stroke();
+    g.restore();
+    circle(g, hx, hy, 5.4, far ? '#e5b993' : '#f6cfaa', '#5a2426', 1.6);
+  }
+
+  function nezhaHead(g, x, y, tilt, far, t) {
+    g.save(); g.translate(x, y); g.rotate(tilt || 0);
+    circle(g, -13, 0, 4.6, far ? '#e5b993' : '#f6cfaa', '#5a2426', 1.4);
+    circle(g, 13, 0, 4.6, far ? '#e5b993' : '#f6cfaa', '#5a2426', 1.4);
+    ellipse(g, 0, 0, 15, 15.5, far ? '#edc5a0' : '#ffd8b6', '#5a2426', 2, 0);
+    path(g, '#2b1826', '#180c14', 1.8, function (c) {
+      c.moveTo(-15, -2); c.quadraticCurveTo(-15, -17, 0, -17); c.quadraticCurveTo(15, -17, 15, -2);
+      c.quadraticCurveTo(8, -8, 2, -7); c.quadraticCurveTo(-6, -8, -15, -2); c.closePath();
+    });
+    /* 双丫髻 + 发带 */
+    circle(g, -10, -17, 6, '#2b1826', '#180c14', 1.6);
+    circle(g, 10, -17, 6, '#2b1826', '#180c14', 1.6);
+    circle(g, -10, -15, 2.2, '#e84a44', null, 0);
+    circle(g, 10, -15, 2.2, '#e84a44', null, 0);
+    /* 额前红点 */
+    circle(g, 2, -5, 1.9, '#e84a44', null, 0);
+    circle(g, -3, 2, 1.8, '#2a121c', null, 0); circle(g, 7, 2, 1.8, '#2a121c', null, 0);
+    g.strokeStyle = '#7a2a33'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(-1, 8); g.quadraticCurveTo(2, 10, 5, 8); g.stroke();
+    g.restore();
+  }
+
+  function drawNezha(g, e, time) {
+    shadow(g, e.x, e.y, 44, 0.40);
+    enemyBegin(g, e);
+    var s = e.state, st = e.stateTime, t = time, ph = e.phase || 1;
+    if (s === 'dead') {
+      var df = clamp(1 - (st - e.deathDuration * 0.55) / (e.deathDuration * 0.45), 0, 1);
+      g.globalAlpha *= Math.max(0, df);
+    }
+    var stride = Math.sin(t * 7 + e.seed);
+    var bob = Math.sin(t * 2.8 + e.seed) * 2, lean = 0.03, crouch = 0, spearGlow = 0, spearAngle = -0.95;
+    var handF = [34, -92], handB = [-30, -88], discHand = [-30, -88];
+    if (s === 'chase') {
+      bob = -Math.abs(stride) * 3;
+      handF = [34 + stride * 3, -92]; handB = [-30 - stride * 3, -88];
+    } else if (s === 'spearWind') {
+      var u = easeOut(clamp(st / 0.52, 0, 1));
+      lean = -0.14 * u; crouch = 4 * u; spearGlow = u;
+      handF = [lerp(34, 16, u), lerp(-92, -126, u)]; spearAngle = lerp(-0.95, -1.32, u);
+    } else if (s === 'spearHit') {
+      var w = easeOut(clamp(st / 0.2, 0, 1));
+      lean = lerp(-0.14, 0.26, w); spearGlow = 1;
+      handF = [lerp(16, 68, w), lerp(-126, -86, w)]; spearAngle = lerp(-1.32, -0.08, w);
+    } else if (s === 'spearRec') {
+      var r = easeOut(clamp(st / 0.45, 0, 1));
+      lean = lerp(0.26, 0.03, r); handF = [lerp(68, 34, r), lerp(-86, -92, r)];
+      spearAngle = lerp(-0.08, -0.95, r); spearGlow = 1 - r;
+    } else if (s === 'ringWind' || s === 'ringRec') {
+      var ru = clamp(st / 0.6, 0, 1);
+      handB = [-16, -146]; discHand = handB; spearAngle = -1.2;
+      spearGlow = s === 'ringWind' ? ru * 0.5 : 0;
+    } else if (s === 'sashWind') {
+      var su = easeOut(clamp(st / 0.55, 0, 1));
+      lean = -0.1 * su; handB = [-48 * su, -132 * su - 40 * (1 - su)]; discHand = handB;
+    } else if (s === 'sashHit') {
+      lean = 0.2; handB = [46, -96]; discHand = handB; spearAngle = 0.2;
+    } else if (s === 'thrustWind' || s === 'thrustSeries') {
+      var stab = Math.sin(st * 32) > 0 ? 1 : 0.4;
+      lean = 0.18; spearGlow = 0.85; spearAngle = -0.06;
+      handF = [36 + 26 * stab, -92]; spearAngle = -0.04;
+      handB = [26 + 20 * (1 - stab * 0.5), -96]; discHand = handB;
+    } else if (s === 'thrustRec') {
+      spearAngle = -0.65; handF = [38, -88];
+    } else if (s === 'chargeWind') {
+      var cu = easeOut(clamp(st / 0.60, 0, 1));
+      crouch = 10 * cu; lean = -0.12 * cu; spearAngle = -0.35; handF = [30, -74];
+    } else if (s === 'chargeRun') {
+      lean = 0.36; crouch = 2; spearAngle = 0.05; handF = [58, -84]; handB = [-12, -78]; discHand = handB;
+    } else if (s === 'chargeRec') {
+      lean = lerp(0.25, 0.03, easeOut(clamp(st / 0.45, 0, 1)));
+    } else if (s === 'lotusWind') {
+      var lu = easeOut(clamp(st / 0.80, 0, 1));
+      lean = -0.04 * lu; handF = [34 + 16 * lu, -120]; handB = [-32 - 18 * lu, -124]; discHand = handB; spearAngle = -1.45; spearGlow = lu;
+    } else if (s === 'lotusRec') {
+      handF = [38, -106]; handB = [-36, -110]; discHand = handB; spearAngle = -1.25;
+    } else if (s === 'roar') {
+      lean = -0.06; handF = [58, -126]; handB = [-56, -126]; discHand = handB; spearAngle = -1.5;
+    } else if (s === 'broken') {
+      crouch = 20; lean = 0.18; handF = [44, -52]; handB = [-34, -50]; discHand = handB; spearAngle = -0.55;
+    } else if (s === 'dead') {
+      crouch = 6; lean = 0.35; handF = [52, -40]; handB = [-30, -34]; discHand = handB; spearAngle = -0.2;
+    }
+    /* 风火轮与脚下火纹 */
+    var showWheels = ph >= 3 || s === 'chargeWind' || s === 'chargeRun' || s === 'roar';
+    if (showWheels) {
+      nezhaFireRing(g, -16 + stride * 3, -4, 16, t, 0.85);
+      nezhaFireRing(g, 18 - stride * 3, -4, 16, -t, 0.85);
+    } else {
+      nezhaFireRing(g, -16, -3, 12, t * 0.5, 0.42);
+      nezhaFireRing(g, 18, -3, 12, -t * 0.5, 0.42);
+    }
+    /* 三头六臂（阶段 >= 2）：远侧手臂 */
+    if (ph >= 2 && s !== 'dead') {
+      nezhaArm(g, -22, -104 + crouch, -58, -128 + Math.sin(t * 3) * 4, true);
+      nezhaDisc(g, -62, -132 + Math.sin(t * 3) * 4, 11, t * 2);
+      nezhaArm(g, 22, -104 + crouch, 62, -118 + Math.cos(t * 3) * 4, true);
+      nezhaSpear(g, [62, -118 + Math.cos(t * 3) * 4], -0.5, 0.25);
+    }
+    g.translate(0, crouch + bob);
+    /* 混天绫飘带（向左后方自然飘动的红绸，不画成圆环） */
+    var sashWave = Math.sin(t * 3.6 + e.seed);
+    g.save(); g.lineCap = 'round';
+    path(g, '#e6464c', '#5c1622', 1.8, function (c) {
+      c.moveTo(-16, -112);
+      c.bezierCurveTo(-48, -128 + sashWave * 6, -78, -96 - sashWave * 8, -96, -66 + sashWave * 5);
+      c.lineTo(-86, -60 + sashWave * 5);
+      c.bezierCurveTo(-70, -88 - sashWave * 6, -44, -114 + sashWave * 5, -12, -102);
+      c.closePath();
+    });
+    g.strokeStyle = 'rgba(255, 178, 176, .65)'; g.lineWidth = 1.4;
+    g.beginPath(); g.moveTo(-18, -108); g.quadraticCurveTo(-58, -114 + sashWave * 5, -88, -66 + sashWave * 5); g.stroke();
+    g.restore();
+    /* 腿与莲花战靴 */
+    limb(g, -10, -50, -17 + stride * 4, -8, '#381822', '#3b2b48', 17, 9);
+    limb(g, 10, -50, 16 - stride * 4, -8, '#381822', '#4b355b', 17, 9);
+    ellipse(g, -18 + stride * 4, -5, 12, 5.5, '#d6433f', '#3b1a24', 2, 0);
+    ellipse(g, 17 - stride * 4, -5, 12, 5.5, '#e55247', '#3b1a24', 2, 0);
+    g.save(); g.translate(0, -52); g.rotate(lean); g.translate(0, 52);
+    /* 战甲与莲花裙 */
+    path(g, '#d8413c', '#3b1720', 2.8, function (c) {
+      c.moveTo(-22, -114); c.quadraticCurveTo(-30, -92, -24, -66); c.lineTo(-30, -46);
+      c.lineTo(-14, -40); c.lineTo(0, -48); c.lineTo(14, -40); c.lineTo(30, -46);
+      c.lineTo(24, -66); c.quadraticCurveTo(30, -92, 22, -114); c.quadraticCurveTo(0, -124, -22, -114); c.closePath();
+    });
+    /* 莲花花瓣裙甲 */
+    for (var lp = -2; lp <= 2; lp++) lotusPetal(g, lp * 11, -60, 22, 9, Math.PI + lp * 0.22, lp % 2 ? '#ff7c86' : '#ffa3a8', '#5c1d28');
+    path(g, '#f0c56c', '#5a261f', 1.6, function (c) {
+      c.moveTo(-12, -112); c.lineTo(0, -96); c.lineTo(12, -112); c.quadraticCurveTo(0, -118, -12, -112); c.closePath();
+    });
+    g.fillStyle = '#f4cf74'; Z.roundRect(g, -24, -76, 48, 8, 4); g.fill();
+    circle(g, 0, -72, 5, '#ff6f5e', '#5a261f', 1.5);
+    /* 三头六臂（阶段 >= 2）：八字展开，主头居中略高，两侧头斜后方错位 */
+    if (ph >= 2 && s !== 'dead') {
+      nezhaHead(g, -28, -136, -0.28, true, t);
+      nezhaHead(g, 28, -136, 0.28, true, t);
+    }
+    nezhaHead(g, 0, -154 + Math.sin(t * 2.4) * 1.2, lean * 0.35, false, t);
+    /* 乾坤圈头箍 */
+    nezhaDisc(g, 0, -170, 8, t * 0.6);
+    /* 前主臂（火尖枪） */
+    nezhaArm(g, 19, -108, handF[0], handF[1], false);
+    nezhaSpear(g, handF, spearAngle, spearGlow);
+    /* 副主臂（乾坤圈/混天绫） */
+    nezhaArm(g, -19, -108, handB[0], handB[1], false);
+    if (s === 'ringWind' || s === 'ringRec' || s === 'roar' || ph === 1) nezhaDisc(g, handB[0] - 4, handB[1] - 6, s === 'ringWind' ? 12 + 4 * clamp(st / 0.6, 0, 1) : 12, t);
+    /* 混天绫横扫或挥动时的红绫弧 */
+    if (s === 'sashWind' || s === 'sashHit') {
+      g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255, 86, 104, .75)'; g.lineWidth = 10; g.lineCap = 'round';
+      g.beginPath(); g.arc(14, -84, 120, -1.3, s === 'sashHit' ? 0.5 : -0.6); g.stroke();
+      g.strokeStyle = 'rgba(255, 214, 222, .7)'; g.lineWidth = 3;
+      g.beginPath(); g.arc(14, -84, 120, -1.3, s === 'sashHit' ? 0.5 : -0.6); g.stroke();
+      g.restore();
+    }
+    /* 业火红莲光环（阶段 3 / 业火红莲招式） */
+    if ((ph === 3 || s === 'lotusWind' || s === 'lotusRec') && s !== 'dead') {
+      var la = ph === 3 ? 0.45 : 0.75;
+      for (var k = 0; k < 10; k++) {
+        var pa = k * TAU / 10 + t * 0.4;
+        lotusPetal(g, Math.cos(pa) * 44, -92 + Math.sin(pa) * 22, 20, 8, pa + Math.PI / 2, 'rgba(255, 110, 92, ' + la + ')', 'rgba(120, 28, 28, .8)');
+      }
+    }
+    g.restore();
+    g.restore();
+    Z.Flash.hit(g, e);
+  }
+
+  function nezhaRectTelegraph(g, x, y, w, h, dir, p, color, time) {
+    g.save(); g.translate(x, y); g.scale(dir, 1);
+    g.globalCompositeOperation = 'lighter';
+    g.fillStyle = 'rgba(255, 112, 76, ' + (0.04 + p * 0.14) + ')';
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = color || 'rgba(255, 190, 132, ' + (0.36 + p * 0.4) + ')';
+    g.lineWidth = 2.4; g.setLineDash([12, 9]); g.lineDashOffset = -time * 48;
+    g.strokeRect(0, 0, w, h); g.setLineDash([]);
+    g.fillStyle = 'rgba(255, 236, 196, ' + (0.3 + p * 0.4) + ')';
+    g.beginPath(); g.moveTo(w - 8, h * 0.5); g.lineTo(w - 28, h * 0.5 - 10); g.lineTo(w - 28, h * 0.5 + 10); g.closePath(); g.fill();
+    g.restore();
+  }
+
+  function nezhaTelegraph(g, e, time, renderer) {
+    var s = e.state, st = e.stateTime;
+    if (s === 'spearWind') {
+      nezhaRectTelegraph(g, e.x + e.face * 8, e.y - 72, 260, 72, e.face, clamp(st / 0.52, 0, 1), null, time);
+    } else if (s === 'ringWind') {
+      var pl = e.game.player;
+      var spec = e._ringSpec();
+      var ox = e.x + e.face * 36, oy = e.y - 118;
+      var base = pl ? Math.atan2((pl.y - pl.h * 0.55) - oy, pl.x - ox) : (e.face > 0 ? 0 : Math.PI);
+      var p = clamp(st / spec.windup, 0, 1);
+      g.save(); g.globalCompositeOperation = 'lighter';
+      for (var i = 0; i < spec.count; i++) {
+        var off = spec.count === 1 ? 0 : (i / (spec.count - 1) - 0.5) * 2 * spec.spread;
+        var a = base + off;
+        g.strokeStyle = 'rgba(255, 204, 118, ' + (0.26 + p * 0.38) + ')';
+        g.lineWidth = 2.2; g.setLineDash([10, 10]); g.lineDashOffset = -time * 52;
+        g.beginPath(); g.moveTo(ox, oy); g.lineTo(ox + Math.cos(a) * spec.range, oy + Math.sin(a) * spec.range); g.stroke();
+        g.setLineDash([]);
+        g.strokeStyle = 'rgba(255, 236, 176, ' + (0.3 + p * 0.4) + ')'; g.lineWidth = 1.8;
+        g.beginPath(); g.arc(ox + Math.cos(a) * spec.range, oy + Math.sin(a) * spec.range, 22, 0, TAU); g.stroke();
+      }
+      g.restore();
+    } else if (s === 'sashWind') {
+      renderer._drawWedge(g, e, 190, 0.70, 0, clamp(st / 0.55, 0, 1), '#ff7a95', 0.26, e.y - 82, time);
+    } else if (s === 'thrustWind' || s === 'thrustSeries') {
+      var remaining = Math.max(0, e.strikesTotal - e.strikesFired);
+      if (remaining > 0) {
+        nezhaRectTelegraph(g, e.x + e.face * 8, e.y - 60, e.strikeReach, 60, e.face, 0.65, 'rgba(255, 190, 118, .75)', time);
+      }
+    } else if (s === 'chargeWind') {
+      var cp = clamp(st / 0.60, 0, 1);
+      var len = Math.min(600, Math.max(0, (e.face > 0 ? Z.RIGHT - e.x - 52 : e.x - Z.LEFT - 52)));
+      nezhaRectTelegraph(g, e.x + e.face * 8, e.y - 90, len, 90, e.face, cp, 'rgba(255, 170, 102, .85)', time);
+      g.save(); g.translate(e.x + e.face * 8, Z.GROUND + 3); g.scale(1, 0.26);
+      g.globalCompositeOperation = 'lighter';
+      g.fillStyle = 'rgba(255, 130, 70, ' + (0.08 + cp * 0.16) + ')';
+      g.fillRect(e.face > 0 ? 0 : -len, -45, len, 90);
+      g.restore();
+    }
+    /* 业火红莲预警圈由 groundZones 预热态绘制（z.burning=false），此处不重复叠加 */
+  }
+
+  if (typeof Z.registerBossArt === 'function') Z.registerBossArt('nezha', { drawFull: drawNezha, telegraph: nezhaTelegraph });
 })();

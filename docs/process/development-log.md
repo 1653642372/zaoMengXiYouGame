@@ -17,6 +17,19 @@
 
 ---
 
+### 2026-12-30 · CH2-03 · 哪吒三阶段 Boss（本地完成，不推送 GitHub）
+
+- 状态：本地提交（hash 待回填）；**按用户既定偏好只做本地提交，不推送 GitHub**。`origin/main` 代码/测试为 `afe39c4`（CH2-02 已推送；随后状态文档提交 `16318c3 docs(CH2-02): 记录已推送 GitHub 状态` 两次推送均遇 GitHub 443 超时/连接重置，暂留本地未推送）。
+- 做了什么：新增 `js/bosses/nezha.js`（`NezhaBoss extends BossEnemyBase`）与 `BOSS_ART.nezha`（在 `xianyue.js` 注册专属三头六臂/业火红莲/风火轮/混天绫美术与预警）；`index.html` 在 `juling.js` 后加载；`content/enemies.js` `nezha` 去占位。实现火尖枪突刺（0.52s/260×72/20/击退 400/挑飞 220）、乾坤圈（0.58/0.60/0.55s，1/3/5 枚扇形 ±0.25/±0.40rad，480 速/22 半径/560 射程，16/14/12 伤害，`onceOnly` 同目标一次）、混天绫横扫（0.55s 扇形 190/0.70rad/15）、三连刺（0.50s 起 3×14 间隔 0.16）、风火轮冲锋（0.60s 预警后 720 速/22）、业火红莲（0.80s 预热 3×100 火区，燃烧 2.0s 每 0.5s 6 伤害不击退、0.45s 独立无敌、离开即停、Boss 死亡清除）、四连刺（0.45s 起 4×14 间隔 0.14）；65%/30% 转场无敌 1.0s/1.1s 不重复。`Player.takeHit` 增 `zoneDamage`/`invulnDuration`；`Game`/`Renderer` 接入 `ringDisc`/`groundZones`。`tests/chapters.mjs` 扩为 17 组，`tests/content.mjs` 更新去占位断言；新增材料、4 张截图与最终 `test:all` 原始输出。
+- 测试捕获并修复的真实缺陷：① 乾坤圈 `onceOnly` 初版只防销毁未防重复结算，穿透身体多帧连扣（144 伤害），修复为命中后 `q.hitPlayer=true`；② 多段刺 `_windBase` 被置 0 导致首刺第 1 帧打出，修复为首刺蓄力 0.50/0.45；③ 火区 0.5s 跳伤被默认 0.72s 无敌吞掉，修复为 `zoneDamage` 默认 `0.45s` 无敌；④ 三头并排拥挤与混天绫圆环造型，截图复核后改为八字错落三头与飘带。
+- 测试竞态加固：`tests/progression.mjs` 写入失败组固定 `sleep(60)` 在高负载下 `battleTime` 仍为 0 导致 `bestTime=null`（单独重跑 11/11 通过确认竞态）；改为 `waitForFunction(() => game.battleTime > 0.05)`，断言不变。
+- 验证：`npm run test:chapters` **17/17**；`npm run test:content` **7/7**；`npm run test:worldmap` **9/9**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 11/11、章节 17/17、大地图 9/9、移动 6/6、第一章移动 1/1、序章自动通关 3/3、第一章自动通关 2/2**；`node --check` 通过。原始输出：`docs/process/materials/2026-12-30-CH2-03-test-output.txt`。
+  - 最近一次自动通关：序章玄猿 51.7s/甲/连击 24/承伤 14、悟空 34.4s/甲/连击 31/承伤 0、小白龙 50.4s/甲/连击 45/承伤 0；第一章 1-1 31.7s/甲/10 杀、1-2 27.2s/乙/1 杀。
+- 数据/材料：[CH2-03 材料](../process/materials/2026-12-30-CH2-03-nezha-boss.md)、`2026-12-30-CH2-03-2-3-intro.png`、`2026-12-30-CH2-03-nezha-phase1-spear.png`、`2026-12-30-CH2-03-nezha-phase2-ring.png`、`2026-12-30-CH2-03-nezha-phase3-lotus.png`、`2026-12-30-CH2-03-test-output.txt`。
+- 同步文档：`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`README.md`、`AGENTS.md`、`docs/design/chapters.md`、`docs/tech/architecture.md`、`docs/tech/testing.md`、`docs/tech/data-schema.md`、本日志。
+- 未完成 / 风险：`xianyue` 背景/配乐仍回退序章（CH2-04）；第二章自动通关/移动端/性能/试玩未做（CH2-05）；未做性能复测。**本轮不推送 GitHub**，且本地尚积压 `16318c3` 未推送。
+- 下一步：**CH2-04 斜月三星洞主题背景与配乐（星雾松月、18 星屑、主题 battle/boss 曲目）**。
+
 ### 2026-12-29 · CH2-02 · 三星道童/观星灵鹤/镇洞石狮正式 AI、预警、弹道与专属美术（完成并推送 GitHub）
 
 - 状态：本地提交 `1fb9768 feat(CH2-02): 实现三星道童、观星灵鹤与镇洞石狮正式 AI 美术` + 文档回填 `afe39c4 docs(CH2-02): 回填本地提交与验证记录`；**已按用户指令推送 GitHub**（`6c10488..afe39c4`，未强推）；`origin/main` 为 `afe39c4`。

@@ -622,7 +622,8 @@ async function main() {
     await page.evaluate(() => { try { localStorage.clear(); } catch (e) {} });
     await reloadApp(page);
     await startPrologue(page);
-    await page.click('#btnEnter'); await waitState(page, 'playing'); await sleep(60);
+    await page.click('#btnEnter'); await waitState(page, 'playing');
+    await page.waitForFunction(() => ZMXY_APP.game.battleTime > 0.05, { timeout: 3000 });
     await page.evaluate(() => {
       window.__origSetItem = Storage.prototype.setItem;
       Storage.prototype.setItem = function (k, v) {
