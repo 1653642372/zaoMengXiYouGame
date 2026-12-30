@@ -1,6 +1,6 @@
 # 数据 Schema 与校验规则
 
-> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 三角色 CHAR-01~05 与 QLT-02 完成；M4 CH1-01~05 完成；M5 CH2-01 第二章数据/文案切片完成并已推送 `origin/main` `a66c7d2`；CH2-02 三类敌人正式 AI/美术/预警完成并已推送 `origin/main` `afe39c4`；CH2-03 哪吒 3 阶段 Boss 完成并已推送 `origin/main` `859f6e7`；CH2-04 星雾松月主题完成（本地提交，未推送 GitHub）**；下一步 CH2-05）
+> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 三角色 CHAR-01~05 与 QLT-02 完成；M4 CH1-01~05 完成；M5 CH2-01 第二章数据/文案切片完成并已推送 `origin/main` `a66c7d2`；CH2-02 三类敌人正式 AI/美术/预警完成并已推送 `origin/main` `afe39c4`；CH2-03 哪吒 3 阶段 Boss 完成并已推送 `origin/main` `e36858a`（代码/测试 `859f6e7` + 状态文档）；CH2-04 星雾松月主题完成（本地提交，未推送 GitHub）**；下一步 CH2-05）
 > 最后更新：2026-12-29
 > 关联任务：DATA-01 ~ DATA-04、SAVE-01/02、CHAR-01~05、CH1-01~05、CH2-01~05
 > 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)

@@ -1,6 +1,6 @@
 # 章节、关卡、敌人与 Boss 设计
 
-> 状态：已批准 · 序章落霞谷数据化与 BossEnemyBase/ChiyanBoss 拆分完成（DATA-03/04）；第一章 CH1-01~05 完成并已推送；第二章 CH2-01/CH2-02 已推送 `origin/main`（`a66c7d2`/`afe39c4`）；CH2-03 哪吒三阶段 Boss 完成并已推送 `origin/main` `859f6e7`；CH2-04 星雾松月背景与配乐完成（本地提交，未推送 GitHub；第二章自动通关/移动端/性能/试玩待 CH2-05）
+> 状态：已批准 · 序章落霞谷数据化与 BossEnemyBase/ChiyanBoss 拆分完成（DATA-03/04）；第一章 CH1-01~05 完成并已推送；第二章 CH2-01/CH2-02 已推送 `origin/main`（`a66c7d2`/`afe39c4`）；CH2-03 哪吒三阶段 Boss 完成并已推送 `origin/main` `e36858a`（代码/测试 `859f6e7` + 状态文档）；CH2-04 星雾松月背景与配乐完成（本地提交，未推送 GitHub；第二章自动通关/移动端/性能/试玩待 CH2-05）
 > 最后更新：2026-12-30
 > 关联任务：CH1-01 ~ CH5-05、DATA-03、QLT-01
 > 所有数值为**初版设计值**，落数据文件前不得当作已测试结果；调参按 [characters.md](characters.md) 第 6.1 节流程记录。

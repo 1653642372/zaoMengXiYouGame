@@ -19,14 +19,14 @@
 
 ### 2026-12-30 · CH2-04 · 斜月三星洞主题背景与配乐（本地完成，不推送 GitHub）
 
-- 状态：本地提交 `66486e1 feat(CH2-04): 接入斜月三星洞星雾松月背景与主题配乐`；**按用户既定偏好只做本地提交，不推送 GitHub**。本地已知的 `origin/main` 为 `859f6e7`（提交前 `git fetch origin` 亦遇 `curl 56 Recv failure: Connection was reset` 未成功，基于上次成功 fetch/推送确认的 `859f6e7` 作为远端 HEAD，无本地落后迹象）；CH2-03 的状态文档提交 `e36858a docs(CH2-03): 记录已推送 GitHub 状态` 因网络超时/重置仍留在本地未推送。
+- 状态：本地提交 `66486e1 feat(CH2-04): 接入斜月三星洞星雾松月背景与主题配乐`；**按用户既定偏好只做本地提交，不推送 GitHub**。`origin/main` 为 `e36858a`（CH2-03 代码/测试 `859f6e7` 与状态文档 `e36858a` 均已推送）；CH2-04 仅保留在本地。
 - 做了什么：`js/content/themes.js` 的 `xianyue` 正式化——冷青/月白 palette（`skyTop '#081228'`/`skyBottom '#23465e'`/`ground '#162633'`/`accent '#cfe8f5'`/ridge/mist/star/pine）、`ambient {kind:'star',count:18}`、`music.battle`（tempo 96，16 步旋律/4 步低音）与 `music.boss`（tempo 126），menu 回退 66；`js/backdrop.js` 新增 `_buildXianyue`/`_xianyueHall` 静态背景层（星河倒悬、斜月与三星连珠、三层远山、听道崖峭壁、三星殿三重檐道宫与石阶、古松群、石板地纹、青石星灯与蓝星旗幡替代火盆红幅）与 `_drawXianyueAmbient`（月晕呼吸、星灯辉、松间薄雾、18 星屑飘落），接入 `build`/`drawAmbient` 分支；无逐帧 `ctx.filter`/`shadowBlur`/全屏渐变。`tests/chapters.mjs` 新增主题组（扩为 18 组），`tests/content.mjs` 同步正式主题断言。
 - 视觉修正：首版 `destination-out` 在透明背景画布挖缺口形成黑圆、内弧角度反相导致月牙细窄且靠近提示条；改为双二次贝塞尔 C 形弯月放在左侧 `(330,238)` 避开中央横幅，截图复核确认斜月/三星/道宫/松影/星屑清晰。
 - 验证：`npm run test:chapters` **18/18**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 11/11、章节 18/18、大地图 9/9、移动 6/6、第一章移动 1/1、序章自动通关 3/3、第一章自动通关 2/2**；`node --check` 通过。原始输出：`docs/process/materials/2026-12-30-CH2-04-test-output.txt`。
   - 最近一次自动通关：序章玄猿 52.2s/甲/连击 18/承伤 24、悟空 34.6s/甲/连击 30/承伤 0、小白龙 52.1s/甲/连击 46/承伤 0；第一章 1-1 31.7s/甲/10 杀、1-2 25.9s/甲/1 杀。
 - 数据/材料：[CH2-04 材料](../process/materials/2026-12-30-CH2-04-xianyue-theme.md)、`2026-12-30-CH2-04-2-1-xianyue-theme.png`、`2026-12-30-CH2-04-2-3-nezha-theme.png`、`2026-12-30-CH2-04-test-output.txt`。
 - 同步文档：`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`README.md`、`AGENTS.md`、`docs/design/chapters.md`、`docs/tech/architecture.md`、`docs/tech/testing.md`、`docs/tech/data-schema.md`、本日志。
-- 未完成 / 风险：第二章自动通关/移动端/统一性能复测/试玩未做（CH2-05）；人工音频听感未做；本地尚积压 `e36858a` 未推送，CH2-04 本轮也只本地提交。
+- 未完成 / 风险：第二章自动通关/移动端/统一性能复测/试玩未做（CH2-05）；人工音频听感未做；CH2-04 本轮只本地提交（本地 `main` 领先 `origin/main`）。
 - 下一步：**CH2-05 第二章内容/通关/移动/性能测试与记录**（完成后 M5 收口）。
 
 ### 2026-12-30 · CH2-03 · 哪吒三阶段 Boss（完成并推送 GitHub）

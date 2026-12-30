@@ -1,6 +1,6 @@
 # 进度看板（唯一进度真相）
 
-> 最后更新：2026-12-30（CH2-03 代码/测试已推送 `origin/main` `859f6e7`（状态文档提交 `e36858a` 网络超时暂留本地）；**CH2-04 斜月三星洞主题背景与配乐完成（本地提交，未推送 GitHub）**；下一项 CH2-05）
+> 最后更新：2026-12-30（CH2-03 已推送 `origin/main` `e36858a`（代码/测试 `859f6e7` + 状态文档 `e36858a`）；**CH2-04 斜月三星洞主题背景与配乐完成（本地提交，未推送 GitHub）**；下一项 CH2-05）
 > 状态图例：`todo` 未开始 · `doing` 进行中 · `review` 待验收 · `done` 完成 · `blocked` 阻塞（必须写阻塞条件）
 > 任务详细定义/验收在 [v1.0-master-plan.md](v1.0-master-plan.md)；流程见 [../process/README.md](../process/README.md)。
 > **更新规则**：认领时改 `doing` 并填负责人/分支；完成时改 `done` 并附验证命令/材料链接；阻塞时写阻塞条件、卡点与解除条件；同时追加 [../process/development-log.md](../process/development-log.md)。不要在本表删除任务——废弃任务标 `blocked`/备注原因并在 decisions 记录。
@@ -217,5 +217,5 @@
 | 2026-12-30 | lead | 推送后状态文档提交 `16318c3 docs(CH2-02): 记录已推送 GitHub 状态` 初推遇 GitHub 连接超时/重置，随后于 CH2-03 提交前重试推送成功，`origin/main` 已更新到 `16318c3`（CH2-03 功能仍为本地提交，未推送）。 |
 | 2026-12-30 | lead | CH2-03 done（**本轮只本地提交，不推送 GitHub**）：新增 `js/bosses/nezha.js` 三阶段 Boss、专属美术/预警、`ringDisc`（onceOnly/560 射程）与业火红莲 `groundZones`；`Player.takeHit` 支持 `zoneDamage`；哪吒去占位；`tests/chapters.mjs` 17 组；`tests/progression.mjs` 写入失败组 `battleTime` 竞态加固；`test:chapters` 17/17、`test:content` 7/7、`test:worldmap` 9/9，`test:all` 19/7/11/11/17/9/6/1/3/2；下一步 CH2-04。 |
 | 2026-12-30 | lead | 按用户指令推送 GitHub：`git push origin main` 将 `16318c3..859f6e7`（CH2-03 功能 `b66c68f` 与回填 `859f6e7`）推送到 `origin/main`；未强推，推送后本地与远端一致；下一步 CH2-04。 |
-| 2026-12-30 | lead | CH2-03 已推送状态记录提交 `e36858a docs(CH2-03): 记录已推送 GitHub 状态` 推送时遇 GitHub 连接重置/443 超时（重试 5 次失败），暂留本地未推送（`origin/main` 保持 `859f6e7`，代码/测试已推送）。 |
+| 2026-12-30 | lead | CH2-03 已推送状态记录提交 `e36858a docs(CH2-03): 记录已推送 GitHub 状态` 初推遇 GitHub 连接重置/443 超时，随后补推成功；`origin/main` 更新至 `e36858a`（CH2-03 功能/回填/状态文档均已推送）。 |
 | 2026-12-30 | lead | CH2-04 done（**本轮只本地提交，不推送 GitHub**）：`themes.js` `xianyue` 正式 palette/music（battle 96、boss 126、menu 66 回退、18 星屑）；`backdrop.js` `_buildXianyue`/`_drawXianyueAmbient` 星雾松月静态+动态背景；`tests/chapters.mjs` 扩为 18 组，`tests/content.mjs` 主题断言同步；`test:chapters` 18/18、`test:all` 19/7/11/11/18/9/6/1/3/2；下一步 CH2-05。 |

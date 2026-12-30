@@ -1,6 +1,6 @@
 # 技术架构：从 V0.2 到 V1.0
 
-> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 三角色 CHAR-01~05 + QLT-02 验收完成并已推送 `origin/main` `1c7c0f0`；M4 CH1-01~05 完成并已推送；M5 CH2-01 第二章数据/文案切片完成并已推送 `origin/main` `a66c7d2`；CH2-02 三类敌人正式 AI/美术/预警完成并已推送 `origin/main` `afe39c4`；CH2-03 哪吒 3 阶段 Boss 完成并已推送 `origin/main` `859f6e7`；CH2-04 星雾松月主题背景/配乐完成（本地提交，未推送 GitHub）**；下一步 CH2-05）
+> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 三角色 CHAR-01~05 + QLT-02 验收完成并已推送 `origin/main` `1c7c0f0`；M4 CH1-01~05 完成并已推送；M5 CH2-01 第二章数据/文案切片完成并已推送 `origin/main` `a66c7d2`；CH2-02 三类敌人正式 AI/美术/预警完成并已推送 `origin/main` `afe39c4`；CH2-03 哪吒 3 阶段 Boss 完成并已推送 `origin/main` `e36858a`（代码/测试 `859f6e7` + 状态文档）；CH2-04 星雾松月主题背景/配乐完成（本地提交，未推送 GitHub）**；下一步 CH2-05）
 > 最后更新：2026-12-28
 > 关联任务：DATA-01 ~ DATA-04、SAVE-01/02、UI-01、CHAR-01~05、CH1~CH5
 > 配套阅读：[data-schema.md](data-schema.md)、[performance.md](performance.md)、[testing.md](testing.md)
