@@ -1,6 +1,6 @@
 # 技术架构：从 V0.2 到 V1.0
 
-> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 三角色 CHAR-01~05 + QLT-02 验收完成并已推送 `origin/main` `1c7c0f0`；M4 CH1-01~05 完成并已推送；M5 CH2-01 第二章数据/文案切片完成并已推送 `origin/main` `a66c7d2`；CH2-02 三类敌人正式 AI/美术/预警完成（本地提交，未推送 GitHub）**；下一步 CH2-03）
+> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 三角色 CHAR-01~05 + QLT-02 验收完成并已推送 `origin/main` `1c7c0f0`；M4 CH1-01~05 完成并已推送；M5 CH2-01 第二章数据/文案切片完成并已推送 `origin/main` `a66c7d2`；CH2-02 三类敌人正式 AI/美术/预警完成并已推送 `origin/main` `afe39c4`**；下一步 CH2-03）
 > 最后更新：2026-12-28
 > 关联任务：DATA-01 ~ DATA-04、SAVE-01/02、UI-01、CHAR-01~05、CH1~CH5
 > 配套阅读：[data-schema.md](data-schema.md)、[performance.md](performance.md)、[testing.md](testing.md)
@@ -299,7 +299,7 @@ game.result = base;  // UI 读此渲染
 - 2026-12-29：CHAR-05 小白龙美术/音效：`js/heroart-bailong.js` 注册全套姿态/残影/头像/选人卡；`js/audio.js` 增小白龙专属音效；`tests/heroes.mjs` 11 组；`D-bailong` 使用真实美术复测 p95 16.8ms；见 [CHAR-05 材料](../process/materials/2026-12-29-CHAR-05-bailong-art-audio.md)。
 - 2026-12-29：QLT-02 三角色回归：`tests/playthrough.mjs` 扩为三角色序章自动通关（3 组）；`tests/heroes.mjs` 手机组补选回玄猿；统一性能 A/B/D-wukong/D-bailong 复测（残余风险）；最终 `test:all` 19/7/11/11/7/8/6/1/3/2；见 [QLT-02 材料](../process/materials/2026-12-29-QLT-02-three-heroes.md)。
 - 2026-12-29：CH2-01 第二章数据/文案切片：`js/content/chapters.js` 注册 `xianyue` 与 2-1/2-2/2-3 波次/文案，`enemies.js` 注册四敌人（暂映射 `scout/archer/brute/chiyan` 占位），`themes.js` 注册 `xianyue` 占位 palette/ambient；`tests/content.mjs` 补第二章断言、`tests/worldmap.mjs` 扩为 9 组（1-2 首通→第二章解锁→2-1 进关→2-2 简报）；最终 `test:all` 19/7/11/11/7/9/6/1/3/2；已推送 `origin/main` `a66c7d2`；见 [CH2-01 材料](../process/materials/2026-12-29-CH2-01-xianyue-data.md)。
-- 2026-12-29：CH2-02 三星道童/观星灵鹤/镇洞石狮正式化：新增 `js/chapters/xianyue.js`（三专属类 + `drawFull`/`telegraph`，`starFeather` 弹道/青白尾迹）；`index.html` 在 `huaguoshan.js` 后加载；`content/enemies.js` 三类 `classId/artId` 去占位（哪吒仍 `chiyan`）；`tests/chapters.mjs` 扩为 12 组、`tests/content.mjs` 补去占位断言、`tests/worldmap.mjs` 2-1 首波改专属类；最终 `test:all` 19/7/11/11/12/9/6/1/3/2；见 [CH2-02 材料](../process/materials/2026-12-29-CH2-02-enemies.md)。
+- 2026-12-29：CH2-02 三星道童/观星灵鹤/镇洞石狮正式化：新增 `js/chapters/xianyue.js`（三专属类 + `drawFull`/`telegraph`，`starFeather` 弹道/青白尾迹）；`index.html` 在 `huaguoshan.js` 后加载；`content/enemies.js` 三类 `classId/artId` 去占位（哪吒仍 `chiyan`）；`tests/chapters.mjs` 扩为 12 组、`tests/content.mjs` 补去占位断言、`tests/worldmap.mjs` 2-1 首波改专属类；最终 `test:all` 19/7/11/11/12/9/6/1/3/2；已推送 `origin/main` `afe39c4`；见 [CH2-02 材料](../process/materials/2026-12-29-CH2-02-enemies.md)。
 - 2026-12-28：CH1-01 先行切片：`content/chapters.js` 注册 `huaguoshan`/1-1/1-2 数据与文案；`content/enemies.js` 落 `shijiahou/lingtaojing/juling` 数值（classId/artId 暂用 scout/archer/chiyan 占位）；`content/themes.js` 注册 `huaguoshan` 调色板占位；`Enemy.artId` 与 `enemyart/renderer` 回退分派；可进关占位，正式 AI/美术/主题留 CH1-02~04；见 [CH1-01 材料](../process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)。
 - 2026-12-28：CH1-02/03（本轮只本地提交，不推送 GitHub）：`js/chapters/huaguoshan.js` 石甲猴/灵桃精正式 AI/美术/预警 + 巨灵神美术/预警；`js/bosses/juling.js` 巨灵神 4 招式/2 阶段；`peachPit` 弹道；`Game.onBossPhase` 泛化；tests/chapters.mjs 6 组；见 [CH1-02 材料](../process/materials/2026-12-28-CH1-02-enemies.md)、[CH1-03 材料](../process/materials/2026-12-28-CH1-03-juling.md)。
 - 2026-12-28：CH1-04（本轮只本地提交，不推送 GitHub）：`Backdrop` 主题化（huaguoshan 朝霞/水帘/桃林/石阶/18 桃花瓣）；`Renderer` 切主题重建背景；`Game.themeId/stageThemeId` + `Audio.themeId/setTheme/_patternFor`（battle104/boss124，未配置回退旧曲）；见 [CH1-04 材料](../process/materials/2026-12-28-CH1-04-huaguoshan-theme.md)。

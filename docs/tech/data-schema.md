@@ -1,6 +1,6 @@
 # 数据 Schema 与校验规则
 
-> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 三角色 CHAR-01~05 与 QLT-02 完成；M4 CH1-01~05 完成；M5 CH2-01 第二章数据/文案切片完成并已推送 `origin/main` `a66c7d2`；CH2-02 三类敌人正式 AI/美术/预警完成（本地提交，未推送 GitHub）**；下一步 CH2-03）
+> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 三角色 CHAR-01~05 与 QLT-02 完成；M4 CH1-01~05 完成；M5 CH2-01 第二章数据/文案切片完成并已推送 `origin/main` `a66c7d2`；CH2-02 三类敌人正式 AI/美术/预警完成并已推送 `origin/main` `afe39c4`**；下一步 CH2-03）
 > 最后更新：2026-12-29
 > 关联任务：DATA-01 ~ DATA-04、SAVE-01/02、CHAR-01~05、CH1-01~05、CH2-01~05
 > 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)
@@ -327,4 +327,4 @@
 - 2026-12-28：CH1-03 `juling` 使用 `classId/artId='juling'`、`BossEnemyBase` 子类与 `BOSS_ART`（`drawFull` + `telegraph`）；Boss 可选 `phaseHints` 供通用阶段横幅；赤魇 `phaseHints` 保持旧文案。
 - 2026-12-28：CH1-04 `huaguoshan` theme 增加 `palette.ridge/water/petal/blossom` 与 `music.battle`/`music.boss`（按 mode 覆盖）；`ambient.kind='petal'` 18 片；`Backdrop` 支持 `build(ctx, themeId)`，`Game.themeId` 切主题、`menu` 回退 prologue。
 - 2026-12-29：CH2-01 注册 `xianyue` 章节/`2-1`~`2-3`、`sanxing_daotong/guanxing_linghe/zhendong_shishi/nezha` 数据与 `xianyue` 主题占位；四敌人 `classId/artId` 暂映射 `scout/archer/brute/chiyan`，主题未配置 `music`，背景/配乐回退序章；schema 字段不变；已推送 `origin/main` `a66c7d2`。
-- 2026-12-29：CH2-02 `sanxing_daotong/guanxing_linghe/zhendong_shishi` 的 `classId/artId` 去占位并注册专属类/美术/预警；`nezha` 仍 `chiyan` 占位；新增运行时弹道 kind `starFeather`（不进入内容 schema，`Game._updateProjectiles`/`Renderer._drawProjectiles` 已接入）；Enemy 字段不变。
+- 2026-12-29：CH2-02 `sanxing_daotong/guanxing_linghe/zhendong_shishi` 的 `classId/artId` 去占位并注册专属类/美术/预警；`nezha` 仍 `chiyan` 占位；新增运行时弹道 kind `starFeather`（不进入内容 schema，`Game._updateProjectiles`/`Renderer._drawProjectiles` 已接入）；Enemy 字段不变；已推送 `origin/main` `afe39c4`。
