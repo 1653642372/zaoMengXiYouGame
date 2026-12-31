@@ -15,6 +15,7 @@
  *   C-battle  战斗空闲 5s（不进输入、不接敌）
  *   D-wukong  孙悟空命中密集：A 夹具 + 悟空程序化美术/四段（CHAR-03 角色美术回归）
  *   D-bailong 小白龙命中密集：A 夹具 + 潮湿状态标记（CHAR-04 战斗/状态绘制回归）
+ *   E-nezha   第二章 Boss 高压：2-3 三星殿前哪吒血量 25% 触发业火红莲阶段，持续四段连击（CH2-05 章节 Boss 回归）
  *
  * 场景夹具只设置测试状态（血量/位置/冷却/输入）来稳定产生目标负载，
  * 不替换 render/update/step，也不修改游戏代码。基线/优化后必须同机、同浏览器、
@@ -27,7 +28,7 @@ import { execFileSync } from 'node:child_process';
 import puppeteer from 'puppeteer-core';
 import { ROOT, GAME_URL, findBrowser, waitForApp, waitState, sleep, startPrologue, enterPrologueBattle } from './helpers.mjs';
 
-const ALL_SCENARIOS = ['A', 'B', 'C-menu', 'C-battle', 'D-wukong', 'D-bailong'];
+const ALL_SCENARIOS = ['A', 'B', 'C-menu', 'C-battle', 'D-wukong', 'D-bailong', 'E-nezha'];
 const DEFAULT_SEED = 20261225;
 const VIEWPORT = { width: 1280, height: 720, deviceScaleFactor: 2, isMobile: false, hasTouch: false };
 const LAUNCH_ARGS = [
@@ -172,6 +173,36 @@ function fixtureB() {
   }, 50);
 }
 
+function fixtureNezha() {
+  const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY, p = g.player;
+  const boss = g.getBoss();
+  if (!boss) throw new Error('E-nezha: 2-3 Boss 未生成');
+  boss.maxHp = 1e7;
+  boss.hp = boss.maxHp * 0.25; /* 首次命中直接进入第三阶段「业火红莲」 */
+  boss.x = 760; boss.y = Z.GROUND; boss.vx = 0; boss.vy = 0;
+  p.x = 680; p.y = Z.GROUND; p.vx = 0; p.vy = 0; p.onGround = true;
+  p.hp = p.maxHp; p.mp = p.maxMp; p.invuln = 999; p.face = 1;
+  window.__perfCleanup = function () {
+    clearInterval(window.__perfPin);
+    clearInterval(window.__perfFeed);
+  };
+  window.__perfPin = setInterval(function () {
+    if (g.state !== 'playing') return;
+    const pp = g.player, b = g.getBoss();
+    pp.y = Z.GROUND; pp.vy = 0; pp.onGround = true;
+    pp.hp = pp.maxHp; pp.invuln = 999;
+    if (b && b.state !== 'dead') {
+      pp.x = Math.max(100, Math.min(1100, b.x - 80));
+      pp.vx = 0; pp.face = 1;
+    }
+  }, 80);
+  window.__perfFeed = setInterval(function () {
+    if (g.state !== 'playing') return;
+    A.input.setVirtual('attack', false, 'perf');
+    A.input.setVirtual('attack', true, 'perf');
+  }, 50);
+}
+
 /* ------------------------------------------------------------------ *
  * 浏览器/页面
  * ------------------------------------------------------------------ */
@@ -227,6 +258,33 @@ async function waitForWave(page) {
 
 async function prepareScenario(page, scenario) {
   if (scenario === 'C-menu') { await sleep(250); return; }
+  if (scenario === 'E-nezha') {
+    /* 第二章 Boss 场景：先写进度解锁 2-3，再走真实简报→开战，最后套用 Nezha 夹具。 */
+    await page.evaluate(() => {
+      const A = window.ZMXY_APP;
+      A.storage.submitStageResult('0-1', { win: true, elapsed: 60, maxCombo: 20, damageTaken: 0, grade: '甲' });
+      A.storage.submitStageResult('1-1', { win: true, elapsed: 30, maxCombo: 12, damageTaken: 30, grade: '甲' });
+      A.storage.submitStageResult('1-2', { win: true, elapsed: 28, maxCombo: 12, damageTaken: 60, grade: '乙' });
+      A.storage.setLastStage('2-3');
+    });
+    await page.reload({ waitUntil: 'load' });
+    await waitForApp(page);
+    await page.evaluate(() => {
+      const A = window.ZMXY_APP;
+      A.game.setStage('2-3');
+      A.game.enterIntro();
+    });
+    await sleep(160);
+    await page.click('#btnEnter');
+    await waitState(page, 'playing');
+    await page.waitForFunction(() => {
+      const g = window.ZMXY_APP && window.ZMXY_APP.game;
+      const b = g && g.getBoss();
+      return !!(b && b.state !== 'dead');
+    }, { timeout: 8000 });
+    await page.evaluate(fixtureNezha);
+    return;
+  }
   if (scenario === 'D-wukong') {
     await page.evaluate(() => window.ZMXY_APP.game.setHero('wukong'));
   } else if (scenario === 'D-bailong') {

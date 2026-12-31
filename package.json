@@ -16,8 +16,10 @@
     "test:playthrough": "node tests/playthrough.mjs",
     "test:chapter1": "node tests/chapter1-playthrough.mjs",
     "test:chapter1-mobile": "node tests/chapter1-mobile.mjs",
+    "test:chapter2": "node tests/chapter2-playthrough.mjs",
+    "test:chapter2-mobile": "node tests/chapter2-mobile.mjs",
     "test:perf": "node tests/perf.mjs",
-    "test:all": "npm test && npm run test:content && npm run test:progression && npm run test:story && npm run test:heroes && npm run test:chapters && npm run test:worldmap && npm run test:mobile && npm run test:chapter1-mobile && npm run test:playthrough && npm run test:chapter1"
+    "test:all": "npm test && npm run test:content && npm run test:progression && npm run test:story && npm run test:heroes && npm run test:chapters && npm run test:worldmap && npm run test:mobile && npm run test:chapter1-mobile && npm run test:playthrough && npm run test:chapter1 && npm run test:chapter2-mobile && npm run test:chapter2"
   },
   "devDependencies": {
     "puppeteer-core": "^26.3.0"
