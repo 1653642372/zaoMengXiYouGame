@@ -1,6 +1,6 @@
 # 测试策略、命令与验收矩阵
 
-> 最后更新：2026-12-31（合入 STORY-01 序章剧情对话与 `origin/main` `07b016e`；`test:all` 19/7/11/14/11/18/9/6/1/3/2 通过） · 关联：[performance.md](performance.md) · [AGENTS.md](../../AGENTS.md) · [协作规范](../process/README.md)
+> 最后更新：2026-12-31（CH2-05 第二章自动通关/移动端/E-nezha 性能场景；`test:all` 19/7/11/14/11/18/9/6/1/3/2/1/3 通过） · 关联：[performance.md](performance.md) · [AGENTS.md](../../AGENTS.md) · [协作规范](../process/README.md)
 
 ## 1. 当前测试与命令
 
@@ -17,7 +17,9 @@
 | `tests/playthrough.mjs`（**3 项**） | QLT-02：玄猿/孙悟空/小白龙各用只发 `input.setVirtual` 的机器人打通序章（独立清档，走真实战前对话→战斗→战后对话/跳过确认，6 击杀/技能/完美闪避/承伤/4 分钟/战绩/胜利结算断言） | `npm run test:playthrough`（已纳入 `test:all`） |
 | `tests/chapter1-mobile.mjs`（1 项） | CH1-05 手机竖屏：0-1 已通→章节卡→1-1 简报/战斗→16:9 画布/信息板/6 触控按钮→首波两只石甲猴 | `npm run test:chapter1-mobile`（已纳入 `test:all`） |
 | `tests/chapter1-playthrough.mjs`（2 项） | CH1-05 第一章输入闭环：1-1 三波（10 杀/解锁 1-2）→1-2 巨灵神；只发 `input.setVirtual`，不改数值/坐标/波次 | `npm run test:chapter1`（已纳入 `test:all`） |
-| `tests/perf.mjs` | rAF 帧间隔 p50/p95/p99、>50ms 帧、longtask、CDP、CPU profile；`--quality` 等 | `npm run test:perf -- --runs=3 …`（见脚本头注释） |
+| `tests/chapter2-mobile.mjs`（1 项） | CH2-05 手机竖屏：0-1/1-1/1-2 已通→斜月三星洞章节卡→2-1 三星坪简报/战斗→16:9 画布/信息板/6 触控按钮→首波两只专属 `SanxingDaotongEnemy` | `npm run test:chapter2-mobile`（已纳入 `test:all`） |
+| `tests/chapter2-playthrough.mjs`（**3 项**） | CH2-05 第二章输入闭环：2-1 三星坪三波（道童/灵鹤，10 杀）→2-2 听道崖三波（含镇洞石狮/震地吼/石扑/破势硬直，10 杀）→2-3 三星殿前哪吒三阶段（火尖枪/乾坤圈/混天绫/连刺/风火轮/业火红莲，1 杀）；只发 `input.setVirtual`，校验解锁/记录/「哪吒伏诛」结算 | `npm run test:chapter2`（已纳入 `test:all`） |
+| `tests/perf.mjs` | rAF 帧间隔 p50/p95/p99、>50ms 帧、longtask、CDP、CPU profile；`--quality` 等；场景 A/B/C-menu/C-battle/D-wukong/D-bailong/**E-nezha**（2-3 哪吒阶段 3 业火红莲高压） | `npm run test:perf -- --runs=3 …`（见脚本头注释） |
 | 计划中：`heroes.mjs` / `chapters.mjs` | 角色、章节；M3/M4 起落地 | 对应 `npm run test:*` |
 
 - 2026-12-26（PERF-06 最终回归）复跑：**桌面 19/19、移动 6/6、输入闭环 1/1**（50.2s、甲、最高连击 34、承伤 0，Windows + Chrome headless）。
@@ -46,7 +48,8 @@
 - 2026-12-30（CH2-03 后，Windows + Chrome 159 Headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 11/11、章节 17/17、大地图 9/9、移动 6/6、第一章移动 1/1、序章自动通关 3/3（玄猿 51.7s/甲/连击 24/承伤 14；悟空 34.4s/甲/连击 31/承伤 0；小白龙 50.4s/甲/连击 45/承伤 0）、第一章自动通关 2/2（1-1 31.7s/甲/10 杀；1-2 27.2s/乙/1 杀）**；`test:chapters` **17/17**。首次全量时 progression 写入失败组因固定 `sleep(60)` 后 `battleTime` 仍为 0 触发 `bestTime=null` 竞态，改为等待 `battleTime>0.05` 后全量通过（断言未削弱）。原始输出 `docs/process/materials/2026-12-30-CH2-03-test-output.txt`，材料见 [CH2-03](../process/materials/2026-12-30-CH2-03-nezha-boss.md)。**已推送 `origin/main` `859f6e7`（未强推，随后状态回填提交亦已推送）**。
 - 2026-12-30（CH2-04 后，Windows + Chrome 159 Headless，file://）：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 11/11、章节 18/18、大地图 9/9、移动 6/6、第一章移动 1/1、序章自动通关 3/3（玄猿 52.2s/甲/连击 18/承伤 24；悟空 34.6s/甲/连击 30/承伤 0；小白龙 52.1s/甲/连击 46/承伤 0）、第一章自动通关 2/2（1-1 31.7s/甲/10 杀；1-2 25.9s/甲/1 杀）**；`test:chapters` **18/18**。`tests/content.mjs` 的 `xianyue` 断言随主题正式化更新为 `skyTop '#081228'` + battle 96 / boss 126。原始输出 `docs/process/materials/2026-12-30-CH2-04-test-output.txt`，材料见 [CH2-04](../process/materials/2026-12-30-CH2-04-xianyue-theme.md)。**本轮只本地提交，不推送 GitHub**。
 - 2026-12-31（合入 STORY-01 与 `origin/main` `07b016e` 后，macOS arm64 + Chrome 159 Headless，file://）：`npm run test:all` → **桌面 19/19、内容 7/7、进度 11/11、剧情 14/14、角色 11/11、章节 18/18、大地图 9/9、手机 6/6、第一章移动 1/1、序章输入闭环 3/3（玄猿 49.7s/甲/连击 27/承伤 25；悟空 35.2s/甲/连击 31/承伤 0；小白龙 48.6s/甲/连击 46/承伤 0）、第一章输入闭环 2/2（1-1 29.2s/甲/10 杀；1-2 27.3s/乙/1 杀）**；`node --check` 全部 JS/MJS 通过。`tests/playthrough.mjs` 保留三角色机器人，并在每角色结束后走真实战后对话/跳过确认；`tests/heroes.mjs` 的 CHAR-04 入口改为 `enterPrologueBattle`；`tests/progression.mjs` 同时保留 `enterPrologueBattle` 与 `battleTime>0.05` 等待。**已推送 `origin/main` `8631d09`；本次未重跑 `test:perf`**。STORY-01 材料见 [STORY-01](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)。
-- `npm run test:all` = smoke + content + progression + story + heroes + chapters + worldmap + mobile + chapter1-mobile + playthrough（三角色）+ chapter1（QLT-01/CHAR-01/QLT-02/CH1-05/CH2-01~04/STORY-01）；性能测试不默认放进去（硬件相关、耗时）。
+- 2026-12-31（CH2-05 后，macOS arm64 + Chrome 159 Headless，file://）：`npm run test:all` → **桌面 19/19、内容 7/7、进度 11/11、剧情 14/14、角色 11/11、章节 18/18、大地图 9/9、手机 6/6、第一章移动 1/1、序章输入闭环 3/3（玄猿 46.9s/甲/连击 31/承伤 15；悟空 35.2s/甲/连击 31/承伤 0；小白龙 48.3s/甲/连击 46/承伤 0）、第一章输入闭环 2/2（1-1 25.6s/甲/10 杀；1-2 26.3s/乙/1 杀）、第二章移动 1/1、第二章输入闭环 3/3（2-1 32.4s/甲/10 杀；2-2 69.2s/甲/10 杀；2-3 58.0s/乙/1 杀）**；`node --check` 新增/修改 JS/MJS 通过，无页面/console error。另独立复跑 2 次第二章均 3/3 通过（2-3 41.9–58.0s，评级甲/乙）；`npm run test:perf -- --runs=3 --scenarios=A,E-nezha`：A/E-nezha p95 均 16.7ms、>50ms 0、longtask 0、命中 48/22。原始输出 `docs/process/materials/2026-12-31-CH2-05-test-output.txt`，材料见 [CH2-05](../process/materials/2026-12-31-CH2-05-testing.md)。**本地提交 `0b37566`，推送状态以 status 为准。**
+- `npm run test:all` = smoke + content + progression + story + heroes + chapters + worldmap + mobile + chapter1-mobile + playthrough（三角色）+ chapter1 + chapter2-mobile + chapter2（QLT-01/CHAR-01/QLT-02/CH1-05/CH2-01~05/STORY-01）；性能测试不默认放进去（硬件相关、耗时）。
 - 2026-12-28（UI-MAP-02 视觉重构 + CH1-01 合并后，macOS + Chrome 159 headless）：`npm run test:all` → **桌面 19/19、内容 7/7、进度 11/11、角色 5/5、大地图 8/8、手机 6/6、输入闭环 1/1**（48.9s、甲、最高连击 25、承伤 24、命中 62、技能 8、拾取 2）。玉璧徽章/古籍卷轴面板正文不越界、六章一屏、真实 1-1/1-2 跨章解锁与 UI-01 角色卡/动态简报/下一关全部通过；原始输出见 [UI-MAP-02 材料](../process/materials/2026-12-26-UI-MAP-02-world-map.md)。
 - 需要 Node 18+、Chrome/Edge 与 `npm install` 的 `puppeteer-core`（仅开发依赖，装 D 盘 `node_modules`；npm cache 在 D 盘）。可用 `CHROME_PATH` 指定浏览器。
 - 旧 smoke/mobile/playthrough 的 16/6/1 数字是 V0.2 初版记录；当前以 19/6/1 为准（见根 README、[日志](../process/development-log.md)）。
@@ -59,6 +62,7 @@
 | M2 内容地基 | 旧测试 + `test:content`、`test:progression`；序章数值/行为等价 | 存档键值/迁移/清档手工；大地图/简报/结算；手机截图 |
 | M3 三角色 | `test:heroes` + 旧测试；角色/技能/被动/切换/重置断言 | 选人/HUD/手机/键盘焦点；斗势/龙鳞/潮湿肉眼可读 |
 | STORY-01 先行切片 | `test:story` + 旧测试入口/战后流程迁移；剧本/schema/逐字/跳过/章节卡/立绘不遮挡 | 桌面与手机竖/横屏截图、STORY-01 材料、旧测试断言未删 |
+| CH2-05 第二章测试 | `test:chapter2`（2-1/2-2/2-3 输入闭环）+ `test:chapter2-mobile`；内容校验/解锁/记录/结算 | 桌面 2-3 哪吒阶段 3 与手机 2-1 截图、E-nezha 性能 JSON/log、CH2-05 材料 |
 | M4–M8 每章 | 波次/敌人/Boss 阶段/破绽/招式/解锁/记录用例；该章输入闭环通关；性能复测 | 每阶段+每角色手工验收、主题截图、材料归档 |
 | M9 发布 | 全部自动化 + `test:perf` + content/progression 全过 | 15 关/三角色手工矩阵、手机/无障碍、README/截图/zip |
 
@@ -102,3 +106,4 @@
 - 变更记录（续）：2026-12-30 CH2-03 扩 `tests/chapters.mjs` 为 17 组（哪吒专属注册、转场与招式池、近战/冲锋/连刺伤害、乾坤圈一次/火区、破绽/清理），content 哪吒断言改 `nezha`；progression 写入失败组 `battleTime` 竞态加固；回归 19/7/11/11/17/9/6/1/3/2。
 - 变更记录（续）：2026-12-30 CH2-04 扩 `tests/chapters.mjs` 为 18 组（xianyue 星雾松月背景与 96/126 配乐/跨主题切换），content 主题断言改正式 palette 与 tempo；回归 19/7/11/11/18/9/6/1/3/2。
 - 变更记录（续）：2026-12-31 合入 STORY-01 并同步 `origin/main` `07b016e`：新增 `tests/story.mjs` 14 组并纳入 `test:all`；`tests/playthrough.mjs` 三角色自动通关走真实战前/战后对话与跳过确认；`tests/heroes.mjs` CHAR-04 入口与 `tests/progression.mjs` 写入失败入口改用 `enterPrologueBattle`（保留原等待/断言）；全量回归 19/7/11/14/11/18/9/6/1/3/2 通过；已推送 `origin/main` `8631d09`；本次未重跑 perf。
+- 变更记录（续）：2026-12-31 CH2-05 新增 `tests/chapter2-playthrough.mjs`（3 组）与 `tests/chapter2-mobile.mjs`（1 组）并纳入 `test:all`；`tests/perf.mjs` 新增 `E-nezha` 场景；全量回归 19/7/11/14/11/18/9/6/1/3/2/1/3，第二章自动通关另复跑 2 次均 3/3；A/E-nezha p95 均 16.7ms、>50ms 0、longtask 0。

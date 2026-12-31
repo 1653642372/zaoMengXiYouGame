@@ -17,6 +17,25 @@
 
 ---
 
+### 2026-12-31 · CH2-05 · 第二章自动通关/移动端/性能验收完成，M5 收口（本地完成，待推送）
+
+- 状态：代码/测试提交 `0b37566 test(CH2-05): 新增第二章自动通关、移动端与 E-nezha 性能场景`；文档/材料随本提交；分支 `main`。**本轮先本地提交，推送状态见后续回填**。
+- 做了什么：
+  - 新增 `tests/chapter2-playthrough.mjs`（3 组）与 `npm run test:chapter2`：v2 进度种子解锁第二章；桌面大地图→2-1 三星坪（3 波 10 杀：道童/灵鹤）→2-2 听道崖（3 波 10 杀：含精英镇洞石狮、震地吼/石扑/破势硬直）→2-3 三星殿前（哪吒 1350 血、65%/30% 两段转场、火尖枪/乾坤圈/混天绫/三连四连刺/风火轮/业火红莲）→结算；机器人只发 `input.setVirtual`，不改数值/坐标/波次；断言每关击杀/解锁/记录/结算与「哪吒伏诛」。
+  - 新增 `tests/chapter2-mobile.mjs`（1 组）与 `npm run test:chapter2-mobile`：手机竖屏 390×844 章节卡→斜月三星洞浮窗→2-1 三星坪简报（theme xianyue）→战斗、16:9 画布/信息板/6 个 ≥60px 触控按钮/首波两只专属 `SanxingDaotongEnemy`。
+  - `tests/perf.mjs` 新增 `E-nezha` 场景并加入 `ALL_SCENARIOS`：写进度解锁 2-3，真实简报→开战；夹具将哪吒血量置 25% 首次命中触发第三阶段「业火红莲」，玩家固定在 Boss 身后 80px、无敌并持续四段 10s；覆盖三头六臂/火区/乾坤圈/风火轮/连刺的阶段 3 负载。
+  - `package.json`：`test:all` 追加 `test:chapter2-mobile`、`test:chapter2`。
+- 改动文件：`tests/chapter2-playthrough.mjs`、`tests/chapter2-mobile.mjs`、`tests/perf.mjs`、`package.json`；材料 `docs/process/materials/2026-12-31-CH2-05-testing.md`、`2026-12-31-CH2-05-test-output.txt`、`2026-12-31-CH2-05-perf.json/.log`、`2026-12-31-CH2-05-desktop-nezha.png`、`2026-12-31-CH2-05-mobile-2-1.png`；文档 `status.md`、`v1.0-master-plan.md`、`chapters.md`、`testing.md`、`performance.md`、`architecture.md`、`data-schema.md`、`README.md`、`docs/README.md`、`AGENTS.md`、本日志。
+- 验证（命令/结果）：
+  - `npm run test:all` → **桌面 19/19、内容 7/7、进度 11/11、剧情 14/14、角色 11/11、章节 18/18、大地图 9/9、手机 6/6、第一章移动 1/1、序章自动通关 3/3、第一章自动通关 2/2、第二章移动 1/1、第二章自动通关 3/3**（即 19/7/11/14/11/18/9/6/1/3/2/1/3，exit 0，无页面/console error）；`node --check` 新增/修改 JS/MJS 全过。
+  - 第二章全量当次：2-1 **32.4s/甲**/10 杀/连击 11/承伤 8/命中 36/技能 5/完美闪避 7；2-2 **69.2s/甲**/10 杀/连击 18/承伤 71/命中 45/技能 10/完美闪避 18；2-3 **58.0s/乙**/1 杀/连击 28/承伤 114/命中 51/技能 9/完美闪避 6。因随机选招/掉落另独立复跑 2 次均 3/3：复跑 1（2-1 32.1s/甲、2-2 53.1s/甲、2-3 43.6s/甲）、复跑 2（2-1 31.0s/甲、2-2 57.2s/甲、2-3 41.9s/甲）。
+  - `npm run test:perf -- --runs=3 --scenarios=A,E-nezha --out=docs/process/materials/2026-12-31-CH2-05-perf.json`（macOS arm64 Apple M2 8 核/16GB/Chrome 159 headless/1280×720 DPR2/balanced/seed 20261225，3×10s）：A p50 16.7 / p95 16.7 / p99 16.8 / max 16.8ms、>50ms 0、longtask 0、命中 48；E-nezha p50 16.7 / p95 16.7（16.7/16.8/16.7）/ p99 16.8 / max 16.8ms、>50ms 0、longtask 0、命中 22。A/E-nezha 均达 p95≤20ms；环境与历史 Windows 不同，仅作同机对照，不推翻 CH1-05/QLT-02 历史残余风险。
+- 数据/材料：[CH2-05 材料](../process/materials/2026-12-31-CH2-05-testing.md)、[test output](../process/materials/2026-12-31-CH2-05-test-output.txt)、[perf JSON](../process/materials/2026-12-31-CH2-05-perf.json)、[perf log](../process/materials/2026-12-31-CH2-05-perf.log)、桌面截图 `2026-12-31-CH2-05-desktop-nezha.png`（哪吒 · 业火红莲/三头六臂/3 火区）、手机截图 `2026-12-31-CH2-05-mobile-2-1.png`。
+- 未完成 / 风险：第二章自动通关用玄猿（与 CH1-05 同口径），悟空/小白龙第二章全量留 QLT-10；自动通关存在随机时长/承伤波动（已 3 次全过并记录范围）；人工长时试玩/真机触控/音频听感未做；本次性能只跑 A+E-nezha，未重跑 B/C-menu/C-battle/D-wukong/D-bailong；无外部依赖、临时文件在 `.tmp/`。
+- 下一步：**M6 第三章 · 天庭 CH3-01 南天门/通明殿/灵霄殿外波次数据与文案**（M5 斜月三星洞已收口）。
+
+---
+
 ### 2026-12-31 · STORY-01 · 推送合并结果与进度回填到 GitHub（完成）
 
 - 状态：`git -c http.version=HTTP/1.1 fetch origin` 确认 `origin/main` 仍为 `07b016e`、本地 `main` 领先 7 落后 0；`git -c http.version=HTTP/1.1 push origin main` 成功，`07b016e..8631d09` 推送到 `origin/main`（STORY-01 四个提交 `35c3015`/`b85a240`/`eaf4e9e`/`fc7bc59`、旧合并 `5676a5d`、合并提交 `397a437`、回填 `8631d09`）；未强推。推送后本地 `HEAD` 与 `git ls-remote origin refs/heads/main` 一致为 `8631d09`。

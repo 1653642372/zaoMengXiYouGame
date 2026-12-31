@@ -1,0 +1,18 @@
+
+> zaomeng-xiyou-v02@0.2.0 test:perf
+> node tests/perf.mjs --runs=3 --scenarios=A,E-nezha --out=docs/process/materials/2026-12-31-CH2-05-perf.json
+
+
+== A（10000ms × 3）==
+  A run 1: p50=16.7ms p95=16.7ms p99=16.8ms max=16.8ms >50ms=0 longtasks=0 hits=48 (10001.7ms / 600 rAF)
+  A run 2: p50=16.7ms p95=16.7ms p99=16.8ms max=16.8ms >50ms=0 longtasks=0 hits=48 (10003.6ms / 600 rAF)
+  A run 3: p50=16.7ms p95=16.7ms p99=16.8ms max=16.8ms >50ms=0 longtasks=0 hits=48 (10004.3ms / 600 rAF)
+  aggregate median: p50=16.7ms p95=16.7ms p99=16.8ms >50ms=0 longtasks=0 hits=48
+
+== E-nezha（10000ms × 3）==
+  E-nezha run 1: p50=16.7ms p95=16.7ms p99=16.8ms max=16.8ms >50ms=0 longtasks=0 hits=22 (10003ms / 600 rAF)
+  E-nezha run 2: p50=16.7ms p95=16.8ms p99=16.8ms max=16.8ms >50ms=0 longtasks=0 hits=22 (10005.2ms / 601 rAF)
+  E-nezha run 3: p50=16.7ms p95=16.7ms p99=16.8ms max=16.8ms >50ms=0 longtasks=0 hits=22 (10002ms / 600 rAF)
+  aggregate median: p50=16.7ms p95=16.7ms p99=16.8ms >50ms=0 longtasks=0 hits=22
+
+已写入：docs/process/materials/2026-12-31-CH2-05-perf.json

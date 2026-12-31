@@ -1,7 +1,7 @@
 # 性能：命中卡顿、测量协议与验收
 
-> 状态：已批准 · **M1 完成**（2026-12-26 PERF-06 验收：最终统一组 A/B/C p95 均 16.8ms）；CH1-05/CHAR-03（2026-12-28）、CHAR-04/05 与 QLT-02（2026-12-29）复测未复现统一 16.8ms 基线，作为残余风险记录；CHAR-03/04 新增 D-wukong/D-bailong 场景
-> 最后更新：2026-12-31（STORY-01 与 `origin/main` `07b016e` 合入并推送 `origin/main` `8631d09`；本次合并未重跑性能，保留 STORY-01 旧基线回归与 CH1-05/CHAR-03/CHAR-04/05/QLT-02 残余风险）
+> 状态：已批准 · **M1 完成**（2026-12-26 PERF-06 验收：最终统一组 A/B/C p95 均 16.8ms）；CH1-05/CHAR-03（2026-12-28）、CHAR-04/05 与 QLT-02（2026-12-29）复测未复现统一 16.8ms 基线，作为残余风险记录；CHAR-03/04 新增 D-wukong/D-bailong 场景；CH2-05（2026-12-31）新增 E-nezha 场景，A/E-nezha 3 轮 p95 均 16.7ms、>50ms 0、longtask 0（macOS M2，当前工作区）
+> 最后更新：2026-12-31（CH2-05：新增 E-nezha 场景并复测 A/E-nezha 各 3×10s，p95 均 16.7ms、>50ms 0、longtask 0；保留 CH1-05/CHAR-03/CHAR-04/05/QLT-02 历史残余风险）
 > 相关：[architecture.md](architecture.md) · [testing.md](testing.md) · [流程模板](../process/README.md) · [材料目录](../process/materials/)
 
 ## 1. 问题与范围
@@ -34,6 +34,7 @@
 | C-menu / C-battle | 菜单空闲 5s；进入战斗等第一波生成后无玩家输入空闲 5s（敌人 AI 正常） |
 | D-wukong | 与 A 相同的命中密集夹具，先把角色设为 `wukong`；衡量悟空专属美术/四段/技能在命中场景的帧预算（CHAR-03） |
 | D-bailong | 与 A 相同的命中密集夹具，先把角色设为 `bailong` 并让目标 `wetTime=999`；衡量小白龙战斗与潮湿标记绘制（CHAR-04） |
+| E-nezha | 写进度解锁 2-3 并进入三星殿前；哪吒 `maxHp=1e7/hp=2.5e6`（首次命中触发第三阶段「业火红莲」），玩家固定在 Boss 身后 80px、`invuln=999` 并持续四段；覆盖三头六臂/火区/乾坤圈/风火轮/连刺的阶段 3 负载（CH2-05） |
 
 ### 3.3 验收线（参考机）
 
@@ -93,6 +94,8 @@
 | 2026-12-29 | QLT-02 统一复测 3×（balanced） | D-bailong | 16.7 | 33.4 | 33.6 | 2 | 0 | 48 |
 | 2026-12-28 | STORY-01 回归（旧基线：合入 CHAR-02 前，macOS M2，1 轮） | A 命中 | 16.7 | 16.71 | 16.8 | 0 | 0 | 48 |
 | 2026-12-28 | STORY-01 回归（旧基线：合入 CHAR-02 前，macOS M2，1 轮） | C-battle | 16.7 | 16.8 | 16.8 | 0 | 0 | 0 |
+| 2026-12-31 | CH2-05 A 3×（macOS M2，balanced） | A 命中 | 16.7 | **16.7** | 16.8 | 0 | 0 | 48 |
+| 2026-12-31 | CH2-05 E-nezha 3×（macOS M2，balanced） | E-nezha | 16.7 | **16.7** | 16.8 | 0 | 0 | 22 |
 
 - 环境（除 C-menu 外）：Windows 10 x64、i7-7700HQ 4C8T、Intel HD 630 ANGLE D3D11、Chrome 157.0.8103.51 headless、1280×720、DPR2、puppeteer-core 26.3.0、seed 20261225；基线 commit `7d22680`，PERF-02~04 基于 `404cd9f`，PERF-07 基于 `de86ce5`+工作区，PERF-08 基于 `087a02a`+工作区，PERF-06 基于 `4d121be`。PERF-08 测量期间 JetBrains `idea64` 有后台 CPU（2s 采样 78–766ms）；PERF-06 首次统一组前有游戏/Edge 等后台负载，是波动来源。
 - 帧间隔 p50/p95/p99 为线性插值；基线 A 每次 `>50ms` 帧占比 100%，PERF-03/04 后中位约 5–7%。**命中数从 4→48** 说明低帧率导致的模拟停滞已消失。PERF-07 复测约 7.7% 帧 >20ms，平均约 55.7fps。
@@ -104,6 +107,7 @@
 - **CHAR-05 性能复测（2026-12-29）**：`D-bailong` 已使用真实小白龙美术 + 潮湿标记；A p95 33.4ms（>50ms 1、longtask 0、命中 48）；D-bailong p95 16.8ms（>50ms 0、longtask 0、命中 48）。**D-bailong 稳定 16.8ms 档，但 A 仍为 33.4ms，整体未复现 M1 统一组 16.8ms 基线**；未发现小白龙美术额外退化，不声明整体性能改善，QLT-02 再做三角色统一验收。材料：[CHAR-05](../process/materials/2026-12-29-CHAR-05-bailong-art-audio.md)、[JSON](../process/materials/2026-12-29-CHAR-05-bailong-perf.json)。
 - **QLT-02 三角色统一性能复测（2026-12-29）**：A p95 49.9ms（>50ms 12）、B 50.1ms（>50ms 20、longtask 1）、D-wukong 50.0ms（>50ms 12）、D-bailong 33.4ms（>50ms 2）；D-wukong run1 出现 p95 86.09ms/longtask 23、B run3 p99 147.83ms/longtask 9、D-bailong run3 longtask 9，显示本轮机器负载明显偏高。**未达到 3.3 的 A/B p95≤20ms、无 >50ms 帧验收线；未复现 M1 16.8ms 统一基线**，整体作为残余性能风险记录，不声明性能验收通过或整体改善。角色对比未发现可复现的额外退化（D-wukong/D-bailong 与 A 同档）；`test:perf` 仍不进入 `test:all`。材料：[QLT-02](../process/materials/2026-12-29-QLT-02-three-heroes.md)、[JSON](../process/materials/2026-12-29-QLT-02-three-heroes-perf.json)。
 - **STORY-01 回归（2026-12-28，旧基线，仅作历史记录）**：在合入 CHAR-02 前的 `origin/main` `056e3af` 工作区上测得（macOS arm64 Apple M2 / 16GB / Chrome 159 headless / 1280×720 DPR2 / balanced，1 轮）：A p50 16.7 / p95 16.71 / p99 16.8 / max 16.8ms（命中 48）；C-battle p50 16.7 / p95 16.8 / p99 16.8 / max 16.8ms；>50ms 帧 0、longtask 0。命令 `npm run test:perf -- --runs=1 --scenarios=A,C-battle --out=docs/process/materials/2026-12-28-STORY-01-perf.json`（[JSON](../process/materials/2026-12-28-STORY-01-perf.json)、[日志](../process/materials/2026-12-28-STORY-01-perf.log)）。镜头/氛围仅在 `game.state==='dialogue'` 生效，战斗态相机立即归位且背景画布 `style.transform=''`；`renderer.js` 对话分支不绘制敌人/HUD/粒子，未新增逐帧 `ctx.filter`/`shadowBlur`/渐变；兼容 CH1-04 花果山主题背景（resize 重套镜头）。**该数据早于 CHAR-03~05、CH2-01~04 与 2026-12-31 合并，环境为 macOS；本次合并未重跑 `test:perf`，不得据此声明当前版本的性能验收通过或推翻 CH1-05/QLT-02 残余风险。**
+- **CH2-05 E-nezha 复测（2026-12-31）**：新增 `E-nezha` 夹具（写进度进入 2-3，哪吒血量 25% 首次命中触发业火红莲，玩家固定 Boss 身后 80px、无敌并持续四段 10s）。macOS 27.0.0 arm64 / Apple M2 8 核 / 16GB / Chrome 159.0.8154.113 headless / 1280×720 DPR2 / balanced / seed 20261225 / 3 轮；A：p50 16.7 / p95 16.7 / p99 16.8 / max 16.8ms、>50ms 0、longtask 0、命中 48；E-nezha：p50 16.7 / p95 16.7（3 轮 16.7/16.8/16.7）/ p99 16.8 / max 16.8ms、>50ms 0、longtask 0、命中 22。命令 `npm run test:perf -- --runs=3 --scenarios=A,E-nezha --out=docs/process/materials/2026-12-31-CH2-05-perf.json`（[JSON](../process/materials/2026-12-31-CH2-05-perf.json)、[日志](../process/materials/2026-12-31-CH2-05-perf.log)）。**本轮 A 与 E-nezha 均达 p95≤20ms、无 >50ms 帧，未见第二章 Boss/火区/弹道引入可测退化**；环境与历史 Windows 数据不同，仅作同机对照，不据此推翻 CH1-05/QLT-02 已记录残余风险；截图见 [CH2-05 材料](../process/materials/2026-12-31-CH2-05-testing.md)（标题「哪吒 · 业火红莲」+ 3 火区）。
 - 非验收 sanity（2026-12-26，macOS Chrome 159 headless，UI-MAP-02 + DATA-03 合并后，1×5s）：A 命中 p50 16.7 / p95 16.8ms（命中 24），C-battle p50 16.7 / p95 16.8ms；>50ms 帧 0、longtask 0。原始 [JSON](../process/materials/2026-12-26-UI-MAP-02-perf-sanity.json)。环境与轮次口径不同，**不计入上表或性能验收**；地图在战斗时隐藏，不改战斗热路径。
 
 ## 4. M1 任务与结果
@@ -158,3 +162,4 @@
 - 2026-12-29：CHAR-05 小白龙真实美术后复测——A p95 33.4、D-bailong p95 16.8（>50ms 0、longtask 0、命中 48）；A 仍未复现统一 16.8 基线，未发现小白龙美术额外退化；下一步 QLT-02。
 - 2026-12-29：QLT-02 三角色统一复测——A p95 49.9、B 50.1、D-wukong 50.0、D-bailong 33.4；机器负载偏高、未达 M1 验收线，作为残余风险记录；下一步 CH2-01。
 - 2026-12-31：合入 STORY-01 与 `origin/main` `07b016e`（CHAR-03~05、QLT-02、CH2-01~04）；本次只跑 `test:all`（19/7/11/14/11/18/9/6/1/3/2），**未重跑 `test:perf`**；STORY-01 旧基线 1 轮（A p95 16.71、C-battle p95 16.8）仅作历史记录，当前残余风险仍以 CH1-05/QLT-02 为准。
+- 2026-12-31：CH2-05 新增 `E-nezha` 场景（2-3 哪吒阶段 3：业火红莲/三头六臂/乾坤圈/风火轮/连刺）；A/E-nezha 各 3×10s，p95 均 16.7ms、>50ms 0、longtask 0、命中 48/22；历史残余风险保留。
