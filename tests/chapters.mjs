@@ -618,7 +618,178 @@ async function main() {
     check(r3.back.theme === 'prologue' && r3.back.audio === 'prologue' && r3.back.tempo === 92 && r3.back.bossTempo === 116 && r4.rendererTheme === 'prologue' && r4.backdropTheme === 'prologue', '回菜单未恢复落霞谷主题/92/116 配乐与背景', { back: r3.back, r4: r4 });
   });
 
-  assertNoErrors(errors, 'CH1-02~04/CH2-02~04 章节页');
+  await reporter.group('CH3-02 注册：南天兵/御剑仙官/金甲天将使用专属类与美术预警（去占位）', async () => {
+    const r = await page.evaluate(() => {
+      const Z = window.ZMXY, A = window.ZMXY_APP, g = A.game;
+      const canvas = document.createElement('canvas'); canvas.width = 480; canvas.height = 320;
+      const ctx = canvas.getContext('2d');
+      const names = ['nantian_bing', 'yujian_xianguan', 'jinjia_tianjiang'];
+      const drawn = {};
+      g.state = 'playing'; g.director.phase = 'idle'; g.enemies = []; g.projectiles = [];
+      for (const id of names) {
+        const e = Z.spawnEnemy(g, id, 240); e.face = -1; e.state = 'windup'; e.stateTime = 0.3; e.attackKind = 'sweep';
+        Z.ENEMY_ART[id].drawFull(ctx, e, 0.5);
+        Z.ENEMY_ART[id].telegraph(ctx, e, 0.5, A.renderer);
+        e.state = id === 'nantian_bing' ? 'thrust' : id === 'yujian_xianguan' ? 'cast' : 'attack'; e.stateTime = 0.1;
+        Z.ENEMY_ART[id].drawFull(ctx, e, 0.6);
+        Z.ENEMY_ART[id].telegraph(ctx, e, 0.6, A.renderer);
+        if (id === 'jinjia_tianjiang') { e.state = 'stagger'; e.stateTime = 0.2; Z.ENEMY_ART[id].drawFull(ctx, e, 0.7); }
+        drawn[id] = e.constructor.name;
+      }
+      return {
+        classes: { nantian: typeof Z.NantianBingEnemy, xianguan: typeof Z.YujianXianguanEnemy, tianjiang: typeof Z.JinjiaTianjiangEnemy },
+        registered: { nantian: Z.ENEMY_CLASSES.nantian_bing === Z.NantianBingEnemy, xianguan: Z.ENEMY_CLASSES.yujian_xianguan === Z.YujianXianguanEnemy, tianjiang: Z.ENEMY_CLASSES.jinjia_tianjiang === Z.JinjiaTianjiangEnemy },
+        defs: { nantian: { cls: Z.ENEMY_DEFS.nantian_bing.classId, art: Z.ENEMY_DEFS.nantian_bing.artId }, xianguan: { cls: Z.ENEMY_DEFS.yujian_xianguan.classId, art: Z.ENEMY_DEFS.yujian_xianguan.artId }, tianjiang: { cls: Z.ENEMY_DEFS.jinjia_tianjiang.classId, art: Z.ENEMY_DEFS.jinjia_tianjiang.artId } },
+        art: { nantian: { drawFull: typeof Z.ENEMY_ART.nantian_bing.drawFull, telegraph: typeof Z.ENEMY_ART.nantian_bing.telegraph }, xianguan: { drawFull: typeof Z.ENEMY_ART.yujian_xianguan.drawFull, telegraph: typeof Z.ENEMY_ART.yujian_xianguan.telegraph }, tianjiang: { drawFull: typeof Z.ENEMY_ART.jinjia_tianjiang.drawFull, telegraph: typeof Z.ENEMY_ART.jinjia_tianjiang.telegraph } },
+        drawn: drawn,
+        wanglingguan: { cls: Z.ENEMY_DEFS.wanglingguan.classId, art: Z.ENEMY_DEFS.wanglingguan.artId }
+      };
+    });
+    check(r.classes.nantian === 'function' && r.classes.xianguan === 'function' && r.classes.tianjiang === 'function' && r.registered.nantian && r.registered.xianguan && r.registered.tianjiang, 'CH3-02 新敌人没有注册专属行为类', r);
+    check(r.defs.nantian.cls === 'nantian_bing' && r.defs.nantian.art === 'nantian_bing' && r.defs.xianguan.cls === 'yujian_xianguan' && r.defs.xianguan.art === 'yujian_xianguan' && r.defs.tianjiang.cls === 'jinjia_tianjiang' && r.defs.tianjiang.art === 'jinjia_tianjiang', 'CH3-02 defs 仍映射占位类/美术', r.defs);
+    check(r.art.nantian.drawFull === 'function' && r.art.nantian.telegraph === 'function' && r.art.xianguan.drawFull === 'function' && r.art.xianguan.telegraph === 'function' && r.art.tianjiang.drawFull === 'function' && r.art.tianjiang.telegraph === 'function', 'CH3-02 新敌人缺少完整绘制/预警函数', r.art);
+    check(r.drawn.nantian_bing === 'NantianBingEnemy' && r.drawn.yujian_xianguan === 'YujianXianguanEnemy' && r.drawn.jinjia_tianjiang === 'JinjiaTianjiangEnemy', 'CH3-02 生成实例类型错误', r.drawn);
+    check(r.wanglingguan.cls === 'chiyan' && r.wanglingguan.art === 'chiyan', 'CH3-03 前王灵官仍应暂映射 chiyan 占位', r.wanglingguan);
+  });
+
+  await reporter.group('南天兵：银枪突刺 0.50s 蓄力、直线 180×50、17 伤害/击退 300/挑飞 100、收招 0.4s', async () => {
+    const r = await page.evaluate(() => {
+      const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY, p = g.player;
+      g.update = function () {}; g.state = 'playing'; g.hitstop = 0; g.director.phase = 'idle'; g.enemies = []; g.projectiles = [];
+      function setup(px, ex) {
+        g.hitstop = 0; g.enemies = []; g.projectiles = [];
+        p.reset(320); p.x = px; p.y = Z.GROUND; p.vx = 0; p.vy = 0; p.onGround = true; p.invuln = 0; p.action = null; p.hp = p.maxHp;
+        const e = Z.spawnEnemy(g, 'nantian_bing', ex); e.state = 'windup'; e.stateTime = 0; e.cooldown = 0; e.face = -1; e.invuln = 0; g.enemies.push(e);
+        return e;
+      }
+      let e = setup(650, 800);
+      const calls = [], transitions = [e.state]; let last = e.state, tThrust = 0, tRecover = 0, tChase = 0, cooldownAtChase = null;
+      const orig = g.tryHitPlayer;
+      g.tryHitPlayer = function (box, dmg, opts) {
+        calls.push({ dmg: dmg, t: +e.stateTime.toFixed(3), reach: +(e.face > 0 ? box.x2 - e.x : e.x - box.x1).toFixed(1), h: +(box.y2 - box.y1).toFixed(1), knockX: opts.knockX, lift: opts.lift });
+        return false;
+      };
+      for (let i = 0; i < 110; i++) {
+        g.step(Z.STEP);
+        if (e.state !== last) {
+          if (e.state === 'thrust') tThrust = i + 1;
+          if (e.state === 'recover') tRecover = i + 1;
+          if (e.state === 'chase' && last === 'recover') { tChase = i + 1; cooldownAtChase = +e.cooldown.toFixed(2); }
+          transitions.push(e.state); last = e.state;
+        }
+      }
+      g.tryHitPlayer = orig;
+      e = setup(650, 800);
+      const hp0 = p.hp; let real = null;
+      for (let i = 0; i < 50; i++) {
+        g.step(Z.STEP);
+        if (p.hp < hp0) { real = { damage: hp0 - p.hp, vx: +p.vx.toFixed(0), vy: +p.vy.toFixed(0), frame: i + 1 }; break; }
+      }
+      return { cls: e.constructor === Z.NantianBingEnemy, calls: calls, transitions: transitions, tThrust: tThrust, recoverFrames: tChase - tRecover, cooldownAtChase: cooldownAtChase, real: real };
+    });
+    check(r.cls && r.transitions.indexOf('windup') !== -1 && r.transitions.indexOf('thrust') !== -1 && r.transitions.indexOf('recover') !== -1 && r.transitions.indexOf('chase') !== -1, '南天兵未按 windup→thrust→recover→chase 循环', r.transitions);
+    check(r.calls.length === 1 && r.calls[0].dmg === 17 && r.calls[0].reach === 180 && r.calls[0].h === 50 && r.calls[0].knockX === 300 && r.calls[0].lift === 100, '南天兵应直线 180×50、17 伤害/击退 300/挑飞 100', r.calls);
+    check(r.tThrust >= 29 && r.tThrust <= 33 && r.recoverFrames >= 22 && r.recoverFrames <= 26 && r.cooldownAtChase === 0.9, '南天兵蓄力 0.50s/收招 0.4s/冷却 0.9s 时序错误', r);
+    check(r.real && r.real.damage === 17 && r.real.vx <= -250 && r.real.vy <= -80, '南天兵银枪突刺实际伤害/击退/挑飞错误', r.real);
+  });
+
+  await reporter.group('御剑仙官：双剑逐风 0.58s 蓄力、间隔 0.16s、460 速/12 半径/10 伤害/每把一次、0.18s 预判', async () => {
+    const r = await page.evaluate(() => {
+      const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY, p = g.player;
+      g.update = function () {}; g.state = 'playing'; g.hitstop = 0; g.director.phase = 'idle'; g.enemies = []; g.projectiles = [];
+      p.reset(320); p.x = 300; p.y = Z.GROUND; p.vx = 0; p.vy = 0; p.onGround = true; p.invuln = 99; p.action = null; p.hp = p.maxHp;
+      const e = Z.spawnEnemy(g, 'yujian_xianguan', 900); e.state = 'windup'; e.stateTime = 0; e.cooldown = 0; e.face = -1; g.enemies.push(e);
+      const captured = []; let fire1 = 0, fire2 = 0, recoverFrame = 0, chaseFrame = 0, cooldownAtChase = null, last = e.state;
+      const transitions = [e.state];
+      for (let i = 0; i < 150; i++) {
+        g.step(Z.STEP);
+        if (captured.length < g.projectiles.length) {
+          const q = g.projectiles[g.projectiles.length - 1];
+          captured.push({ kind: q.kind, speed: Math.round(Math.hypot(q.vx, q.vy)), radius: q.radius, damage: q.damage, onceOnly: q.onceOnly, life: +q.life.toFixed(2), knockX: q.knockX, lift: q.lift, angle: +Math.atan2(q.vy, q.vx).toFixed(3) });
+          if (captured.length === 1) fire1 = i + 1;
+          if (captured.length === 2) fire2 = i + 1;
+        }
+        if (e.state !== last) {
+          transitions.push(e.state);
+          if (e.state === 'recover') recoverFrame = i + 1;
+          if (e.state === 'chase' && last === 'recover') { chaseFrame = i + 1; cooldownAtChase = +e.cooldown.toFixed(2); }
+          last = e.state;
+        }
+      }
+      p.x = 300; p.y = Z.GROUND; p.vx = 200; p.vy = 0; const aimMoving = e._aim(g);
+      p.vx = 0; p.vy = 0; const aimStill = e._aim(g);
+      return { cls: e.constructor === Z.YujianXianguanEnemy, shotsFired: e.shotsFired, fire1: fire1, fire2: fire2, gapFrames: fire2 - fire1, transitions: transitions, recoverFrames: chaseFrame - recoverFrame, cooldownAtChase: cooldownAtChase, captured: captured, aimMoving: aimMoving, aimStill: aimStill };
+    });
+    check(r.cls && r.shotsFired === 2 && r.captured.length === 2, '御剑仙官应连续发射两把飞剑', r);
+    check(r.captured.every((q) => q.kind === 'flyingSword' && q.speed === 460 && q.radius === 12 && q.damage === 10 && q.onceOnly === true && q.life === 2.2 && q.knockX === 180 && q.lift === 100), '飞剑应为 flyingSword/460 速/12 半径/10 伤害/每把一次', r.captured);
+    check(r.fire1 >= 34 && r.fire1 <= 38 && r.gapFrames >= 9 && r.gapFrames <= 11 && r.recoverFrames >= 28 && r.recoverFrames <= 32 && r.cooldownAtChase === 1.35, '御剑仙官 0.58s 蓄力/0.16s 间隔/0.5s 收招/1.35s 冷却时序错误', r);
+    check(Math.abs(r.aimMoving.tx - 336) < 1 && Math.abs(r.aimStill.tx - 300) < 0.01 && Math.abs(r.aimMoving.ty - r.aimStill.ty) < 0.01 && Math.abs(r.aimMoving.angle - Math.atan2(r.aimMoving.ty - r.aimMoving.oy, r.aimMoving.tx - r.aimMoving.ox)) < 0.02, '御剑仙官 0.18s 速度外推预判落点/角度错误', { moving: r.aimMoving, still: r.aimStill });
+  });
+
+  await reporter.group('金甲天将：戟扫/震岳踏两招式、0.60s/0.80s 蓄力、24/28 伤害与收招 0.55s', async () => {
+    const r = await page.evaluate(() => {
+      const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY, p = g.player;
+      g.update = function () {}; g.state = 'playing'; g.hitstop = 0; g.director.phase = 'idle'; g.enemies = []; g.projectiles = [];
+      function setup(px, ex) {
+        g.hitstop = 0; g.enemies = []; g.projectiles = []; g.shake = 0;
+        p.reset(320); p.x = px; p.y = Z.GROUND; p.vx = 0; p.vy = 0; p.onGround = true; p.invuln = 0; p.action = null; p.hp = p.maxHp;
+        const e = Z.spawnEnemy(g, 'jinjia_tianjiang', ex); e.state = 'chase'; e.cooldown = 99; e.face = -1; e.invuln = 0; g.enemies.push(e);
+        return e;
+      }
+      const chooser = Z.spawnEnemy(g, 'jinjia_tianjiang', 800); const pool = [];
+      for (let i = 0; i < 8; i++) { const m = chooser._chooseMove(200); pool.push(m); chooser.lastMove = m; }
+      const boxE = Z.spawnEnemy(g, 'jinjia_tianjiang', 800); boxE.face = -1;
+      const sb = boxE._slamBox();
+      const boxes = { slamW: sb.x2 - sb.x1, slamCenter: (sb.x1 + sb.x2) / 2, sweepRadius: boxE.sweepRadius, sweepHalf: boxE.sweepHalf, slamRadius: boxE.slamRadius, slamAhead: boxE.slamAhead };
+      function runMove(move, px, frames) {
+        const e = setup(px, 800); e._startMove(move, g);
+        let last = e.state, states = [e.state], hp0 = p.hp, hit = null, attackFrame = 0, recoverFrame = 0, chaseFrame = 0, cooldownAtChase = null;
+        for (let i = 0; i < frames; i++) {
+          g.step(Z.STEP);
+          if (!hit && p.hp < hp0) hit = { damage: hp0 - p.hp, vx: +p.vx.toFixed(0), vy: +p.vy.toFixed(0), frame: i + 1 };
+          if (e.state !== last) {
+            states.push(e.state);
+            if (e.state === 'attack') attackFrame = i + 1;
+            if (e.state === 'recover') recoverFrame = i + 1;
+            if (e.state === 'chase' && last === 'recover') { chaseFrame = i + 1; cooldownAtChase = +e.cooldown.toFixed(2); }
+            last = e.state;
+          }
+        }
+        return { states: states, hit: hit, attackFrame: attackFrame, recoverFrames: chaseFrame - recoverFrame, cooldownAtChase: cooldownAtChase };
+      }
+      return { cls: chooser.constructor === Z.JinjiaTianjiangEnemy, pool: pool, boxes: boxes, sweep: runMove('sweep', 700, 140), slam: runMove('slam', 700, 150), sweepMiss: runMove('sweep', 1100, 100), slamMiss: runMove('slam', 450, 120) };
+    });
+    check(r.cls && r.pool.indexOf('sweep') !== -1 && r.pool.indexOf('slam') !== -1, '金甲天将 AI 应在戟扫/震岳踏之间选择', r.pool);
+    check(r.boxes.slamW === 380 && r.boxes.slamCenter === 720 && r.boxes.sweepRadius === 190 && r.boxes.sweepHalf === 0.72 && r.boxes.slamRadius === 190 && r.boxes.slamAhead === 80, '金甲天将戟扫 190/0.72 与震岳踏半径 190/前 80 判定错误', r.boxes);
+    check(r.sweep.states.indexOf('windup') !== -1 && r.sweep.states.indexOf('attack') !== -1 && r.sweep.states.indexOf('recover') !== -1 && r.sweep.states.indexOf('chase') !== -1, '戟扫状态循环不完整', r.sweep.states);
+    check(r.sweep.hit && r.sweep.hit.damage === 24 && r.sweep.hit.vx <= -300 && r.sweep.hit.vy <= -160, '戟扫应 24 伤害/击退 360/挑飞 200', r.sweep.hit);
+    check(r.sweep.attackFrame >= 35 && r.sweep.attackFrame <= 40 && r.sweep.recoverFrames >= 32 && r.sweep.recoverFrames <= 36 && r.sweep.cooldownAtChase === 1.2, '戟扫 0.60s 蓄力/收招 0.55s/冷却 1.2s 时序错误', r.sweep);
+    check(r.slam.states.indexOf('windup') !== -1 && r.slam.states.indexOf('attack') !== -1 && r.slam.states.indexOf('recover') !== -1 && r.slam.states.indexOf('chase') !== -1, '震岳踏状态循环不完整', r.slam.states);
+    check(r.slam.hit && r.slam.hit.damage === 28 && r.slam.hit.vx <= -450 && r.slam.hit.vy <= -300, '震岳踏应 28 伤害/击退 520/挑飞 360', r.slam.hit);
+    check(r.slam.attackFrame >= 47 && r.slam.attackFrame <= 52 && r.slam.recoverFrames >= 32 && r.slam.recoverFrames <= 36 && r.slam.cooldownAtChase === 1.2, '震岳踏 0.80s 蓄力/收招 0.55s/冷却 1.2s 时序错误', r.slam);
+    check(r.sweepMiss.hit === null && r.slamMiss.hit === null, '金甲天将扇形/落点圈判定范围过宽（范围外不应命中）', { sweepMiss: r.sweepMiss.hit, slamMiss: r.slamMiss.hit });
+  });
+
+  await reporter.group('金甲天将：破势 120 打满进入硬直，硬直承伤 +15%，1.15s 后恢复', async () => {
+    const r = await page.evaluate(() => {
+      const A = window.ZMXY_APP, g = A.game, Z = window.ZMXY, p = g.player;
+      g.update = function () {}; g.state = 'playing'; g.hitstop = 0; g.director.phase = 'idle'; g.enemies = []; g.projectiles = [];
+      p.reset(320); p.x = 600; p.y = Z.GROUND; p.vx = 0; p.vy = 0; p.onGround = true; p.invuln = 0; p.action = null; p.hp = p.maxHp;
+      const e = Z.spawnEnemy(g, 'jinjia_tianjiang', 800); e.state = 'chase'; e.cooldown = 99; e.face = -1; e.poise = 100; e.poiseShow = 0.8; e.poiseTimer = 2.8; g.enemies.push(e);
+      const first = e.takeHit({ damage: 1, poise: 25, knockX: 0, lift: 0, hitstop: 0, heavy: false }, 1, g);
+      const stateAfterFirst = e.state, poiseAfterFirst = e.poise, hpAfterFirst = e.hp;
+      const second = e.takeHit({ damage: 20, poise: 0, knockX: 0, lift: 0, hitstop: 0, heavy: false }, 1, g);
+      const bonusDamage = hpAfterFirst - e.hp;
+      for (let i = 0; i < 72; i++) g.step(Z.STEP);
+      return { armor: e.armor, elite: e.elite, poiseMax: e.poiseMax, stateAfterFirst: stateAfterFirst, poiseAfterFirst: poiseAfterFirst, second: second, bonusDamage: bonusDamage, after: e.state, poiseAfter: e.poise };
+    });
+    check(r.armor === true && r.elite === true && r.poiseMax === 120, '金甲天将应为 120 破势精英/护甲', r);
+    check(r.stateAfterFirst === 'stagger' && r.poiseAfterFirst === 0, '破势打满应进入硬直并清零破势', r);
+    check(r.second && r.second.bonus === true && r.bonusDamage === 16, '硬直期承伤应 +15%：20×1.15−7=16', r);
+    check(r.after === 'chase' && r.poiseAfter === 0, '硬直 1.15s 后应恢复行动', r);
+  });
+
+  assertNoErrors(errors, 'CH1-02~04/CH2-02~04/CH3-02 章节页');
   console.log('\n章节敌人测试通过：' + reporter.passed.length + ' 项，0 失败。');
   await page.close();
   await browser.close();

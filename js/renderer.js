@@ -623,6 +623,24 @@
         }
         g.closePath(); g.fill();
         g.restore();
+      } else if (q.kind === 'flyingSword') {
+        g.save(); g.translate(q.x, q.y); g.rotate(q.rot);
+        g.globalCompositeOperation = 'lighter';
+        g.strokeStyle = 'rgba(255, 220, 140, .30)'; g.lineWidth = 7; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(-38, 0); g.lineTo(-9, 0); g.stroke();
+        g.fillStyle = 'rgba(255, 226, 150, .16)';
+        g.beginPath(); g.arc(0, 0, 23, 0, TAU); g.fill();
+        g.globalCompositeOperation = 'source-over';
+        g.strokeStyle = '#4a3a28'; g.lineWidth = 3.4;
+        g.beginPath(); g.moveTo(-27, 0); g.lineTo(-12, 0); g.stroke();
+        g.fillStyle = '#e4c26e'; g.strokeStyle = '#6d5224'; g.lineWidth = 1.4;
+        g.fillRect(-15, -7, 5, 14); g.strokeRect(-15, -7, 5, 14);
+        g.fillStyle = '#f7fbff'; g.strokeStyle = '#263a4a'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(-9, -5.5); g.lineTo(10, -4.8); g.lineTo(30, 0); g.lineTo(10, 4.8); g.lineTo(-9, 5.5); g.closePath(); g.fill(); g.stroke();
+        g.strokeStyle = 'rgba(120, 180, 200, .72)'; g.lineWidth = 1.2;
+        g.beginPath(); g.moveTo(-4, 0); g.lineTo(20, 0); g.stroke();
+        g.fillStyle = '#ffd36e'; g.beginPath(); g.arc(-17, 0, 2.2, 0, TAU); g.fill();
+        g.restore();
       } else {
         /* 翎火 */
         g.save(); g.translate(q.x, q.y); g.rotate(q.rot);

@@ -546,9 +546,10 @@ async function main() {
     await page.waitForFunction(() => ZMXY_APP.game.enemies.length >= 2, { timeout: 3000 }).catch(() => {});
     r = await page.evaluate(() => ({
       state: ZMXY_APP.game.state, stage: ZMXY_APP.game.stageId,
-      types: ZMXY_APP.game.enemies.map((e) => e.type)
+      types: ZMXY_APP.game.enemies.map((e) => e.type),
+      cls: ZMXY_APP.game.enemies.map((e) => e.constructor && e.constructor.name)
     }));
-    check(r.state === 'playing' && r.stage === '3-1' && r.types.length === 2 && r.types.every((t) => t === 'nantian_bing'), '3-1 应能进入战斗并生成两只南天兵（占位行为类）', r);
+    check(r.state === 'playing' && r.stage === '3-1' && r.types.length === 2 && r.types.every((t) => t === 'nantian_bing') && r.cls.every((n) => n === 'NantianBingEnemy'), '3-1 应能进入战斗并生成两只专属 NantianBingEnemy', r);
     await page.evaluate(() => ZMXY_APP.game.finish(true)); await waitState(page, 'victory'); await sleep(120);
     r = await page.evaluate(() => {
       const res = ZMXY_APP.game.result, btn = document.getElementById('btnNextStage');
