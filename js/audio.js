@@ -223,8 +223,18 @@
           break;
         case 'swing': {
           var p = opts.stage || 1;
-          this._noise(0.16, p >= 3 ? 0.16 : 0.11, 'bandpass', 900 + p * 140, 480 + p * 80, 0.55, 0);
-          this._tone('sine', 170 + p * 16, 85, 0.12, p === 1 ? 0.12 : 0.06, 0);
+          if (opts.heroId === 'wukong') {
+            this._noise(0.19, p >= 3 ? 0.2 : 0.14, 'bandpass', 760 + p * 120, 360 + p * 70, 0.5, 0);
+            this._tone('sine', 150 + p * 18, 62, 0.16, p === 1 ? 0.15 : 0.085, 0);
+            this._tone('triangle', 240 + p * 20, 110, 0.12, 0.045, 0.01);
+          } else if (opts.heroId === 'bailong') {
+            this._noise(0.15, p >= 3 ? 0.14 : 0.1, 'bandpass', 1050 + p * 130, 520 + p * 70, 0.62, 0);
+            this._tone('triangle', 210 + p * 18, 118, 0.12, p === 1 ? 0.09 : 0.05, 0);
+            this._tone('sine', 330 + p * 22, 190, 0.1, 0.03, 0.01);
+          } else {
+            this._noise(0.16, p >= 3 ? 0.16 : 0.11, 'bandpass', 900 + p * 140, 480 + p * 80, 0.55, 0);
+            this._tone('sine', 170 + p * 16, 85, 0.12, p === 1 ? 0.12 : 0.06, 0);
+          }
           break;
         }
         case 'hit': {
@@ -232,22 +242,85 @@
           this._tone('triangle', heavy ? 150 : 190, heavy ? 52 : 78, heavy ? 0.18 : 0.11, heavy ? 0.25 : 0.18, 0);
           this._noise(heavy ? 0.12 : 0.075, heavy ? 0.14 : 0.09, 'highpass', 1100, 2100, 0.55, 0);
           if (heavy) this._tone('sine', 72, 42, 0.22, 0.16, 0.015);
+          if (opts.heroId === 'wukong') {
+            this._tone('sine', 84, 38, heavy ? 0.26 : 0.14, heavy ? 0.22 : 0.14, 0.01);
+            this._noise(heavy ? 0.13 : 0.08, heavy ? 0.12 : 0.08, 'lowpass', 620, 180, 0.7, 0);
+          } else if (opts.heroId === 'bailong') {
+            this._noise(heavy ? 0.13 : 0.08, heavy ? 0.11 : 0.075, 'bandpass', 1300, 700, 0.7, 0);
+            this._tone('triangle', heavy ? 220 : 260, heavy ? 105 : 150, 0.12, 0.055, 0.01);
+          }
           break;
         }
         case 'skill':
-          this._noise(0.34, 0.16, 'bandpass', 760, 2900, 0.62, 0);
-          this._tone('sawtooth', 140, 360, 0.3, 0.075, 0);
-          this._tone('triangle', 295, 590, 0.28, 0.06, 0.06);
-          this._noise(0.22, 0.1, 'highpass', 1600, 800, 0.7, 0.13);
+          if (opts.heroId === 'wukong') {
+            this._tone('triangle', 180, 520, 0.34, 0.06, 0);
+            this._pluck(392, 0.08, 0.28, 0.05);
+            this._tone('sawtooth', 150, 62, 0.28, 0.10, 0.26);
+            this._noise(0.38, 0.18, 'lowpass', 700, 140, 0.7, 0.24);
+            this._tone('sine', 70, 34, 0.36, 0.2, 0.27);
+          } else if (opts.heroId === 'bailong') {
+            this._noise(0.32, 0.14, 'bandpass', 480, 2200, 0.62, 0);
+            this._tone('triangle', 260, 520, 0.24, 0.055, 0.02);
+            this._pluck(587.33, 0.10, 0.26, 0.045);
+            this._noise(0.26, 0.12, 'highpass', 1500, 700, 0.7, 0.18);
+          } else {
+            this._noise(0.34, 0.16, 'bandpass', 760, 2900, 0.62, 0);
+            this._tone('sawtooth', 140, 360, 0.3, 0.075, 0);
+            this._tone('triangle', 295, 590, 0.28, 0.06, 0.06);
+            this._noise(0.22, 0.1, 'highpass', 1600, 800, 0.7, 0.13);
+          }
           break;
         case 'dodge':
-          this._noise(0.19, 0.09, 'highpass', 520, 2500, 0.7, 0);
-          this._tone('triangle', 760, 1220, 0.11, 0.035, 0);
+          if (opts.heroId === 'wukong') {
+            this._noise(0.22, 0.095, 'highpass', 600, 2800, 0.7, 0);
+            this._tone('triangle', 620, 1120, 0.13, 0.04, 0);
+            this._tone('sine', 160, 260, 0.16, 0.035, 0.02);
+          } else if (opts.heroId === 'bailong') {
+            this._noise(0.2, 0.085, 'highpass', 700, 3000, 0.72, 0);
+            this._tone('sine', 540, 980, 0.13, 0.035, 0);
+          } else {
+            this._noise(0.19, 0.09, 'highpass', 520, 2500, 0.7, 0);
+            this._tone('triangle', 760, 1220, 0.11, 0.035, 0);
+          }
           break;
         case 'dodgePerfect':
-          this._pluck(880, 0, 0.16, 0.075);
-          this._pluck(1174.66, 0.055, 0.2, 0.06);
-          this._noise(0.2, 0.05, 'highpass', 1400, 2800, 0.6, 0);
+          if (opts.heroId === 'wukong') {
+            this._pluck(659.25, 0, 0.16, 0.07);
+            this._pluck(987.77, 0.05, 0.2, 0.06);
+            this._tone('sine', 1318.5, 1318.5, 0.14, 0.035, 0.04);
+          } else if (opts.heroId === 'bailong') {
+            this._pluck(783.99, 0, 0.16, 0.06);
+            this._pluck(1046.5, 0.05, 0.2, 0.05);
+            this._noise(0.18, 0.045, 'highpass', 1600, 3000, 0.65, 0.02);
+          } else {
+            this._pluck(880, 0, 0.16, 0.075);
+            this._pluck(1174.66, 0.055, 0.2, 0.06);
+            this._noise(0.2, 0.05, 'highpass', 1400, 2800, 0.6, 0);
+          }
+          break;
+        case 'doushiUp':
+          this._pluck(659.25, 0, 0.16, 0.06);
+          this._pluck(880, 0.045, 0.2, 0.05);
+          this._noise(0.08, 0.03, 'highpass', 1800, 2600, 0.7, 0);
+          break;
+        case 'doushiConsume':
+          this._tone('triangle', 520, 190, 0.18, 0.075, 0);
+          this._tone('sine', 260, 120, 0.22, 0.06, 0.02);
+          this._noise(0.16, 0.055, 'highpass', 1700, 600, 0.7, 0);
+          break;
+        case 'longlinBreak':
+          this._noise(0.24, 0.12, 'highpass', 1800, 3200, 0.6, 0);
+          this._pluck(987.77, 0, 0.18, 0.07);
+          this._tone('triangle', 520, 240, 0.2, 0.07, 0.02);
+          break;
+        case 'longlinReady':
+          this._pluck(659.25, 0, 0.16, 0.055);
+          this._pluck(987.77, 0.05, 0.22, 0.05);
+          this._tone('sine', 1318.5, 1318.5, 0.16, 0.03, 0.06);
+          break;
+        case 'wetApply':
+          this._noise(0.16, 0.06, 'bandpass', 700, 1400, 0.7, 0);
+          this._pluck(587.33, 0, 0.14, 0.04);
           break;
         case 'jump':
           this._tone('sine', 250, 440, 0.13, 0.055, 0);

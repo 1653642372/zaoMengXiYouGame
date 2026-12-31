@@ -1046,7 +1046,8 @@ kbd {
 .hero-card:focus-visible { outline: 2px solid #8d4c34; outline-offset: 2px; }
 .hero-card.is-selected { border-color: #9b3d2e; box-shadow: 0 0 0 2px rgba(155,61,46,.16), inset 0 0 0 1px rgba(255,244,220,.5); background: linear-gradient(180deg, rgba(255,246,228,.72), rgba(155,61,46,.08)); }
 .hero-card-head { display: flex; align-items: center; gap: 10px; }
-.hero-card-seal { width: 42px; height: 42px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid #b9854f; background: radial-gradient(circle at 32% 28%,#8a382b,#451b18 68%); color: #fff0d6; font-family: var(--font-display); font-size: 22px; line-height: 1; }
+  .hero-card-seal { width: 42px; height: 42px; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid #b9854f; background: radial-gradient(circle at 32% 28%,#8a382b,#451b18 68%); color: #fff0d6; font-family: var(--font-display); font-size: 22px; line-height: 1; }
+  .hero-card-canvas { width: 42px; height: 42px; display: block; border-radius: 50%; }
 .hero-card[data-hero="wukong"] .hero-card-seal { background: radial-gradient(circle at 32% 28%,#b98a35,#6d3a1c 68%); }
 .hero-card[data-hero="bailong"] .hero-card-seal { background: radial-gradient(circle at 32% 28%,#3f8fa6,#1c4f7a 68%); }
 .hero-card-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }

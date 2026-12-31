@@ -624,6 +624,7 @@ async function main() {
     await reloadApp(page);
     await startPrologue(page);
     await enterPrologueBattle(page);
+    await page.waitForFunction(() => ZMXY_APP.game.battleTime > 0.05, { timeout: 3000 });
     await page.evaluate(() => {
       window.__origSetItem = Storage.prototype.setItem;
       Storage.prototype.setItem = function (k, v) {

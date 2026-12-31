@@ -5,10 +5,10 @@ import { launchBrowser, openGame, waitState, makeReporter, check, assertNoErrors
 const reporter = makeReporter();
 let browser;
 
-async function main() {
-  browser = await launchBrowser();
+async function runHero(browser, heroId) {
   const opened = await openGame(browser, { width: 1440, height: 900, deviceScaleFactor: 1 }, { clearStorage: true });
   const page = opened.page, errors = opened.errors;
+  await page.evaluate((id) => ZMXY_APP.game.setHero(id), heroId);
   await startPrologue(page);
   await enterPrologueBattle(page, { settle: 0 });
 
@@ -90,7 +90,7 @@ async function main() {
         if (target.invuln <= 0 && Math.abs(target.x - p.x) < (target.boss ? 178 : 124)) {
           const facing = target.x >= p.x ? 1 : -1;
           if (p.face === facing) {
-            if (p.skillCooldown <= 0 && p.mp >= 28 && target.state !== 'slamAir' && !danger) tap('skill');
+            if (p.skillCooldown <= 0 && p.mp >= p.skill.cost && target.state !== 'slamAir' && !danger) tap('skill');
             else if (p.attackBuffer <= 0.03 && p.action !== 'skill') tap('attack');
           } else if (p.action === null) {
             setMove(facing);
@@ -106,13 +106,12 @@ async function main() {
     }
     setMove(0);
     return {
-      frames: frame, state: g.state, time: +g.battleTime.toFixed(1), stats: g.stats,
+      hero: g.heroId, frames: frame, state: g.state, time: +g.battleTime.toFixed(1), stats: g.stats,
       result: g.result ? { win: g.result.win, grade: g.result.grade, elapsed: g.result.elapsed, kills: g.result.kills, maxCombo: g.result.maxCombo, damageTaken: g.result.damageTaken, perfectDodges: g.result.perfectDodges } : null,
       records: A.storage.getStageRecord('0-1') || { clears: 0, bestCombo: 0, bestTime: null, bestGrade: '' },
       trace: trace.filter((x) => x.hurt || x.wave === 'boss').slice(0, 40)
     };
   });
-
   /* STORY-01：胜利后先进入战后对话；用真实跳过确认结束后才写入结算与解锁。 */
   await waitDialogue(page, 'after');
   await skipDialogue(page, { phase: 'after' });
@@ -127,23 +126,33 @@ async function main() {
     };
   });
   res.state = final.state; res.result = final.result; res.records = final.records;
+  return { page, errors, res };
+}
 
-  await reporter.group('输入闭环自动通关：只发操作输入，无任何规则/数值改写', async () => {
-    check(res.state === 'victory', '自动通关未在 260 秒上限内获胜', { frames: res.frames, state: res.state, stats: res.stats, trace: res.trace });
-    check(res.result && res.result.win === true && res.result.kills === 6, '结算未记录完整 6 个敌人击杀', res.result);
-    check(res.stats.hits >= 25, '命中次数过少，流程未充分覆盖战斗', res.stats);
-    check(res.stats.skillsUsed >= 4, '自动通关未使用技能', res.stats);
-    check(res.stats.perfectDodges >= 1, '自动通关未触发无敌闪避', res.stats);
-    check(res.stats.damageTaken <= 100, '自动通关承受伤害异常偏高（可能被连续击中）', res.stats);
-    check(res.stats.elapsed < 240, '自动通关耗时超过 4 分钟', res.stats.elapsed);
-    check(res.records.clears === 1 && res.records.bestCombo === res.result.maxCombo, '通关战绩未写入本地存储', res.records);
-    check(final.ui === 'result' && final.title === '妖王伏诛', '自动通关后未显示胜利结算', final);
-  });
-  assertNoErrors(errors, '自动通关页面');
-
-  console.log('\n自动通关摘要：');
-  console.log(JSON.stringify({ time: res.time + 's', grade: res.result.grade, kills: res.result.kills, maxCombo: res.result.maxCombo, perfectDodges: res.result.perfectDodges, damageTaken: res.result.damageTaken, hits: res.stats.hits, skillsUsed: res.stats.skillsUsed, pickups: res.stats.pickups }, null, 2));
-  console.log('\n自动通关测试通过：' + reporter.passed.length + ' 项，0 失败。');
+async function main() {
+  browser = await launchBrowser();
+  const heroes = ['xuanyuan', 'wukong', 'bailong'];
+  for (const heroId of heroes) {
+    const out = await runHero(browser, heroId);
+    const page = out.page, res = out.res, errors = out.errors;
+    await reporter.group('输入闭环自动通关（' + heroId + '）：只发操作输入，无任何规则/数值改写', async () => {
+      check(res.hero === heroId, '自动通关未使用目标角色 ' + heroId, res.hero);
+      check(res.state === 'victory', heroId + ' 自动通关未在 260 秒上限内获胜', { frames: res.frames, state: res.state, stats: res.stats, trace: res.trace });
+      check(res.result && res.result.win === true && res.result.kills === 6, heroId + ' 结算未记录完整 6 个敌人击杀', res.result);
+      check(res.stats.hits >= 25, heroId + ' 命中次数过少，流程未充分覆盖战斗', res.stats);
+      check(res.stats.skillsUsed >= 4, heroId + ' 自动通关未使用技能', res.stats);
+      check(res.stats.perfectDodges >= 1, heroId + ' 自动通关未触发无敌闪避', res.stats);
+      check(res.stats.damageTaken <= 100, heroId + ' 自动通关承受伤害异常偏高（可能被连续击中）', res.stats);
+      check(res.stats.elapsed < 240, heroId + ' 自动通关耗时超过 4 分钟', res.stats.elapsed);
+      check(res.records.clears === 1 && res.records.bestCombo === res.result.maxCombo, heroId + ' 通关战绩未写入本地存储', res.records);
+      check(await page.evaluate(() => ZMXY_APP.ui.current === 'result' && document.getElementById('resultTitle').textContent === '妖王伏诛'), heroId + ' 自动通关后未显示胜利结算');
+    });
+    assertNoErrors(errors, '自动通关页面（' + heroId + '）');
+    console.log('\n自动通关摘要（' + heroId + '）：');
+    console.log(JSON.stringify({ time: res.time + 's', grade: res.result.grade, kills: res.result.kills, maxCombo: res.result.maxCombo, perfectDodges: res.result.perfectDodges, damageTaken: res.result.damageTaken, hits: res.stats.hits, skillsUsed: res.stats.skillsUsed, pickups: res.stats.pickups }, null, 2));
+    await page.close();
+  }
+  console.log('\n三角色自动通关测试通过：' + reporter.passed.length + ' 项，0 失败。');
   await browser.close();
 }
 

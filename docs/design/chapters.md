@@ -1,7 +1,7 @@
 # 章节、关卡、敌人与 Boss 设计
 
-> 状态：已批准 · 序章落霞谷数据化与 BossEnemyBase/ChiyanBoss 拆分完成（DATA-03/04），序章关卡内剧情对话完成（STORY-01）；第一章 CH1-01~05 完成（CH1-02~05 与 UI-MAP-02 合并已推送 `origin/main` `15c03cc`；性能复测残余风险已记录）
-> 最后更新：2026-12-28
+> 状态：已批准 · 序章落霞谷数据化与 BossEnemyBase/ChiyanBoss 拆分完成（DATA-03/04），序章关卡内剧情对话完成（STORY-01）；第一章 CH1-01~05 完成并已推送；第二章 CH2-01~04 已推送 `origin/main` `07b016e`（含 CH2-03 哪吒三阶段 Boss、CH2-04 星雾松月背景与配乐；第二章自动通关/移动端/性能/试玩待 CH2-05）
+> 最后更新：2026-12-31
 > 关联任务：CH1-01 ~ CH5-05、DATA-03、QLT-01
 > 所有数值为**初版设计值**，落数据文件前不得当作已测试结果；调参按 [characters.md](characters.md) 第 6.1 节流程记录。
 
@@ -41,11 +41,11 @@
 - 清波回息：第 1 阵 +18/+18，第 2 阵 +22/+24；清场延迟 1.18s；Boss 击败后延迟 1.38s 结算（沿用当前实现）。
 - DATA-03 已把 Boss 类型规范为 `chiyan`，同步序章数据与引用它的测试，不保留 `boss` 类型别名；DATA-04 已拆 `BossEnemyBase` + `ChiyanBoss`，赤魇状态机/数值不变。
 - 序章的主题/背景/音乐/美术原样保留；DATA-03 用「序章适配层」接进新注册表，不改其行为与数值。
-- **序章剧情对话（STORY-01，2026-12-28 已实现）**：`js/content/dialogues.js` 的 `prologue-0-1` 完整收录《序章：落霞谷·故人何处》原文 36 句，分为 `before`（第一幕至第三幕「轻敌」，17 句）与 `after`（妖物退去后至第四幕、结尾旁白与章节卡，19 句）；流程为「简报→战前对话→原三阵战斗→战后对话/章节卡→结算解锁」，不改三阵波次/数值。跳过只结束当前段（战前→开战，战后→结算），不跳过关卡；章节卡「花果山 / 解锁第一章：花果山」被点击/跳过后才写入 `0-1` 记录并解锁 `1-1`。对话态镜头/氛围/配乐（story/omen/hope）与 UI 仅在 `dialogue` 态生效，不改变花果山主题配乐与战斗热路径；schema/验收见 [data-schema.md](../tech/data-schema.md) §3.2、[architecture.md](../tech/architecture.md) §5.7、[STORY-01 材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)。
+- **序章剧情对话（STORY-01，2026-12-28 已实现，2026-12-31 合入最新主线）**：`js/content/dialogues.js` 的 `prologue-0-1` 完整收录《序章：落霞谷·故人何处》原文 36 句，分为 `before`（第一幕至第三幕「轻敌」，17 句）与 `after`（妖物退去后至第四幕、结尾旁白与章节卡，19 句）；流程为「简报→战前对话→原三阵战斗→战后对话/章节卡→结算解锁」，不改三阵波次/数值。跳过只结束当前段（战前→开战，战后→结算），不跳过关卡；章节卡「花果山 / 解锁第一章：花果山」被点击/跳过后才写入 `0-1` 记录并解锁 `1-1`。对话态镜头/氛围/配乐（story/omen/hope）与 UI 仅在 `dialogue` 态生效，不改变花果山/斜月三星洞主题配乐与战斗热路径；schema/验收见 [data-schema.md](../tech/data-schema.md) §3.2、[architecture.md](../tech/architecture.md) §5.7、[STORY-01 材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)。
 
 ## 4. 第一章 · 花果山「齐天旧梦」
 
-> **实现状态（CH1-01~05，2026-12-28）**：`chapters.js` 已注册 `huaguoshan`、`1-1 水帘洞外`（3 波）与 `1-2 花果山巅`（`juling` 1 波）；`intro` 诗句/引言/关卡文案已落；`shijiahou/lingtaojing/juling` 数值与正式 AI/美术/预警已实现。`huaguoshan` 主题已补 palette（ridge/water/petal/blossom）与 `music.battle/boss`（104/124 tempo），`Backdrop` 已实现朝霞/祥云/远山/水帘洞崖壁+瀑布/桃林/石阶/18 桃花瓣/水帘流光薄雾，`Game.themeId`/`Renderer`/`SoundSystem` 切关切换，回菜单恢复 prologue；CH1-05 已补第一章输入闭环自动通关（1-1 三波→1-2 巨灵神）、第一章手机端用例、截图与性能复测原始 JSON；测试记录见 [CH1-05 材料](../process/materials/2026-12-28-CH1-05-testing.md)，性能复测未复现 M1 16.8ms 基线、作为残余风险记录。多轮剧情对话系统已由 STORY-01 落地（`js/content/dialogues.js` + `js/dialogue.js`），但 `1-1/1-2` 尚未配置对话脚本，`chapter.intro`/`stage.intro` 仍为当前文案入口。
+> **实现状态（CH1-01~05，2026-12-28）**：`chapters.js` 已注册 `huaguoshan`、`1-1 水帘洞外`（3 波）与 `1-2 花果山巅`（`juling` 1 波）；`intro` 诗句/引言/关卡文案已落；`shijiahou/lingtaojing/juling` 数值与正式 AI/美术/预警已实现。`huaguoshan` 主题已补 palette（ridge/water/petal/blossom）与 `music.battle/boss`（104/124 tempo），`Backdrop` 已实现朝霞/祥云/远山/水帘洞崖壁+瀑布/桃林/石阶/18 桃花瓣/水帘流光薄雾，`Game.themeId`/`Renderer`/`SoundSystem` 切关切换，回菜单恢复 prologue；CH1-02~05 已推送 `origin/main` `15c03cc`。CH1-05 已补第一章输入闭环自动通关（1-1 三波→1-2 巨灵神）、第一章手机端用例、截图与性能复测原始 JSON；测试记录见 [CH1-05 材料](../process/materials/2026-12-28-CH1-05-testing.md)，性能复测未复现 M1 16.8ms 基线、作为残余风险记录。多轮剧情对话系统已由 STORY-01 落地（`js/content/dialogues.js` + `js/dialogue.js`），但 `1-1/1-2` 尚未配置对话脚本，`chapter.intro`/`stage.intro` 仍为当前文案入口。
 
 - 主题：朝霞桃林、水帘、山巅落日；主色桃绿/暖金；飘落桃花瓣。
 - 诗句/引言（可写入关卡简报）：*“桃熟千年，水帘未卷，旧梦却先醒了。”*
@@ -89,6 +89,8 @@
 - 测试要点：阶段 1 不出现阶段 2 招式；血量 50% 触发一次转场无敌与横幅；破绽 110 → 跪地 1.5s、承伤 +25%；跃斩/落石/连扫的预警与伤害；可被任何一名角色通关（自动/手工）。
 
 ## 5. 第二章 · 斜月三星洞「三星问心」
+
+> **实现状态（CH2-01~CH2-04，2026-12-30）**：CH2-01/CH2-02 已推送 `origin/main`（`a66c7d2`/`afe39c4`），`js/content/chapters.js` 已注册 `xianyue` 与 `2-1`/`2-2`/`2-3`；三星道童/观星灵鹤/镇洞石狮专属 AI/预警/弹道/美术（`js/chapters/xianyue.js`）已上线。**CH2-03（已推送 `origin/main` `859f6e7`）**：新增 `js/bosses/nezha.js` 的 `NezhaBoss` 并去占位（1350/20/4/150/112×176/破势 130/阈值 65%,30%，莲花化身→三头六臂→业火红莲，转场无敌 1.0s/1.1s 不重复；冷却 0.75~1.0 / 0.6~0.8 / 0.45~0.65）。火尖枪突刺 0.52s/260×72/20/击退 400/挑飞 220；乾坤圈 0.58/0.60/0.55s 发射 1（16 伤）/3 枚 ±0.25rad（各 14）/5 枚 ±0.40rad（各 12），弹速 480、半径 22、射程 560、`onceOnly` 同目标只结算一次；混天绫 0.55s 扇形 190/半角 0.70/15/击退 300/挑飞 100；三连刺 0.50s 起 3×14 间隔 0.16（每刺 240×60）；风火轮冲锋 0.60s 直线 ≤600×90 预警后 720 速冲锋/22/击退 420/挑飞 160；业火红莲 0.80s 预热 3 个半径 100 火区、燃烧 2.0s、每 0.5s 6 伤害不击退不打断（独立 0.45s 无敌，走离立即停伤，Boss 死亡清除）；四连刺 0.45s 起 4×14 间隔 0.14（260×60）；收招均 0.45s（火尖枪/混天绫）。专属三头六臂/红莲光环/风火轮/混天绫美术与预警注册 `BOSS_ART.nezha`；`Player.takeHit` 增 `zoneDamage`（无击退/无 hurt 打断，独立无敌时长），`Game`/`Renderer` 接入 `ringDisc` 与 `groundZones`。`tests/chapters.mjs` 扩为 **17/17**、`test:all` 19/7/11/11/17/9/6/1/3/2。**CH2-04（已推送 `origin/main` `07b016e`）**：`xianyue` 主题正式化——palette `skyTop '#081228'`/`skyBottom '#23465e'`/`ground '#162633'`/`accent '#cfe8f5'`（另含 `ridge/mist/star/pine`）、`ambient {kind:'star',count:18}`、`music.battle {tempo:96}` 与 `music.boss {tempo:126}`（menu 回退 66）；`js/backdrop.js` 新增 `_buildXianyue`/`_xianyueHall` 静态层（靛青星河、C 形斜月与三星连珠、三层远山、听道崖峭壁、三星殿三重檐道宫与盘山石阶、古松、石板地纹、青石星灯与蓝星旗幡替代火盆红幅）与 `_drawXianyueAmbient` 动态层（月晕呼吸、星灯辉、松间薄雾、18 星屑飘落），`build`/`drawAmbient` 支持 `xianyue`；无逐帧 `ctx.filter`/`shadowBlur`/全屏渐变。`tests/chapters.mjs` 扩为 **18/18**，`test:all` 19/7/11/11/18/9/6/1/3/2；2026-12-31 合入 STORY-01 后为 19/7/11/14/11/18/9/6/1/3/2。**边界**：第二章自动通关/移动端/统一性能复测/试玩留 CH2-05；人工音频听感未做。材料：[CH2-02](../process/materials/2026-12-29-CH2-02-enemies.md)、[CH2-03](../process/materials/2026-12-30-CH2-03-nezha-boss.md)、[CH2-04](../process/materials/2026-12-30-CH2-04-xianyue-theme.md)。
 
 - 主题：靛青夜色、星河倒悬、松影薄雾、洞府石阶；主色冷青/月白；飘落细小星屑。
 - 诗句/引言：*“斜月三星，洞中无岁月；问心一棒，照见来时路。”*

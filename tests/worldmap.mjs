@@ -434,6 +434,69 @@ async function main() {
   assertNoErrors(errors6, 'UI-01 下一关');
   await page.close();
 
+  /* ============================================================
+ 7. CH2-01 第二章数据/解锁/进关：1-2 首通解锁斜月三星洞，2-1 可进入
+     ============================================================ */
+  opened = await openGame(browser, { width: 1440, height: 900, deviceScaleFactor: 1 }, { clearStorage: true });
+  page = opened.page;
+  const errors7 = opened.errors;
+  await page.evaluate(() => {
+    const Z = window.ZMXY;
+    if (!Z.CHAPTER_BY_ID.xianyue || !Z.STAGE_BY_ID['2-1'] || !Z.STAGE_BY_ID['2-2'] || !Z.STAGE_BY_ID['2-3']) throw new Error('CH2-01 斜月三星洞未注册');
+    const s = ZMXY_APP.storage;
+    s.resetProgress();
+    s.submitStageResult('0-1', { win: true, elapsed: 47.8, maxCombo: 34, damageTaken: 0, grade: '甲' });
+    s.submitStageResult('1-1', { win: true, elapsed: 30.1, maxCombo: 12, damageTaken: 20, grade: '甲' });
+    s.submitStageResult('1-2', { win: true, elapsed: 27.0, maxCombo: 13, damageTaken: 40, grade: '乙' });
+  });
+  await page.reload({ waitUntil: 'load' }); await waitForApp(page); await sleep(140);
+  await openWorld(page);
+
+  await reporter.group('CH2-01/CH2-02 + UI-01 跨章解锁：1-2 首通解锁第二章，2-1 可进入、2-2/2-3 未解锁', async () => {
+    let r = await page.evaluate(() => ({
+      progress: document.getElementById('worldProgressText').innerText.replace(/\s+/g, ' '),
+      states: Object.fromEntries([...document.querySelectorAll('#worldNodes .world-node')].map((n) => [n.dataset.worldChapter, n.className.replace('world-node ', '')]))
+    }));
+    check(r.progress === '已启 3 / 6 章' && r.states.prologue.includes('is-done') && r.states.huaguoshan.includes('is-done') && r.states.xianyue.includes('is-unlocked') && r.states.tianting.includes('is-locked'), '通关 1-2 后第二章应解锁且后续章仍锁定', r);
+    await page.click('#worldNodes [data-world-chapter="xianyue"]'); await sleep(260);
+    r = await page.evaluate(() => {
+      const d = document.getElementById('worldDossier');
+      return {
+        chips: [...d.querySelectorAll('.world-stage-chip')].map((x) => ({ text: x.innerText.replace(/\s+/g, ' '), cls: x.className, disabled: x.disabled, stage: x.dataset.worldStage })),
+        primary: d.querySelector('[data-world-enter]') ? d.querySelector('[data-world-enter]').dataset.worldStage : null,
+        text: d.innerText.replace(/\s+/g, ' ')
+      };
+    });
+    check(r.chips.length === 3 && r.chips[0].text.includes('2-1') && r.chips[0].text.includes('三星坪') && r.chips[0].text.includes('可挑战') && r.chips[1].text.includes('2-2') && r.chips[1].text.includes('听道崖') && r.chips[1].text.includes('未解锁') && r.chips[2].text.includes('2-3') && r.chips[2].text.includes('三星殿前') && r.chips[2].text.includes('未解锁'), '第二章三关可挑战/未解锁标签错误', r.chips);
+    check(r.primary === '2-1' && r.text.includes('斜月三星洞') && r.text.includes('可挑战') && !r.text.includes('试炼筹备中'), '第二章解锁后主按钮/文案错误', r);
+    await page.click('#worldDossier [data-world-enter]'); await waitState(page, 'intro'); await sleep(120);
+    r = await page.evaluate(() => ({
+      stageId: ZMXY_APP.game.stageId, themeId: ZMXY_APP.game.themeId,
+      title: document.getElementById('introTitle').textContent, objective: document.getElementById('introObjective').textContent,
+      poem: document.getElementById('introPoem').textContent, focus: document.activeElement && document.activeElement.id
+    }));
+    check(r.stageId === '2-1' && r.themeId === 'xianyue' && r.title === '三星坪' && r.objective === '清理三波妖物' && r.poem.includes('三星坪上') && r.focus === 'btnEnter', '2-1 三星坪动态简报错误', r);
+    await page.click('#btnEnter'); await waitState(page, 'playing');
+    await page.waitForFunction(() => ZMXY_APP.game.enemies.length >= 2, { timeout: 3000 }).catch(() => {});
+    r = await page.evaluate(() => ({
+      state: ZMXY_APP.game.state, stage: ZMXY_APP.game.stageId,
+      types: ZMXY_APP.game.enemies.map((e) => e.type),
+      cls: ZMXY_APP.game.enemies.map((e) => e.constructor && e.constructor.name)
+    }));
+    check(r.state === 'playing' && r.stage === '2-1' && r.types.length === 2 && r.types.every((t) => t === 'sanxing_daotong') && r.cls.every((n) => n === 'SanxingDaotongEnemy'), '2-1 应能进入战斗并生成两只三星道童专属类', r);
+    await page.evaluate(() => ZMXY_APP.game.finish(true)); await waitState(page, 'victory'); await sleep(120);
+    r = await page.evaluate(() => {
+      const res = ZMXY_APP.game.result, btn = document.getElementById('btnNextStage');
+      return { nextHidden: btn.hidden, nextText: btn.innerText.replace(/\s+/g, ' '), nextStageId: res.nextStageId, unlockedStageId: res.unlockedStageId, title: document.getElementById('resultTitle').textContent, kicker: document.getElementById('resultKicker').textContent };
+    });
+    check(r.nextHidden === false && r.nextStageId === '2-2' && r.unlockedStageId === '2-2' && r.nextText.includes('下一关 · 听道崖') && r.title === '试炼已定' && r.kicker.includes('斜月三星洞'), '2-1 通关后未解锁/指向 2-2 听道崖', r);
+    await page.click('#btnNextStage'); await waitState(page, 'intro'); await sleep(120);
+    r = await page.evaluate(() => ({ stageId: ZMXY_APP.game.stageId, title: document.getElementById('introTitle').textContent, objective: document.getElementById('introObjective').textContent }));
+    check(r.stageId === '2-2' && r.title === '听道崖' && r.objective === '击败镇洞石狮', '2-2 听道崖动态简报错误', r);
+  });
+  assertNoErrors(errors7, 'CH2-01 第二章解锁');
+  await page.close();
+
   console.log('\n大地图测试通过：' + reporter.passed.length + ' 项，0 失败。');
   await browser.close();
 }

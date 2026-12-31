@@ -316,6 +316,302 @@ async function main() {
     check(r.repeat.dmg1 === 81 && r.repeat.dmg2 === 81 && r.repeat.stacks === 0, 'C-WK-03：同一技能跨帧多目标仍应按旧层数 81', r.repeat);
   });
 
+  /* ============================================================
+     CHAR-03 · 孙悟空程序化美术/音效：HERO_ART、全套状态、残影、头像、音效分支
+     ============================================================ */
+  await reporter.group('CHAR-03 悟空美术/音效：HERO_ART 注册、全套状态与残影绘制无错、头像像素非空、悟空专属音效与斗势提示音', async () => {
+    const r = await page.evaluate(() => {
+      const Z = window.ZMXY, A = window.ZMXY_APP, g = A.game, p = g.player;
+      const art = Z.HERO_ART && Z.HERO_ART.wukong;
+      const out = {
+        hasArt: !!(art && typeof art.draw === 'function' && typeof art.portrait === 'function'),
+        hasHead: typeof Z.Actors.drawWukongHead === 'function',
+        errors: [], states: [], portraitPixels: 0, calls: [], hookCalls: []
+      };
+      g.enemies.length = 0;
+      const canvas = document.createElement('canvas');
+      canvas.width = 520; canvas.height = 440;
+      const ctx = canvas.getContext('2d');
+      function drawState(name, patch) {
+        p.x = 240; p.y = 300; p.face = 1; p.vx = 0; p.vy = 0; p.onGround = true;
+        p.action = null; p.actionTime = 0; p.attackStage = 0; p.deadTime = 0; p.animTime = 1; p.runTime = .5; p.invuln = 0;
+        p.heroState.stacks = 3; p.heroState.stackTimer = 8;
+        if (patch) for (const k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) p[k] = patch[k];
+        try { art.draw(ctx, p, {}); out.states.push(name); } catch (err) { out.errors.push(name + ': ' + err.message); }
+      }
+      try {
+        drawState('idle');
+        drawState('run', { vx: 320 });
+        drawState('jump', { onGround: false, vy: -400 });
+        drawState('fall', { onGround: false, vy: 400 });
+        for (let s = 1; s <= 4; s++) drawState('attack' + s, { action: 'attack', attackStage: s, actionTime: (p.attacks[s - 1].hitStart + p.attacks[s - 1].hitEnd) / 2 });
+        drawState('skill', { action: 'skill', actionTime: (p.skill.hitStart + p.skill.hitEnd) / 2 });
+        drawState('dodge', { action: 'dodge', actionTime: .12 });
+        drawState('hurt', { action: 'hurt', actionTime: .12 });
+        drawState('dead', { action: 'dead', deadTime: .25 });
+        p.action = 'dodge'; p.actionTime = .12; p.deadTime = 0; p.onGround = true; p.y = 300;
+        try { art.draw(ctx, p, { ghost: true, alpha: .3 }); out.states.push('ghost'); } catch (err) { out.errors.push('ghost: ' + err.message); }
+      } catch (err) { out.errors.push('setup: ' + err.message); }
+      const pc = document.createElement('canvas'); pc.width = 128; pc.height = 128;
+      const pctx = pc.getContext('2d');
+      try {
+        pctx.save(); pctx.translate(64, 68); pctx.scale(2, 2); art.portrait(pctx); pctx.restore();
+        const data = pctx.getImageData(0, 0, 128, 128).data;
+        for (let i = 3; i < data.length; i += 4) if (data[i] > 0) out.portraitPixels++;
+      } catch (err) { out.errors.push('portrait: ' + err.message); }
+
+      const origPlay = g.audio.play;
+      g.audio.play = function (name, opts) { out.calls.push(name); return origPlay.apply(this, arguments); };
+      try {
+        g.audio.play('swing', { stage: 4, heroId: 'wukong' });
+        g.audio.play('hit', { heavy: true, heroId: 'wukong' });
+        g.audio.play('skill', { heroId: 'wukong' });
+        g.audio.play('dodge', { heroId: 'wukong' });
+        g.audio.play('dodgePerfect', { heroId: 'wukong' });
+        g.audio.play('doushiUp');
+        g.audio.play('doushiConsume');
+      } catch (err) { out.errors.push('audio: ' + err.message); }
+
+      try {
+        p.heroState.stacks = 0; p.heroState.stackTimer = 0; p.action = null; p.dodgeRewarded = false; p.invuln = 0;
+        p.onDodgeSuccess();
+        const t = Z.spawnEnemy(g, 'scout', p.x + 80);
+        t.x = p.x + 80; t.y = Z.GROUND; t.maxHp = 9999; t.hp = 9999; t.defense = 4; t.invuln = 0; t.state = 'idle'; t.cooldown = 999; t.idleDuration = 999; t.armor = true; t.dropChance = 0; t.poise = 0;
+        g.enemies.push(t);
+        p.y = Z.GROUND; p.heroState.stacks = 3; p.heroState.stackTimer = 8; p.action = null; p.actionTime = 0; p.mp = 100; p.skillCooldown = 0; p.skillBuffer = 0;
+        p._tryStartSkill(false);
+        g.playerMeleeHit(p, p.skill, new Set(), { skill: true });
+      } catch (err) { out.errors.push('hook-audio: ' + err.message); }
+      g.audio.play = origPlay;
+      return out;
+    });
+    check(r.hasArt && r.hasHead, 'CHAR-03：应注册 Z.HERO_ART.wukong.draw/portrait 与 Actors.drawWukongHead', r);
+    check(r.errors.length === 0 && r.states.length === 13, 'CHAR-03：悟空全套状态/残影绘制报错或遗漏', { states: r.states, errors: r.errors });
+    check(r.portraitPixels > 100, 'CHAR-03：悟空 HUD 头像绘制为空', r.portraitPixels);
+    const need = ['swing', 'hit', 'skill', 'dodge', 'dodgePerfect', 'doushiUp', 'doushiConsume'];
+    check(need.every(function (n) { return r.calls.indexOf(n) !== -1; }), 'CHAR-03：悟空专属/斗势音效分支未触发', r.calls);
+    check(r.calls.filter(function (n) { return n === 'doushiUp'; }).length >= 2 && r.calls.filter(function (n) { return n === 'doushiConsume'; }).length >= 2, 'CHAR-03：完美闪避/技能清层应触发斗势提示音', r.calls);
+  });
+
+  await page.evaluate(() => {
+    const A = window.ZMXY_APP, g = A.game;
+    g.toMenu();
+    if (window.__heroTestUpdate) g.update = window.__heroTestUpdate;
+    delete window.__heroTestUpdate;
+    g.setHero('xuanyuan');
+  });
+
+  /* ============================================================
+     CHAR-04 · C-BL-01/02：小白龙四段/技能与潮湿
+     ============================================================ */
+  await page.evaluate(() => ZMXY_APP.game.setHero('bailong'));
+  await startPrologue(page);
+  await enterPrologueBattle(page, { settle: 180 });
+  await page.waitForFunction(() => ZMXY_APP.game.player.heroId === 'bailong' && ZMXY_APP.game.enemies.length >= 2, { timeout: 3000 }).catch(() => {});
+
+  await reporter.group('CHAR-04 潮湿：小白龙四段 17/20/26/42、技能耗32/冷却7、本次40不吃潮湿、后续18→19、移速×0.8/4s刷新与到期、无敌目标不挂潮湿', async () => {
+    const r = await page.evaluate(() => {
+      const Z = window.ZMXY, A = window.ZMXY_APP, g = A.game, p = g.player;
+      window.__heroTestUpdate = g.update;
+      g.update = function () {};
+      g.enemies.length = 0;
+      p.x = 300; p.y = Z.GROUND; p.face = 1; p.vx = 0; p.vy = 0; p.onGround = true;
+      p.action = null; p.actionTime = 0; p.invuln = 0; p.hp = p.maxHp;
+      function target(defense, x) {
+        const e = Z.spawnEnemy(g, 'scout', x);
+        e.x = x; e.y = Z.GROUND; e.vx = 0; e.vy = 0; e.onGround = true;
+        e.maxHp = 9999; e.hp = 9999; e.defense = defense; e.invuln = 0;
+        e.state = 'idle'; e.cooldown = 999; e.idleDuration = 999; e.armor = true; e.dropChance = 0; e.poise = 0;
+        g.enemies.push(e);
+        return e;
+      }
+      function clear() { g.enemies.length = 0; }
+      function hitDef(stage) {
+        p.action = null; p.actionTime = 0;
+        p.startAttack(stage);
+        g.playerMeleeHit(p, p.attacks[stage - 1], new Set(), { stage: stage });
+      }
+      const damages = [];
+      for (let stage = 1; stage <= 4; stage++) {
+        clear(); const e = target(1, p.x + 80);
+        hitDef(stage);
+        damages.push(e.maxHp - e.hp);
+      }
+      clear(); const e = target(0, p.x + 80);
+      p.mp = 100; p.skillCooldown = 0; p.skillBuffer = 0; p.action = null; p.actionTime = 0;
+      p._tryStartSkill(false);
+      const skillStart = { mp: p.mp, cd: p.skillCooldown, action: p.action };
+      g.playerMeleeHit(p, p.skill, new Set(), { skill: true });
+      const skill = { dmg: e.maxHp - e.hp, wet: e.wetTime };
+      const before = e.hp;
+      hitDef(1);
+      const wetHit = before - e.hp;
+      const wetMove = e.moveSpeed;
+      e.wetTime = 0; const dryMove = e.moveSpeed;
+
+      e.hp = 9999; e.wetTime = 1; p.mp = 100; p.skillCooldown = 0; p.action = null; p.actionTime = 0;
+      p._tryStartSkill(false); g.playerMeleeHit(p, p.skill, new Set(), { skill: true });
+      const refreshed = e.wetTime;
+      e._tick(3.9); const near = e.wetTime;
+      e._tick(0.2); const expired = e.wetTime;
+      const dryMove2 = e.moveSpeed;
+
+      clear(); const inv = target(0, p.x + 80); inv.invuln = 1;
+      p.mp = 100; p.skillCooldown = 0; p.action = null; p.actionTime = 0;
+      p._tryStartSkill(false); g.playerMeleeHit(p, p.skill, new Set(), { skill: true });
+      const invulnWet = inv.wetTime;
+
+      clear(); const vis = target(0, p.x + 80); vis.wetTime = 4;
+      let renderOk = false;
+      try { A.renderer.draw(0.016); renderOk = true; } catch (err) { renderOk = false; }
+      return { damages, skillStart, skill, wetHit, wetMove, dryMove, refreshed, near, expired, dryMove2, invulnWet, renderOk, speed: e.speed };
+    });
+    check(r.damages.join('/') === '17/20/26/42', 'C-BL-01：小白龙四段对 1 防应为 17/20/26/42', r.damages);
+    check(r.skillStart.mp === 68 && r.skillStart.cd === 7 && r.skillStart.action === 'skill', 'C-BL-01：龙吟潮生应耗 32 灵、冷却 7 秒', r.skillStart);
+    check(r.skill.dmg === 40 && r.skill.wet === 4, 'C-BL-02：技能本次伤害应为 40 且命中后挂潮湿 4 秒', r.skill);
+    check(r.wetHit === 19, 'C-BL-02：潮湿目标后续 18 伤害应变为 19', r.wetHit);
+    check(Math.abs(r.wetMove - r.speed * 0.8) < 1e-6 && Math.abs(r.dryMove - r.speed) < 1e-6, 'C-BL-02：潮湿目标移速应 ×0.8', { wet: r.wetMove, dry: r.dryMove, speed: r.speed });
+    check(r.refreshed === 4 && Math.abs(r.near - 0.1) < 1e-6 && r.expired === 0 && Math.abs(r.dryMove2 - r.speed) < 1e-6, 'C-BL-02：潮湿应刷新 4 秒、计时归零后解除', { refreshed: r.refreshed, near: r.near, expired: r.expired });
+    check(r.invulnWet === 0, 'C-BL-02：无敌目标不应被挂潮湿', r.invulnWet);
+    check(r.renderOk, 'C-BL-02：潮湿目标状态绘制报错');
+  });
+
+  /* ============================================================
+     CHAR-04 · C-BL-03：龙鳞护盾、18 秒充能、重置与边界
+     ============================================================ */
+  await reporter.group('CHAR-04 龙鳞：开局1盾、挡伤害/致死、无 hurt/承伤、0.35s 无敌、18s 充能、闪避不掉盾、重置与循环', async () => {
+    const r = await page.evaluate(() => {
+      const Z = window.ZMXY, A = window.ZMXY_APP, g = A.game, p = g.player;
+      const H = Z.HERO_HOOKS.bailong;
+      g.enemies.length = 0;
+      p.action = null; p.hp = p.maxHp; p.invuln = 0;
+      p.heroState.shield = 1; p.heroState.shieldRecharge = 0;
+      const audioCalls = [];
+      const origPlay = g.audio.play;
+      g.audio.play = function (name, opts) { audioCalls.push(name); return origPlay.apply(this, arguments); };
+      const dmg0 = g.stats.damageTaken;
+      const hp0 = p.hp;
+      const r1 = p.takeHit(10, p.x + 20, {}, g);
+      const after1 = { res: r1, hp: p.hp, shield: p.heroState.shield, recharge: p.heroState.shieldRecharge, invuln: p.invuln, action: p.action, damageTaken: g.stats.damageTaken };
+      const r2 = p.takeHit(10, p.x + 20, {}, g);
+      const after2 = { res: r2, hp: p.hp, shield: p.heroState.shield, invuln: p.invuln };
+      p.invuln = 0; p.action = null;
+      const r3 = p.takeHit(10, p.x + 20, {}, g);
+      const after3 = { res: r3, hp: p.hp, damageTaken: g.stats.damageTaken, action: p.action };
+
+      p.hp = 1; p.invuln = 0; p.action = null; p.heroState.shield = 1; p.heroState.shieldRecharge = 0;
+      const rL = p.takeHit(999, p.x + 20, {}, g);
+      const lethal = { res: rL, hp: p.hp, shield: p.heroState.shield, recharge: p.heroState.shieldRecharge };
+
+      p.heroState.shield = 0; p.heroState.shieldRecharge = 18;
+      H.update(p, 17.9);
+      const near = { shield: p.heroState.shield, recharge: p.heroState.shieldRecharge };
+      H.update(p, 0.2);
+      const full = { shield: p.heroState.shield, recharge: p.heroState.shieldRecharge };
+      H.update(p, 5);
+      const noAccum = { shield: p.heroState.shield, recharge: p.heroState.shieldRecharge };
+
+      p.invuln = 0; p.action = null; p.hp = p.maxHp;
+      const r4 = p.takeHit(10, p.x + 20, {}, g);
+      const secondBreak = { res: r4, shield: p.heroState.shield, recharge: p.heroState.shieldRecharge };
+      H.update(p, 18.1);
+      const secondFull = { shield: p.heroState.shield, recharge: p.heroState.shieldRecharge };
+
+      p.action = 'dodge'; p.actionTime = 0; p.invuln = 0; p.dodgeRewarded = false;
+      p.heroState.shield = 1; p.heroState.shieldRecharge = 0; p.hp = p.maxHp;
+      const rD = p.takeHit(10, p.x + 20, {}, g);
+      const dodge = { res: rD, shield: p.heroState.shield, recharge: p.heroState.shieldRecharge, action: p.action };
+      p.action = null;
+
+      p.heroState.shield = 0; p.heroState.shieldRecharge = 10;
+      p.reset(300);
+      const reset = { shield: p.heroState.shield, recharge: p.heroState.shieldRecharge };
+
+      let hudOk = true;
+      try {
+        p.heroState.shield = 1; A.renderer.hud._passive(A.renderer.ctx, g);
+        p.heroState.shield = 0; p.heroState.shieldRecharge = 7; A.renderer.hud._passive(A.renderer.ctx, g);
+      } catch (err) { hudOk = false; }
+      g.audio.play = origPlay;
+      return { dmg0, hp0, after1, after2, after3, lethal, near, full, noAccum, secondBreak, secondFull, dodge, reset, hudOk, audioCalls };
+    });
+    check(r.after1.res === 'blocked' && r.after1.hp === r.hp0 && r.after1.shield === 0 && r.after1.recharge === 18 && r.after1.invuln >= 0.35 && r.after1.action !== 'hurt' && r.after1.damageTaken === r.dmg0, 'C-BL-03：首击应由龙鳞完全格挡（无 hurt/承伤，0.35s 无敌，18s 充能）', r.after1);
+    check(r.after2.res === 'avoid' && r.after2.shield === 0, 'C-BL-03：0.35s 无敌内后续判定不应再次掉血', r.after2);
+    check(r.after3.res === 'hit' && r.after3.damageTaken === r.dmg0 + 10, 'C-BL-03：护盾破碎且无敌结束后应正常扣血并写承伤', r.after3);
+    check(r.lethal.res === 'blocked' && r.lethal.hp === 1 && r.lethal.shield === 0, 'C-BL-03：龙鳞应挡住致命伤', r.lethal);
+    check(r.near.shield === 0 && Math.abs(r.near.recharge - 0.1) < 1e-6 && r.full.shield === 1 && r.full.recharge === 0, 'C-BL-03：18 秒充能应归零后恢复 1 层盾', { near: r.near, full: r.full });
+    check(r.noAccum.shield === 1 && r.noAccum.recharge === 0, 'C-BL-03：有盾时不应累计充能冷却', r.noAccum);
+    check(r.secondBreak.res === 'blocked' && r.secondBreak.shield === 0 && r.secondBreak.recharge === 18 && r.secondFull.shield === 1, 'C-BL-03：一场战斗应可多次破盾并重新充能', { secondBreak: r.secondBreak, secondFull: r.secondFull });
+    check(r.dodge.res === 'avoid' && r.dodge.shield === 1 && r.dodge.recharge === 0, 'C-BL-03：闪避无敌穿过攻击不应消耗龙鳞', r.dodge);
+    check(r.reset.shield === 1 && r.reset.recharge === 0, 'C-BL-03：重置战斗应恢复 1 层满盾', r.reset);
+    check(r.hudOk && r.audioCalls.indexOf('longlinBreak') !== -1 && r.audioCalls.indexOf('longlinReady') !== -1, 'C-BL-03：龙鳞 HUD 绘制/破裂与回充音效异常', { hudOk: r.hudOk, audioCalls: r.audioCalls });
+  });
+
+  /* ============================================================
+     CHAR-05 · 小白龙程序化美术/音效：HERO_ART、全套状态、残影、头像、音效分支
+     ============================================================ */
+  await reporter.group('CHAR-05 小白龙美术/音效：HERO_ART 注册、全套状态与残影绘制无错、头像像素非空、小白龙专属音效分支', async () => {
+    const r = await page.evaluate(() => {
+      const Z = window.ZMXY, A = window.ZMXY_APP, g = A.game, p = g.player;
+      const art = Z.HERO_ART && Z.HERO_ART.bailong;
+      const out = {
+        hasArt: !!(art && typeof art.draw === 'function' && typeof art.portrait === 'function'),
+        hasHead: typeof Z.Actors.drawBailongHead === 'function',
+        errors: [], states: [], portraitPixels: 0, calls: []
+      };
+      const canvas = document.createElement('canvas');
+      canvas.width = 520; canvas.height = 440;
+      const ctx = canvas.getContext('2d');
+      function drawState(name, patch) {
+        p.x = 240; p.y = 300; p.face = 1; p.vx = 0; p.vy = 0; p.onGround = true;
+        p.action = null; p.actionTime = 0; p.attackStage = 0; p.deadTime = 0; p.animTime = 1; p.runTime = .5; p.invuln = 0;
+        p.heroState.shield = 1; p.heroState.shieldRecharge = 0;
+        if (patch) for (const k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) p[k] = patch[k];
+        try { art.draw(ctx, p, {}); out.states.push(name); } catch (err) { out.errors.push(name + ': ' + err.message); }
+      }
+      try {
+        drawState('idle');
+        drawState('run', { vx: 300 });
+        drawState('jump', { onGround: false, vy: -400 });
+        drawState('fall', { onGround: false, vy: 400 });
+        for (let s = 1; s <= 4; s++) drawState('attack' + s, { action: 'attack', attackStage: s, actionTime: (p.attacks[s - 1].hitStart + p.attacks[s - 1].hitEnd) / 2 });
+        drawState('skill', { action: 'skill', actionTime: (p.skill.hitStart + p.skill.hitEnd) / 2 });
+        drawState('dodge', { action: 'dodge', actionTime: .12 });
+        drawState('hurt', { action: 'hurt', actionTime: .12 });
+        drawState('dead', { action: 'dead', deadTime: .25 });
+        p.action = 'dodge'; p.actionTime = .12; p.deadTime = 0; p.onGround = true; p.y = 300;
+        try { art.draw(ctx, p, { ghost: true, alpha: .3 }); out.states.push('ghost'); } catch (err) { out.errors.push('ghost: ' + err.message); }
+      } catch (err) { out.errors.push('setup: ' + err.message); }
+      const pc = document.createElement('canvas'); pc.width = 128; pc.height = 128;
+      const pctx = pc.getContext('2d');
+      try {
+        pctx.save(); pctx.translate(64, 68); pctx.scale(2, 2); art.portrait(pctx); pctx.restore();
+        const data = pctx.getImageData(0, 0, 128, 128).data;
+        for (let i = 3; i < data.length; i += 4) if (data[i] > 0) out.portraitPixels++;
+      } catch (err) { out.errors.push('portrait: ' + err.message); }
+
+      const origPlay = g.audio.play;
+      g.audio.play = function (name, opts) { out.calls.push(name); return origPlay.apply(this, arguments); };
+      try {
+        g.audio.play('swing', { stage: 4, heroId: 'bailong' });
+        g.audio.play('hit', { heavy: true, heroId: 'bailong' });
+        g.audio.play('skill', { heroId: 'bailong' });
+        g.audio.play('dodge', { heroId: 'bailong' });
+        g.audio.play('dodgePerfect', { heroId: 'bailong' });
+        g.audio.play('longlinBreak');
+        g.audio.play('longlinReady');
+        g.audio.play('wetApply');
+      } catch (err) { out.errors.push('audio: ' + err.message); }
+      g.audio.play = origPlay;
+      return out;
+    });
+    check(r.hasArt && r.hasHead, 'CHAR-05：应注册 Z.HERO_ART.bailong.draw/portrait 与 Actors.drawBailongHead', r);
+    check(r.errors.length === 0 && r.states.length === 13, 'CHAR-05：小白龙全套状态/残影绘制报错或遗漏', { states: r.states, errors: r.errors });
+    check(r.portraitPixels > 100, 'CHAR-05：小白龙 HUD 头像绘制为空', r.portraitPixels);
+    const need = ['swing', 'hit', 'skill', 'dodge', 'dodgePerfect', 'longlinBreak', 'longlinReady', 'wetApply'];
+    check(need.every(function (n) { return r.calls.indexOf(n) !== -1; }), 'CHAR-05：小白龙专属/龙鳞/潮湿音效分支未触发', r.calls);
+  });
+
   await page.evaluate(() => {
     const A = window.ZMXY_APP, g = A.game;
     g.toMenu();
@@ -333,11 +629,13 @@ async function main() {
     let r = await page.evaluate(() => ({
       ui: ZMXY_APP.ui.current, hidden: document.getElementById('screen-heroes').hidden,
       cards: [...document.querySelectorAll('#heroCards .hero-card')].map((c) => ({ id: c.dataset.hero, text: c.innerText.replace(/\s+/g, ' '), pressed: c.getAttribute('aria-pressed'), cls: c.className })),
+      portraits: [...document.querySelectorAll('#heroCards canvas[data-hero-portrait]')].map((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++; return { id: c.dataset.heroPortrait, w: c.width, h: c.height, pixels: n }; }),
       focus: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.hero : null,
       overflowX: document.documentElement.scrollWidth - innerWidth
     }));
     check(r.ui === 'heroes' && r.hidden === false, '主菜单角色按钮未打开选人屏', r);
     check(r.cards.length === 3 && r.cards.map((c) => c.id).join() === 'xuanyuan,wukong,bailong', '选人屏应展示三名行者', r.cards);
+    check(r.portraits.some((c) => c.id === 'xuanyuan' && c.w === 84 && c.h === 84 && c.pixels > 100) && r.portraits.some((c) => c.id === 'wukong' && c.w === 84 && c.h === 84 && c.pixels > 100) && r.portraits.some((c) => c.id === 'bailong' && c.w === 84 && c.h === 84 && c.pixels > 100), '选人卡未绘制玄猿/悟空/小白龙程序化头像', r.portraits);
     check(r.cards[0].pressed === 'true' && r.cards[1].pressed === 'false' && r.cards[2].pressed === 'false' && r.cards[0].cls.includes('is-selected'), '新档默认选中玄猿', r.cards);
     check(r.cards[0].text.includes('破军四式') && r.cards[0].text.includes('流火棍') && r.cards[0].text.includes('踏云步') && r.cards[0].text.includes('巡山行者'), '玄猿卡片信息不完整', r.cards[0].text);
     check(r.cards[1].text.includes('如意四式') && r.cards[1].text.includes('千钧一棒') && r.cards[1].text.includes('斗势') && r.cards[2].text.includes('龙吟潮生') && r.cards[2].text.includes('龙鳞'), '悟空/小白龙卡片信息不完整', r.cards);
@@ -424,6 +722,12 @@ async function main() {
     await mp.tap('#btnHeroesBack'); await sleep(180);
     r = await mp.evaluate(() => ({ ui: ZMXY_APP.ui.current, hero: ZMXY_APP.game.heroId, heroCard: document.getElementById('wmHeroCard').innerText.replace(/\s+/g, ' ') }));
     check(r.ui === 'world' && r.hero === 'bailong' && r.heroCard.includes('小白龙'), '手机从地图选小白龙返回后角色卡未更新', r);
+    await mp.tap('#wmHeroCard'); await sleep(180);
+    await mp.tap('#heroCards [data-hero="xuanyuan"]'); await sleep(160);
+    await mp.evaluate(() => { const b = document.getElementById('btnHeroesBack'); if (b) b.scrollIntoView({ block: 'center' }); }); await sleep(80);
+    await mp.tap('#btnHeroesBack'); await sleep(180);
+    r = await mp.evaluate(() => ({ ui: ZMXY_APP.ui.current, hero: ZMXY_APP.game.heroId, stored: ZMXY_APP.storage.getProgress().lastHeroId, heroCard: document.getElementById('wmHeroCard').innerText.replace(/\s+/g, ' ') }));
+    check(r.ui === 'world' && r.hero === 'xuanyuan' && r.stored === 'xuanyuan' && r.heroCard.includes('玄猿'), '手机从地图选回玄猿返回后角色卡未更新', r);
   });
   assertNoErrors(mErrors, '手机角色测试页');
   await mp.close();

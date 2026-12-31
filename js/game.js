@@ -52,6 +52,7 @@
     this.enemies = [];
     this.projectiles = [];
     this.pickups = [];
+    this.groundZones = [];
     this.stats = newStats();
     this.combo = 0;
     this.maxCombo = 0;
@@ -149,6 +150,7 @@
     this.enemies = [];
     this.projectiles = [];
     this.pickups = [];
+    this.groundZones = [];
     this.fx.reset();
     this.nextId = 1;
     this.accumulator = 0;
@@ -400,6 +402,11 @@
       if (this.state !== 'playing') break;
       this.enemies[i].update(dt, this);
     }
+    var zoneList = [];
+    for (var zi = 0; zi < this.enemies.length; zi++) {
+      if (this.enemies[zi].fireZones && this.enemies[zi].fireZones.length) zoneList = zoneList.concat(this.enemies[zi].fireZones);
+    }
+    this.groundZones = zoneList;
     if (this.enemies.length) {
       this.enemies = this.enemies.filter(function (e) { return !e.remove; });
     }
@@ -453,7 +460,7 @@
     var box = { x1: x1, x2: x2, y1: player.y - (def.height || 150), y2: player.y + 18 };
     var hit = {
       damage: def.damage, poise: def.poise || 0, knockX: def.knockX || 0, lift: def.lift || 0,
-      hitstop: def.hitstop || 0.035, heavy: !!def.heavy, isSkill: !!opts.skill, stage: opts.stage || 0, name: def.name || ''
+      hitstop: def.hitstop || 0.035, heavy: !!def.heavy, isSkill: !!opts.skill, stage: opts.stage || 0, name: def.name || '', applyStatus: def.applyStatus || ''
     };
     var hooks = player.heroHooks;
     if (hooks && typeof hooks.prepareHit === 'function') hooks.prepareHit(player, hit, def, opts);
@@ -473,7 +480,7 @@
     var fx = this.fx;
     fx.addRing({ x: player.x + player.face * 12, y: player.y - 76, r0: 8, r1: 106, life: 0.26, color: '#ffc372', width: 5, aspect: 0.72, fill: false, add: true });
     fx.burst(player.x + player.face * 18, player.y - 70, { count: 16, colors: ['#fff0c2', '#ffb05e', '#ef5e3f'], speed: 330, minSpeed: 50, angle: player.face > 0 ? 0 : Math.PI, spread: 1.4, life: [0.25, 0.52], size: 6, gravity: -30, drag: 2, shape: 'ember', glow: true });
-    this.audio.play('skill');
+    this.audio.play('skill', { heroId: player.heroId });
   };
 
   Game.prototype.registerHit = function (enemy, dmg, hit, meta) {
@@ -498,7 +505,7 @@
     this.fx.hitSpark(hx, hy, dir, { heavy: !!hit.heavy, slash: !!hit.isSkill || !!hit.heavy, colors: hit.isSkill ? ['#fff1c4', '#ffbb62', '#ff6e46', '#ffe0a0'] : null });
     this._addHitstop(meta.died ? Math.max(hit.hitstop || 0.035, 0.075) : (hit.hitstop || 0.035));
     this.shake = Math.max(this.shake, hit.heavy ? 9 : 4);
-    this.audio.play('hit', { heavy: !!hit.heavy });
+    this.audio.play('hit', { heavy: !!hit.heavy, heroId: this.heroId });
 
     if (meta.died) {
       this.stats.kills++;
@@ -506,6 +513,8 @@
       this.audio.play('enemyDown');
       if (enemy.boss) {
         this.projectiles = [];
+        this.groundZones = [];
+        if (enemy.fireZones) enemy.fireZones = [];
         this._addHitstop(0.20);
         this.shake = Math.max(this.shake, 22);
         this.showBanner('妖王伏诛', '赤霞散尽，古道重开', 'gold', 2.2);
@@ -532,7 +541,7 @@
     this.fx.floater(player.x, player.y - player.h - 15, '踏云 · 闪避', { color: '#b6f5ed', size: 21, life: 0.7, vy: -65 });
     this.fx.addRing({ x: player.x, y: player.y - 62, r0: 8, r1: 64, life: 0.24, color: '#baf5ed', width: 3, aspect: 0.68, fill: false, add: true });
     this.fx.burst(player.x, player.y - 62, { count: 10, colors: ['#c8fbf3', '#72ded2', '#e1fff9'], speed: 220, minSpeed: 40, life: [0.22, 0.45], size: 4.5, gravity: -80, drag: 2.2, shape: 'spark', glow: true });
-    this.audio.play('dodgePerfect');
+    this.audio.play('dodgePerfect', { heroId: player.heroId });
   };
 
   Game.prototype.tryHitPlayer = function (box, damage, opts) {
@@ -689,7 +698,8 @@
       knockX: opts.knockX === undefined ? 190 : opts.knockX,
       lift: opts.lift === undefined ? 120 : opts.lift,
       sourceX: opts.sourceX === undefined ? x : opts.sourceX,
-      phase: opts.phase || 1, age: 0, trail: 0, rot: Math.atan2(vy, vx), dead: false
+      phase: opts.phase || 1, age: 0, trail: 0, rot: Math.atan2(vy, vx), dead: false,
+      range: opts.range || 0, startX: x, startY: y, onceOnly: !!opts.onceOnly
     });
   };
 
@@ -705,22 +715,27 @@
         q.trail = q.kind === 'fireOrb' ? 0.055 : 0.045;
         if (q.kind === 'fireOrb') {
           this.fx.burst(q.x - q.vx * 0.015, q.y - q.vy * 0.015, { count: 2, colors: ['#ffd180', '#ff8653', '#f65e4d'], speed: 50, minSpeed: 5, life: [0.22, 0.5], size: 7, gravity: -20, drag: 2.2, shape: 'ember', glow: true, jitter: 3 });
+        } else if (q.kind === 'starFeather') {
+          this.fx.burst(q.x - q.vx * 0.012, q.y - q.vy * 0.012, { count: 1, colors: ['#d9f8ff', '#8fe4ff', '#fff2b0'], speed: 30, minSpeed: 5, life: [0.18, 0.34], size: 4, gravity: 0, drag: 2, shape: 'ember', glow: true, jitter: 2 });
+        } else if (q.kind === 'ringDisc') {
+          this.fx.burst(q.x - q.vx * 0.012, q.y - q.vy * 0.012, { count: 1, colors: ['#ffe28a', '#ff7554', '#ffd0dc'], speed: 26, minSpeed: 4, life: [0.16, 0.30], size: 4.5, gravity: 0, drag: 2, shape: 'ember', glow: true, jitter: 2 });
         } else {
           this.fx.burst(q.x - q.vx * 0.012, q.y - q.vy * 0.012, { count: 1, colors: ['#ffcc83', '#ff8b59'], speed: 30, minSpeed: 5, life: [0.18, 0.34], size: 4, gravity: 0, drag: 2, shape: 'ember', glow: true, jitter: 2 });
         }
       }
       var out = q.x < -60 || q.x > Z.W + 60 || q.y < -70 || q.life <= 0;
-      var groundHit = q.y > Z.GROUND - 10;
+      if (q.range && Math.hypot(q.x - q.startX, q.y - q.startY) >= q.range) out = true;
+      var groundHit = q.kind !== 'ringDisc' && q.y > Z.GROUND - 10;
       if (groundHit) {
-        this.fx.burst(q.x, Z.GROUND - 8, { count: 10, colors: q.kind === 'fireOrb' ? ['#ffd082', '#ff8553', '#f25e4d'] : ['#ffd59c', '#ff925e'], angle: -Math.PI / 2, spread: 1.25, speed: 230, minSpeed: 35, life: [0.25, 0.55], size: 6, gravity: 500, drag: 2, shape: 'ember', glow: true });
-        this.fx.addRing({ x: q.x, y: Z.GROUND, r0: 8, r1: q.kind === 'fireOrb' ? 74 : 42, life: 0.26, color: q.kind === 'fireOrb' ? '#ff9d59' : '#ffd091', width: 4, aspect: 0.28, fill: true });
+        this.fx.burst(q.x, Z.GROUND - 8, { count: 10, colors: q.kind === 'fireOrb' ? ['#ffd082', '#ff8553', '#f25e4d'] : q.kind === 'starFeather' ? ['#d9f8ff', '#8fe4ff', '#fff2b0'] : ['#ffd59c', '#ff925e'], angle: -Math.PI / 2, spread: 1.25, speed: 230, minSpeed: 35, life: [0.25, 0.55], size: 6, gravity: 500, drag: 2, shape: 'ember', glow: true });
+        this.fx.addRing({ x: q.x, y: Z.GROUND, r0: 8, r1: q.kind === 'fireOrb' ? 74 : q.kind === 'starFeather' ? 48 : 42, life: 0.26, color: q.kind === 'fireOrb' ? '#ff9d59' : q.kind === 'starFeather' ? '#9fe8ff' : '#ffd091', width: 4, aspect: 0.28, fill: true });
         out = true;
       }
-      if (!out && p.isAlive() && Z.circleRect(q.x, q.y, q.radius, p.getHurtBox())) {
+      if (!out && !q.hitPlayer && p.isAlive() && Z.circleRect(q.x, q.y, q.radius, p.getHurtBox())) {
         var res = p.takeHit(q.damage, q.sourceX, { knockX: q.knockX, lift: q.lift, source: 'projectile' }, this);
         if (res === 'hit' || res === 'killed') {
-          this.fx.burst(q.x, q.y, { count: 16, colors: q.kind === 'fireOrb' ? ['#ffdc99', '#ff9152', '#f25c48'] : ['#ffe5b0', '#ffad6f', '#ff7a55'], speed: 300, minSpeed: 40, life: [0.25, 0.55], size: 6, gravity: 230, drag: 2, shape: 'ember', glow: true });
-          out = true;
+          this.fx.burst(q.x, q.y, { count: 16, colors: q.kind === 'fireOrb' ? ['#ffdc99', '#ff9152', '#f25c48'] : q.kind === 'ringDisc' ? ['#ffeaa6', '#ff7b59', '#ffd5df'] : q.kind === 'starFeather' ? ['#e2fbff', '#9fe8ff', '#fff2b0'] : ['#ffe5b0', '#ffad6f', '#ff7a55'], speed: 300, minSpeed: 40, life: [0.25, 0.55], size: 6, gravity: 230, drag: 2, shape: 'ember', glow: true });
+          if (q.onceOnly) q.hitPlayer = true; else out = true;
         }
       }
       if (out) this.projectiles.splice(i, 1);

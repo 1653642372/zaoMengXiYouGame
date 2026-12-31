@@ -17,32 +17,107 @@
 
 ---
 
-### 2026-12-28 · STORY-01（修复） · 对话框不再遮挡立绘（done）
+### 2026-12-31 · STORY-01 + 同步 origin/main · 合入最新主线并保留序章剧情对话（本地完成，未推送 GitHub）
 
-- 背景：用户反馈「修复对话框挡住立绘的问题」。根因是 `.dlg-portrait` 底边停在舞台底部/面板后方（`bottom:0` 或 `max(19%,150px)`），z-index 5 的面板覆盖立绘下半身；修复前桌面端面板上沿 642.8px 对立绘底边 865px，手机竖屏 642px 对 684px，横屏 274px 对 390px。
-- 修复：`css/game.css` 用 `--dlg-panel-bottom`/`--dlg-panel-h` 统一面板定位与高度（桌面 `max(23%,142px)`、竖屏 `188px`、横屏 `108px`），立绘 `bottom: calc(...)` 与面板上沿齐平，不再被面板遮挡；立绘去掉起始 `translateY(10px)` 下沉，淡入期间也在面板上方；`js/dialogue.js` 写入 `data-side`，姓名牌按说话人侧别避让（桌面/横屏主角 `left:27%`，竖屏主角靠右 `right:12px`、老人靠左并隐藏姓名牌短线），确保姓名牌也不压当前立绘。
-- 测试/验证：`tests/story.mjs` 增补桌面主角/老人、竖屏主角、横屏主角的 `portrait.bottom <= panel.top + 1.5` 与姓名牌/立绘不相交断言；`npm run test:story` 14/14；`npm run test:all` **19/7/11/14/7/7/8/6/1/1/2**（playthrough 47.4s、甲、连击 31、承伤 15、命中 63、技能 8、拾取 2；第一章 1-1 37.2s/乙/10 杀、1-2 26.5s/乙/1 杀）；截图重拍并更新 STORY-01 材料第 7 节。
-- 改动文件：`css/game.css`、`js/dialogue.js`、`tests/story.mjs`、STORY-01 截图/测试日志/材料、`docs/plans/status.md`、`docs/process/development-log.md`、`docs/tech/{architecture,testing}.md`、`README.md`、`docs/README.md`、`docs/plans/v1.0-master-plan.md`（数据口径同步）。
-- 残余/下一步：仅对话层样式与属性改动，未触及战斗热路径，性能数据未重测；无头环境未做人耳听音；下一步仍为 CHAR-03。
+- 状态：`git fetch origin` 首次因 HTTP/2 framing 失败，改用 `git -c http.version=HTTP/1.1 fetch origin` 成功，远端最新为 `origin/main` `07b016e`（含 CHAR-03~05、QLT-02、CH2-01~04；CH2-04 已推送）。本地 `main` 原有 STORY-01 四个提交（`35c3015`/`b85a240`/`eaf4e9e`/`fc7bc59`）及上次未完成且未提交的合并解决现场；先备份现场文件到 `.tmp/pull-backup-20261231/`，完成旧合并 `5676a5d`（合入 CHAR-02 `f2bae7f`），再合入 `07b016e`，合并提交 `MERGE_HASH`（**本地合并，未推送 GitHub**）。
+- 冲突处理：`index.html` 同时保留 `content/dialogues.js` 与 `heroes/wukong.js`/`heroes/bailong.js`；`tests/playthrough.mjs` 保留 QLT-02 三角色自动通关，并在每个角色机器人结束后走真实战后对话/跳过确认再断言结算；`tests/progression.mjs` 保留 `enterPrologueBattle` 与 `battleTime>0.05` 等待；`tests/heroes.mjs` 的 CHAR-04 入口迁 `enterPrologueBattle`；10 份文档以远端最新为基补回 STORY-01 记录，未删除三英雄/第二章/QLT-02 记录。
+- 验证：`node --check` 全部 JS/MJS 通过；`npm run test:all` → **桌面 19/19、内容 7/7、进度 11/11、剧情 14/14、角色 11/11、章节 18/18、大地图 9/9、手机 6/6、第一章移动 1/1、序章自动通关 3/3（玄猿 49.7s/甲/连击 27/承伤 25；悟空 35.2s/甲/连击 31/承伤 0；小白龙 48.6s/甲/连击 46/承伤 0）、第一章自动通关 2/2（1-1 29.2s/甲/10 杀、1-2 27.3s/乙/1 杀）**；原始输出见本轮临时文件 `.tmp/pull-backup-20261231/test-all.log`（未入库）。本次合并**未重跑 `test:perf`**，STORY-01 旧基线 1 轮与 CH1-05/QLT-02 残余风险继续保留。
+- 数据/材料：[STORY-01 材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)（含截图、perf JSON、test-all log）、[ADR-0014](decisions.md)；本次合并未新增材料文件。
+- 未完成 / 风险：合并提交未推送 GitHub；CH2-05 未做；STORY-01 立绘为通用主角/守谷老人 SVG，不随三英雄切换；`1-1/1-2/2-1~2-3` 暂无对话脚本；headless 未做人耳听感验收；性能未重测。
+- 下一步：**CH2-05 第二章内容/通关/移动/性能测试与记录**；如需推送，先再次 `git fetch origin` 确认无新提交，再普通推送（不强推），并回填推送状态。
 
+---
 
-### 2026-12-28 · STORY-01 · 序章关卡内剧情对话系统与全剧本完成（done）
+### 2026-12-30 · CH2-04 · 斜月三星洞主题背景与配乐（本地完成，不推送 GitHub）
 
-- 提交 / 推送：工作最初基于 `origin/main` `056e3af` 完成并本地提交 `35c3015`、`b85a240`、`eaf4e9e`（前次推送因 HTTP 408 / SSL 失败未推送）；用户要求修复立绘遮挡期间 `git fetch origin` 发现远端已前进至 `f2bae7f`（CHAR-02 孙悟空斗势/千钧一棒），按 AGENTS 以 `git merge origin/main` 合入，保留双方功能与记录；后续提交/推送状态见 status 看板。
-- 背景/范围：用户指定先做序章《落霞谷·故人何处》关卡内剧情对话，按「东方古典 RPG 对话表现规范」实现；不改三阵/赤魇数值与手感，也不改 CH1-02~05 与 CHAR-02 的行为。
-- 做了什么：
-  - 新增 `js/content/dialogues.js`（`prologue-0-1`）：原文 36 句完整保留（战前 17 句=第一幕至第三幕「轻敌」；战后 19 句=妖物退去、好身手、山河之始、老人离场、三段旁白、章节卡「花果山 / 解锁第一章：花果山」）；`registry.js` 增 `dialogues` map、`Z.registerDialogue`、`Z.DIALOGUES`、`Z.DIALOGUE_BY_STAGE`、`validateDialogue`。
-  - 新增 `js/dialogue.js`（`Z.Dialogue`）+ `index.html#dialogueLayer` + `css/game.css`：全屏场景上暖米白纸面（约 23% 高）/黛青姓名牌/朱砂印/鎏金细边；主角（左）与守谷老人（右）内联 SVG 半身立绘，当前说话人点亮并带轻微呼吸；名称 160ms 淡入后正文 28ms/字逐字（标点附加 45/75ms）；显示完右下角金色下箭头缓闪；点击/Enter/Space/E/↓ 同步两阶段推进无冷却、不等待动画，`e.repeat` 长按忽略，一次输入只完成或推进一句；跳过按钮带层内确认，跳过只结束当前段不跳关；章节卡全屏淡入。
-  - `js/game.js` 增 `state='dialogue'`、`storyRequest`/`cinematic`/`endStory`：`beginBattle/restartBattle` 有 `before` 先进对话；`finish(true)` 有 `after` 先播战后对话，结束/跳过才 `_settle` 写结算/解锁；失败直接结算；无剧情关卡（1-1/1-2）流程不变。`js/ui.js` 接入对话生命周期与跳过/触控隐藏，`js/main.js` 把帧时间戳传给 `ui.tick(now)`。
-  - `js/renderer.js` 对话态专用电影镜头（开场缓推、主角微左、老人微右、妖影压暗+风线+掠影、山河之始拉远 + 程序化花果山轮廓/瀑布渐显），背景画布 CSS transform 与主画布同步；离开对话立即归位，不进入战斗热路径；兼容 CH1-04 主题背景（resize 重套镜头）与 CHAR-02 统一伤害公式代码；无逐帧 `ctx.filter`/`shadowBlur`/渐变。
-  - `js/audio.js` 在 CH1-04 主题配乐系统上增 `story/omen/hope` 通用模式与 `storyText/storySwitch/wind/shadows/storyThreat/elderLeave/storyReveal/storyChapter/storySkip` 合成音效。
-  - 测试：新增 `tests/story.mjs`（14 组）；`tests/helpers.mjs` 增 `waitDialogue/skipDialogue/enterPrologueBattle/finishPrologue`；smoke/progression/heroes/worldmap/mobile/playthrough/perf 只把入口/战后断言迁到真实对话与跳过确认路径，旧断言均保留；合入 CHAR-02 时把其 `tests/heroes.mjs` 新增的序章入口也改为 `enterPrologueBattle`，保留全部 C-WK-01~03 断言。
-- 合并冲突处理：`git merge origin/main`（`f2bae7f`）冲突仅 `index.html` 脚本顺序（保留 `content/dialogues.js`、`content/themes.js`、`heroes/wukong.js`、`audio.js` 顺序）、`tests/heroes.mjs`（CHAR-02 用例入口改走对话 helper）与 README/docs 文档；文档以 CHAR-02 版为基重放 STORY-01 记录并保留 CHAR-02/CH1-02~05 全部记录。
-- 验证（命令/结果，合入 CHAR-02 后）：`npm run test:all` → **桌面 19/19、内容 7/7、进度 11/11、剧情 14/14、角色 7/7、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（47.4s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 2）、第一章自动通关 2/2（1-1 37.2s/乙/10 杀、1-2 26.5s/乙/1 杀）**；`node --check` 通过。`test:perf`（合入 CHAR-02 前的当前工作区，1 轮）A p50 16.7 / p95 16.71 / p99 16.8 / max 16.8 / >50ms 0 / longtask 0 / 命中 48，C-battle p50 16.7 / p95 16.8 / p99 16.8 / max 16.8 / >50ms 0 / longtask 0；原始输出 [test-all log](../process/materials/2026-12-28-STORY-01-test-all.log)、[perf JSON](../process/materials/2026-12-28-STORY-01-perf.json)、[perf log](../process/materials/2026-12-28-STORY-01-perf.log)。
-- 数据/材料：[STORY-01 材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)（含桌面/手机截图、立绘遮挡修复第 7 节）、[ADR-0014](decisions.md)、[data-schema §3.2](../tech/data-schema.md)、[architecture §5.7](../tech/architecture.md)。
-- 未完成 / 风险：headless 静音环境未做人耳听感验收；立绘为通用「主角/守谷老人」SVG，不随三英雄切换；手机为 Chrome 模拟 + CDP 真实触摸，未做 iOS/Android 真机；仅 `0-1` 配置剧情，`1-1/1-2` 暂无对话脚本；CH1-05 性能复测残余保留记录，本次 A/C-battle 单轮当前版本回归 16.71/16.8ms。
-- 下一步：**CHAR-03 孙悟空程序化美术/音效**（随后 CHAR-04/05、QLT-02）。
+- 状态：本地提交 `66486e1 feat(CH2-04): 接入斜月三星洞星雾松月背景与主题配乐`；**按用户既定偏好只做本地提交，不推送 GitHub**。`origin/main` 为 `e36858a`（CH2-03 代码/测试 `859f6e7` 与状态文档 `e36858a` 均已推送）；CH2-04 仅保留在本地。
+- 做了什么：`js/content/themes.js` 的 `xianyue` 正式化——冷青/月白 palette（`skyTop '#081228'`/`skyBottom '#23465e'`/`ground '#162633'`/`accent '#cfe8f5'`/ridge/mist/star/pine）、`ambient {kind:'star',count:18}`、`music.battle`（tempo 96，16 步旋律/4 步低音）与 `music.boss`（tempo 126），menu 回退 66；`js/backdrop.js` 新增 `_buildXianyue`/`_xianyueHall` 静态背景层（星河倒悬、斜月与三星连珠、三层远山、听道崖峭壁、三星殿三重檐道宫与石阶、古松群、石板地纹、青石星灯与蓝星旗幡替代火盆红幅）与 `_drawXianyueAmbient`（月晕呼吸、星灯辉、松间薄雾、18 星屑飘落），接入 `build`/`drawAmbient` 分支；无逐帧 `ctx.filter`/`shadowBlur`/全屏渐变。`tests/chapters.mjs` 新增主题组（扩为 18 组），`tests/content.mjs` 同步正式主题断言。
+- 视觉修正：首版 `destination-out` 在透明背景画布挖缺口形成黑圆、内弧角度反相导致月牙细窄且靠近提示条；改为双二次贝塞尔 C 形弯月放在左侧 `(330,238)` 避开中央横幅，截图复核确认斜月/三星/道宫/松影/星屑清晰。
+- 验证：`npm run test:chapters` **18/18**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 11/11、章节 18/18、大地图 9/9、移动 6/6、第一章移动 1/1、序章自动通关 3/3、第一章自动通关 2/2**；`node --check` 通过。原始输出：`docs/process/materials/2026-12-30-CH2-04-test-output.txt`。
+  - 最近一次自动通关：序章玄猿 52.2s/甲/连击 18/承伤 24、悟空 34.6s/甲/连击 30/承伤 0、小白龙 52.1s/甲/连击 46/承伤 0；第一章 1-1 31.7s/甲/10 杀、1-2 25.9s/甲/1 杀。
+- 数据/材料：[CH2-04 材料](../process/materials/2026-12-30-CH2-04-xianyue-theme.md)、`2026-12-30-CH2-04-2-1-xianyue-theme.png`、`2026-12-30-CH2-04-2-3-nezha-theme.png`、`2026-12-30-CH2-04-test-output.txt`。
+- 同步文档：`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`README.md`、`AGENTS.md`、`docs/design/chapters.md`、`docs/tech/architecture.md`、`docs/tech/testing.md`、`docs/tech/data-schema.md`、本日志。
+- 未完成 / 风险：第二章自动通关/移动端/统一性能复测/试玩未做（CH2-05）；人工音频听感未做；CH2-04 本轮只本地提交（本地 `main` 领先 `origin/main`）。
+- 下一步：**CH2-05 第二章内容/通关/移动/性能测试与记录**（完成后 M5 收口）。
 
+### 2026-12-30 · CH2-03 · 哪吒三阶段 Boss（完成并推送 GitHub）
+
+- 状态：本地提交 `b66c68f feat(CH2-03): 实现哪吒三阶段 Boss 正式招式与专属美术` + 文档回填 `859f6e7 docs(CH2-03): 回填本地提交与验证记录`；**已按用户指令推送 GitHub**（`16318c3..859f6e7`，未强推）；`origin/main` 为 `859f6e7`。
+- 做了什么：新增 `js/bosses/nezha.js`（`NezhaBoss extends BossEnemyBase`）与 `BOSS_ART.nezha`（在 `xianyue.js` 注册专属三头六臂/业火红莲/风火轮/混天绫美术与预警）；`index.html` 在 `juling.js` 后加载；`content/enemies.js` `nezha` 去占位。实现火尖枪突刺（0.52s/260×72/20/击退 400/挑飞 220）、乾坤圈（0.58/0.60/0.55s，1/3/5 枚扇形 ±0.25/±0.40rad，480 速/22 半径/560 射程，16/14/12 伤害，`onceOnly` 同目标一次）、混天绫横扫（0.55s 扇形 190/0.70rad/15）、三连刺（0.50s 起 3×14 间隔 0.16）、风火轮冲锋（0.60s 预警后 720 速/22）、业火红莲（0.80s 预热 3×100 火区，燃烧 2.0s 每 0.5s 6 伤害不击退、0.45s 独立无敌、离开即停、Boss 死亡清除）、四连刺（0.45s 起 4×14 间隔 0.14）；65%/30% 转场无敌 1.0s/1.1s 不重复。`Player.takeHit` 增 `zoneDamage`/`invulnDuration`；`Game`/`Renderer` 接入 `ringDisc`/`groundZones`。`tests/chapters.mjs` 扩为 17 组，`tests/content.mjs` 更新去占位断言；新增材料、4 张截图与最终 `test:all` 原始输出。
+- 测试捕获并修复的真实缺陷：① 乾坤圈 `onceOnly` 初版只防销毁未防重复结算，穿透身体多帧连扣（144 伤害），修复为命中后 `q.hitPlayer=true`；② 多段刺 `_windBase` 被置 0 导致首刺第 1 帧打出，修复为首刺蓄力 0.50/0.45；③ 火区 0.5s 跳伤被默认 0.72s 无敌吞掉，修复为 `zoneDamage` 默认 `0.45s` 无敌；④ 三头并排拥挤与混天绫圆环造型，截图复核后改为八字错落三头与飘带。
+- 测试竞态加固：`tests/progression.mjs` 写入失败组固定 `sleep(60)` 在高负载下 `battleTime` 仍为 0 导致 `bestTime=null`（单独重跑 11/11 通过确认竞态）；改为 `waitForFunction(() => game.battleTime > 0.05)`，断言不变。
+- 验证：`npm run test:chapters` **17/17**；`npm run test:content` **7/7**；`npm run test:worldmap` **9/9**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 11/11、章节 17/17、大地图 9/9、移动 6/6、第一章移动 1/1、序章自动通关 3/3、第一章自动通关 2/2**；`node --check` 通过。原始输出：`docs/process/materials/2026-12-30-CH2-03-test-output.txt`。
+  - 最近一次自动通关：序章玄猿 51.7s/甲/连击 24/承伤 14、悟空 34.4s/甲/连击 31/承伤 0、小白龙 50.4s/甲/连击 45/承伤 0；第一章 1-1 31.7s/甲/10 杀、1-2 27.2s/乙/1 杀。
+- 数据/材料：[CH2-03 材料](../process/materials/2026-12-30-CH2-03-nezha-boss.md)、`2026-12-30-CH2-03-2-3-intro.png`、`2026-12-30-CH2-03-nezha-phase1-spear.png`、`2026-12-30-CH2-03-nezha-phase2-ring.png`、`2026-12-30-CH2-03-nezha-phase3-lotus.png`、`2026-12-30-CH2-03-test-output.txt`。
+- 同步文档：`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`README.md`、`AGENTS.md`、`docs/design/chapters.md`、`docs/tech/architecture.md`、`docs/tech/testing.md`、`docs/tech/data-schema.md`、本日志。
+- 未完成 / 风险：`xianyue` 背景/配乐仍回退序章（CH2-04）；第二章自动通关/移动端/性能/试玩未做（CH2-05）；未做性能复测。**已推送 `origin/main` `859f6e7`**（随后状态回填提交亦已推送）。
+- 下一步：**CH2-04 斜月三星洞主题背景与配乐（星雾松月、18 星屑、主题 battle/boss 曲目）**。
+
+### 2026-12-29 · CH2-02 · 三星道童/观星灵鹤/镇洞石狮正式 AI、预警、弹道与专属美术（完成并推送 GitHub）
+
+- 状态：本地提交 `1fb9768 feat(CH2-02): 实现三星道童、观星灵鹤与镇洞石狮正式 AI 美术` + 文档回填 `afe39c4 docs(CH2-02): 回填本地提交与验证记录`；**已按用户指令推送 GitHub**（`6c10488..afe39c4`，未强推）；`origin/main` 为 `afe39c4`。
+- 做了什么：新增 `js/chapters/xianyue.js` 注册 `SanxingDaotongEnemy`（蓄力 0.46s、两连刺间隔 0.12s、每击 8 伤害/reach 140/击退 160、收招 0.4s、冷却 0.85s）、`GuanxingLingheEnemy`（蓄力 0.60s、三枚 `starFeather` ±0.22rad/430 速/12 半径/9 伤害/120 击退、收招 0.5s、冷却 1.35s）、`ZhendongShishiEnemy`（精英/护甲/105 破势；震地吼 0.72s 半径 170/圆心前 80/22 伤害/击退 420/挑飞 220；石扑 0.55s 直线 260×90/20 伤害/击退 380；收招 0.6s、冷却 1.2s；硬直 1.15s/+15% 承伤）及三套专属 `drawFull`/`telegraph`；`index.html` 在 `huaguoshan.js` 后加载；`content/enemies.js` 三类 `classId/artId` 去占位（哪吒仍 `chiyan`）；`renderer.js` 新增 `starFeather` 绘制，`game.js` 增加星羽青白尾迹/落地/命中粒子；`tests/chapters.mjs` 新增 5 组（扩为 12 组）、`tests/content.mjs` 补去占位断言、`tests/worldmap.mjs` 2-1 首波改专属类；新增材料、4 张截图与最终 `test:all` 原始输出。
+- 改动文件：`js/chapters/xianyue.js`（新增）、`index.html`、`js/content/enemies.js`、`js/renderer.js`、`js/game.js`、`tests/chapters.mjs`、`tests/content.mjs`、`tests/worldmap.mjs`；文档/材料见下。
+- 验证：`npm run test:chapters` **12/12**；`npm run test:content` **7/7**；`npm run test:worldmap` **9/9**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 11/11、章节 12/12、大地图 9/9、移动 6/6、第一章移动 1/1、序章自动通关 3/3、第一章自动通关 2/2**；`node --check` 通过。最终原始输出：`docs/process/materials/2026-12-29-CH2-02-test-output.txt`。
+  - 最近一次全量回归：序章玄猿 46.9s/甲/6 杀/连击 34/承伤 0/命中 64/技能 7/拾取 1；悟空 34.1s/甲/6 杀/连击 31/承伤 0/命中 50/技能 5/拾取 2；小白龙 47.1s/甲/6 杀/连击 45/承伤 0/命中 67/技能 6/拾取 2。第一章 1-1 34.6s/甲/10 杀/连击 9/承伤 63/命中 33/技能 5；1-2 26.8s/乙/1 杀/连击 13/承伤 88/命中 32/技能 4。
+- 数据/材料：[CH2-02 材料](../process/materials/2026-12-29-CH2-02-enemies.md)、`2026-12-29-CH2-02-2-1-daotong-linghe.png`、`2026-12-29-CH2-02-2-2-shishi-slam.png`、`2026-12-29-CH2-02-2-2-shishi-pounce.png`、`2026-12-29-CH2-02-2-2-shishi-stagger.png`、`2026-12-29-CH2-02-test-output.txt`。
+- 同步文档：`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`README.md`、`AGENTS.md`、`docs/design/chapters.md`、`docs/tech/architecture.md`、`docs/tech/testing.md`、`docs/tech/data-schema.md`、本日志。
+- 未完成 / 风险：哪吒仍 `chiyan` 占位（CH2-03）；`xianyue` 背景/配乐仍回退序章（CH2-04）；第二章自动通关/移动端/性能/试玩未做（CH2-05）；未做性能复测（`test:perf` 仍独立）。**已推送 `origin/main` `afe39c4`**。
+- 下一步：**CH2-03 哪吒 3 阶段 Boss（莲花化身/三头六臂/业火红莲；火尖枪/乾坤圈/混天绫/风火轮/业火红莲等正式招式与专属美术/预警）**。
+
+### 2026-12-29 · CH2-01 · 第二章斜月三星洞数据/文案切片（完成并推送 GitHub）
+
+- 状态：本地提交 `5572fce feat(CH2-01): 新增第二章斜月三星洞数据与文案` + 文档回填 `a66c7d2 docs(CH2-01): 回填本地提交与验证记录`；**已按用户指令推送 GitHub**（`b2fb666..a66c7d2`，未强推）；`origin/main` 为 `a66c7d2`。
+- 做了什么：`js/content/chapters.js` 注册第二章 `xianyue`（order 2，斜月三星洞/三星问心）与 `2-1 三星坪`（小怪 3 波）/`2-2 听道崖`（精英 3 波）/`2-3 三星殿前`（Boss 1 波），落章节诗句/引言、关卡诗句/描述/目标、波次敌人/坐标、非最终波 `clearHeal {hp:16,mp:16}` 与清波横幅；`js/content/enemies.js` 注册 `sanxing_daotong`、`guanxing_linghe`、`zhendong_shishi`、`nezha` 数值/阶段元数据（暂映射 `scout/archer/brute/chiyan` 占位类与美术）；`js/content/themes.js` 注册 `xianyue` 占位 palette/18 星屑；`tests/content.mjs` 补第二章断言与计数 3 章/6 关/11 敌/3 主题；`tests/worldmap.mjs` 扩为 9 组（1-2 首通→第二章解锁→2-1 可挑战/首波→2-1 胜利→2-2 简报）；新增材料、三张截图与最终 `test:all` 原始输出。
+- 改动文件：`js/content/chapters.js`、`js/content/enemies.js`、`js/content/themes.js`、`tests/content.mjs`、`tests/worldmap.mjs`；文档/材料见下。
+- 验证：`npm run test:content` **7/7**；`npm run test:worldmap` **9/9**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 11/11、章节 7/7、大地图 9/9、移动 6/6、第一章移动 1/1、序章自动通关 3/3、第一章自动通关 2/2**；`node --check` 通过。最终原始输出：`docs/process/materials/2026-12-29-CH2-01-test-output.txt`。
+  - 最近一次全量回归：序章玄猿 48.9s/甲/6 杀/连击 27/承伤 10/命中 63/技能 8/拾取 2；悟空 35.2s/甲/6 杀/连击 31/承伤 0/命中 49/技能 5/拾取 2；小白龙 47.6s/甲/6 杀/连击 44/承伤 0/命中 66/技能 6/拾取 3。第一章 1-1 33.5s/乙/10 杀/连击 9/承伤 72/命中 35/技能 5；1-2 29.2s/乙/1 杀/连击 12/承伤 88/命中 34/技能 4。
+- 数据/材料：[CH2-01 材料](../process/materials/2026-12-29-CH2-01-xianyue-data.md)、`2026-12-29-CH2-01-xianyue-map.png`、`2026-12-29-CH2-01-2-1-intro.png`、`2026-12-29-CH2-01-2-1-battle.png`、`2026-12-29-CH2-01-test-output.txt`。
+- 同步文档：`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`README.md`、`AGENTS.md`、`docs/design/chapters.md`、`docs/tech/architecture.md`、`docs/tech/testing.md`、`docs/tech/data-schema.md`、本日志。
+- 未完成 / 风险：CH2-01 仅数据/文案切片；四敌人暂用 `scout/archer/brute/chiyan` 占位行为/美术，哪吒暂由 `ChiyanBoss` 模式运行；`xianyue` 背景/配乐仍回退序章；未做第二章自动通关/移动端/性能（CH2-05）。未做性能复测（无运行时/渲染/音频改动）。**已推送 `origin/main` `a66c7d2`**。
+- 下一步：**CH2-02 三星道童/观星灵鹤/镇洞石狮正式 AI、预警、弹道与专属程序化美术**。
+
+### 2026-12-29 · QLT-02 · 三角色回归、移动端/焦点、性能复测与试玩记录（完成并推送 GitHub）
+
+- 状态：本地提交 `55f3195 test(QLT-02): 完成三角色自动通关、移动端与性能试玩记录` + 文档回填 `1c7c0f0 docs(QLT-02): 回填本地提交与验证记录`；**已按用户指令推送 `origin/main`（`743c4ff..1c7c0f0`）**，未强推；`origin/main` 为 `1c7c0f0`。
+- 做了什么：`tests/playthrough.mjs` 由单角色扩为三角色独立序章输入闭环自动通关（玄猿/悟空/小白龙各开新页、独立清档；机器人仍只通过 `input.setVirtual` 操作、固定 60Hz 驱动真实游戏；技能门槛改读 `p.skill.cost` 覆盖 28/30/32 灵力）；`tests/heroes.mjs` 手机竖屏组在悟空/小白龙之外补选回玄猿并校验角色卡，覆盖三角色手机选择/持久化/地图同步；`tests/perf.mjs` 统一复测 A/B/D-wukong/D-bailong（原始 JSON 归档）；新增 QLT-02 材料与最终 `test:all` 原始输出文件。无运行时代码/数值/时序/schema 改动。
+- 验证：`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 11/11、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 3/3、第一章自动通关 2/2**；`node --check` 通过。最终回归原始输出：`docs/process/materials/2026-12-29-QLT-02-three-heroes-test-output.txt`。
+  - 序章三角色：玄猿 48.1s/甲/6 杀/连击 31/承伤 15/命中 63/技能 8/拾取 2；悟空 34.9s/甲/6 杀/连击 31/承伤 0/命中 49/技能 5/拾取 2；小白龙 48.3s/甲/6 杀/连击 46/承伤 0/命中 68/技能 5/拾取 1。
+  - 第一章：1-1 27.9s/甲/10 杀/连击 11/承伤 58；1-2 26.9s/乙/1 杀/连击 14/承伤 88。
+- 性能：`npm run test:perf -- --runs=3 --scenarios=A,B,D-wukong,D-bailong`——A p95 49.9ms（>50ms 12）、B 50.1ms（>50ms 20、longtask 1）、D-wukong 50.0ms（>50ms 12）、D-bailong 33.4ms（>50ms 2）；D-wukong run1 p95 86.09/longtask 23、B run3 p99 147.83/longtask 9、D-bailong run3 longtask 9，机器负载偏高。**未达 3.3 的 A/B p95≤20ms、无 >50ms 帧验收线，未复现 M1 16.8ms 统一基线**；整体作为残余风险记录，不声明性能验收通过或整体改善；未发现某角色专属美术/状态带来可复现额外退化；`test:perf` 仍不进 `test:all`。原始 JSON：`docs/process/materials/2026-12-29-QLT-02-three-heroes-perf.json`。
+- 改动文件：`tests/playthrough.mjs`、`tests/heroes.mjs`、`docs/process/materials/2026-12-29-QLT-02-three-heroes.md`、`2026-12-29-QLT-02-three-heroes-test-output.txt`、`2026-12-29-QLT-02-three-heroes-perf.json`、`docs/tech/testing.md`、`docs/tech/performance.md`、`docs/tech/architecture.md`、`docs/design/characters.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`README.md`、`AGENTS.md`、本日志。
+- 材料：[QLT-02 材料](../process/materials/2026-12-29-QLT-02-three-heroes.md)。边界：M3 三角色（CHAR-01~05 + QLT-02）验收完成；性能残余风险保留；人工长时试玩/真机触控/音频听感未做；多轮剧情对话 UI/结构未实现；已推送 `origin/main` `1c7c0f0`。
+- 下一步：**CH2-01 第二章斜月三星洞 · 三星坪/听道崖/三星殿前波次数据**。
+
+### 2026-12-29 · CHAR-05 · 小白龙程序化美术/音效（完成并推送 GitHub）
+
+- 状态：本地提交 `e01bff5 feat(CHAR-05): 接入小白龙程序化美术与专属音效` + 文档回填 `3a0570a docs(CHAR-05): 回填本地提交与验证记录`；**已按用户指令推送 `origin/main`（`9146dae..3a0570a`）**，未强推；`origin/main` 为 `3a0570a`。
+- 做了什么：新增 `js/heroart-bailong.js` 注册 `Z.HERO_ART.bailong = {draw, portrait, card}`——待机/跑动/起跳/下落/四段/龙吟潮生/游龙步/受击/倒地全套姿态、残影、月白长发+青蓝龙角+额心龙鳞印+青蓝瞳孔、月白长袍/银蓝胸甲/青蓝披帛、银蓝长枪（青白叶形枪头+月白缨穗）、四段/技能青蓝月白水波枪影与潮生水浪/飞沫；无 `ctx.filter`/`shadowBlur`/逐帧大渐变。`js/audio.js` 为 `swing/hit/skill/dodge/dodgePerfect` 增加 `heroId==='bailong'` 专属分支；`index.html` 在 heroart-wukong 后加载 heroart-bailong；选人卡 canvas 头像自动支持小白龙（三张卡均为程序化头像）；`tests/heroes.mjs` 增 CHAR-05 组（11 组）并把选人卡头像断言扩为三张；`D-bailong` 使用真实小白龙美术。
+- 验证：`npm run test:heroes` **11/11**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 11/11、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（49.2s、甲、连击 27、承伤 10、命中 63、技能 8、拾取 2）、第一章自动通关 2/2（1-1 30.1s/甲/10 杀、连击 9、承伤 54、命中 32、技能 5；1-2 29.1s/乙/1 杀、连击 12、承伤 88、命中 34、技能 4）**；`node --check` 通过。视觉截图：选人屏三卡头像、小白龙战斗待机、龙吟潮生 40 + 潮湿水纹、游龙步 3 残影，无 console error。
+- 性能：`npm run test:perf -- --runs=3 --scenarios=A,D-bailong`（A p95 33.4ms、>50ms 1、longtask 0、命中 48；D-bailong 真实小白龙美术 p95 16.8ms、>50ms 0、longtask 0、命中 48）。**D-bailong 稳定 16.8ms 档，但 A 仍为 33.4ms，整体未复现 M1 统一 16.8ms 基线**；未发现小白龙美术额外退化，不声明整体性能改善；QLT-02 统一验收。原始 JSON：`docs/process/materials/2026-12-29-CHAR-05-bailong-perf.json`。
+- 改动文件：`js/heroart-bailong.js`、`js/audio.js`、`index.html`、`tests/heroes.mjs`、`docs/process/materials/2026-12-29-CHAR-05-bailong-art-audio.md`、4 张截图、性能 JSON、`docs/design/characters.md`、`docs/tech/architecture.md`、`docs/tech/data-schema.md`、`docs/tech/testing.md`、`docs/tech/performance.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`README.md`、`AGENTS.md`、本日志。
+- 材料：[CHAR-05 材料](../process/materials/2026-12-29-CHAR-05-bailong-art-audio.md)。边界：M3 三角色内容完成，待 QLT-02 统一回归/移动端/性能/试玩；人工长时试玩/真机触控与音频听感未做；已推送 `origin/main` `3a0570a`。
+- 下一步：**QLT-02 三角色回归/移动端/性能/试玩**。
+
+### 2026-12-29 · CHAR-04 · 小白龙战斗实现：潮湿与龙鳞（完成并推送 GitHub）
+
+- 状态：本地提交 `30b5e7f feat(CHAR-04): 实现小白龙潮湿与龙鳞` + 文档回填 `9146dae docs(CHAR-04): 回填本地提交与验证记录`；**已按用户指令推送 `origin/main`（`a058c59..9146dae`）**，未强推。
+- 做了什么：新增 `js/heroes/bailong.js` 注册 `Z.HERO_HOOKS.bailong`——`reset` 每场 `shield=1/shieldRecharge=0`；`afterHitLanded` 在技能伤害结算后对存活目标写 `wetTime=max(wetTime,4.0)` 并触发 `wetApply`；`beforeTakeHit` 有龙鳞时完全格挡（无 hurt/承伤/不打断动作，`shield=0`、`shieldRecharge=18`，返回 `{blocked:true, invuln:0.35}`，飘字「龙鳞」/青环/粒子/`longlinBreak`）；`update` 无盾时递减 18 秒充能，归零恢复 1 层并播放 `longlinReady`，有盾时不累计。`js/enemies.js`：`Enemy` 增 `wetTime=0`、`_tick` 递减、`moveSpeed` getter（潮湿 ×0.8，仅移动/追击）；小妖/精英/巨灵神/赤魇/花果山敌人追击速度改用 `moveSpeed`；`Enemy.takeHit` 的 `wetMul=1.08` 正式生效。`js/game.js` 的 `hit` 增 `applyStatus`；`js/renderer.js` 增 `_drawWetStatus`（脚下低频水纹+头顶 3 水滴，无渐变/滤镜/shadowBlur）；`js/audio.js` 增 `longlinBreak/longlinReady/wetApply`；`index.html` 加载 `js/heroes/bailong.js`；`tests/heroes.mjs` 扩为 10 组（C-BL-01~03 + 边界）；`tests/perf.mjs` 增 `D-bailong`（小白龙 + A 夹具 + 目标 `wetTime=999`）。
+- 验证：`npm run test:heroes` **10/10**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 10/10、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（47.4s、甲、连击 31、承伤 15、命中 63、技能 8、拾取 3）、第一章自动通关 2/2（1-1 30.5s/甲/10 杀、连击 11、承伤 45、命中 34、技能 5；1-2 27.3s/乙/1 杀、连击 11、承伤 104、命中 33、技能 4）**；`node --check` 通过。截图：潮湿水纹/水滴、技能 40 + 潮湿、龙鳞破裂 18.0s 充能，无 console error。
+- 性能：`npm run test:perf -- --runs=3 --scenarios=A,D-bailong`（A p95 33.5ms、>50ms 3、longtask 0、命中 48；D-bailong p95 16.8ms、>50ms 0、longtask 0、命中 48）。**D-bailong 本轮命中 16.8ms 档，但 A 仍为 33.5ms，整体未复现 M1 统一 16.8ms 基线**；不声明整体性能改善；D-bailong 为占位模型（CHAR-05 未接专属美术）+ 潮湿标记，不替代 QLT-02。原始 JSON：`docs/process/materials/2026-12-29-CHAR-04-bailong-perf.json`。
+- 改动文件：`js/heroes/bailong.js`、`js/enemies.js`、`js/game.js`、`js/renderer.js`、`js/audio.js`、`index.html`、`tests/heroes.mjs`、`tests/perf.mjs`、`docs/process/materials/2026-12-29-CHAR-04-bailong-wet-longlin.md`、3 张截图、性能 JSON、`docs/design/characters.md`、`docs/tech/architecture.md`、`docs/tech/data-schema.md`、`docs/tech/testing.md`、`docs/tech/performance.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`README.md`、`AGENTS.md`、本日志。
+- 材料：[CHAR-04 材料](../process/materials/2026-12-29-CHAR-04-bailong-wet-longlin.md)。边界：小白龙专属程序化美术/音效待 CHAR-05；人工长时试玩/真机触控与音频听感未做；未改角色数值/时序。已推送 `origin/main` `9146dae`。
+- 下一步：**CHAR-05 小白龙程序化美术/音效**。
+
+### 2026-12-28 · CHAR-03 · 孙悟空程序化美术/音效（完成并推送 GitHub）
+
+- 状态：本地提交 `cdfa9fb feat(CHAR-03): 接入孙悟空程序化美术与专属音效` + 文档回填 `8879780 docs(CHAR-03): 回填本地提交与验证记录`；**已按用户指令推送 `origin/main`（`f2bae7f..8879780`）**，未强推，推送后本地与远端一致。
+- 做了什么：新增 `js/heroart-wukong.js` 并注册 `Z.HERO_ART.wukong = {draw, portrait, card}`——待机/跑动/起跳/下落/四段/技能/闪避/受击/倒地全套姿态、残影、金毛桃心脸谱+金箍红宝石+凤翅翎羽+米白/金色锁子甲+红披巾、朱红金箍云纹如意金箍棒、四段/千钧一棒金白+朱红棍影与技能下砸金白光柱；无 `ctx.filter`/`shadowBlur`/逐帧大渐变。`js/ui.js` + `css/game.css` 选人卡支持 canvas 头像（玄猿/悟空），`_paintHeroPortraits` 绘制；`js/audio.js` 按 `opts.heroId` 提供悟空专属棍击/命中/技能/闪避/完美闪避与 `doushiUp`/`doushiConsume`，`js/player.js`/`js/game.js` 透传 `heroId`；`js/heroes/wukong.js` 触发斗势提示音；`tests/heroes.mjs` 增 CHAR-03 组（8 组）与选人卡 canvas 头像断言；`tests/perf.mjs` 新增 `D-wukong` 场景。
+- 验证：`npm run test:heroes` **8/8**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 8/8、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（50.0s、甲、连击 34、承伤 10、命中 64、技能 8、拾取 1）、第一章自动通关 2/2（1-1 32.9s/甲/10 杀、连击 9、承伤 63、命中 35、技能 5；1-2 27.0s/乙/1 杀、连击 13、承伤 88、命中 32、技能 4）**；`node --check` 通过。视觉截图：选人卡、战斗待机、千钧一棒 81、筋斗步 3 残影，无 console error。
+- 性能：`npm run test:perf -- --runs=3 --scenarios=A,B,D-wukong`（首轮）A p95 50.2/B 50.2/D-wukong 33.5；`--scenarios=A,D-wukong` 同窗口复测 A p95 50.0、D-wukong 33.4（>50ms 5、longtask 0、命中 52）。**未复现 M1 16.8ms 基线**；D-wukong 不差于同窗口 A，未发现悟空美术额外退化，不声明整体性能改善，残余风险继续记录；QLT-02 统一验收。原始 JSON：`docs/process/materials/2026-12-28-CHAR-03-wukong-perf.json`、`2026-12-28-CHAR-03-wukong-perf-retest.json`。
+- 改动文件：`js/heroart-wukong.js`、`js/audio.js`、`js/player.js`、`js/game.js`、`js/heroes/wukong.js`、`js/ui.js`、`css/game.css`、`index.html`、`tests/heroes.mjs`、`tests/perf.mjs`、`docs/process/materials/2026-12-28-CHAR-03-wukong-art-audio.md`、4 张截图、2 份性能 JSON、`docs/design/characters.md`、`docs/tech/architecture.md`、`docs/tech/data-schema.md`、`docs/tech/testing.md`、`docs/tech/performance.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`README.md`、`AGENTS.md`、本日志。
+- 材料：[CHAR-03 材料](../process/materials/2026-12-28-CHAR-03-wukong-art-audio.md)。边界：小白龙潮湿/龙鳞与专属美术/音效待 CHAR-04/05；人工长时试玩/真机触控与音频听感未做；未改战斗数值/时序。已推送 `origin/main` `8879780`（随后状态回填提交亦已推送）。
+- 下一步：**CHAR-04 小白龙战斗实现（潮湿/龙鳞）**。
 
 ### 2026-12-28 · CHAR-02 · 孙悟空战斗实现：斗势与千钧一棒（完成并推送 GitHub）
 

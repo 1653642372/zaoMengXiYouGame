@@ -18,4 +18,14 @@
       boss: { tempo: 124, melody: [8, 10, 9, 8, 7, 8, 10, 9, 8, 7, 5, 7, 8, 9, 10, 9], bass: [0, 3, 0, 4, 0, 3, 4, 3] }
     }
   });
+  /* CH2-04 正式主题：星雾松月靛青夜色、斜月星河、三星洞三重檐道宫与 18 星屑，独立 battle/boss 配乐。 */
+  Z.registerTheme({
+    id: 'xianyue', chapterId: 'xianyue',
+    palette: { skyTop: '#081228', skyBottom: '#23465e', ground: '#162633', accent: '#cfe8f5', ink: '#07101c', ridge: '#162d44', mist: '#9fc6d8', star: '#d7efff', pine: '#1c3a3a' },
+    ambient: { kind: 'star', count: 18 },
+    music: {
+      battle: { tempo: 96, melody: [5, -1, 4, 5, 7, -1, 6, 5, 4, 2, -1, 4, 5, -1, 4, 2], bass: [0, 0, 4, 3] },
+      boss: { tempo: 126, melody: [7, 8, 7, 5, 7, -1, 10, 9, 8, 7, 5, 6, 5, 4, 5, -1], bass: [0, 3, 0, 4] }
+    }
+  });
 })();

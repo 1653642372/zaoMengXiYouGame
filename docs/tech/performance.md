@@ -1,7 +1,7 @@
 # 性能：命中卡顿、测量协议与验收
 
-> 状态：已批准 · **M1 完成**（2026-12-26 PERF-06 验收：最终统一组 A/B/C p95 均 16.8ms）；CH1-05（2026-12-28）复测 p95 33.4ms、未复现 16.8ms 基线，作为残余风险记录
-> 最后更新：2026-12-28（STORY-01 对话态镜头回归；CH1-05 第一章后性能复测残余风险继续保留）
+> 状态：已批准 · **M1 完成**（2026-12-26 PERF-06 验收：最终统一组 A/B/C p95 均 16.8ms）；CH1-05/CHAR-03（2026-12-28）、CHAR-04/05 与 QLT-02（2026-12-29）复测未复现统一 16.8ms 基线，作为残余风险记录；CHAR-03/04 新增 D-wukong/D-bailong 场景
+> 最后更新：2026-12-31（STORY-01 与 `origin/main` `07b016e` 合入；本次合并未重跑性能，保留 STORY-01 旧基线回归与 CH1-05/CHAR-03/CHAR-04/05/QLT-02 残余风险）
 > 相关：[architecture.md](architecture.md) · [testing.md](testing.md) · [流程模板](../process/README.md) · [材料目录](../process/materials/)
 
 ## 1. 问题与范围
@@ -32,6 +32,8 @@
 | A 命中密集 | 序章开战后 2 只石甲猴 `hp=maxHp=1e7`、`defense=0`、固定 x≈600/640、`state=idle`、`cooldown=999`；玩家固定 x=520、满血、`invuln=999`；每 50ms 用 `input.setVirtual('attack')` 连四段，10s |
 | B Boss 高压 | 清当前波、`director.phase='boss'` 并 `_spawnBoss()`；Boss `maxHp=1e7/hp=2.5e6`（首次命中触发三阶段）；玩家无敌并跟随，持续攻击 10s |
 | C-menu / C-battle | 菜单空闲 5s；进入战斗等第一波生成后无玩家输入空闲 5s（敌人 AI 正常） |
+| D-wukong | 与 A 相同的命中密集夹具，先把角色设为 `wukong`；衡量悟空专属美术/四段/技能在命中场景的帧预算（CHAR-03） |
+| D-bailong | 与 A 相同的命中密集夹具，先把角色设为 `bailong` 并让目标 `wetTime=999`；衡量小白龙战斗与潮湿标记绘制（CHAR-04） |
 
 ### 3.3 验收线（参考机）
 
@@ -76,17 +78,33 @@
 | 2026-12-28 | CH1-05 首次 3×（CH1-04 后，balanced） | C-battle | 16.7 | 33.29 | 33.5 | 0 | 0 | 0 |
 | 2026-12-28 | CH1-05 A/B 复测 3×（CH1-04 后，balanced） | A 命中 | 16.7 | 33.4 | 33.55 | 0 | 1 | 48 |
 | 2026-12-28 | CH1-05 A/B 复测 3×（CH1-04 后，balanced） | B Boss | 16.7 | 33.4 | 33.5 | 0 | 0 | 23 |
-
-| 2026-12-28 | STORY-01 回归（macOS M2，Chrome 159 headless，1 轮） | A 命中 | 16.7 | 16.71 | 16.8 | 0 | 0 | 48 |
-| 2026-12-28 | STORY-01 回归（macOS M2，Chrome 159 headless，1 轮） | C-battle | 16.7 | 16.8 | 16.8 | 0 | 0 | 0 |
+| 2026-12-28 | CHAR-03 首轮 3×（A/B/D-wukong，balanced） | A 命中 | 33.4 | 50.2 | 51.32 | 44 | 0 | 46 |
+| 2026-12-28 | CHAR-03 首轮 3×（A/B/D-wukong，balanced） | B Boss | 33.4 | 50.2 | 72.11 | 43 | 3 | 21 |
+| 2026-12-28 | CHAR-03 首轮 3×（A/B/D-wukong，balanced） | D-wukong | 16.7 | 33.5 | 33.8 | 1 | 0 | 52 |
+| 2026-12-28 | CHAR-03 同窗口复测 3×（A/D-wukong，balanced） | A 命中 | 33.2 | 50.0 | 50.26 | 15 | 0 | 48 |
+| 2026-12-28 | CHAR-03 同窗口复测 3×（A/D-wukong，balanced） | D-wukong | 16.7 | 33.4 | 50.02 | 5 | 0 | 52 |
+| 2026-12-29 | CHAR-04 3×（A/D-bailong，balanced） | A 命中 | 16.7 | 33.5 | 50.0 | 3 | 0 | 48 |
+| 2026-12-29 | CHAR-04 3×（A/D-bailong，balanced） | D-bailong | 16.7 | 16.8 | 33.3 | 0 | 0 | 48 |
+| 2026-12-29 | CHAR-05 3×（A/D-bailong 真实美术，balanced） | A 命中 | 16.7 | 33.4 | 33.6 | 1 | 0 | 48 |
+| 2026-12-29 | CHAR-05 3×（A/D-bailong 真实美术，balanced） | D-bailong | 16.7 | 16.8 | 16.8 | 0 | 0 | 48 |
+| 2026-12-29 | QLT-02 统一复测 3×（balanced） | A 命中 | 33.3 | 49.9 | 50.35 | 12 | 0 | 48 |
+| 2026-12-29 | QLT-02 统一复测 3×（balanced） | B Boss | 33.3 | 50.1 | 58.93 | 20 | 1 | 22 |
+| 2026-12-29 | QLT-02 统一复测 3×（balanced） | D-wukong | 33.3 | 50.0 | 50.2 | 12 | 0 | 52 |
+| 2026-12-29 | QLT-02 统一复测 3×（balanced） | D-bailong | 16.7 | 33.4 | 33.6 | 2 | 0 | 48 |
+| 2026-12-28 | STORY-01 回归（旧基线：合入 CHAR-02 前，macOS M2，1 轮） | A 命中 | 16.7 | 16.71 | 16.8 | 0 | 0 | 48 |
+| 2026-12-28 | STORY-01 回归（旧基线：合入 CHAR-02 前，macOS M2，1 轮） | C-battle | 16.7 | 16.8 | 16.8 | 0 | 0 | 0 |
 
 - 环境（除 C-menu 外）：Windows 10 x64、i7-7700HQ 4C8T、Intel HD 630 ANGLE D3D11、Chrome 157.0.8103.51 headless、1280×720、DPR2、puppeteer-core 26.3.0、seed 20261225；基线 commit `7d22680`，PERF-02~04 基于 `404cd9f`，PERF-07 基于 `de86ce5`+工作区，PERF-08 基于 `087a02a`+工作区，PERF-06 基于 `4d121be`。PERF-08 测量期间 JetBrains `idea64` 有后台 CPU（2s 采样 78–766ms）；PERF-06 首次统一组前有游戏/Edge 等后台负载，是波动来源。
 - 帧间隔 p50/p95/p99 为线性插值；基线 A 每次 `>50ms` 帧占比 100%，PERF-03/04 后中位约 5–7%。**命中数从 4→48** 说明低帧率导致的模拟停滞已消失。PERF-07 复测约 7.7% 帧 >20ms，平均约 55.7fps。
 - 材料：[PERF-01 基线](../process/materials/2026-12-25-PERF-01-baseline.md) · [PERF-02](../process/materials/2026-12-25-PERF-02-filter-removal.md) · [PERF-03](../process/materials/2026-12-25-PERF-03-effects.md) · [PERF-04](../process/materials/2026-12-25-PERF-04-quality.md) · [PERF-07](../process/materials/2026-12-26-PERF-07-residual-frame-cost.md) · [PERF-08](../process/materials/2026-12-26-PERF-08-hud-background.md) · [PERF-06 验收](../process/materials/2026-12-26-PERF-06-acceptance.md)；原始 JSON/profile 同目录。
 - 注意：测量噪声/机器状态会让 p50/p95 在 16.7/33.3/50ms 档之间摆动；两种轮次都要保留并写明。不要只看单次或只报 p50，必须同时看 p95、>50ms 占比、命中数和环境。
 - **CH1-05 残余风险（2026-12-28）**：CH1-04 接入花果山主题后按相同协议复测，首次 3× A p95 49.33ms（>50ms 11，其中 run1 10 个 longtask）、B p95 33.5ms（>50ms 8），C-menu/C-battle p95 30.2/33.29ms；A/B 复测 3× p95 均 33.4ms、>50ms 0（A longTasks 中位 1、B 0）。**未复现 M1 的 p95 16.8ms 基线**，不声明性能改善；当前归为已记录残余风险。材料：[CH1-05](../process/materials/2026-12-28-CH1-05-testing.md)、[首次 JSON](../process/materials/2026-12-28-CH1-05-perf.json)、[A/B 复测 JSON](../process/materials/2026-12-28-CH1-05-perf-ab-retest.json)。夹具仍为 A/B/C 固定场景（序章环境），CH1-05 未新增花果山专属性能夹具。测量基于合并前 CH1-04 基线（`eb8b8c0`+CH1-05 工作区）；本地合入 `origin/main` UI-MAP-02 后仅重跑功能全量回归，未重测性能（地图在战斗时隐藏，不改战斗热路径；UI-MAP-02 自身非验收 sanity 见下）。
+- **CHAR-03 性能复测（2026-12-28）**：新增 `D-wukong` 场景（`setHero('wukong')` + A 命中夹具）。首轮 A p95 50.2ms（>50ms 44）、B p95 50.2ms（>50ms 43，longtask 3）、D-wukong p95 33.5ms（>50ms 1，longtask 0，命中 52）；同窗口复测 A p95 50.0ms（>50ms 15）、D-wukong p95 33.4ms（>50ms 5，longtask 0，命中 52）。**A/B 仍未复现 M1 16.8ms 基线**；D-wukong 在本次同窗口对比中不差于 A，未发现悟空美术引入额外退化，但不据此声明整体性能改善，也不替代 QLT-02 三角色验收。材料：[CHAR-03](../process/materials/2026-12-28-CHAR-03-wukong-art-audio.md)、[首轮 JSON](../process/materials/2026-12-28-CHAR-03-wukong-perf.json)、[复测 JSON](../process/materials/2026-12-28-CHAR-03-wukong-perf-retest.json)。
+- **CHAR-04 性能复测（2026-12-29）**：新增 `D-bailong` 场景（`setHero('bailong')` + A 夹具 + 目标 `wetTime=999`）。A p95 33.5ms（>50ms 3、longtask 0、命中 48）；D-bailong p95 16.8ms（>50ms 0、longtask 0、命中 48）。**D-bailong 本轮命中 16.8ms 档，但 A 仍为 33.5ms，整体未复现 M1 统一组 16.8ms 基线**；不声明整体性能改善，D-bailong 为占位模型（CHAR-05 未接专属美术）+ 潮湿标记，不替代 QLT-02 三角色验收。材料：[CHAR-04](../process/materials/2026-12-29-CHAR-04-bailong-wet-longlin.md)、[JSON](../process/materials/2026-12-29-CHAR-04-bailong-perf.json)。
+- **CHAR-05 性能复测（2026-12-29）**：`D-bailong` 已使用真实小白龙美术 + 潮湿标记；A p95 33.4ms（>50ms 1、longtask 0、命中 48）；D-bailong p95 16.8ms（>50ms 0、longtask 0、命中 48）。**D-bailong 稳定 16.8ms 档，但 A 仍为 33.4ms，整体未复现 M1 统一组 16.8ms 基线**；未发现小白龙美术额外退化，不声明整体性能改善，QLT-02 再做三角色统一验收。材料：[CHAR-05](../process/materials/2026-12-29-CHAR-05-bailong-art-audio.md)、[JSON](../process/materials/2026-12-29-CHAR-05-bailong-perf.json)。
+- **QLT-02 三角色统一性能复测（2026-12-29）**：A p95 49.9ms（>50ms 12）、B 50.1ms（>50ms 20、longtask 1）、D-wukong 50.0ms（>50ms 12）、D-bailong 33.4ms（>50ms 2）；D-wukong run1 出现 p95 86.09ms/longtask 23、B run3 p99 147.83ms/longtask 9、D-bailong run3 longtask 9，显示本轮机器负载明显偏高。**未达到 3.3 的 A/B p95≤20ms、无 >50ms 帧验收线；未复现 M1 16.8ms 统一基线**，整体作为残余性能风险记录，不声明性能验收通过或整体改善。角色对比未发现可复现的额外退化（D-wukong/D-bailong 与 A 同档）；`test:perf` 仍不进入 `test:all`。材料：[QLT-02](../process/materials/2026-12-29-QLT-02-three-heroes.md)、[JSON](../process/materials/2026-12-29-QLT-02-three-heroes-perf.json)。
+- **STORY-01 回归（2026-12-28，旧基线，仅作历史记录）**：在合入 CHAR-02 前的 `origin/main` `056e3af` 工作区上测得（macOS arm64 Apple M2 / 16GB / Chrome 159 headless / 1280×720 DPR2 / balanced，1 轮）：A p50 16.7 / p95 16.71 / p99 16.8 / max 16.8ms（命中 48）；C-battle p50 16.7 / p95 16.8 / p99 16.8 / max 16.8ms；>50ms 帧 0、longtask 0。命令 `npm run test:perf -- --runs=1 --scenarios=A,C-battle --out=docs/process/materials/2026-12-28-STORY-01-perf.json`（[JSON](../process/materials/2026-12-28-STORY-01-perf.json)、[日志](../process/materials/2026-12-28-STORY-01-perf.log)）。镜头/氛围仅在 `game.state==='dialogue'` 生效，战斗态相机立即归位且背景画布 `style.transform=''`；`renderer.js` 对话分支不绘制敌人/HUD/粒子，未新增逐帧 `ctx.filter`/`shadowBlur`/渐变；兼容 CH1-04 花果山主题背景（resize 重套镜头）。**该数据早于 CHAR-03~05、CH2-01~04 与 2026-12-31 合并，环境为 macOS；本次合并未重跑 `test:perf`，不得据此声明当前版本的性能验收通过或推翻 CH1-05/QLT-02 残余风险。**
 - 非验收 sanity（2026-12-26，macOS Chrome 159 headless，UI-MAP-02 + DATA-03 合并后，1×5s）：A 命中 p50 16.7 / p95 16.8ms（命中 24），C-battle p50 16.7 / p95 16.8ms；>50ms 帧 0、longtask 0。原始 [JSON](../process/materials/2026-12-26-UI-MAP-02-perf-sanity.json)。环境与轮次口径不同，**不计入上表或性能验收**；地图在战斗时隐藏，不改战斗热路径。
-- STORY-01 回归（2026-12-28，macOS arm64 Apple M2 / 16GB / Chrome 159.0.8154.113 headless / 1280×720 DPR2 / balanced，1 轮，合入 `origin/main` `056e3af` 后测得）：A p50 16.7 / p95 16.71 / p99 16.8 / max 16.8ms（命中 48）；C-battle p50 16.7 / p95 16.8 / p99 16.8 / max 16.8ms；>50ms 帧 0、longtask 0。命令 `npm run test:perf -- --runs=1 --scenarios=A,C-battle --out=docs/process/materials/2026-12-28-STORY-01-perf.json`（[JSON](../process/materials/2026-12-28-STORY-01-perf.json)、[日志](../process/materials/2026-12-28-STORY-01-perf.log)）。镜头/氛围仅在 `game.state==='dialogue'` 生效，战斗态相机立即归位且背景画布 `style.transform=''`；`renderer.js` 对话分支不绘制敌人/HUD/粒子，未新增逐帧 `ctx.filter`/`shadowBlur`/渐变；兼容 CH1-04 主题背景（resize 重套镜头）。仅当前版本 1 轮回归，不声称 A/B 优化；与上表 Windows/CH1-05 数据环境不同，不作为推翻 CH1-05 残余风险的依据。
 
 ## 4. M1 任务与结果
 
@@ -135,4 +153,8 @@
 - 2026-12-26：PERF-08——HUD 静态层 2× 缓存、静态背景独立底层 canvas、暗角贴图；最终 A 3×10s p50 16.7/p95 16.8、C-battle 16.7/16.8、无 >50ms；波动组 A 33.3、B 33.4、high 33.4 → review，下一步 PERF-06 统一复测/归档。
 - 2026-12-26：PERF-06 验收——最终统一组 A/B/C-menu/C-battle p95 16.8ms、无 >50ms、longtask 0；A high 16.9；A 相对基线 1028.29→16.8（−98.4%）；旧测试 19/19、6/6、1/1；手工证据归档 → 3.3 通过，M1 收口；下一 M2 DATA-01。
 - 2026-12-28：CH1-05 第一章后复测——首次 A/B p95 49.33/33.5、C-menu/C-battle 30.2/33.29；A/B 复测 p95 均 33.4、>50ms 0；未复现 16.8 基线，作为残余风险记录（未声明改善）；下一步 CHAR-02。
-- 2026-12-28：STORY-01 对话态镜头回归（macOS M2/Chrome 159 headless，1 轮，合入 CH1-02~05 后）——A p95 16.71ms（命中 48）、C-battle p95 16.8ms、>50ms 0、longtask 0；对话镜头只在 `dialogue` 态启用，战斗态立即归位；[STORY-01 材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)。CH1-05 残余风险保留。
+- 2026-12-28：CHAR-03 悟空美术/音效后复测——A/B p95 50.2/50.2、D-wukong 33.5；同窗口复测 A 50.0、D-wukong 33.4（>50ms 5、longtask 0、命中 52）；未复现 16.8 基线，未发现悟空美术额外退化；新增 D-wukong 场景；下一步 CHAR-04。
+- 2026-12-29：CHAR-04 小白龙潮湿/龙鳞后复测——A p95 33.5、D-bailong p95 16.8（>50ms 0、longtask 0、命中 48）；A 仍未复现统一 16.8 基线；新增 D-bailong 场景；下一步 CHAR-05。
+- 2026-12-29：CHAR-05 小白龙真实美术后复测——A p95 33.4、D-bailong p95 16.8（>50ms 0、longtask 0、命中 48）；A 仍未复现统一 16.8 基线，未发现小白龙美术额外退化；下一步 QLT-02。
+- 2026-12-29：QLT-02 三角色统一复测——A p95 49.9、B 50.1、D-wukong 50.0、D-bailong 33.4；机器负载偏高、未达 M1 验收线，作为残余风险记录；下一步 CH2-01。
+- 2026-12-31：合入 STORY-01 与 `origin/main` `07b016e`（CHAR-03~05、QLT-02、CH2-01~04）；本次只跑 `test:all`（19/7/11/14/11/18/9/6/1/3/2），**未重跑 `test:perf`**；STORY-01 旧基线 1 轮（A p95 16.71、C-battle p95 16.8）仅作历史记录，当前残余风险仍以 CH1-05/QLT-02 为准。

@@ -1,6 +1,6 @@
 # 技术架构：从 V0.2 到 V1.0
 
-> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 CHAR-01/02 完成，CHAR-03~05 顺延；M4 CH1-01~05 完成并已推送；CHAR-02 仅本地提交，不推送 GitHub**；下一步 CHAR-03）
+> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 三角色 CHAR-01~05 + QLT-02 验收完成并已推送 `origin/main` `1c7c0f0`；M4 CH1-01~05 完成并已推送；M5 CH2-01 第二章数据/文案切片完成并已推送 `origin/main` `a66c7d2`；CH2-02 三类敌人正式 AI/美术/预警完成并已推送 `origin/main` `afe39c4`；CH2-03 哪吒 3 阶段 Boss 完成并已推送 `origin/main` `e36858a`（代码/测试 `859f6e7` + 状态文档）；CH2-04 星雾松月主题背景/配乐完成（本地提交，未推送 GitHub）**；下一步 CH2-05）
 > 最后更新：2026-12-28
 > 关联任务：DATA-01 ~ DATA-04、SAVE-01/02、UI-01、CHAR-01~05、CH1~CH5
 > 配套阅读：[data-schema.md](data-schema.md)、[performance.md](performance.md)、[testing.md](testing.md)
@@ -20,16 +20,17 @@
 | --- | --- | --- |
 | `js/core.js` | 常量/数学、`Z.Storage`（设置 `zmxy.settings.v1`、进度 `zmxy.progress.v2`、旧 `records.v1` 只读迁移/兼容适配；SAVE-01/02：未知版本锁定、损坏/旧档边界、原型键拒绝、`isProgressLocked()`、`getResumeStage()`） | UI-01 已改用 `getProgress/isStageUnlocked/getStageRecord/getResumeStage` |
 | `js/main.js` | boot、rAF 主循环、错误兜底；`Game.update` 返回执行步数，仅执行步后 `input.endFrame()`（SAVE-02 修复慢帧/高刷新率输入丢失） | 已接 `Z.validateContent()`；校验失败显示 `bootNotice` 且不创建 Game（DATA-01） |
-| `js/player.js` | 移动/连击/技能/闪避/受击；从 `Z.HEROES[game.heroId]` 读 stats/attacks/skill/dodge；CHAR-01：`heroState/heroHooks`、`reset/update/beforeTakeHit/afterPerfectDodge` 分派；CHAR-02：`attackSerial/skillSerial` 起手序号；静态别名已移除 | 龙鳞 hook 待 CHAR-04；悟空/小白龙美术音效待 CHAR-03/05 |
-| `js/enemies.js` + `js/bossbase.js` + `js/bosses/chiyan.js` | DATA-04 后：`Enemy` + 三小妖/精英在 `enemies.js`；`BossEnemyBase` 在 `bossbase.js`；赤魇状态机在 `bosses/chiyan.js`（`ChiyanBoss`）；CH1-02/03 已接入石甲猴/灵桃精/巨灵神；CHAR-02：`Enemy.takeHit` 统一公式含 `flat`/`extraMul`/`wetMul` | 潮湿状态写入待 CHAR-04；后续 Boss 按 Base 扩展 |
-| `js/game.js` | 战斗流程、碰撞、通用 `director` 读 `stage.waves`、Boss 阶段/结算/`Storage` 写入；UI-01：`setStage/setHero`、`finish` 当前关卡；CHAR-01：`playerMeleeHit` 调 `prepareHit/afterHitLanded`；CHAR-02：`hit.stage` 供第 4 段斗势判定 | 潮湿/龙鳞 hook 待 CHAR-04 |
+| `js/player.js` | 移动/连击/技能/闪避/受击；从 `Z.HEROES[game.heroId]` 读 stats/attacks/skill/dodge；CHAR-01：`heroState/heroHooks`、`reset/update/beforeTakeHit/afterPerfectDodge` 分派；CHAR-02：`attackSerial/skillSerial` 起手序号；CHAR-03：音频调用透传 `heroId`；CHAR-04：`beforeTakeHit` 龙鳞格挡分派；静态别名已移除 | 三英雄战斗钩子/美术/音效已接入 |
+| `js/enemies.js` + `js/bossbase.js` + `js/bosses/chiyan.js` | DATA-04 后：`Enemy` + 三小妖/精英在 `enemies.js`；`BossEnemyBase` 在 `bossbase.js`；赤魇状态机在 `bosses/chiyan.js`（`ChiyanBoss`）；CH1-02/03 已接入石甲猴/灵桃精/巨灵神；CHAR-02：`Enemy.takeHit` 统一公式含 `flat`/`extraMul`/`wetMul`；CHAR-04：`wetTime`/`moveSpeed` 潮湿状态 | 后续 Boss 按 Base 扩展 |
+| `js/game.js` | 战斗流程、碰撞、通用 `director` 读 `stage.waves`、Boss 阶段/结算/`Storage` 写入；UI-01：`setStage/setHero`、`finish` 当前关卡；CHAR-01：`playerMeleeHit` 调 `prepareHit/afterHitLanded`；CHAR-02：`hit.stage` 供第 4 段斗势判定；CHAR-04：`hit.applyStatus` 供潮湿钩子 | 后续角色/章节扩展 |
 | `js/backdrop.js` | 落霞谷写死场景与动态环境；CH1-04 已按 `themeId` 分派：`prologue` 原场景不变，`huaguoshan` 朝霞/祥云/远山/水帘洞崖壁+瀑布/桃林/石阶/18 桃花瓣/水帘流光薄雾（静态背景缓存） | 后续主题（xianyue/tianting/lingshan/yuxugong）按主题扩展 |
-| `js/actors.js` `js/enemyart.js` `js/bossart.js` + `js/chapters/huaguoshan.js` | 玄猿/小妖/赤魇的 Canvas 程序化绘制；CHAR-01：玄猿绘制注册 `Z.HERO_ART.xuanyuan`，`Actors.drawPlayer` 按 heroId 分派/回退；CH1-01：`Enemy.artId` 回退；CH1-02/03：石甲猴/灵桃精 `drawFull`/`telegraph` 注册到 `Z.ENEMY_ART`，巨灵神 `drawFull`/`telegraph` 注册到 `Z.BOSS_ART`，`A.drawEnemy`/`Renderer._drawTelegraphs` 优先自定义 | 孙悟空/小白龙专属美术待 CHAR-03/04；CH1-04 花果山主题 |
-| `js/fx.js` `js/renderer.js` `js/hud.js` | 粒子/绘制/HUD；CHAR-01：HUD 头像/名称/称号/配色/技能栏按 heroId 动态并缓存，新增被动区；CHAR-02：斗势 3 pips/计时条接真实 `heroState` | 性能热点；悟空/小白龙技能特效/图标待 CHAR-03/05 |
-| `js/ui.js` + `index.html` + `js/worldmap.js` | 屏幕/焦点/触控；UI-01 已接 v2 大地图/动态简报/结算/下一关/角色卡/返回大地图；CHAR-01 新增 `screen-heroes` 三卡选人、主菜单「角色」/地图角色卡入口、行者行 | 选人美术头像/卡片立绘待 CHAR-03/05 |
-| `tests/*.mjs` | smoke（19）、content（7）、progression（11）、story（14）、heroes（7）、chapters（7）、worldmap（8）、mobile（6）、chapter1-mobile（1）、playthrough（1）、chapter1（2）、perf | `test:all` 已统一运行（QLT-01/CHAR-01/CHAR-02/CH1-05/STORY-01）；perf 仍独立 |
+| `js/actors.js` `js/heroart-wukong.js` `js/heroart-bailong.js` `js/enemyart.js` `js/bossart.js` + `js/chapters/huaguoshan.js` `js/chapters/xianyue.js` | 玄猿/小妖/赤魇的 Canvas 程序化绘制；CHAR-01：玄猿绘制注册 `Z.HERO_ART.xuanyuan`，`Actors.drawPlayer` 按 heroId 分派/回退；CHAR-03：`HERO_ART.wukong` 全套悟空姿态/残影/头像；CHAR-05：`HERO_ART.bailong` 全套小白龙姿态/残影/头像；CH1-02/03：石甲猴/灵桃精/巨灵神专属美术注册；CH2-02：三星道童/观星灵鹤/镇洞石狮专属 `drawFull`/`telegraph` | 三英雄专属美术均已注册；后续章节内容待 M5+ |
+| `js/fx.js` `js/renderer.js` `js/hud.js` | 粒子/绘制/HUD；CHAR-01：HUD 头像/名称/称号/配色/技能栏按 heroId 动态并缓存，新增被动区；CHAR-02：斗势 3 pips/计时条接真实 `heroState`；CHAR-03：HUD 头像读取 `HERO_ART.wukong.portrait`；CHAR-04：龙鳞护盾/倒计时 HUD 与 `_drawWetStatus`；CHAR-05：HUD 头像读取 `HERO_ART.bailong.portrait` | 性能热点；QLT-02 统一验收 |
+| `js/ui.js` + `index.html` + `js/worldmap.js` | 屏幕/焦点/触控；UI-01 已接 v2 大地图/动态简报/结算/下一关/角色卡/返回大地图；CHAR-01 新增 `screen-heroes` 三卡选人、主菜单「角色」/地图角色卡入口、行者行；CHAR-03/05：选人卡头像 canvas 按 `HERO_ART.portrait` 绘制，三英雄均有程序化头像 | 三英雄选人卡头像均已接入 |
+| `js/dialogue.js` + `js/content/dialogues.js` | STORY-01：序章 `0-1` 战前/战后两段式剧情对话（`Z.Dialogue`：立绘/逐字/两阶段输入/跳过确认/章节卡）；`Game.state='dialogue'` 与 `storyRequest/cinematic/endStory`；`Renderer` 对话态镜头/氛围/花果山显影；`audio.js` 增 story/omen/hope 与合成提示音 | 目前仅 `prologue-0-1` 绑定剧情；1-1/1-2/2-1~2-3 暂无脚本 |
+| `tests/*.mjs` | smoke（19）、content（7）、progression（11）、story（14）、heroes（11）、chapters（18）、worldmap（9）、mobile（6）、chapter1-mobile（1）、playthrough（3：三角色）、chapter1（2）、perf（含 D-wukong/D-bailong） | `test:all` 已统一运行（QLT-01/02、CHAR-01~05、CH1-05、CH2-01~04、STORY-01）；perf 仍独立 |
 
-**当前启动顺序**（`index.html`）：`core → content/registry → content/heroes → content/enemies → content/chapters → content/dialogues → content/themes → heroes/wukong → audio → input → fx → player → enemies → bossbase → bosses/chiyan → bosses/juling → backdrop → actors → enemyart → bossart → chapters/huaguoshan → hud → renderer → game → worldmap-art → worldmap → dialogue → ui → main`。`main.js` 先校验内容，再创建 Storage / SoundSystem / Input / Game / Renderer / UI（UI 末尾创建 `Z.Dialogue`），并把引用挂到 `window.ZMXY_APP`（调试与测试用，保留）。
+**当前启动顺序**（`index.html`）：`core → content/registry → content/heroes → content/enemies → content/chapters → content/dialogues → content/themes → heroes/wukong → heroes/bailong → audio → input → fx → player → enemies → bossbase → bosses/chiyan → bosses/juling → bosses/nezha → backdrop → actors → heroart-wukong → heroart-bailong → enemyart → bossart → chapters/huaguoshan → chapters/xianyue → hud → renderer → game → worldmap-art → worldmap → dialogue → ui → main`。`main.js` 先校验内容，再创建 Storage / SoundSystem / Input / Game / Renderer / UI（UI 末尾创建 `Z.Dialogue`），并把引用挂到 `window.ZMXY_APP`（调试与测试用，保留）。
 
 ### 2.1 大地图先行切片与视觉重构（UI-MAP-01/02，2026-12-26 已落地）
 
@@ -64,9 +65,10 @@ js/
 │   ├── huaguoshan.js          本章敌人 AI 类、敌人/Boss 美术注册、主题绘制
 │   ├── xianyue.js / tianting.js / lingshan.js / yuxugong.js
 ├── heroes/
-│   └── wukong.js              孙悟空战斗钩子（CHAR-02：斗势/千钧一棒；CHAR-03 美术另见 heroart-wukong.js）
-├── heroart-wukong.js          孙悟空程序化美术/残影/HUD 头像
-├── heroart-bailong.js         小白龙程序化美术/残影/HUD 头像
+│   ├── wukong.js              孙悟空战斗钩子（CHAR-02：斗势/千钧一棒；CHAR-03 美术另见 heroart-wukong.js）
+│   └── bailong.js             小白龙战斗钩子（CHAR-04：潮湿/龙鳞）
+├── heroart-wukong.js          孙悟空程序化美术/残影/HUD 头像/选人卡（CHAR-03）
+├── heroart-bailong.js         小白龙程序化美术/残影/HUD 头像/选人卡（CHAR-05）
 ├── actors.js                  玄猿绘制 + Z.Actors.drawPlayer 分派
 ├── enemyart.js / bossart.js   序章旧美术（保留）
 ├── backdrop.js                按主题 build/draw；旧落霞谷主题保留
@@ -86,11 +88,11 @@ js/
 1. `js/core.js`
 2. `js/content/registry.js`（必须最先建立注册表）
 3. `js/content/heroes.js` → `enemies.js` → `chapters.js` → `dialogues.js` → `themes.js`（纯数据，依赖 registry；dialogues 校验时章节已注册）
-4. `js/audio.js` → `js/input.js` → `js/fx.js`
-5. `js/player.js` → `js/enemies.js` → `js/bossbase.js` → `js/bosses/chiyan.js`（Player 与 Enemy/Boss 类；Boss 必须在 Enemy 之后）
-6. `js/backdrop.js` → `js/actors.js` → `js/enemyart.js` → `js/bossart.js`
-7. `js/worldmap-art.js` → `js/worldmap.js` → `js/dialogue.js`（STORY-01 对话导演，需在 UI 前）→ `js/ui.js`
-8. `js/hud.js` → `js/renderer.js` → `js/game.js` → `js/main.js`（实际 index 顺序见 2 节）
+4. `js/heroes/wukong.js` → `js/heroes/bailong.js` → `js/audio.js` → `js/input.js` → `js/fx.js`
+5. `js/player.js` → `js/enemies.js` → `js/bossbase.js` → `js/bosses/chiyan.js` → `js/bosses/juling.js` → `js/bosses/nezha.js`（Player 与 Enemy/Boss 类；Boss 必须在 Enemy 之后）
+6. `js/backdrop.js` → `js/actors.js` → `js/heroart-wukong.js` → `js/heroart-bailong.js` → `js/enemyart.js` → `js/bossart.js` → `js/chapters/huaguoshan.js` → `js/chapters/xianyue.js`
+7. `js/hud.js` → `js/renderer.js` → `js/game.js` → `js/worldmap-art.js` → `js/worldmap.js` → `js/dialogue.js`（STORY-01 对话导演，需在 UI 前）
+8. `js/ui.js` → `js/main.js`
 
 - 用 `Z.registerXxx` 注册的内容必须在 `main.boot()` 前完成；`boot()` 先调用 `Z.validateContent()`，返回错误时用现有 `bootNotice` 显示「未能启动游戏：内容数据不完整 …」，不进入白屏。
 - 加载顺序变动需在 `index.html` 与本文档同步；任何文件缺失都应经由 `Z.validateContent()` 或 boot 的 `typeof` 检查报出。
@@ -201,17 +203,19 @@ game.result = base;  // UI 读此渲染
 
 | 钩子 | 调用时机 | 返回/用途 |
 | --- | --- | --- |
-| `reset(player)` | `Player.reset` 末 | 初始化 `player.heroState`（斗势：`{stacks:0,stackTimer:0,attackSerial,attackStacks,skillSerial,skillStacks,stage4Serial}`；龙鳞：`{shield:1,recharge:0}`） |
+| `reset(player)` | `Player.reset` 末 | 初始化 `player.heroState`（斗势：`{stacks:0,stackTimer:0,attackSerial,attackStacks,skillSerial,skillStacks,stage4Serial}`；龙鳞：`{shield:1,shieldRecharge:0}`） |
 | `prepareHit(player, hit, def, opts)` | 生成 `hit` 之后、遍历敌人前 | 可改 `hit.damage`/`hit.flat`/`hit.extraMul`：CHAR-02 悟空按起手层数写入 `extraMul=1+0.04×层数`，技能另写 `flat=8×层数`；同一次攻击/技能跨帧多目标使用起手快照 |
-| `afterHitLanded(player, hit, enemy, result, game)` | `e.takeHit` 成功结算后（每个目标一次） | 悟空第 4 段按 `attackSerial` 去重 +1；技能首次成功命中清层（多目标仍按旧层数）；小白龙技能命中挂潮湿（本次伤害之后） |
+| `afterHitLanded(player, hit, enemy, result, game)` | `e.takeHit` 成功结算后（每个目标一次） | 悟空第 4 段按 `attackSerial` 去重 +1；技能首次成功命中清层（多目标仍按旧层数）；小白龙技能命中挂潮湿（本次伤害之后，`wetTime=max(wetTime,4.0)`） |
 | `afterPerfectDodge(player, game)` | 完美闪避成功时（在共通 +6 灵之后） | 悟空 +1 斗势 |
-| `beforeTakeHit(player, amount, opts, game)` → `{blocked:true}` 或 falsy | `Player.takeHit` 通过死亡/无敌判定后、扣血前 | 小白龙：有盾则挡下（无 HP 损、无 hurt；0.35s 无敌；清盾、冷却 18s） |
-| `update(player, dt)` | `Player.update` 开头计时 | 斗势 8s 倒计时/到期清层；龙鳞 18s 充能 |
+| `beforeTakeHit(player, amount, opts, game)` → `{blocked:true}` 或 falsy | `Player.takeHit` 通过死亡/无敌判定后、扣血前 | 小白龙：有盾则挡下（无 HP 损、无 hurt、不写承伤、不打断动作；0.35s 无敌；清盾、冷却 18s；飘字/音效） |
+| `update(player, dt)` | `Player.update` 开头计时 | 斗势 8s 倒计时/到期清层；龙鳞 18s 充能（有盾时不累计，归零恢复 1 层） |
 | `hud(ctx, player, ...)`（或由 HUD 读取 heroState） | HUD 绘制 | 斗势 pips / 龙鳞图标与冷却；实现于 HUD 或角色美术注册表 |
 
-- **CHAR-01/02 已接入分派**：`Player.reset` 末调 `reset`；`Game.playerMeleeHit` 调 `prepareHit` 与每个命中后的 `afterHitLanded`；`Player.onDodgeSuccess` 调 `afterPerfectDodge`；`Player.takeHit` 在死亡/无敌判定后调 `beforeTakeHit`（返回 `{blocked:true}` 时设 0.35s 无敌、不扣血、返回 `'blocked'`）；`Player.update` 开头计时调 `update`。`HERO_HOOKS.wukong` 已由 `js/heroes/wukong.js` 注册；小白龙潮湿/龙鳞待 CHAR-04。
+- **CHAR-01/02/03/04 已接入分派**：`Player.reset` 末调 `reset`；`Game.playerMeleeHit` 调 `prepareHit` 与每个命中后的 `afterHitLanded`；`Player.onDodgeSuccess` 调 `afterPerfectDodge`；`Player.takeHit` 在死亡/无敌判定后调 `beforeTakeHit`（返回 `{blocked:true}` 时设 0.35s 无敌、不扣血、返回 `'blocked'`）；`Player.update` 开头计时调 `update`。`HERO_HOOKS.wukong` 由 `js/heroes/wukong.js`、`HERO_HOOKS.bailong` 由 `js/heroes/bailong.js` 注册。
 - 共通规则（命中回灵 1.2、完美闪避 +6 灵、增益/计时）留在 `Game/Player`，不回退为每个角色重复代码。伤害公式唯一实现在 `Enemy.takeHit`：`max(1, round((hit.damage + hit.flat) × breakMul × wetMul × hit.extraMul − defense))`；角色钩子只提供参数。
-- 新角色美术：`Z.registerHeroArt(id, { draw(ctx, player, opts), drawGhost?, portrait?, card? })`；CHAR-01 已把玄猿原绘制包成 `Z.HERO_ART.xuanyuan`（`draw`+`portrait`），`Actors.drawPlayer` 按 `p.heroId` 查表，未注册角色回退玄猿绘制；`fx.afterimage` snapshot 已带 `heroId`。孙悟空/小白龙专属美术待 CHAR-03/05，未注册前仅占位。
+- 新角色美术：`Z.registerHeroArt(id, { draw(ctx, player, opts), portrait?, card? })`；CHAR-01 已把玄猿原绘制包成 `Z.HERO_ART.xuanyuan`（`draw`+`portrait`）；CHAR-03 已注册 `Z.HERO_ART.wukong`（`js/heroart-wukong.js`）；CHAR-05 已注册 `Z.HERO_ART.bailong`（`js/heroart-bailong.js`）；`Actors.drawPlayer` 按 `p.heroId` 查表，未注册角色回退玄猿绘制；`fx.afterimage` snapshot 已带 `heroId`。三英雄美术/头像/选人卡均已接入。
+- **CHAR-03 音效路由**：`SoundSystem.play(name, opts)` 接受可选 `opts.heroId`；`Player`/`Game` 在攻击/闪避/跳跃/落地/技能/完美闪避/命中时透传 `heroId`。悟空在 `audio.js` 内使用更重的棍击/下砸/筋斗风声/金铃清音，并新增 `doushiUp`/`doushiConsume`（由悟空钩子触发）；未传 `heroId` 的旧调用保持原音色。
+- **CHAR-03/05 选人卡头像**：`UI._renderHeroes` 对存在 `HERO_ART[heroId].portrait` 的英雄输出 84×84 canvas，并在 `_paintHeroPortraits` 绘制；玄猿/悟空/小白龙三张卡均为程序化头像。HUD 圆形头像仍由 `Hud._panel` 调 `portrait`。
 - 每名角色 `heroId` 进入：`game.result.heroId`、存档 `lastHeroId`、UI 显示、afterimage/死亡等。
 
 ### 5.4 敌人与 Boss
@@ -240,16 +244,16 @@ game.result = base;  // UI 读此渲染
 - 无障碍：新按钮 `type="button"`、`aria-label`、`aria-pressed/checked`（角色卡）、焦点回到触发按钮/当前节点；锁定态用 `disabled` 或 `aria-disabled` 且可读；触屏竖/横屏用现有 CSS 类与 media query，不穿透到画布。
 - CSS：沿用 `css/game.css` 的颜色/字体变量和卡片样式；新增样式在同一文件，先桌面后 `@media` 手机适配；不引外部字体/图片。
 
-### 5.7 关卡内剧情对话（STORY-01，2026-12-28）
+### 5.7 关卡内剧情对话（STORY-01，2026-12-28；2026-12-31 合入 `07b016e`）
 
 - 数据：`js/content/dialogues.js` 在 `chapters.js` 之后、`themes.js` 之前加载，调用 `Z.registerDialogue`；`registry.js` 增加 `dialogues` map、`Z.DIALOGUES`/`Z.DIALOGUE_BY_STAGE`、`Z.registerDialogue(def)`、`validateDialogue`，`resetContent()` 同时清空。schema 见 [data-schema.md](data-schema.md) §3.2。
-- 状态：`game.state` 新增 `dialogue`。`Game.beginBattle()/restartBattle()` 若当前关有 `segments.before`，先进入 `dialogue` 并填 `storyRequest.phase='before'`，结束/跳过后再执行原 `_startBattle()` → `playing`；`Game.finish(true)` 若存在 `segments.after`，先进入 `dialogue`（`phase='after'`，清空战场但保留本局 stats/battleTime，并把主角姿势复位为站立），结束/跳过后才 `_settle(true)` 写 `Storage` 并进入 `victory`。失败 `finish(false)` 不走剧情直接结算；无剧情的关卡（当前 1-1/1-2）流程与旧版一致。`storySkipped` 只标记战后是否跳过。
+- 状态：`game.state` 新增 `dialogue`。`Game.beginBattle()/restartBattle()` 若当前关有 `segments.before`，先进入 `dialogue` 并填 `storyRequest.phase='before'`，结束/跳过后再执行原 `_startBattle()` → `playing`；`Game.finish(true)` 若存在 `segments.after`，先进入 `dialogue`（`phase='after'`，清空战场但保留本局 stats/battleTime，并把主角姿势复位为站立），结束/跳过后才 `_settle(true)` 写 `Storage` 并进入 `victory`。失败 `finish(false)` 不走剧情直接结算；无剧情的关卡（1-1/1-2/2-1~2-3）流程与旧版一致。`storySkipped` 只标记战后是否跳过。
 - UI：`UI` 构造末尾创建 `Z.Dialogue`（`js/dialogue.js`）；`_onStateChange('dialogue')` 隐藏 `#overlay`/暂停键/触屏栏（`#stageShell.is-dialogue`），启动当前 segment；结束时调用 `game.endStory(phase, skipped)`。对话层 `#dialogueLayer` 位于 `#stage` 内、Canvas 之上，场景保持全屏；`dialogue.js` 只操作自己的 DOM 与输入，不进入 `Game.step`。主循环 `ui.tick(now)` 驱动打字机与镜头过渡。
 - 布局（2026-12-28 修复）：`.dialogue-layer` 以 `--dlg-panel-bottom`/`--dlg-panel-h` 共享面板定位与高度（桌面 `max(23%,142px)`、竖屏 `188px`、横屏 `108px`）；立绘 `bottom: calc(panel-bottom + panel-h)` 与面板上沿齐平，面板不覆盖立绘；姓名牌按 `data-side`（当前说话人 left/right/none）避让——桌面/横屏主角在 `left:27%`，竖屏主角靠右、老人靠左，保证姓名牌不压当前立绘。
 - 输入：点击对话层任意非按钮区域 / Enter / Space / E / ↓ 推进；同步两阶段，不设冷却，不等待 CSS 动画；一次有效输入只完成或推进一句；`e.repeat` 长按忽略。跳过按钮 `#dlgSkipBtn` 弹出层内确认 `#dlgConfirm`（继续观看/跳过），Esc 打开/关闭确认；跳过只结束当前段（战前→开战、战后→结算），不跳过整关；章节卡不显示跳过入口。
-- 渲染：`Renderer.draw` 读取 `game.cinematic` 对 `bgCanvas`（CSS transform，GPU）与主画布（临时变换）做小幅缩放/平移（opening 缓推、hero 微左、elder 微右、omen 压暗+风线+掠影、settle 微近、ending 从 settle 拉回 1.0 + 花果山轮廓/瀑布渐显）；状态 `dialogue` 只画场景/主角/演出层，不画 HUD/敌人；`bgCanvas` 与主画布变换必须匹配，离开对话立即归位；resize 重建背景后重套当前镜头。兼容 CH1-04 主题背景（`game.themeId`）。全部为低开销路径，不引入 `ctx.filter`、`shadowBlur` 或逐帧渐变。
-- 音频：`audio.js` 在 CH1-04 `setTheme/_patternFor` 主题配乐系统上扩展通用 `_patterns` 的 `story/omen/hope` 与 `storyText/storySwitch/wind/shadows/storyThreat/elderLeave/storyReveal/storyChapter/storySkip` 合成音效；对话期间 `setMusicMode` 随 `mood` 切换，战斗/主题/结算恢复既有模式；仍受设置音效开关控制。
-- 测试：新增 `tests/story.mjs`（14 组），`test:all` 纳入 `test:story`，`tests/helpers.mjs` 增 `waitDialogue/skipDialogue/enterPrologueBattle/finishPrologue`；旧测试只把序章入口/战后流程改为真实跳过确认（含 CHAR-02 的 `tests/heroes.mjs` 入口），不删除旧断言。
+- 渲染：`Renderer.draw` 读取 `game.cinematic` 对 `bgCanvas`（CSS transform，GPU）与主画布（临时变换）做小幅缩放/平移（opening 缓推、hero 微左、elder 微右、omen 压暗+风线+掠影、settle 微近、ending 从 settle 拉回 1.0 + 花果山轮廓/瀑布渐显）；状态 `dialogue` 只画场景/主角/演出层，不画 HUD/敌人；`bgCanvas` 与主画布变换必须匹配，离开对话立即归位；resize 重建背景后重套当前镜头。兼容 CH1-04 花果山与 CH2-04 斜月三星洞主题背景（`game.themeId`）。全部为低开销路径，不引入 `ctx.filter`、`shadowBlur` 或逐帧渐变。
+- 音频：`audio.js` 在主题配乐系统上扩展通用 `_patterns` 的 `story/omen/hope` 与 `storyText/storySwitch/wind/shadows/storyThreat/elderLeave/storyReveal/storyChapter/storySkip` 合成音效；对话期间 `setMusicMode` 随 `mood` 切换，战斗/主题/结算恢复既有模式；仍受设置音效开关控制。
+- 测试：新增 `tests/story.mjs`（14 组），`test:all` 纳入 `test:story`，`tests/helpers.mjs` 增 `waitDialogue/skipDialogue/enterPrologueBattle/finishPrologue`；旧测试只把序章入口/战后流程改为真实跳过确认（含 QLT-02 三角色 `tests/playthrough.mjs` 与 CHAR-04 的 `tests/heroes.mjs` 入口、CH2-03 的 `tests/progression.mjs` `battleTime` 等待），不删除旧断言。
 
 ## 6. 进度/设置接入
 
@@ -273,7 +277,7 @@ game.result = base;  // UI 读此渲染
 ## 8. 校验与开发钩子
 
 - `Z.validateContent()` 在 `main.boot()` 开头调用（DATA-01 已接）；失败显示 `bootNotice` 并 `console.error` 具体 errors；不创建半初始化的 Game。tests/content.mjs 用请求拦截注入非法 hero 验证了该路径。
-- `tests/content.mjs`（现 7 组）验证注册表/三英雄数据/序章数据；`tests/progression.mjs`（现 11 组）验证存档；`tests/story.mjs`（现 14 组）验证 STORY-01 剧本/schema/逐字/连续输入/跳过/章节卡/手机全屏/立绘避让；`tests/heroes.mjs`（现 7 组）验证 CHAR-01 与 CHAR-02 斗势/千钧一棒/伤害公式；`tests/chapters.mjs`（7 组）验证 CH1-02~04；`tests/worldmap.mjs`（8 组）验证大地图/UI-01；`tests/chapter1-playthrough.mjs`（2 组）、`tests/chapter1-mobile.mjs`（1 组）验证 CH1-05；`npm run test:all` 已统一运行 smoke/content/progression/story/heroes/chapters/worldmap/mobile/chapter1-mobile/playthrough/chapter1；`tests/perf.mjs` 仍独立验证帧预算；测试清单见 [testing.md](testing.md)。
+- `tests/content.mjs`（现 7 组）验证注册表/三英雄数据/序章/第一章/第二章数据；`tests/progression.mjs`（现 11 组）验证存档；`tests/story.mjs`（现 14 组）验证 STORY-01 剧本/schema/逐字/连续输入/跳过/章节卡/手机全屏/立绘避让；`tests/heroes.mjs`（现 11 组）验证 CHAR-01 数据/钩子/切换/HUD/选人/移动端、CHAR-02 斗势/千钧一棒/伤害公式、CHAR-03 悟空美术/音效、CHAR-04 小白龙潮湿/龙鳞与 CHAR-05 小白龙美术/音效；`tests/chapters.mjs`（现 18 组）验证 CH1-02~04 与 CH2-02 三类敌人/弹道/破势、CH2-03 哪吒三阶段 Boss/乾坤圈/火区与 CH2-04 星雾松月主题；`tests/worldmap.mjs`（现 9 组）验证大地图/UI-01/CH2-01 跨章解锁；`tests/playthrough.mjs`（现 3 组）验证玄猿/悟空/小白龙各自序章输入闭环自动通关（QLT-02，含真实战前/战后对话）；`tests/chapter1-playthrough.mjs`（2 组）验证 1-1→1-2；`npm run test:all` 已统一运行 smoke/content/progression/story/heroes/chapters/worldmap/mobile/chapter1-mobile/playthrough/chapter1；`tests/perf.mjs` 仍独立验证帧预算（CHAR-03/04 起含 D-wukong/D-bailong）；测试清单见 [testing.md](testing.md)。
 - 调试钩子仍用 `window.ZMXY_APP`；不要新增全局业务变量；性能统计/开关通过 `data-*`/查询参数（若加）并在文档说明。
 - 任何改变数据 schema 的提交必须更新 `data-schema.md` 和本文件；任何改变模块划分的提交同理。
 
@@ -305,8 +309,15 @@ game.result = base;  // UI 读此渲染
 - 2026-12-27：QLT-01 将 `test:content`/`test:progression` 纳入 `test:all`，旧测试主流程迁 `submitStageResult/getStageRecord`（兼容层/旧档迁移断言保留）；`npm run test:all` 19/7/11/8/6/1（51.7s、甲、连击 19、承伤 10）；见 [QLT-01 材料](../process/materials/2026-12-27-QLT-01-test-scripts.md)。M2 内容地基收口。
 - 2026-12-28：CHAR-01 补齐三英雄数据、`HERO_HOOKS`/`HERO_ART` 分派、移除静态别名、`screen-heroes` 三卡选人/持久化/焦点/移动端、HUD 动态化与被动区；`tests/heroes.mjs` 5 组纳入 `test:all`；`test:all` 19/7/11/5/8/6/1（47.3s、甲、连击 31、承伤 15）；见 [CHAR-01 材料](../process/materials/2026-12-28-CHAR-01-hero-framework.md)、ADR-0012。
 - 2026-12-28：CHAR-02 孙悟空战斗：`js/heroes/wukong.js` 注册斗势钩子；`Player` 增 `attackSerial/skillSerial`；`Enemy.takeHit` 扩展统一公式 `flat/extraMul/wetMul`；`tests/heroes.mjs` 7 组（C-WK-01~03）；见 [CHAR-02 材料](../process/materials/2026-12-28-CHAR-02-wukong-doushi.md)。
+- 2026-12-28：CHAR-03 孙悟空美术/音效：`js/heroart-wukong.js` 注册全套姿态/残影/头像/选人卡；`js/audio.js` 增悟空专属音效与 `doushiUp/doushiConsume`；`tests/heroes.mjs` 8 组；`tests/perf.mjs` 增 `D-wukong`；见 [CHAR-03 材料](../process/materials/2026-12-28-CHAR-03-wukong-art-audio.md)。
+- 2026-12-29：CHAR-04 小白龙战斗：`js/heroes/bailong.js` 注册潮湿/龙鳞钩子；`Enemy` 增 `wetTime/moveSpeed`、`Renderer._drawWetStatus` 潮湿标记、`Enemy.takeHit` 的 `wetMul` 正式启用；`tests/heroes.mjs` 10 组；`tests/perf.mjs` 增 `D-bailong`；见 [CHAR-04 材料](../process/materials/2026-12-29-CHAR-04-bailong-wet-longlin.md)。
+- 2026-12-29：CHAR-05 小白龙美术/音效：`js/heroart-bailong.js` 注册全套姿态/残影/头像/选人卡；`js/audio.js` 增小白龙专属音效；`tests/heroes.mjs` 11 组；`D-bailong` 使用真实美术复测 p95 16.8ms；见 [CHAR-05 材料](../process/materials/2026-12-29-CHAR-05-bailong-art-audio.md)。
+- 2026-12-29：QLT-02 三角色回归：`tests/playthrough.mjs` 扩为三角色序章自动通关（3 组）；`tests/heroes.mjs` 手机组补选回玄猿；统一性能 A/B/D-wukong/D-bailong 复测（残余风险）；最终 `test:all` 19/7/11/11/7/8/6/1/3/2；见 [QLT-02 材料](../process/materials/2026-12-29-QLT-02-three-heroes.md)。
+- 2026-12-29：CH2-01 第二章数据/文案切片：`js/content/chapters.js` 注册 `xianyue` 与 2-1/2-2/2-3 波次/文案，`enemies.js` 注册四敌人（暂映射 `scout/archer/brute/chiyan` 占位），`themes.js` 注册 `xianyue` 占位 palette/ambient；`tests/content.mjs` 补第二章断言、`tests/worldmap.mjs` 扩为 9 组（1-2 首通→第二章解锁→2-1 进关→2-2 简报）；最终 `test:all` 19/7/11/11/7/9/6/1/3/2；已推送 `origin/main` `a66c7d2`；见 [CH2-01 材料](../process/materials/2026-12-29-CH2-01-xianyue-data.md)。
+- 2026-12-29：CH2-02 三星道童/观星灵鹤/镇洞石狮正式化：新增 `js/chapters/xianyue.js`（三专属类 + `drawFull`/`telegraph`，`starFeather` 弹道/青白尾迹）；`index.html` 在 `huaguoshan.js` 后加载；`content/enemies.js` 三类 `classId/artId` 去占位（哪吒仍 `chiyan`）；`tests/chapters.mjs` 扩为 12 组、`tests/content.mjs` 补去占位断言、`tests/worldmap.mjs` 2-1 首波改专属类；最终 `test:all` 19/7/11/11/12/9/6/1/3/2；已推送 `origin/main` `afe39c4`；见 [CH2-02 材料](../process/materials/2026-12-29-CH2-02-enemies.md)。
+- 2026-12-30：CH2-03 哪吒三阶段 Boss：新增 `js/bosses/nezha.js`（`NezhaBoss extends BossEnemyBase`）与 `BOSS_ART.nezha`（在 `xianyue.js` 注册）；`index.html` 在 `bosses/juling.js` 后加载 `bosses/nezha.js`；`Player.takeHit` 增 `zoneDamage`/`invulnDuration` 分支（场地持续伤害不击退/不打断动作）；`Game` 增 `groundZones` 与 `spawnEnemyProjectile` 的 `range`/`onceOnly`（命中后 `q.hitPlayer=true`），`Renderer` 增 `_drawGroundZones` 与 `ringDisc` 绘制；哪吒 `classId/artId` 去占位；`tests/chapters.mjs` 扩为 17 组；已推送 `origin/main` `859f6e7`；见 [CH2-03 材料](../process/materials/2026-12-30-CH2-03-nezha-boss.md)。
+- 2026-12-30：CH2-04 星雾松月主题：`Backdrop` 新增 `_buildXianyue`/`_xianyueHall` 静态层与 `_drawXianyueAmbient` 动态层（18 星屑），`build`/`drawAmbient` 支持 `xianyue`；`themes.js` `xianyue` 补 `music.battle`（96）/`music.boss`（126），menu 回退 66；`tests/chapters.mjs` 扩为 18 组；见 [CH2-04 材料](../process/materials/2026-12-30-CH2-04-xianyue-theme.md)。
+- 2026-12-31：STORY-01 合入最新 `origin/main` `07b016e`：`index.html` 增 `content/dialogues.js`、`dialogue.js` 并保留 `heroes/wukong.js`/`heroes/bailong.js`；`Game.state` 增 `dialogue` 与 `storyRequest/cinematic/endStory`；`Renderer` 对话态镜头/氛围/花果山显影；`audio.js` 增 story/omen/hope 与合成提示音；新增 `tests/story.mjs` 14 组并纳入 `test:all`；立绘底边与面板上沿齐平、姓名牌按 `data-side` 避让；`test:all` 19/7/11/14/11/18/9/6/1/3/2；见 [STORY-01 材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)、ADR-0014。
 - 2026-12-28：CH1-01 先行切片：`content/chapters.js` 注册 `huaguoshan`/1-1/1-2 数据与文案；`content/enemies.js` 落 `shijiahou/lingtaojing/juling` 数值（classId/artId 暂用 scout/archer/chiyan 占位）；`content/themes.js` 注册 `huaguoshan` 调色板占位；`Enemy.artId` 与 `enemyart/renderer` 回退分派；可进关占位，正式 AI/美术/主题留 CH1-02~04；见 [CH1-01 材料](../process/materials/2026-12-28-CH1-01-huaguoshan-slice.md)。
 - 2026-12-28：CH1-02/03（本轮只本地提交，不推送 GitHub）：`js/chapters/huaguoshan.js` 石甲猴/灵桃精正式 AI/美术/预警 + 巨灵神美术/预警；`js/bosses/juling.js` 巨灵神 4 招式/2 阶段；`peachPit` 弹道；`Game.onBossPhase` 泛化；tests/chapters.mjs 6 组；见 [CH1-02 材料](../process/materials/2026-12-28-CH1-02-enemies.md)、[CH1-03 材料](../process/materials/2026-12-28-CH1-03-juling.md)。
 - 2026-12-28：CH1-04（本轮只本地提交，不推送 GitHub）：`Backdrop` 主题化（huaguoshan 朝霞/水帘/桃林/石阶/18 桃花瓣）；`Renderer` 切主题重建背景；`Game.themeId/stageThemeId` + `Audio.themeId/setTheme/_patternFor`（battle104/boss124，未配置回退旧曲）；见 [CH1-04 材料](../process/materials/2026-12-28-CH1-04-huaguoshan-theme.md)。
-- 2026-12-28：CH1-05（已推送 `origin/main` `15c03cc`）：新增 `tests/chapter1-playthrough.mjs`（2 组）与 `tests/chapter1-mobile.mjs`（1 组），`test:all` 纳入；`tests/chapters.mjs` 共 7 组；`test:all` 19/7/11/5/7/8/6/1/1/2；见 [CH1-05 材料](../process/materials/2026-12-28-CH1-05-testing.md)。
-- 2026-12-28：STORY-01 落地关卡内剧情对话：新增 `js/content/dialogues.js`（`DialogueDef`/`Z.registerDialogue`/`Z.DIALOGUE_BY_STAGE`）与 `js/dialogue.js`（`Z.Dialogue`）；`Game.state` 增 `dialogue` 与 `storyRequest/cinematic/endStory`，序章接入战前/战后两段对话并在章节卡后结算解锁；`Renderer` 对话态镜头/氛围/花果山显影（含 CH1-04 主题背景），`audio.js` 在主题配乐系统上增 story/omen/hope 与合成提示音；`index.html`/`css/game.css` 加 `#dialogueLayer`；启动顺序加入 `content/dialogues.js`、`js/dialogue.js`，保留 `heroes/wukong.js`；新增 `tests/story.mjs` 14 组；立绘底边与面板上沿齐平、姓名牌按 `data-side` 避让（修复对话框遮挡立绘）；合入 CHAR-02 后 `test:all` 19/7/11/14/7/7/8/6/1/1/2；见 [STORY-01 材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)、ADR-0014。

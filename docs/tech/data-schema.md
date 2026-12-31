@@ -1,8 +1,8 @@
 # 数据 Schema 与校验规则
 
-> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 CHAR-01 完成；M4 CH1-01/02 完成（CH1-02 工作区未提交）**；下一步 CH1-03）
-> 最后更新：2026-12-28
-> 关联任务：DATA-01 ~ DATA-03、SAVE-01、CHAR-01、CH1-01 ~ CH5-01
+> 状态：已批准 · 实施中（**M2 内容地基全部完成；M3 三角色 CHAR-01~05 与 QLT-02 完成；M4 CH1-01~05 完成；M5 CH2-01 第二章数据/文案切片完成并已推送 `origin/main` `a66c7d2`；CH2-02 三类敌人正式 AI/美术/预警完成并已推送 `origin/main` `afe39c4`；CH2-03 哪吒 3 阶段 Boss 完成并已推送 `origin/main` `e36858a`（代码/测试 `859f6e7` + 状态文档）；CH2-04 星雾松月主题完成（本地提交，未推送 GitHub）**；下一步 CH2-05）
+> 最后更新：2026-12-29
+> 关联任务：DATA-01 ~ DATA-04、SAVE-01/02、CHAR-01~05、CH1-01~05、CH2-01~05
 > 行为细节见 [../design/characters.md](../design/characters.md)、[../design/chapters.md](../design/chapters.md)；接口/文件见 [architecture.md](architecture.md)
 
 本文件是数据的**唯一字段口径**。实现时以这些字段名为准；需要改字段先改这里 + `architecture.md`，在 [../process/decisions.md](../process/decisions.md) 记录，再改代码与测试。
@@ -66,7 +66,7 @@
 | `dodge` | object | `duration>invulnEnd>0`、`cooldown≥0`、`speed>0`、`name` 非空 |
 | `passive` | `{id,name,text}` | `text` 给玩家看的规则；具体行为由 hook 实现（见 architecture 5.3） |
 
-- CHAR-01 已注册 `xuanyuan/wukong/bailong` 三名英雄数据；CHAR-02 已注册 `Z.HERO_HOOKS.wukong`（斗势/千钧一棒），`Z.HERO_ART` 当前只注册 `xuanyuan`（悟空/小白龙美术待 CHAR-03/05，未注册前绘制回退玄猿）；潮湿/龙鳞 hook 待 CHAR-04。full 校验仍会报缺悟空/小白龙英雄美术。
+- CHAR-01 已注册 `xuanyuan/wukong/bailong` 三名英雄数据；CHAR-02 已注册 `Z.HERO_HOOKS.wukong`（斗势/千钧一棒）；CHAR-03 已注册 `Z.HERO_ART.wukong`（全套姿态/残影/头像/选人卡）；CHAR-04 已注册 `Z.HERO_HOOKS.bailong`（潮湿/龙鳞）；CHAR-05 已注册 `Z.HERO_ART.bailong`（全套姿态/残影/头像/选人卡）。当前 `Z.HERO_ART` 含 `xuanyuan/wukong/bailong` 三名英雄；full 校验仍会报缺后续章节/Boss 等未注册内容，但英雄美术已齐。
 
 ### 2.1 AttackDef（普攻/技能共用字段）
 
@@ -146,9 +146,10 @@
 - 每关至少 1 波；新关卡波与波之间沿用约 1.18s 的 `intermission`；首波生成延迟约 0.68s。
 - 序章 `0-1`：`kind:'trial'`、3 波；第 2 波（实际第二阵）用 `clearHeal {22,24}`，第 1 波 `{18,18}`；Boss 是该关第 3 波，Boss 死亡仍按现有 1.38s 后 finish。
 - DATA-03 已把序章数据落到 `js/content/chapters.js` / `enemies.js` / `themes.js`：波次 type/x、回息、波前/回息横幅、Boss 类型 `chiyan` 与 V0.2 逐项一致；`Game.director` 使用 `phase: wave|boss|intermission|clear` + `waveIndex`（0-based）+ `waveSpawned`。
+- CH2-01 已注册 `xianyue` 章节与 `2-1`/`2-2`/`2-3` 的波次/文案/坐标；非最终波 `clearHeal {hp:16,mp:16}` 与 `clearBanner` 沿用既有可选字段；`Game.director` 无需新分支；2-1 首通解锁 2-2、2-2 首通解锁 2-3 由进度层按 `STAGES` 顺序推导。
 - 波次数据（含坐标）是难调的核心；坐标确定后不要用 `Math.random` 决定出生点。
 
-### 3.2 DialogueDef（STORY-01，2026-12-28）
+### 3.2 DialogueDef（STORY-01，2026-12-28；2026-12-31 合入 `07b016e`）
 
 关卡内多轮剧情对白由 `js/content/dialogues.js` 注册到 `Z.registerDialogue(def)`，派生索引 `Z.DIALOGUES[id]` 与 `Z.DIALOGUE_BY_STAGE[stageId]`。一个关卡最多绑定一段剧情，按进入战斗前 `before` / 胜利后 `after` 两个时机触发；无对应 segment 时该时机不触发剧情。`TARGET`/full 模式不强制要求剧情，未配置对话的关卡保持原流程。
 
@@ -227,6 +228,7 @@
 | `guangchengzi` | 1750 | 26 | 6 | 160 | 108×178 | 170 | `[0.60, 0.30]` | `['番天印','阴阳镜','三宝齐鸣']` |
 
 - 普通小怪/精英的初版数值表、招式/预警细节在 [../design/chapters.md](../design/chapters.md)（不要在此重复）。“招式数值”可放类内配置或 def，但必须与文档对应；`Z.validateContent()` 校验上表这些元字段（hp/attack/defense/poiseMax/阶段阈值单调递减等）。
+- CH2-01 已注册 `sanxing_daotong`（108/15/2/176/48×100/破势 0/掉落 0.34）、`guanxing_linghe`（68/11/0/136/46×98/破势 0/掉落 0.36）、`zhendong_shishi`（320/24/5/90/92×148/破势 105/护甲/精英/掉落 0.82）、`nezha`（1350/20/4/150/112×176/破势 130/护甲/Boss/阈值 0.65,0.30/阶段名莲花化身·三头六臂·业火红莲）；CH2-02 起 `sanxing_daotong`/`guanxing_linghe`/`zhendong_shishi` 的 `classId/artId` 已改为同名专属 id（`Z.ENEMY_CLASSES` + `Z.ENEMY_ART` 的 `drawFull/telegraph` 已注册）；`nezha` 在 CH2-03 已改为专属 `classId/artId='nezha'`（`NezhaBoss` + `BOSS_ART.nezha`），第二章四敌人全部去占位。
 - `chiyan` 的数据来源是 V0.2 的 `BossEnemy`（DATA-04 后为 `ChiyanBoss`）数值与 `phaseNames`；不改阶段阈值/阶段效果。
 - 精英 `elite:true, armor:true, poiseMax>0`；普通小怪 `elite:false` 且 `poiseMax:0`（可击退/硬直）。
 
@@ -255,6 +257,7 @@
 | 绘制函数 | 程序的 build/ambient/foreground 可在此对象或单独注册函数；必须按 [performance.md](performance.md) 的缓存规则，不逐帧建大画布 |
 
 - 五章主题设计方向见 [../design/chapters.md](../design/chapters.md)（每个章节头部的“主题”），具体色值、粒子名在 M4–M8 对应任务卡中定稿并写回。
+- CH2-04 `xianyue` 主题正式化：palette 冷青/月白（`skyTop '#081228'`/`skyBottom '#23465e'`/`ground '#162633'`/`accent '#cfe8f5'`/`ink '#07101c'`/`ridge`/`mist`/`star`/`pine`）+ `ambient {kind:'star', count:18}` + `music.battle`（tempo 96，16 旋律/4 低音）与 `music.boss`（tempo 126）；`music.menu` 未配置，按回退规则沿用 66 tempo 菜单曲；`Backdrop` 支持 `xianyue` 背景构建与动态星屑层。
 - 主题校验：6 个主题存在；每章 `themeId` 有效；不存在外部资源 URL。
 
 ## 6. 设置（`zmxy.settings.v1`，沿用旧键并追加）
@@ -352,8 +355,15 @@
 - 2026-12-27：UI-01 大地图/动态简报/结算改读 v2 与 `Z.CHAPTERS`/`Z.STAGES`/`Z.HEROES`；`Z.WORLD_CHAPTERS` 保留为展示元数据（未注册章节旧志/地貌/人物与关卡名）；序章结算保留 V0.2 文案兼容；内容 schema 未变。
 - 2026-12-28：CHAR-01 注册孙悟空/小白龙完整数据（stats/四段/技能/闪避/被动）；Hero 新增可选 `comboName` 展示字段；`HERO_HOOKS`/`HERO_ART` 分派与选人屏/HUD 框架接入；斗势/潮湿/龙鳞行为与悟空/小白龙美术仍待 CHAR-02~05。
 - 2026-12-28：CHAR-02 注册 `HERO_HOOKS.wukong`（运行时状态 `stacks/stackTimer` 及起手快照字段，不进入内容数据 schema）；`hit` 运行时新增 `flat/stage/extraMul`，`Enemy.takeHit` 公式扩展 `flat/extraMul/wetMul`；Hero 内容字段不变。
+- 2026-12-28：CHAR-03 注册 `HERO_ART.wukong`（`draw/portrait/card`），内容 Hero 字段不变；选人卡头像 canvas 与音频 `opts.heroId` 为运行时/表现层扩展，不改变数据 schema。
+- 2026-12-29：CHAR-04 注册 `HERO_HOOKS.bailong`（运行时 `heroState.shield/shieldRecharge` 与 `Enemy.wetTime`，不进入内容数据 schema）；`hit.applyStatus` 与 `Enemy.moveSpeed` 为运行时字段；Hero/Enemy 内容字段不变。
+- 2026-12-29：CHAR-05 注册 `HERO_ART.bailong`（`draw/portrait/card`），三英雄美术/头像/选人卡均已接入；Hero 内容字段不变。
 - 2026-12-28：CH1-01 注册 `huaguoshan` 章节/`1-1`/`1-2`、`shijiahou/lingtaojing/juling` 数值与 `huaguoshan` 主题调色板占位；第一章敌人 `classId/artId` 暂映射序章类/美术（正式 AI/美术待 CH1-02/03），`Enemy.artId` 回退绘制。
 - 2026-12-28：CH1-02 `shijiahou/lingtaojing` 的 `classId/artId` 去占位，注册专属行为类与 `ENEMY_ART`（`drawFull` + `telegraph`）；`peachPit` 弹道；schema 字段不变。
 - 2026-12-28：CH1-03 `juling` 使用 `classId/artId='juling'`、`BossEnemyBase` 子类与 `BOSS_ART`（`drawFull` + `telegraph`）；Boss 可选 `phaseHints` 供通用阶段横幅；赤魇 `phaseHints` 保持旧文案。
 - 2026-12-28：CH1-04 `huaguoshan` theme 增加 `palette.ridge/water/petal/blossom` 与 `music.battle`/`music.boss`（按 mode 覆盖）；`ambient.kind='petal'` 18 片；`Backdrop` 支持 `build(ctx, themeId)`，`Game.themeId` 切主题、`menu` 回退 prologue。
-- 2026-12-28：STORY-01 新增 §3.2 `DialogueDef`（`js/content/dialogues.js`，`Z.registerDialogue`/`Z.DIALOGUES`/`Z.DIALOGUE_BY_STAGE`；line/scene/chapter 三类 beat、speaker/shot/mood/fx 与校验口径）；`prologue-0-1` 绑定 `0-1`，战前 17 句/战后 19 句；`game.state` 增 `dialogue`，`game.storyRequest/cinematic` 为运行时只读状态（见 architecture §5.7、ADR-0014）。
+- 2026-12-29：CH2-01 注册 `xianyue` 章节/`2-1`~`2-3`、`sanxing_daotong/guanxing_linghe/zhendong_shishi/nezha` 数据与 `xianyue` 主题占位；四敌人 `classId/artId` 暂映射 `scout/archer/brute/chiyan`，主题未配置 `music`，背景/配乐回退序章；schema 字段不变；已推送 `origin/main` `a66c7d2`。
+- 2026-12-29：CH2-02 `sanxing_daotong/guanxing_linghe/zhendong_shishi` 的 `classId/artId` 去占位并注册专属类/美术/预警；`nezha` 仍 `chiyan` 占位；新增运行时弹道 kind `starFeather`（不进入内容 schema，`Game._updateProjectiles`/`Renderer._drawProjectiles` 已接入）；Enemy 字段不变；已推送 `origin/main` `afe39c4`。
+- 2026-12-30：CH2-03 `nezha` `classId/artId` 去占位；Boss 运行时新增 `fireZones[]`（由 `Game.step` 聚合到 `game.groundZones` 供渲染读取），弹道 `opts` 增加 `range/onceOnly`、运行时 `hitPlayer`；`Player.takeHit` 的 `opts` 增加 `zoneDamage`/`invulnDuration`（均为运行时接口，不改内容 Enemy/Hero schema）；已推送 `origin/main` `859f6e7`。
+- 2026-12-30：CH2-04 `xianyue` theme 增加 `music.battle`（tempo 96）/`music.boss`（tempo 126）与正式 palette；`ambient.kind='star'` count 18 不变；schema 字段不变。
+- 2026-12-31：STORY-01 合入最新主线，新增 §3.2 `DialogueDef`（`js/content/dialogues.js`，`Z.registerDialogue`/`Z.DIALOGUES`/`Z.DIALOGUE_BY_STAGE`；line/scene/chapter 三类 beat、speaker/shot/mood/fx 与校验口径）；`prologue-0-1` 绑定 `0-1`，战前 17 句/战后 19 句；`game.state` 增 `dialogue`，`game.storyRequest/cinematic` 为运行时只读状态（见 architecture §5.7、ADR-0014）。
