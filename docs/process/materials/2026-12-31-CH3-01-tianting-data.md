@@ -1,6 +1,6 @@
 # 2026-12-31 · CH3-01 · 第三章天庭数据/文案切片
 
-> 任务：CH3-01 南天门/通明殿/灵霄殿外波次数据 · 状态：**done（代码/测试提交 `abe066b`；文档/推送状态见 status 与日志）**
+> 任务：CH3-01 南天门/通明殿/灵霄殿外波次数据 · 状态：**done，已推送 `origin/main` `226dc12`（代码/测试 `abe066b` + 文档/材料 `226dc12`）**
 > 关联：[status.md](../../plans/status.md)、[v1.0-master-plan.md](../../plans/v1.0-master-plan.md)、[chapters.md](../../design/chapters.md) 第 6 节、[data-schema.md](../../tech/data-schema.md)、[testing.md](../../tech/testing.md)、[development-log.md](../development-log.md)
 
 ## 1. 本轮范围与改动
