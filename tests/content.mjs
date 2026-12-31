@@ -80,7 +80,7 @@ async function main() {
     window.__CF = { attack, hero, enemyDef, theme, stage, chapter, registerMinimal };
   });
 
-  await reporter.group('注册表/校验器已加载：初始 DATA-02~04/CH1-01/CH2-01~03 内容默认校验 ok，其余只报覆盖度警告', async () => {
+  await reporter.group('注册表/校验器已加载：初始 DATA-02~04/CH1-01/CH2-01~04/CH3-01 内容默认校验 ok，其余只报覆盖度警告', async () => {
     const r = await page.evaluate(() => {
       const Z = window.ZMXY;
       const report = Z.validateContent();
@@ -112,6 +112,19 @@ async function main() {
           nezha: Z.ENEMY_DEFS.nezha && { hp: Z.ENEMY_DEFS.nezha.hp, attack: Z.ENEMY_DEFS.nezha.attack, defense: Z.ENEMY_DEFS.nezha.defense, speed: Z.ENEMY_DEFS.nezha.speed, w: Z.ENEMY_DEFS.nezha.w, h: Z.ENEMY_DEFS.nezha.h, poiseMax: Z.ENEMY_DEFS.nezha.poiseMax, boss: Z.ENEMY_DEFS.nezha.boss, phaseThresholds: Z.ENEMY_DEFS.nezha.phaseThresholds, phaseNames: Z.ENEMY_DEFS.nezha.phaseNames, classId: Z.ENEMY_DEFS.nezha.classId, artId: Z.ENEMY_DEFS.nezha.artId }
         },
         xianyueTheme: Z.THEMES.xianyue && { skyTop: Z.THEMES.xianyue.palette.skyTop, accent: Z.THEMES.xianyue.palette.accent, ambient: Z.THEMES.xianyue.ambient, battleTempo: Z.THEMES.xianyue.music && Z.THEMES.xianyue.music.battle.tempo, bossTempo: Z.THEMES.xianyue.music && Z.THEMES.xianyue.music.boss.tempo },
+        ch3: Z.CHAPTER_BY_ID.tianting && {
+          order: Z.CHAPTER_BY_ID.tianting.order, subtitle: Z.CHAPTER_BY_ID.tianting.subtitle, theme: Z.CHAPTER_BY_ID.tianting.themeId,
+          stages: Z.CHAPTER_BY_ID.tianting.stages.map(function (s) {
+            return { id: s.id, name: s.name, kind: s.kind, parTime: s.parTime, waves: s.waves.map(function (w) { return w.enemies.map(function (e) { return e.type; }); }) };
+          })
+        },
+        ch3Enemies: {
+          nantian_bing: Z.ENEMY_DEFS.nantian_bing && { hp: Z.ENEMY_DEFS.nantian_bing.hp, attack: Z.ENEMY_DEFS.nantian_bing.attack, defense: Z.ENEMY_DEFS.nantian_bing.defense, speed: Z.ENEMY_DEFS.nantian_bing.speed, w: Z.ENEMY_DEFS.nantian_bing.w, h: Z.ENEMY_DEFS.nantian_bing.h, poiseMax: Z.ENEMY_DEFS.nantian_bing.poiseMax, classId: Z.ENEMY_DEFS.nantian_bing.classId, artId: Z.ENEMY_DEFS.nantian_bing.artId },
+          yujian_xianguan: Z.ENEMY_DEFS.yujian_xianguan && { hp: Z.ENEMY_DEFS.yujian_xianguan.hp, attack: Z.ENEMY_DEFS.yujian_xianguan.attack, defense: Z.ENEMY_DEFS.yujian_xianguan.defense, speed: Z.ENEMY_DEFS.yujian_xianguan.speed, w: Z.ENEMY_DEFS.yujian_xianguan.w, h: Z.ENEMY_DEFS.yujian_xianguan.h, poiseMax: Z.ENEMY_DEFS.yujian_xianguan.poiseMax, classId: Z.ENEMY_DEFS.yujian_xianguan.classId, artId: Z.ENEMY_DEFS.yujian_xianguan.artId },
+          jinjia_tianjiang: Z.ENEMY_DEFS.jinjia_tianjiang && { hp: Z.ENEMY_DEFS.jinjia_tianjiang.hp, attack: Z.ENEMY_DEFS.jinjia_tianjiang.attack, defense: Z.ENEMY_DEFS.jinjia_tianjiang.defense, speed: Z.ENEMY_DEFS.jinjia_tianjiang.speed, w: Z.ENEMY_DEFS.jinjia_tianjiang.w, h: Z.ENEMY_DEFS.jinjia_tianjiang.h, poiseMax: Z.ENEMY_DEFS.jinjia_tianjiang.poiseMax, armor: Z.ENEMY_DEFS.jinjia_tianjiang.armor, elite: Z.ENEMY_DEFS.jinjia_tianjiang.elite, classId: Z.ENEMY_DEFS.jinjia_tianjiang.classId, artId: Z.ENEMY_DEFS.jinjia_tianjiang.artId },
+          wanglingguan: Z.ENEMY_DEFS.wanglingguan && { hp: Z.ENEMY_DEFS.wanglingguan.hp, attack: Z.ENEMY_DEFS.wanglingguan.attack, defense: Z.ENEMY_DEFS.wanglingguan.defense, speed: Z.ENEMY_DEFS.wanglingguan.speed, w: Z.ENEMY_DEFS.wanglingguan.w, h: Z.ENEMY_DEFS.wanglingguan.h, poiseMax: Z.ENEMY_DEFS.wanglingguan.poiseMax, boss: Z.ENEMY_DEFS.wanglingguan.boss, phaseThresholds: Z.ENEMY_DEFS.wanglingguan.phaseThresholds, phaseNames: Z.ENEMY_DEFS.wanglingguan.phaseNames, classId: Z.ENEMY_DEFS.wanglingguan.classId, artId: Z.ENEMY_DEFS.wanglingguan.artId }
+        },
+        tiantingTheme: Z.THEMES.tianting && { skyTop: Z.THEMES.tianting.palette.skyTop, accent: Z.THEMES.tianting.palette.accent, ambient: Z.THEMES.tianting.ambient, hasMusic: !!Z.THEMES.tianting.music },
         target: { heroes: Z.CONTENT_TARGETS.heroes.length, chapters: Z.CONTENT_TARGETS.chapters.length, stages: Z.CONTENT_TARGETS.stages.length }
       };
     });
@@ -119,9 +132,9 @@ async function main() {
     check(['heroes', 'chapters', 'enemyDefs', 'themes', 'enemyClasses', 'enemyArt', 'bossArt', 'heroArt', 'heroHooks']
       .every(function (k) { return r.keys.indexOf(k) !== -1; }), 'Z.CONTENT 缺少 map', r.keys);
     check(r.report.ok === true && r.report.errors.length === 0, '初始内容默认校验应 ok', r.report);
-    check(r.report.warnings.some(function (w) { return w.indexOf('尚未注册章节') >= 0 && w.indexOf('tianting') >= 0 && w.indexOf('huaguoshan') === -1 && w.indexOf('xianyue') === -1; }), '应提示尚未注册其余章节（分阶段迁移）', r.report);
+    check(r.report.warnings.some(function (w) { return w.indexOf('尚未注册章节') >= 0 && w.indexOf('lingshan') >= 0 && w.indexOf('tianting') === -1 && w.indexOf('huaguoshan') === -1 && w.indexOf('xianyue') === -1; }), '应提示尚未注册其余章节（lingshan/yuxugong；tianting 已注册）', r.report);
     check(!r.report.warnings.some(function (w) { return w.indexOf('尚未注册英雄') >= 0; }), '三名英雄已由 CHAR-01 注册，不应再提示缺英雄', r.report);
-    check(r.counts.heroes === 3 && r.counts.chapters === 3 && r.counts.stages === 6 && r.counts.enemies === 11 && r.counts.themes === 3 && r.hero === '玄猿', '初始应已注册三名英雄、序章、CH1-01 花果山与 CH2-01/CH2-02 斜月三星洞内容', r);
+    check(r.counts.heroes === 3 && r.counts.chapters === 4 && r.counts.stages === 9 && r.counts.enemies === 15 && r.counts.themes === 4 && r.hero === '玄猿', '初始应已注册三名英雄、序章、CH1-01 花果山、CH2-01~04 斜月三星洞与 CH3-01 天庭内容', r);
     check(r.ch1 && r.ch1.order === 1 && r.ch1.subtitle === '齐天旧梦' && r.ch1.theme === 'huaguoshan' && r.ch1.stages.length === 2, 'CH1-01 花果山章节元数据错误', r.ch1);
     check(r.ch1.stages[0].id === '1-1' && r.ch1.stages[0].name === '水帘洞外' && r.ch1.stages[0].kind === 'mob' && r.ch1.stages[0].parTime === 100 && r.ch1.stages[0].waves.length === 3 && r.ch1.stages[1].id === '1-2' && r.ch1.stages[1].name === '花果山巅' && r.ch1.stages[1].kind === 'boss' && r.ch1.stages[1].parTime === 160 && r.ch1.stages[1].waves.length === 1, 'CH1-01 两张关卡/波次数错误', r.ch1.stages);
     check(JSON.stringify(r.ch1.stages[0].waves) === '[["shijiahou","shijiahou"],["shijiahou","shijiahou","lingtaojing"],["shijiahou","shijiahou","shijiahou","lingtaojing","lingtaojing"]]' && JSON.stringify(r.ch1.stages[1].waves) === '[["juling"]]', 'CH1-01 波次敌人构成错误', r.ch1.stages);
@@ -135,6 +148,15 @@ async function main() {
     check(r.ch2Enemies.nezha.classId === 'nezha' && r.ch2Enemies.nezha.artId === 'nezha', 'CH2-03 哪吒应改用专属行为类与美术，不再映射 chiyan 占位', r.ch2Enemies.nezha);
     check(r.ch2Enemies.nezha.hp === 1350 && r.ch2Enemies.nezha.attack === 20 && r.ch2Enemies.nezha.defense === 4 && r.ch2Enemies.nezha.speed === 150 && r.ch2Enemies.nezha.w === 112 && r.ch2Enemies.nezha.h === 176 && r.ch2Enemies.nezha.poiseMax === 130 && r.ch2Enemies.nezha.boss === true && JSON.stringify(r.ch2Enemies.nezha.phaseThresholds) === '[0.65,0.3]' && JSON.stringify(r.ch2Enemies.nezha.phaseNames) === '["莲花化身","三头六臂","业火红莲"]', 'CH2-01 哪吒 Boss 数值/阶段错误', r.ch2Enemies.nezha);
     check(r.xianyueTheme && r.xianyueTheme.skyTop === '#081228' && r.xianyueTheme.accent === '#cfe8f5' && r.xianyueTheme.ambient.kind === 'star' && r.xianyueTheme.ambient.count === 18 && r.xianyueTheme.battleTempo === 96 && r.xianyueTheme.bossTempo === 126, 'CH2-04 xianyue 正式主题 palette/ambient/music 数据错误', r.xianyueTheme);
+    check(r.ch3 && r.ch3.order === 3 && r.ch3.subtitle === '南天问法' && r.ch3.theme === 'tianting' && r.ch3.stages.length === 3, 'CH3-01 天庭章节元数据错误', r.ch3);
+    check(r.ch3.stages[0].id === '3-1' && r.ch3.stages[0].name === '南天门' && r.ch3.stages[0].kind === 'mob' && r.ch3.stages[0].parTime === 100 && r.ch3.stages[0].waves.length === 3 && r.ch3.stages[1].id === '3-2' && r.ch3.stages[1].name === '通明殿' && r.ch3.stages[1].kind === 'elite' && r.ch3.stages[1].parTime === 130 && r.ch3.stages[1].waves.length === 3 && r.ch3.stages[2].id === '3-3' && r.ch3.stages[2].name === '灵霄殿外' && r.ch3.stages[2].kind === 'boss' && r.ch3.stages[2].parTime === 160 && r.ch3.stages[2].waves.length === 1, 'CH3-01 三张关卡/波次/parTime 错误', r.ch3.stages);
+    check(JSON.stringify(r.ch3.stages[0].waves) === '[["nantian_bing","nantian_bing"],["nantian_bing","nantian_bing","yujian_xianguan"],["nantian_bing","nantian_bing","nantian_bing","yujian_xianguan","yujian_xianguan"]]' && JSON.stringify(r.ch3.stages[1].waves) === '[["nantian_bing","nantian_bing","yujian_xianguan"],["nantian_bing","nantian_bing","yujian_xianguan","yujian_xianguan"],["jinjia_tianjiang","nantian_bing","yujian_xianguan"]]' && JSON.stringify(r.ch3.stages[2].waves) === '[["wanglingguan"]]', 'CH3-01 波次敌人构成错误', r.ch3.stages);
+    check(r.ch3Enemies.nantian_bing.hp === 128 && r.ch3Enemies.nantian_bing.attack === 17 && r.ch3Enemies.nantian_bing.defense === 3 && r.ch3Enemies.nantian_bing.speed === 166 && r.ch3Enemies.nantian_bing.w === 50 && r.ch3Enemies.nantian_bing.h === 104 && r.ch3Enemies.nantian_bing.poiseMax === 0, 'CH3-01 南天兵数值错误', r.ch3Enemies.nantian_bing);
+    check(r.ch3Enemies.yujian_xianguan.hp === 84 && r.ch3Enemies.yujian_xianguan.attack === 14 && r.ch3Enemies.yujian_xianguan.defense === 1 && r.ch3Enemies.yujian_xianguan.speed === 125 && r.ch3Enemies.yujian_xianguan.w === 46 && r.ch3Enemies.yujian_xianguan.h === 98 && r.ch3Enemies.yujian_xianguan.poiseMax === 0, 'CH3-01 御剑仙官数值错误', r.ch3Enemies.yujian_xianguan);
+    check(r.ch3Enemies.jinjia_tianjiang.hp === 400 && r.ch3Enemies.jinjia_tianjiang.attack === 28 && r.ch3Enemies.jinjia_tianjiang.defense === 7 && r.ch3Enemies.jinjia_tianjiang.speed === 96 && r.ch3Enemies.jinjia_tianjiang.w === 90 && r.ch3Enemies.jinjia_tianjiang.h === 150 && r.ch3Enemies.jinjia_tianjiang.poiseMax === 120 && r.ch3Enemies.jinjia_tianjiang.armor === true && r.ch3Enemies.jinjia_tianjiang.elite === true, 'CH3-01 金甲天将数值/精英标记错误', r.ch3Enemies.jinjia_tianjiang);
+    check(r.ch3Enemies.wanglingguan.hp === 1500 && r.ch3Enemies.wanglingguan.attack === 22 && r.ch3Enemies.wanglingguan.defense === 5 && r.ch3Enemies.wanglingguan.speed === 155 && r.ch3Enemies.wanglingguan.w === 110 && r.ch3Enemies.wanglingguan.h === 184 && r.ch3Enemies.wanglingguan.poiseMax === 145 && r.ch3Enemies.wanglingguan.boss === true && JSON.stringify(r.ch3Enemies.wanglingguan.phaseThresholds) === '[0.6,0.3]' && JSON.stringify(r.ch3Enemies.wanglingguan.phaseNames) === '["金鞭镇门","三目神光","火轮雷罚"]', 'CH3-01 王灵官 Boss 数值/阶段错误', r.ch3Enemies.wanglingguan);
+    check(r.ch3Enemies.nantian_bing.classId === 'scout' && r.ch3Enemies.nantian_bing.artId === 'scout' && r.ch3Enemies.yujian_xianguan.classId === 'archer' && r.ch3Enemies.yujian_xianguan.artId === 'archer' && r.ch3Enemies.jinjia_tianjiang.classId === 'brute' && r.ch3Enemies.jinjia_tianjiang.artId === 'brute' && r.ch3Enemies.wanglingguan.classId === 'chiyan' && r.ch3Enemies.wanglingguan.artId === 'chiyan', 'CH3-01 切片阶段四敌人应暂映射序章占位类/美术（CH3-02/03 去占位）', r.ch3Enemies);
+    check(r.tiantingTheme && r.tiantingTheme.skyTop === '#18264a' && r.tiantingTheme.accent === '#ffd36e' && r.tiantingTheme.ambient.kind === 'feather' && r.tiantingTheme.ambient.count === 18 && r.tiantingTheme.hasMusic === false, 'CH3-01 tianting 主题占位 palette/ambient 错误（配乐待 CH3-04）', r.tiantingTheme);
     check(r.target.heroes === 3 && r.target.chapters === 6 && r.target.stages === 15, '目标 id 表应为 3/6/15', r.target);
   });
 

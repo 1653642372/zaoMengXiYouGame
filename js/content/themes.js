@@ -28,4 +28,10 @@
       boss: { tempo: 126, melody: [7, 8, 7, 5, 7, -1, 10, 9, 8, 7, 5, 6, 5, 4, 5, -1], bass: [0, 3, 0, 4] }
     }
   });
+  /* CH3-01 主题占位：金云玉柱/朝日光晕/云海意象，画面与配乐在 CH3-04 前仍回退序章（Backdrop/Audio 未注册主题分支）。 */
+  Z.registerTheme({
+    id: 'tianting', chapterId: 'tianting',
+    palette: { skyTop: '#18264a', skyBottom: '#f0c97a', ground: '#4a3a2c', accent: '#ffd36e', ink: '#1d140e', ridge: '#4b4560', cloud: '#f6e7c2', jade: '#7fd6d0' },
+    ambient: { kind: 'feather', count: 18 }
+  });
 })();

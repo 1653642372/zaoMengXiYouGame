@@ -167,4 +167,81 @@
       }
     ]
   });
+
+  /* 第三章 · 天庭（CH3-01 数据/文案切片；敌人行为/美术、王灵官正式 Boss 与主题画面在 CH3-02~04 前暂用现有占位映射） */
+  Z.registerChapter({
+    id: 'tianting', order: 3, name: '天庭', subtitle: '南天问法', themeId: 'tianting',
+    intro: {
+      poem: '金阙千重，云路无尘；一鞭落处，问法何人。',
+      copy: '南天门的金云被执念染红。过通明殿，至灵霄殿外，雷火中王灵官横鞭而立，考校来者可有问天的胆气。'
+    },
+    stages: [
+      {
+        id: '3-1', chapterId: 'tianting', index: 1, name: '南天门', kind: 'mob', parTime: 100,
+        intro: {
+          poem: '南天门外金云起，玉柱千重锁旧关。',
+          copy: '南天兵持银枪守门，御剑仙官御双剑掠阵。踏过金云，向通明殿去。',
+          objective: '清理三波妖物'
+        },
+        waves: [
+          {
+            banner: { title: '第一波 · 南天兵', sub: '银枪突刺，看准蓄力再进身', style: 'gold', duration: 2.15 },
+            enemies: [{ type: 'nantian_bing', x: 840 }, { type: 'nantian_bing', x: 1000 }],
+            clearHeal: { hp: 16, mp: 16 },
+            clearBanner: { title: '第一波已破', sub: '灵息流转 · 气血 +16 · 灵力 +16', style: 'jade', duration: 1.9 }
+          },
+          {
+            banner: { title: '第二波 · 飞剑逐风', sub: '御剑仙官双剑先后发出，贴近或侧移', style: 'gold', duration: 2.35 },
+            enemies: [{ type: 'nantian_bing', x: 820 }, { type: 'nantian_bing', x: 960 }, { type: 'yujian_xianguan', x: 1120 }],
+            clearHeal: { hp: 16, mp: 16 },
+            clearBanner: { title: '第二波已破', sub: '灵息流转 · 气血 +16 · 灵力 +16', style: 'jade', duration: 1.9 }
+          },
+          {
+            banner: { title: '第三波 · 金云合围', sub: '南天兵与仙官齐出，优先清掉远程', style: 'gold', duration: 2.35 },
+            enemies: [{ type: 'nantian_bing', x: 780 }, { type: 'nantian_bing', x: 900 }, { type: 'nantian_bing', x: 1020 }, { type: 'yujian_xianguan', x: 1100 }, { type: 'yujian_xianguan', x: 1160 }]
+          }
+        ]
+      },
+      {
+        id: '3-2', chapterId: 'tianting', index: 2, name: '通明殿', kind: 'elite', parTime: 130,
+        intro: {
+          poem: '通明殿上雷声隐，金甲天将镇重门。',
+          copy: '金甲天将横戟守在通明殿，戟扫与震岳踏封住前路。破其护甲，才能踏上灵霄殿外。',
+          objective: '击败金甲天将'
+        },
+        waves: [
+          {
+            banner: { title: '第一波 · 通明殿前', sub: '南天兵与仙官列阵，先破近身再避飞剑', style: 'gold', duration: 2.15 },
+            enemies: [{ type: 'nantian_bing', x: 820 }, { type: 'nantian_bing', x: 960 }, { type: 'yujian_xianguan', x: 1120 }],
+            clearHeal: { hp: 16, mp: 16 },
+            clearBanner: { title: '第一波已破', sub: '灵息流转 · 气血 +16 · 灵力 +16', style: 'jade', duration: 1.9 }
+          },
+          {
+            banner: { title: '第二波 · 仙官列阵', sub: '两名御剑仙官交错出剑，贴近后逐一击破', style: 'gold', duration: 2.35 },
+            enemies: [{ type: 'nantian_bing', x: 800 }, { type: 'nantian_bing', x: 940 }, { type: 'yujian_xianguan', x: 1080 }, { type: 'yujian_xianguan', x: 1160 }],
+            clearHeal: { hp: 16, mp: 16 },
+            clearBanner: { title: '第二波已破', sub: '灵息流转 · 气血 +16 · 灵力 +16', style: 'jade', duration: 1.9 }
+          },
+          {
+            banner: { title: '第三波 · 金甲天将', sub: '金甲天将护甲厚重，破势打满才能创造破绽', style: 'danger', duration: 2.35 },
+            enemies: [{ type: 'jinjia_tianjiang', x: 900 }, { type: 'nantian_bing', x: 1040 }, { type: 'yujian_xianguan', x: 1140 }]
+          }
+        ]
+      },
+      {
+        id: '3-3', chapterId: 'tianting', index: 3, name: '灵霄殿外', kind: 'boss', parTime: 160,
+        intro: {
+          poem: '灵霄殿外雷火动，一鞭问法几人还。',
+          copy: '王灵官横鞭镇守灵霄殿外，金鞭雷火之下只问来者可有问天的胆气。',
+          objective: '击败王灵官'
+        },
+        waves: [
+          {
+            banner: { title: '灵霄殿外 · 王灵官', sub: '金鞭镇门 · 三目神光 · 火轮雷罚', style: 'danger', duration: 2.35 },
+            enemies: [{ type: 'wanglingguan', x: 1118 }]
+          }
+        ]
+      }
+    ]
+  });
 })();
