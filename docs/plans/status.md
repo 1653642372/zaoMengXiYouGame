@@ -103,7 +103,7 @@
 
 | ID | 任务 | 状态 | 负责人 | 分支/提交 | 证据 |
 | --- | --- | --- | --- | --- | --- |
-| STORY-01 | 关卡内剧情对话系统 + 序章全剧本（数据/UI/镜头/音频/测试）+ 立绘遮挡修复 | done | lead | 本地合并提交未推送（含 `35c3015`/`b85a240`/`eaf4e9e`/`fc7bc59` + 合入 `origin/main` `07b016e`） | [材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)；`test:all` 19/7/11/14/11/18/9/6/1/3/2；`test:story` 14/14；`test:perf` 旧基线 A p95 16.71、C-battle p95 16.8 |
+| STORY-01 | 关卡内剧情对话系统 + 序章全剧本（数据/UI/镜头/音频/测试）+ 立绘遮挡修复 | done | lead | `397a437`（本地合并提交，未推送；含 `35c3015`/`b85a240`/`eaf4e9e`/`fc7bc59` + 合入 `origin/main` `07b016e`） | [材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)；`test:all` 19/7/11/14/11/18/9/6/1/3/2；`test:story` 14/14；`test:perf` 旧基线 A p95 16.71、C-battle p95 16.8 |
 
 ## M5 第二章 · 斜月三星洞（v0.6.0）
 

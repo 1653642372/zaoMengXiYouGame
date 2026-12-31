@@ -19,7 +19,7 @@
 
 ### 2026-12-31 · STORY-01 + 同步 origin/main · 合入最新主线并保留序章剧情对话（本地完成，未推送 GitHub）
 
-- 状态：`git fetch origin` 首次因 HTTP/2 framing 失败，改用 `git -c http.version=HTTP/1.1 fetch origin` 成功，远端最新为 `origin/main` `07b016e`（含 CHAR-03~05、QLT-02、CH2-01~04；CH2-04 已推送）。本地 `main` 原有 STORY-01 四个提交（`35c3015`/`b85a240`/`eaf4e9e`/`fc7bc59`）及上次未完成且未提交的合并解决现场；先备份现场文件到 `.tmp/pull-backup-20261231/`，完成旧合并 `5676a5d`（合入 CHAR-02 `f2bae7f`），再合入 `07b016e`，合并提交 `MERGE_HASH`（**本地合并，未推送 GitHub**）。
+- 状态：`git fetch origin` 首次因 HTTP/2 framing 失败，改用 `git -c http.version=HTTP/1.1 fetch origin` 成功，远端最新为 `origin/main` `07b016e`（含 CHAR-03~05、QLT-02、CH2-01~04；CH2-04 已推送）。本地 `main` 原有 STORY-01 四个提交（`35c3015`/`b85a240`/`eaf4e9e`/`fc7bc59`）及上次未完成且未提交的合并解决现场；先备份现场文件到 `.tmp/pull-backup-20261231/`，完成旧合并 `5676a5d`（合入 CHAR-02 `f2bae7f`），再合入 `07b016e`，合并提交 `397a437`（**本地合并，未推送 GitHub**）。
 - 冲突处理：`index.html` 同时保留 `content/dialogues.js` 与 `heroes/wukong.js`/`heroes/bailong.js`；`tests/playthrough.mjs` 保留 QLT-02 三角色自动通关，并在每个角色机器人结束后走真实战后对话/跳过确认再断言结算；`tests/progression.mjs` 保留 `enterPrologueBattle` 与 `battleTime>0.05` 等待；`tests/heroes.mjs` 的 CHAR-04 入口迁 `enterPrologueBattle`；10 份文档以远端最新为基补回 STORY-01 记录，未删除三英雄/第二章/QLT-02 记录。
 - 验证：`node --check` 全部 JS/MJS 通过；`npm run test:all` → **桌面 19/19、内容 7/7、进度 11/11、剧情 14/14、角色 11/11、章节 18/18、大地图 9/9、手机 6/6、第一章移动 1/1、序章自动通关 3/3（玄猿 49.7s/甲/连击 27/承伤 25；悟空 35.2s/甲/连击 31/承伤 0；小白龙 48.6s/甲/连击 46/承伤 0）、第一章自动通关 2/2（1-1 29.2s/甲/10 杀、1-2 27.3s/乙/1 杀）**；原始输出见本轮临时文件 `.tmp/pull-backup-20261231/test-all.log`（未入库）。本次合并**未重跑 `test:perf`**，STORY-01 旧基线 1 轮与 CH1-05/QLT-02 残余风险继续保留。
 - 数据/材料：[STORY-01 材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)（含截图、perf JSON、test-all log）、[ADR-0014](decisions.md)；本次合并未新增材料文件。
