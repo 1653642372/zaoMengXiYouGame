@@ -1,6 +1,6 @@
 # 章节、关卡、敌人与 Boss 设计
 
-> 状态：已批准 · 序章落霞谷数据化与 BossEnemyBase/ChiyanBoss 拆分完成（DATA-03/04），序章关卡内剧情对话完成（STORY-01）；第一章 CH1-01~05 完成并已推送；第二章 CH2-01~05 完成（M5 斜月三星洞收口）；第三章 CH3-01 天庭数据/文案切片完成（3-1 可进关，3-2/3-3 顺序解锁；敌人行为/美术与主题正式化待 CH3-02~04）
+> 状态：已批准 · 序章落霞谷数据化与 BossEnemyBase/ChiyanBoss 拆分完成（DATA-03/04），序章关卡内剧情对话完成（STORY-01）；第一章 CH1-01~05 完成并已推送；第二章 CH2-01~05 完成（M5 斜月三星洞收口）；第三章 CH3-01 天庭数据/文案切片与 CH3-02 南天兵/御剑仙官/金甲天将正式 AI/美术完成（3-1 可进关，3-2/3-3 顺序解锁；王灵官正式 Boss 与主题正式化待 CH3-03/04）
 > 最后更新：2026-12-31
 > 关联任务：CH1-01 ~ CH5-05、DATA-03、QLT-01
 > 所有数值为**初版设计值**，落数据文件前不得当作已测试结果；调参按 [characters.md](characters.md) 第 6.1 节流程记录。
@@ -140,7 +140,7 @@
 
 ## 6. 第三章 · 天庭「南天问法」
 
-> **实现状态（CH3-01，2026-12-31，本地）**：`js/content/chapters.js` 已注册 `tianting`（order 3）与 `3-1 南天门`（3 波 10 杀）/`3-2 通明殿`（3 波 10 杀，含精英金甲天将）/`3-3 灵霄殿外`（王灵官 1 波）的文案、波次、坐标、回息与横幅；`content/enemies.js` 已落 `nantian_bing`（128/17/3/166/50×104）、`yujian_xianguan`（84/14/1/125/46×98）、`jinjia_tianjiang`（400/28/7/96/90×150/破势 120/护甲/精英）、`wanglingguan`（1500/22/5/155/110×184/破势 145/阈值 0.60,0.30/金鞭镇门·三目神光·火轮雷罚）；`content/themes.js` 注册 `tianting` 占位 palette（`skyTop '#18264a'`/`accent '#ffd36e'`）与 `ambient {kind:'feather',count:18}`。**切片占位**：四敌人行为/美术暂映射 `scout/archer/brute/chiyan`，王灵官暂由 `ChiyanBoss` 运行、招式不是正式王灵官 AI；`Backdrop`/`Audio` 对 `tianting` 回退序章，正式金云玉柱主题留 CH3-04。`tests/content.mjs` 计数更新 4 章/9 关/15 敌/4 主题并补 CH3-01 断言；`tests/worldmap.mjs` 第 10 组验证 2-3 首通→天庭解锁、3-1 可进、3-2/3-3 未解锁、3-1 首波与下一关 3-2 简报；`test:all` 19/7/11/14/11/18/10/6/1/3/2/1/3；材料：[CH3-01](../process/materials/2026-12-31-CH3-01-tianting-data.md)。
+> **实现状态（CH3-01，2026-12-31，本地）**：`js/content/chapters.js` 已注册 `tianting`（order 3）与 `3-1 南天门`（3 波 10 杀）/`3-2 通明殿`（3 波 10 杀，含精英金甲天将）/`3-3 灵霄殿外`（王灵官 1 波）的文案、波次、坐标、回息与横幅；`content/enemies.js` 已落 `nantian_bing`（128/17/3/166/50×104）、`yujian_xianguan`（84/14/1/125/46×98）、`jinjia_tianjiang`（400/28/7/96/90×150/破势 120/护甲/精英）、`wanglingguan`（1500/22/5/155/110×184/破势 145/阈值 0.60,0.30/金鞭镇门·三目神光·火轮雷罚）；`content/themes.js` 注册 `tianting` 占位 palette（`skyTop '#18264a'`/`accent '#ffd36e'`）与 `ambient {kind:'feather',count:18}`。**切片占位**：四敌人行为/美术暂映射 `scout/archer/brute/chiyan`，王灵官暂由 `ChiyanBoss` 运行、招式不是正式王灵官 AI；`Backdrop`/`Audio` 对 `tianting` 回退序章，正式金云玉柱主题留 CH3-04。`tests/content.mjs` 计数更新 4 章/9 关/15 敌/4 主题并补 CH3-01 断言；`tests/worldmap.mjs` 第 10 组验证 2-3 首通→天庭解锁、3-1 可进、3-2/3-3 未解锁、3-1 首波与下一关 3-2 简报；**CH3-02（2026-12-31，本地 `e0164ca`）**：新增 `js/chapters/tianting.js` 实现南天兵/御剑仙官/金甲天将正式 AI/预警/飞剑弹道与专属美术（数值/时序见 6.1），`content/enemies.js` 三敌去占位，`tests/chapters.mjs` 新增 5 组扩为 23 组；`test:all` 19/7/11/14/11/23/10/6/1/3/2/1/3。**王灵官仍暂由 `ChiyanBoss` 占位（CH3-03），`tianting` 背景/配乐仍回退序章（CH3-04），第三章自动通关/移动/性能留 CH3-05**。材料：[CH3-01](../process/materials/2026-12-31-CH3-01-tianting-data.md)、[CH3-02](../process/materials/2026-12-31-CH3-02-tianting-enemies.md)。
 
 - 主题：金云玉柱、南天门台阶、朝日光晕、云海；主色鎏金/天青；飘落金色云屑/光羽。
 - 诗句/引言：*“金阙千重，云路无尘；一鞭落处，问法何人。”*

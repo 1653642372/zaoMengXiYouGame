@@ -17,6 +17,21 @@
 
 ---
 
+### 2026-12-31 · CH3-02 · 南天兵/御剑仙官/金甲天将正式 AI、预警、飞剑弹道与专属美术（本地完成，待推送）
+
+- 状态：代码/测试提交 `e0164ca feat(CH3-02): 实现南天兵/御剑仙官/金甲天将正式 AI、弹道与专属美术`；文档/材料随本提交；分支 `main`。**本轮先本地提交，推送状态见后续回填**。
+- 做了什么：
+  - 新增 `js/chapters/tianting.js`（`index.html` 在 `chapters/xianyue.js` 后加载）：`NantianBingEnemy`（银枪突刺 0.50s 蓄力→直线 180×50、17 伤害/击退 300/挑飞 100→收招 0.4s/冷却 0.9s；细长虚线矩形预警 + 银蓝甲/红缨盔/银枪美术）；`YujianXianguanEnemy`（双剑逐风 0.58s 蓄力→两把 `flyingSword` 间隔 0.16s、460 速/12 半径/10 伤害/`onceOnly`，按玩家速度 ×0.18s 外推预判；0.5s 收招/1.35s 冷却；双虚线+落点圈预警+道袍/双剑美术）；`JinjiaTianjiangEnemy`（精英护甲/破势 120：戟扫 0.60s 扇形 190/0.72、24 伤害/击退 360/挑飞 200；震岳踏 0.80s 落点圈 190/前 80、28 伤害/击退 520/挑飞 360；收招 0.55s/冷却 1.2s；硬直 1.15s、承伤 +15%；金甲/红披风/长戟美术与扇形/落点圈预警）。
+  - `js/game.js`/`js/renderer.js` 新增 `flyingSword` 尾迹/落地/命中粒子与金柄青白剑身绘制（纯扁平填充，无逐帧 filter/shadowBlur/渐变）；`js/content/enemies.js` 三敌人 `classId/artId` 去占位（`wanglingguan` 仍 `chiyan` 占位，CH3-03 正式化）。
+  - `tests/chapters.mjs` 新增 5 组（CH3-02 注册/美术、南天兵、御剑仙官、金甲天将两招式与范围、金甲天将破势硬直），`test:chapters` 18→**23**；`tests/content.mjs`/`tests/worldmap.mjs` 同步去占位断言（3-1 首波断言 `NantianBingEnemy`）。
+- 改动文件：`js/chapters/tianting.js`、`js/game.js`、`js/renderer.js`、`js/content/enemies.js`、`index.html`、`tests/chapters.mjs`、`tests/content.mjs`、`tests/worldmap.mjs`；材料 `docs/process/materials/2026-12-31-CH3-02-tianting-enemies.md`、`2026-12-31-CH3-02-test-output.txt`、`2026-12-31-CH3-02-3-1-enemies.png`、`2026-12-31-CH3-02-3-2-wave1.png`；文档 `status.md`、`v1.0-master-plan.md`、`chapters.md`、`testing.md`、`performance.md`、`architecture.md`、`data-schema.md`、`README.md`、`docs/README.md`、`AGENTS.md`、本日志。
+- 验证（命令/结果）：`npm run test:chapters` **23/23**；`npm run test:content` **7/7**；`npm run test:worldmap` **10/10**；`npm run test:all` **19/7/11/14/11/23/10/6/1/3/2/1/3**（exit 0，无页面/console error）；`node --check` 新/改 JS、MJS 通过。本轮未重跑 `test:perf`（按章节流程留 CH3-05 统一性能验收）。
+- 数据/材料：[CH3-02 材料](../process/materials/2026-12-31-CH3-02-tianting-enemies.md)、[test output](../process/materials/2026-12-31-CH3-02-test-output.txt)、截图 `2026-12-31-CH3-02-3-1-enemies.png`（三敌同屏/飞剑）与 `2026-12-31-CH3-02-3-2-wave1.png`（3-2 首波）。
+- 未完成 / 风险：王灵官仍为 `ChiyanBoss` 占位（CH3-03）；`tianting` 主题背景/配乐仍回退序章（CH3-04）；第三章自动通关/手机/统一性能/试玩留 CH3-05；人工长时试玩/音频听感未做；无外部依赖、临时文件在 `.tmp/`。
+- 下一步：**M6 第三章 · 天庭 CH3-03 王灵官三阶段 Boss**。
+
+---
+
 ### 2026-12-31 · CH3-01 · 第三章天庭数据/文案切片完成（完成并推送 GitHub）
 
 - 状态：代码/测试提交 `abe066b feat(CH3-01): 新增天庭章节数据、四敌人与主题占位` + 文档/材料 `226dc12 docs(CH3-01): 回填天庭数据切片、测试与 M6 进度`；**已按用户“按计划推进”推送 `origin/main`（`fb4637b..226dc12`，未强推）**；推送后本地与 `git ls-remote origin refs/heads/main` 一致 `226dc12`，工作区干净。
