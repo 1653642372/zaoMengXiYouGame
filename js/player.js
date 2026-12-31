@@ -46,6 +46,8 @@
     this.attackStage = 0;
     this.attackHitIds = new Set();
     this.skillHitIds = new Set();
+    this.attackSerial = 0;
+    this.skillSerial = 0;
     this.animTime = 0;
     this.runTime = 0;
     this.jumpBuffer = 0;
@@ -113,6 +115,7 @@
     this.actionTime = 0;
     this.attackStage = stage;
     this.attackHitIds.clear();
+    this.attackSerial++;
     this.attackBuffer = 0;
     this.comboGrace = 0;
     if (stage === 4) this.slamFxDone = false;
@@ -146,6 +149,7 @@
     this.attackStage = 0;
     this.comboGrace = 0;
     this.skillHitIds.clear();
+    this.skillSerial++;
     this.vx = this.face * this.skill.lunge;
     this.invuln = Math.max(this.invuln, 0.10);
     this.skillFxTimer = 0;

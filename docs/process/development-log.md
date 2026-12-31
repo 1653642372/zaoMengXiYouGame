@@ -19,32 +19,39 @@
 
 ### 2026-12-28 · STORY-01（修复） · 对话框不再遮挡立绘（done）
 
-- 背景：用户反馈「修复对话框挡住立绘的问题」。根因是 `.dlg-portrait` 底边停在舞台底部/面板后方（`bottom:0` 或 `max(19%,150px)`），z-index 5 的面板覆盖立绘下半身；桌面端面板上沿 642.8px 对立绘底边 865px，手机竖屏 642px 对 684px，横屏 274px 对 390px。
-- 修复：`css/game.css` 用 `--dlg-panel-bottom`/`--dlg-panel-h` 统一面板定位与高度（桌面 `max(23%,142px)`、竖屏 `188px`、横屏 `108px`），立绘 `bottom: calc(...)` 与面板上沿齐平，不再被面板遮挡；立绘去掉起始 `translateY(10px)` 下沉，淡入期间也在面板之上；`js/dialogue.js` 写入 `data-side`，姓名牌按说话人侧别避让（桌面/横屏主角 `left:27%`，竖屏主角靠右 `right:12px`、老人靠左并隐藏姓名牌短线），确保姓名牌也不压当前立绘。
-- 测试/验证：`tests/story.mjs` 增补桌面主角/老人、竖屏主角、横屏主角的 `portrait.bottom <= panel.top + 1.5` 与姓名牌/立绘不相交断言；`npm run test:story` 14/14；`npm run test:all` **19/7/11/14/5/7/8/6/1/1/2**（playthrough 46.7s、甲、连击 31、承伤 15、命中 63、技能 8、拾取 4；第一章 1-1 31.7s/甲/10 杀、1-2 29.3s/乙/1 杀）；截图重拍并更新 STORY-01 材料第 7 节。
+- 背景：用户反馈「修复对话框挡住立绘的问题」。根因是 `.dlg-portrait` 底边停在舞台底部/面板后方（`bottom:0` 或 `max(19%,150px)`），z-index 5 的面板覆盖立绘下半身；修复前桌面端面板上沿 642.8px 对立绘底边 865px，手机竖屏 642px 对 684px，横屏 274px 对 390px。
+- 修复：`css/game.css` 用 `--dlg-panel-bottom`/`--dlg-panel-h` 统一面板定位与高度（桌面 `max(23%,142px)`、竖屏 `188px`、横屏 `108px`），立绘 `bottom: calc(...)` 与面板上沿齐平，不再被面板遮挡；立绘去掉起始 `translateY(10px)` 下沉，淡入期间也在面板上方；`js/dialogue.js` 写入 `data-side`，姓名牌按说话人侧别避让（桌面/横屏主角 `left:27%`，竖屏主角靠右 `right:12px`、老人靠左并隐藏姓名牌短线），确保姓名牌也不压当前立绘。
+- 测试/验证：`tests/story.mjs` 增补桌面主角/老人、竖屏主角、横屏主角的 `portrait.bottom <= panel.top + 1.5` 与姓名牌/立绘不相交断言；`npm run test:story` 14/14；`npm run test:all` **19/7/11/14/7/7/8/6/1/1/2**（playthrough 47.4s、甲、连击 31、承伤 15、命中 63、技能 8、拾取 2；第一章 1-1 37.2s/乙/10 杀、1-2 26.5s/乙/1 杀）；截图重拍并更新 STORY-01 材料第 7 节。
 - 改动文件：`css/game.css`、`js/dialogue.js`、`tests/story.mjs`、STORY-01 截图/测试日志/材料、`docs/plans/status.md`、`docs/process/development-log.md`、`docs/tech/{architecture,testing}.md`、`README.md`、`docs/README.md`、`docs/plans/v1.0-master-plan.md`（数据口径同步）。
-- 残余/下一步：仅对话层样式与属性改动，未触及战斗热路径，性能数据未重测；无头环境未做人耳听音；下一步仍为 CHAR-02。
+- 残余/下一步：仅对话层样式与属性改动，未触及战斗热路径，性能数据未重测；无头环境未做人耳听音；下一步仍为 CHAR-03。
 
 
 ### 2026-12-28 · STORY-01 · 序章关卡内剧情对话系统与全剧本完成（done）
 
-- 提交 / 推送：在 `origin/main` `056e3af`（含 CH1-02~05 + UI-MAP-02 合并）之上合入；已本地提交 `35c3015 feat(STORY-01): 新增序章关卡内剧情对话、镜头演出与测试`（45 文件）。`git push origin main` 报 `HTTP 408` / `send-pack: unexpected disconnect`，**未推送，本地 main ahead 1，待网络恢复后重推**；本记录回填提交随文档提交。
-- 推送重试：记录回填提交 `b85a240 docs(STORY-01): 回填提交、验收数据与推送状态` 后，使用 `git -c http.version=HTTP/1.1 -c http.postBuffer=524288000 push origin main` 重试，仍失败（`LibreSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443`）。最终本地 `main` ahead 3（含本记录回填提交），**未推送**，网络恢复后执行 `git push origin main` 即可。
-- 背景/范围：用户指定先做序章《落霞谷·故人何处》关卡内剧情对话，按「东方古典 RPG 对话表现规范」实现；不改既有三阵/赤魇数值与手感，也不改 CH1-02~05 的敌人/Boss/主题。
+- 提交 / 推送：工作最初基于 `origin/main` `056e3af` 完成并本地提交 `35c3015`、`b85a240`、`eaf4e9e`（前次推送因 HTTP 408 / SSL 失败未推送）；用户要求修复立绘遮挡期间 `git fetch origin` 发现远端已前进至 `f2bae7f`（CHAR-02 孙悟空斗势/千钧一棒），按 AGENTS 以 `git merge origin/main` 合入，保留双方功能与记录；后续提交/推送状态见 status 看板。
+- 背景/范围：用户指定先做序章《落霞谷·故人何处》关卡内剧情对话，按「东方古典 RPG 对话表现规范」实现；不改三阵/赤魇数值与手感，也不改 CH1-02~05 与 CHAR-02 的行为。
 - 做了什么：
-  - 新增 `js/content/dialogues.js`（`prologue-0-1`）：用户原文 36 句完整保留（战前 17 句=第一幕至第三幕「轻敌」；战后 19 句=妖物退去、好身手、山河之始、老人离场、三段旁白、章节卡「花果山 / 解锁第一章：花果山」）；`registry.js` 增 `dialogues` map、`Z.registerDialogue`、`Z.DIALOGUES`、`Z.DIALOGUE_BY_STAGE`、`validateDialogue`（未知说话人/关卡、空文本、非法 shot/mood/fx、重复 stage 绑定等报错）。
-  - 新增 `js/dialogue.js`（`Z.Dialogue`）+ `index.html#dialogueLayer` + `css/game.css`：全屏场景上的暖米白纸面（23% 高）/黛青姓名牌/朱砂小印/鎏金细边；主角（左）与守谷老人（右）内联 SVG 半身立绘，当前说话人点亮并带轻微呼吸，非说话人不显示；名称 160ms 淡入后正文 28ms/字逐字（标点附加 45/75ms）；显示完毕右下角金色下箭头缓闪；点击任意处/Enter/Space/E/↓ 同步两阶段推进，无冷却、不等待动画，`e.repeat` 长按忽略，一次输入只完成或推进一句；跳过按钮带层内确认（继续观看/Esc/跳过），跳过只结束当前段不跳关；章节卡全屏淡入。
-  - `js/game.js` 增 `state='dialogue'`、`storyRequest`/`cinematic`/`endStory`：`beginBattle/restartBattle` 有 `before` 先进对话；`finish(true)` 有 `after` 先播战后对话，结束/跳过才 `_settle` 写结算/解锁；失败直接结算；无剧情关卡（当前 1-1/1-2）流程不变。`js/ui.js` 接入对话生命周期与跳过/触控隐藏，`js/main.js` 把帧时间戳传给 `ui.tick(now)`。
-  - `js/renderer.js`：`dialogue` 态专用电影镜头（开场缓推、主角微左、老人微右、妖影压暗+风线+掠影、山河之始拉远 + 程序化花果山轮廓/瀑布渐显），背景画布 CSS transform 与主画布同步；离开对话立即归位，不进入战斗热路径；兼容 CH1-04 主题背景按 `game.themeId` 重建并在 resize 时重套镜头；无逐帧 `ctx.filter`/`shadowBlur`/渐变。
-  - `js/audio.js`：在 CH1-04 主题配乐系统（`setTheme/_patternFor`）之上增 `story/omen/hope` 通用模式与 `storyText/storySwitch/wind/shadows/storyThreat/elderLeave/storyReveal/storyChapter/storySkip` 合成音效；对话/战斗/主题配乐/结算切换正确，仍受音效开关控制。
-  - 测试：新增 `tests/story.mjs`（14 组）；`tests/helpers.mjs` 增 `waitDialogue/skipDialogue/enterPrologueBattle/finishPrologue`；smoke/progression/heroes/worldmap/mobile/playthrough/perf 只把入口/战后断言迁到真实对话与跳过确认路径，旧断言均保留；合并 `package.json` 时保留上游 `test:chapters`/`test:chapter1`/`test:chapter1-mobile` 脚本，`test:all` 纳入 `test:story`。
-- 改动文件：`index.html`、`css/game.css`、`js/content/registry.js`、`js/content/dialogues.js`(新)、`js/dialogue.js`(新)、`js/game.js`、`js/ui.js`、`js/main.js`、`js/renderer.js`、`js/audio.js`、`tests/helpers.mjs`、`tests/story.mjs`(新)、`tests/smoke.mjs`、`tests/progression.mjs`、`tests/heroes.mjs`、`tests/worldmap.mjs`、`tests/mobile.mjs`、`tests/playthrough.mjs`、`tests/perf.mjs`、`package.json`、`docs/tech/{data-schema,architecture,testing,performance}.md`、`docs/design/chapters.md`、`docs/process/decisions.md`、`docs/plans/{status,v1.0-master-plan}.md`、`docs/README.md`、`README.md`、材料。
-- 合并冲突处理：`git fetch origin` 发现远端前进至 `056e3af`（CH1-02~05 + UI-MAP-02 合并）；将 STORY-01 工作暂存后在最新 `origin/main` 上恢复。冲突仅 `package.json`、`tests/heroes.mjs` 与 README/docs 文档；代码文件（`js/game.js`/`js/renderer.js`/`js/audio.js`/`index.html` 等）自动合并后逐项检查语义并保留双方功能；文档以远端为基重放 STORY-01 记录并保留 CH1-02~05 全部记录。
-- 验证（命令/结果）：`npm run test:all` → **桌面 19/19、内容 7/7、进度 11/11、剧情 14/14、角色 5/5、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（46.7s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 4）、第一章自动通关 2/2（1-1 31.7s/甲/10 杀、1-2 29.3s/乙/1 杀）**；`node --check` 核心 JS 通过；`npm run test:perf -- --runs=1 --scenarios=A,C-battle --out=docs/process/materials/2026-12-28-STORY-01-perf.json` → 合入 CH1-02~05 后测得 A p50 16.7 / p95 16.71 / p99 16.8 / max 16.8 / >50ms 0 / longtask 0 / 命中 48，C-battle p50 16.7 / p95 16.8 / p99 16.8 / max 16.8 / >50ms 0 / longtask 0。原始输出 [test-all log](../process/materials/2026-12-28-STORY-01-test-all.log)、[perf JSON](../process/materials/2026-12-28-STORY-01-perf.json)、[perf log](../process/materials/2026-12-28-STORY-01-perf.log)。
-- 数据/材料：[STORY-01 材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)（桌面/手机截图与逐条验收）、[ADR-0014](decisions.md)、[data-schema §3.2](../tech/data-schema.md)、[architecture §5.7](../tech/architecture.md)。
-- 未完成 / 风险：headless 静音环境未做人耳听感验收（仅验证配乐模式切换与合成调用无报错）；立绘为通用「主角/守谷老人」SVG，不随三英雄切换；手机为 Chrome 模拟 + CDP 真实触摸，未做 iOS/Android 真机；仅 `0-1` 配置剧情，`1-1/1-2` 暂无对话脚本；CH1-05 性能复测残余（合并前 A/B 3× p95 33.4ms）继续保留记录，本次 A/C-battle 单轮当前版本回归 16.7/16.8ms。
-- 下一步：**CHAR-02 孙悟空战斗实现（斗势）**（随后 CHAR-03~05、QLT-02）。
+  - 新增 `js/content/dialogues.js`（`prologue-0-1`）：原文 36 句完整保留（战前 17 句=第一幕至第三幕「轻敌」；战后 19 句=妖物退去、好身手、山河之始、老人离场、三段旁白、章节卡「花果山 / 解锁第一章：花果山」）；`registry.js` 增 `dialogues` map、`Z.registerDialogue`、`Z.DIALOGUES`、`Z.DIALOGUE_BY_STAGE`、`validateDialogue`。
+  - 新增 `js/dialogue.js`（`Z.Dialogue`）+ `index.html#dialogueLayer` + `css/game.css`：全屏场景上暖米白纸面（约 23% 高）/黛青姓名牌/朱砂印/鎏金细边；主角（左）与守谷老人（右）内联 SVG 半身立绘，当前说话人点亮并带轻微呼吸；名称 160ms 淡入后正文 28ms/字逐字（标点附加 45/75ms）；显示完右下角金色下箭头缓闪；点击/Enter/Space/E/↓ 同步两阶段推进无冷却、不等待动画，`e.repeat` 长按忽略，一次输入只完成或推进一句；跳过按钮带层内确认，跳过只结束当前段不跳关；章节卡全屏淡入。
+  - `js/game.js` 增 `state='dialogue'`、`storyRequest`/`cinematic`/`endStory`：`beginBattle/restartBattle` 有 `before` 先进对话；`finish(true)` 有 `after` 先播战后对话，结束/跳过才 `_settle` 写结算/解锁；失败直接结算；无剧情关卡（1-1/1-2）流程不变。`js/ui.js` 接入对话生命周期与跳过/触控隐藏，`js/main.js` 把帧时间戳传给 `ui.tick(now)`。
+  - `js/renderer.js` 对话态专用电影镜头（开场缓推、主角微左、老人微右、妖影压暗+风线+掠影、山河之始拉远 + 程序化花果山轮廓/瀑布渐显），背景画布 CSS transform 与主画布同步；离开对话立即归位，不进入战斗热路径；兼容 CH1-04 主题背景（resize 重套镜头）与 CHAR-02 统一伤害公式代码；无逐帧 `ctx.filter`/`shadowBlur`/渐变。
+  - `js/audio.js` 在 CH1-04 主题配乐系统上增 `story/omen/hope` 通用模式与 `storyText/storySwitch/wind/shadows/storyThreat/elderLeave/storyReveal/storyChapter/storySkip` 合成音效。
+  - 测试：新增 `tests/story.mjs`（14 组）；`tests/helpers.mjs` 增 `waitDialogue/skipDialogue/enterPrologueBattle/finishPrologue`；smoke/progression/heroes/worldmap/mobile/playthrough/perf 只把入口/战后断言迁到真实对话与跳过确认路径，旧断言均保留；合入 CHAR-02 时把其 `tests/heroes.mjs` 新增的序章入口也改为 `enterPrologueBattle`，保留全部 C-WK-01~03 断言。
+- 合并冲突处理：`git merge origin/main`（`f2bae7f`）冲突仅 `index.html` 脚本顺序（保留 `content/dialogues.js`、`content/themes.js`、`heroes/wukong.js`、`audio.js` 顺序）、`tests/heroes.mjs`（CHAR-02 用例入口改走对话 helper）与 README/docs 文档；文档以 CHAR-02 版为基重放 STORY-01 记录并保留 CHAR-02/CH1-02~05 全部记录。
+- 验证（命令/结果，合入 CHAR-02 后）：`npm run test:all` → **桌面 19/19、内容 7/7、进度 11/11、剧情 14/14、角色 7/7、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（47.4s、甲、最高连击 31、承伤 15、命中 63、技能 8、拾取 2）、第一章自动通关 2/2（1-1 37.2s/乙/10 杀、1-2 26.5s/乙/1 杀）**；`node --check` 通过。`test:perf`（合入 CHAR-02 前的当前工作区，1 轮）A p50 16.7 / p95 16.71 / p99 16.8 / max 16.8 / >50ms 0 / longtask 0 / 命中 48，C-battle p50 16.7 / p95 16.8 / p99 16.8 / max 16.8 / >50ms 0 / longtask 0；原始输出 [test-all log](../process/materials/2026-12-28-STORY-01-test-all.log)、[perf JSON](../process/materials/2026-12-28-STORY-01-perf.json)、[perf log](../process/materials/2026-12-28-STORY-01-perf.log)。
+- 数据/材料：[STORY-01 材料](../process/materials/2026-12-28-STORY-01-prologue-dialogue.md)（含桌面/手机截图、立绘遮挡修复第 7 节）、[ADR-0014](decisions.md)、[data-schema §3.2](../tech/data-schema.md)、[architecture §5.7](../tech/architecture.md)。
+- 未完成 / 风险：headless 静音环境未做人耳听感验收；立绘为通用「主角/守谷老人」SVG，不随三英雄切换；手机为 Chrome 模拟 + CDP 真实触摸，未做 iOS/Android 真机；仅 `0-1` 配置剧情，`1-1/1-2` 暂无对话脚本；CH1-05 性能复测残余保留记录，本次 A/C-battle 单轮当前版本回归 16.71/16.8ms。
+- 下一步：**CHAR-03 孙悟空程序化美术/音效**（随后 CHAR-04/05、QLT-02）。
 
+
+### 2026-12-28 · CHAR-02 · 孙悟空战斗实现：斗势与千钧一棒（完成并推送 GitHub）
+
+- 状态：本地提交 `0c334ba feat(CHAR-02): 实现孙悟空斗势与千钧一棒` + 文档回填 `efafd04 docs(CHAR-02): 回填本地提交与验证记录`；**已按用户指令推送 `origin/main`（`056e3af..efafd04`）**，未强推，推送后本地与远端一致。
+- 做了什么：新增 `js/heroes/wukong.js` 注册 `Z.HERO_HOOKS.wukong`——`reset` 初始化 `stacks/stackTimer` 与起手快照；`prepareHit` 按起手层数写 `hit.extraMul=1+0.04×层数`，技能另写 `hit.flat=8×层数`；`afterHitLanded` 让第 4 段按 `attackSerial` 去重 +1、技能首次成功命中清层（同次多目标仍按旧层数）；`afterPerfectDodge` +1 层并刷新 8 秒；`update` 8 秒倒计时/归零、角色死亡清层。`js/player.js` 增 `attackSerial/skillSerial` 并在 `startAttack`/`_tryStartSkill` 起手递增；`js/game.js` 的 `hit` 增 `stage`；`js/enemies.js` 的 `Enemy.takeHit` 统一公式扩展为 `max(1, round((hit.damage+hit.flat)×breakMul×wetMul×hit.extraMul−defense))`（`wetMul` 预留 CHAR-04）；`index.html` 在 content 之后、player 之前加载 `js/heroes/wukong.js`。HUD 既有 `doushi` pips/计时条接真实 `heroState`。`tests/heroes.mjs` 由 5 组扩为 7 组：C-WK-01/02 斗势（四段 20/23/29/49、第4段+1/多目标去重、完美闪避+6灵/+1层、上限3/满层刷新/8s归零、受伤不清零、重置/死亡清零、每层+4%、HUD 绘制）与 C-WK-03 千钧一棒（3层对4防=81、首次命中清层、同次双目标均81、未命中不消耗、清层后48、跨帧第二目标仍81）。
+- 验证：`npm run test:heroes` **7/7**；`npm run test:all` **桌面 19/19、内容 7/7、进度 11/11、角色 7/7、章节 7/7、大地图 8/8、移动 6/6、第一章移动 1/1、序章自动通关 1/1（50.7s、甲、连击 34、承伤 10、命中 64、技能 8、拾取 1）、第一章自动通关 2/2（1-1 28.3s/甲/10 杀、连击 9、承伤 45、命中 34、技能 4；1-2 26.8s/乙/1 杀、连击 13、承伤 88、命中 32、技能 4）**；`node --check` 通过。视觉截图 `2026-12-28-CHAR-02-wukong-doushi.png`（斗势 3 pips 全亮）与 `2026-12-28-CHAR-02-wukong-skill-81.png`（千钧一棒命中 4 防目标飘字 81、pips 清空、冷却 6.0s），无 console error。
+- 改动文件：`js/heroes/wukong.js`、`js/player.js`、`js/game.js`、`js/enemies.js`、`index.html`、`tests/heroes.mjs`、`docs/process/materials/2026-12-28-CHAR-02-wukong-doushi.md`、两张截图、`docs/design/characters.md`、`docs/tech/architecture.md`、`docs/tech/data-schema.md`、`docs/tech/testing.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/README.md`、`README.md`、`AGENTS.md`、本日志。
+- 材料：[CHAR-02 材料](../process/materials/2026-12-28-CHAR-02-wukong-doushi.md)。边界：孙悟空专属美术/音效待 CHAR-03；小白龙潮湿/龙鳞与专属美术音效待 CHAR-04/05；玄猿/小白龙数值保持 V0.2；未新增渲染热路径、未重跑 `test:perf`。已推送 `origin/main` `efafd04`（随后状态回填提交亦已推送）。
+- 下一步：**CHAR-03 孙悟空程序化美术/音效**。
 
 ### 2026-12-28 · CH1-02~05 + UI-MAP-02 · 按用户指令推送 GitHub（完成）
 

@@ -453,7 +453,7 @@
     var box = { x1: x1, x2: x2, y1: player.y - (def.height || 150), y2: player.y + 18 };
     var hit = {
       damage: def.damage, poise: def.poise || 0, knockX: def.knockX || 0, lift: def.lift || 0,
-      hitstop: def.hitstop || 0.035, heavy: !!def.heavy, isSkill: !!opts.skill, name: def.name || ''
+      hitstop: def.hitstop || 0.035, heavy: !!def.heavy, isSkill: !!opts.skill, stage: opts.stage || 0, name: def.name || ''
     };
     var hooks = player.heroHooks;
     if (hooks && typeof hooks.prepareHit === 'function') hooks.prepareHit(player, hit, def, opts);

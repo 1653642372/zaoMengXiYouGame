@@ -84,10 +84,12 @@
   ✓ 三英雄数据与注册：玄猿/孙悟空/小白龙 stats/四段/技能/闪避/被动，玄猿美术已注册
   ✓ HERO_HOOKS 框架：reset/prepareHit/afterHitLanded/afterPerfectDodge/beforeTakeHit/update 均被调用
   ✓ 切换角色：属性/攻击表/技能/闪避/HUD 同步；战斗中不可切；玄猿回归
+  ✓ CHAR-02 斗势：悟空四段 20/23/29/49、第4段+1、完美闪避+6灵/+1层、上限3/刷新/8s归零、受伤不清零/重置清零
+  ✓ CHAR-02 千钧一棒：3 层对 4 防=81、首次命中清层、未命中不消耗、同次多目标按旧层数
   ✓ 选人 UI：主菜单/地图入口、三张卡、键盘选择、Escape 归还焦点、刷新保持、简报同步
   ✓ 手机竖屏：选人屏三卡可触控、无横向溢出、选择持久化、地图角色卡同步
 
-角色框架测试通过：5 项，0 失败。
+角色框架测试通过：7 项，0 失败。
 
 > zaomeng-xiyou-v02@0.2.0 test:chapters
 > node tests/chapters.mjs
@@ -142,15 +144,15 @@
 
 自动通关摘要：
 {
-  "time": "46.7s",
+  "time": "47.4s",
   "grade": "甲",
   "kills": 6,
   "maxCombo": 31,
-  "perfectDodges": 5,
+  "perfectDodges": 4,
   "damageTaken": 15,
   "hits": 63,
   "skillsUsed": 8,
-  "pickups": 4
+  "pickups": 2
 }
 
 自动通关测试通过：1 项，0 失败。
@@ -164,23 +166,23 @@
 第一章自动通关摘要：
 {
   "stage1": {
-    "time": "31.7s",
-    "grade": "甲",
+    "time": "37.2s",
+    "grade": "乙",
     "kills": 10,
     "maxCombo": 11,
-    "perfectDodges": 3,
-    "damageTaken": 54,
-    "hits": 34,
-    "skillsUsed": 5
+    "perfectDodges": 4,
+    "damageTaken": 81,
+    "hits": 36,
+    "skillsUsed": 6
   },
   "stage2": {
-    "time": "29.3s",
+    "time": "26.5s",
     "grade": "乙",
     "kills": 1,
-    "maxCombo": 12,
+    "maxCombo": 13,
     "perfectDodges": 2,
     "damageTaken": 88,
-    "hits": 34,
+    "hits": 32,
     "skillsUsed": 4
   }
 }

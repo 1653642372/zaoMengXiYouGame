@@ -1,6 +1,6 @@
 # 角色设计：玄猿 / 孙悟空 / 小白龙
 
-> 状态：已批准 · 玄猿数据化（DATA-02）与 CHAR-01 三英雄数据/选人/HUD 框架已实现；斗势/潮湿/龙鳞行为与悟空/小白龙专属美术音效待 CHAR-02~05
+> 状态：已批准 · 玄猿数据化（DATA-02）与 CHAR-01 三英雄数据/选人/HUD 框架已实现；CHAR-02 孙悟空斗势/千钧一棒/伤害公式扩展已实现；潮湿/龙鳞行为待 CHAR-04，悟空/小白龙专属美术音效待 CHAR-03/05
 > 最后更新：2026-12-28
 > 关联任务：CHAR-01 ~ CHAR-05、QLT-02
 > 数值均为**初版设计值**，实现时写入 `js/content/heroes.js`；试玩调参按第 6 节流程记录。
@@ -68,7 +68,7 @@
 
 ### 4.2 孙悟空（`wukong`）
 
-> **实现状态（CHAR-01）**：stats/四段/千钧一棒/筋斗步/斗势描述已落入 `js/content/heroes.js`，可选中并切换属性/攻击表/技能栏；斗势与技能加算的 hook、伤害公式扩展与 HUD pips 待 **CHAR-02**，专属美术/音效待 **CHAR-03**（当前模型/HUD 头像暂回退玄猿占位）。
+> **实现状态（CHAR-02，2026-12-28）**：stats/四段/千钧一棒/筋斗步/斗势描述在 `js/content/heroes.js`；`js/heroes/wukong.js` 已注册 `Z.HERO_HOOKS.wukong`，实现斗势叠层/8 秒/上限 3/满层刷新、完美闪避 +1、第 4 段最多 +1、千钧一棒按层数加算与首次命中清层；`Enemy.takeHit` 已接入统一公式的 `flat`/`extraMul`/`wetMul` 乘区；HUD 3 个火金 pips 与计时条读取真实 `heroState.stacks/stackTimer`。**专属美术/音效待 CHAR-03**（当前模型/HUD 头像仍回退玄猿占位）。
 
 **普攻「如意四式」**（比玄猿略快、略长；伤害 21 / 24 / 30 / 50）
 
@@ -147,6 +147,7 @@ final     = max(1, round(base × mult − 目标防御))
 - 潮湿在「本次技能伤害结算后」施加，因此该次技能不吃自己的潮湿；攻击/技能由 `playerMeleeHit` 生成统一的 `hit`（`damage/poise/knockX/lift/hitstop/heavy/isSkill/name`）。
 - 敌方对玩家伤害沿用现有 `takeHit(amount)`：玩家没有防御；龙鳞/无敌/闪避免伤优先。
 - 以上是所有角色共用的唯一公式；实现者不要各自复制一份。需要新乘区时先改本文件与测试。
+- 实现映射（CHAR-02）：`hit.flat` 对应上式 `flat`，`hit.extraMul` 对应 `doushiMul`，`Enemy.takeHit` 内计算 `breakMul × wetMul × extraMul`；`wetMul` 已预留 `this.wetTime > 0 ? 1.08 : 1`，待 CHAR-04 写入潮湿状态。悟空钩子只在 `prepareHit` 提供参数，不在角色文件内重复伤害公式。
 
 ## 6. 平衡、美术与音效
 
@@ -196,3 +197,4 @@ final     = max(1, round(base × mult − 目标防御))
 - 2026-12-25：创建初版角色设计；玄猿沿用 V0.2；确定孙悟空/小白龙数值与被动。
 - 2026-12-26：DATA-02 把玄猿 stats/四段/流火棍/踏云步落入 `js/content/heroes.js`；本文数值仍是设计口径，数据文件为运行时数值来源；孙悟空/小白龙尚未实现。
 - 2026-12-28：CHAR-01 把孙悟空/小白龙 stats/四段/技能/闪避/被动描述落入 `js/content/heroes.js`；新增 `HERO_HOOKS`/`HERO_ART` 分派、`heroState`、选人屏 `screen-heroes` 与 HUD 动态化；玄猿 V0.2 不变。斗势/潮湿/龙鳞行为与悟空/小白龙美术音效仍待 CHAR-02~05。
+- 2026-12-28：CHAR-02 实现孙悟空斗势/千钧一棒：`js/heroes/wukong.js` 注册钩子，`Player` 增加攻击/技能起手序号，`Enemy.takeHit` 扩展统一公式（`flat`/`extraMul`/`wetMul`），HUD pips 接真实状态；`tests/heroes.mjs` 扩为 7 组（C-WK-01~03、多目标/未命中/重置边界）；玄猿/小白龙数值不变。专属美术/音效待 CHAR-03，潮湿/龙鳞待 CHAR-04。
