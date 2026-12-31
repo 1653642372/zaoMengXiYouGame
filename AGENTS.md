@@ -58,4 +58,4 @@
 - 协作流程：`docs/process/README.md` · 日志：`docs/process/development-log.md` · 决策：`docs/process/decisions.md`
 - 性能：`docs/tech/performance.md` · 测试：`docs/tech/testing.md` · 架构：`docs/tech/architecture.md` · schema：`docs/tech/data-schema.md`
 
-> 当前进度以 `status.md` 为准（本文件不重复硬编码状态）。最后更新：2026-12-31（M1 已收口；M2 内容地基完成；M3 CHAR-01~05/QLT-02 与 M4 第一章 CH1-01~05 均已推送 `origin/main`；M5 CH2-01~04 已推送 `origin/main` `07b016e`；STORY-01 序章关卡内剧情对话与立绘遮挡修复已合入本地 `main`，合并提交未推送 GitHub；下一步 CH2-05 第二章内容/通关/移动/性能测试与记录）。
+> 当前进度以 `status.md` 为准（本文件不重复硬编码状态）。最后更新：2026-12-31（M1 已收口；M2 内容地基完成；M3 CHAR-01~05/QLT-02 与 M4 第一章 CH1-01~05 均已推送 `origin/main`；M5 CH2-01~04 已推送 `origin/main` `07b016e`；STORY-01 序章关卡内剧情对话与立绘遮挡修复已合入并推送 `origin/main` `8631d09`；下一步 CH2-05 第二章内容/通关/移动/性能测试与记录）。

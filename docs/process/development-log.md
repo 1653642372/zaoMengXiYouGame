@@ -17,6 +17,16 @@
 
 ---
 
+### 2026-12-31 · STORY-01 · 推送合并结果与进度回填到 GitHub（完成）
+
+- 状态：`git -c http.version=HTTP/1.1 fetch origin` 确认 `origin/main` 仍为 `07b016e`、本地 `main` 领先 7 落后 0；`git -c http.version=HTTP/1.1 push origin main` 成功，`07b016e..8631d09` 推送到 `origin/main`（STORY-01 四个提交 `35c3015`/`b85a240`/`eaf4e9e`/`fc7bc59`、旧合并 `5676a5d`、合并提交 `397a437`、回填 `8631d09`）；未强推。推送后本地 `HEAD` 与 `git ls-remote origin refs/heads/main` 一致为 `8631d09`。
+- 验证：本次只做 fetch/push 与状态文档回填，未改运行时代码；沿用 2026-12-31 合并后 `npm run test:all` 结果 19/7/11/14/11/18/9/6/1/3/2 与 `node --check` 全通过；工作区干净。本次未重跑 `test:perf`，CH1-05/QLT-02 性能残余风险保留。
+- 改动文件：`AGENTS.md`、`README.md`、`docs/README.md`、`docs/plans/status.md`、`docs/plans/v1.0-master-plan.md`、`docs/tech/{architecture,performance,testing}.md`、本日志（推送状态回填）；运行时代码/测试无改动。
+- 未完成 / 风险：CH2-05 未做；STORY-01 立绘不随三英雄切换、1-1/1-2/2-1~2-3 暂无对话脚本；headless 未做人耳听感验收。
+- 下一步：**CH2-05 第二章内容/通关/移动/性能测试与记录**。
+
+---
+
 ### 2026-12-31 · STORY-01 + 同步 origin/main · 合入最新主线并保留序章剧情对话（本地完成，未推送 GitHub）
 
 - 状态：`git fetch origin` 首次因 HTTP/2 framing 失败，改用 `git -c http.version=HTTP/1.1 fetch origin` 成功，远端最新为 `origin/main` `07b016e`（含 CHAR-03~05、QLT-02、CH2-01~04；CH2-04 已推送）。本地 `main` 原有 STORY-01 四个提交（`35c3015`/`b85a240`/`eaf4e9e`/`fc7bc59`）及上次未完成且未提交的合并解决现场；先备份现场文件到 `.tmp/pull-backup-20261231/`，完成旧合并 `5676a5d`（合入 CHAR-02 `f2bae7f`），再合入 `07b016e`，合并提交 `397a437`（**本地合并，未推送 GitHub**）。

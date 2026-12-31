@@ -1,7 +1,7 @@
 # 性能：命中卡顿、测量协议与验收
 
 > 状态：已批准 · **M1 完成**（2026-12-26 PERF-06 验收：最终统一组 A/B/C p95 均 16.8ms）；CH1-05/CHAR-03（2026-12-28）、CHAR-04/05 与 QLT-02（2026-12-29）复测未复现统一 16.8ms 基线，作为残余风险记录；CHAR-03/04 新增 D-wukong/D-bailong 场景
-> 最后更新：2026-12-31（STORY-01 与 `origin/main` `07b016e` 合入；本次合并未重跑性能，保留 STORY-01 旧基线回归与 CH1-05/CHAR-03/CHAR-04/05/QLT-02 残余风险）
+> 最后更新：2026-12-31（STORY-01 与 `origin/main` `07b016e` 合入并推送 `origin/main` `8631d09`；本次合并未重跑性能，保留 STORY-01 旧基线回归与 CH1-05/CHAR-03/CHAR-04/05/QLT-02 残余风险）
 > 相关：[architecture.md](architecture.md) · [testing.md](testing.md) · [流程模板](../process/README.md) · [材料目录](../process/materials/)
 
 ## 1. 问题与范围
