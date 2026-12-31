@@ -17,9 +17,9 @@
 
 ---
 
-### 2026-12-31 · CH3-02 · 南天兵/御剑仙官/金甲天将正式 AI、预警、飞剑弹道与专属美术（本地完成，待推送）
+### 2026-12-31 · CH3-02 · 南天兵/御剑仙官/金甲天将正式 AI、预警、飞剑弹道与专属美术（完成并推送 GitHub）
 
-- 状态：代码/测试提交 `e0164ca feat(CH3-02): 实现南天兵/御剑仙官/金甲天将正式 AI、弹道与专属美术`；文档/材料随本提交；分支 `main`。**本轮先本地提交，推送状态见后续回填**。
+- 状态：代码/测试提交 `e0164ca feat(CH3-02): 实现南天兵/御剑仙官/金甲天将正式 AI、弹道与专属美术` + 文档/材料 `af87d84 docs(CH3-02): 回填三敌人 AI/美术、测试与 M6 进度`；**已按用户“继续下一步”推送 `origin/main`（`ca52ea5..af87d84`，未强推）**；推送后本地与 `git ls-remote origin refs/heads/main` 一致 `af87d84`，工作区干净。
 - 做了什么：
   - 新增 `js/chapters/tianting.js`（`index.html` 在 `chapters/xianyue.js` 后加载）：`NantianBingEnemy`（银枪突刺 0.50s 蓄力→直线 180×50、17 伤害/击退 300/挑飞 100→收招 0.4s/冷却 0.9s；细长虚线矩形预警 + 银蓝甲/红缨盔/银枪美术）；`YujianXianguanEnemy`（双剑逐风 0.58s 蓄力→两把 `flyingSword` 间隔 0.16s、460 速/12 半径/10 伤害/`onceOnly`，按玩家速度 ×0.18s 外推预判；0.5s 收招/1.35s 冷却；双虚线+落点圈预警+道袍/双剑美术）；`JinjiaTianjiangEnemy`（精英护甲/破势 120：戟扫 0.60s 扇形 190/0.72、24 伤害/击退 360/挑飞 200；震岳踏 0.80s 落点圈 190/前 80、28 伤害/击退 520/挑飞 360；收招 0.55s/冷却 1.2s；硬直 1.15s、承伤 +15%；金甲/红披风/长戟美术与扇形/落点圈预警）。
   - `js/game.js`/`js/renderer.js` 新增 `flyingSword` 尾迹/落地/命中粒子与金柄青白剑身绘制（纯扁平填充，无逐帧 filter/shadowBlur/渐变）；`js/content/enemies.js` 三敌人 `classId/artId` 去占位（`wanglingguan` 仍 `chiyan` 占位，CH3-03 正式化）。

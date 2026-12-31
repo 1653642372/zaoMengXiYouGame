@@ -1,6 +1,6 @@
 # 2026-12-31 · CH3-02 · 第三章天庭：南天兵/御剑仙官/金甲天将正式 AI、预警、弹道与专属美术
 
-> 任务：CH3-02 南天兵/御剑仙官/金甲天将 · 状态：**done（代码/测试提交 `e0164ca`；文档/推送状态见 status 与日志）**
+> 任务：CH3-02 南天兵/御剑仙官/金甲天将 · 状态：**done，已推送 `origin/main` `af87d84`（代码/测试 `e0164ca` + 文档/材料 `af87d84`）**
 > 关联：[status.md](../../plans/status.md)、[v1.0-master-plan.md](../../plans/v1.0-master-plan.md)、[chapters.md](../../design/chapters.md) 第 6 节、[data-schema.md](../../tech/data-schema.md)、[testing.md](../../tech/testing.md)、[development-log.md](../development-log.md)
 
 ## 1. 本轮范围与改动
