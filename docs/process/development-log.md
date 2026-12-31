@@ -17,6 +17,24 @@
 
 ---
 
+### 2026-12-31 · CH3-01 · 第三章天庭数据/文案切片完成（本地完成，待推送）
+
+- 状态：代码/测试提交 `abe066b feat(CH3-01): 新增天庭章节数据、四敌人与主题占位`；文档/材料随本提交；分支 `main`。**本轮先本地提交，推送状态见后续回填**。
+- 做了什么：
+  - `js/content/chapters.js`：注册 `tianting`（order 3，天庭 / 南天问法，themeId `tianting`）与 `3-1 南天门`（mob 3 波：2×南天兵 / 2×南天兵+1×御剑仙官 / 3×南天兵+2×御剑仙官）、`3-2 通明殿`（elite 3 波，最终波 1×金甲天将+1×南天兵+1×御剑仙官）、`3-3 灵霄殿外`（boss 1 波，王灵官@1118）的文案/坐标/回息/横幅/parTime。
+  - `js/content/enemies.js`：注册 `nantian_bing`（128/17/3/166/50×104）、`yujian_xianguan`（84/14/1/125/46×98）、`jinjia_tianjiang`（400/28/7/96/90×150/破势 120/护甲/精英）、`wanglingguan`（1500/22/5/155/110×184/破势 145/Boss/阈值 0.60,0.30/金鞭镇门·三目神光·火轮雷罚）；切片阶段 `classId/artId` 暂映射 `scout/archer/brute/chiyan` 占位。
+  - `js/content/themes.js`：注册 `tianting` 主题占位（`skyTop '#18264a'`/`skyBottom '#f0c97a'`/`accent '#ffd36e'` 等 palette + `ambient {kind:'feather',count:18}`）；未配置 music，`Backdrop`/`Audio` 当前回退序章，正式金云玉柱主题留 CH3-04。
+  - `tests/content.mjs`：初始计数更新为 4 章/9 关/15 敌/4 主题；警告断言改为缺 `lingshan/yuxugong`；新增天庭章节/关卡/波次、四敌人数值与阶段、占位映射、`tianting` 主题占位断言。
+  - `tests/worldmap.mjs`：新增第 10 组，用 `0-1/1-1/1-2/2-1/2-2/2-3` 首通进度验证已启 4/6 章、`tianting` 解锁、3-1 可挑战/3-2·3-3 未解锁、3-1 简报/首波两只南天兵（占位类）、3-1 胜利后下一关 3-2 通明殿简报。
+  - 未新增运行时代码分支、未改既有数值/时序/存档 schema；本轮为数据/文案切片。
+- 改动文件：`js/content/chapters.js`、`js/content/enemies.js`、`js/content/themes.js`、`tests/content.mjs`、`tests/worldmap.mjs`；材料 `docs/process/materials/2026-12-31-CH3-01-tianting-data.md`、`2026-12-31-CH3-01-test-output.txt`、`2026-12-31-CH3-01-tianting-map.png`、`2026-12-31-CH3-01-3-1-intro.png`、`2026-12-31-CH3-01-3-1-battle.png`；文档 `status.md`、`v1.0-master-plan.md`、`chapters.md`、`testing.md`、`architecture.md`、`data-schema.md`、`README.md`、`docs/README.md`、`AGENTS.md`、本日志。
+- 验证（命令/结果）：`npm run test:content` **7/7**；`npm run test:worldmap` **10/10**；`npm run test:all` **19/7/11/14/11/18/10/6/1/3/2/1/3**（桌面 19/19、内容 7/7、进度 11/11、剧情 14/14、角色 11/11、章节 18/18、大地图 10/10、手机 6/6、第一章移动 1/1、序章自动通关 3/3、第一章自动通关 2/2、第二章移动 1/1、第二章自动通关 3/3；exit 0，无页面/console error）；`node --check` 数据/测试文件通过。CH3-01 无运行时/渲染/音频改动，`test:perf` 未重跑。
+- 数据/材料：[CH3-01 材料](../process/materials/2026-12-31-CH3-01-tianting-data.md)、[test output](../process/materials/2026-12-31-CH3-01-test-output.txt)、截图 `2026-12-31-CH3-01-tianting-map.png` / `2026-12-31-CH3-01-3-1-intro.png` / `2026-12-31-CH3-01-3-1-battle.png`。
+- 未完成 / 风险：仅数据/文案切片；3-1 战斗画面仍落霞谷背景+赤尾妖卒占位美术，王灵官暂由 `ChiyanBoss` 运行（招式非正式王灵官 AI）；正式 AI/美术/预警留 CH3-02、王灵官正式 Boss 留 CH3-03、主题背景/配乐留 CH3-04、自动通关/移动端/性能留 CH3-05；无外部依赖、临时文件在 `.tmp/`。
+- 下一步：**M6 第三章 · 天庭 CH3-02 南天兵/御剑仙官/金甲天将正式 AI、预警、弹道与专属程序化美术**。
+
+---
+
 ### 2026-12-31 · CH2-05 · 第二章自动通关/移动端/性能验收完成，M5 收口（完成并推送 GitHub）
 
 - 状态：代码/测试提交 `0b37566 test(CH2-05): 新增第二章自动通关、移动端与 E-nezha 性能场景` + 文档/材料提交 `5266472 docs(CH2-05): 回填第二章测试、性能与 M5 收口记录`；**已按用户“按照计划进行下一步开发”推送 `origin/main`（`e2d4cce..5266472`，未强推）**；推送后本地 `HEAD` 与 `git ls-remote origin refs/heads/main` 一致 `5266472`，工作区干净。
